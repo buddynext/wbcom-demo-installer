@@ -292,7 +292,19 @@ final class Listora extends Provider {
 		$reviewers = array_values( array_unique( array_merge( $ctx->people( 'reviewer' ), $ctx->people( 'buyer' ) ) ) );
 		$was       = get_current_user_id();
 		add_filter( 'wb_listora_should_send_notification', '__return_false' );
-		foreach ( Ledger::ids( $this->id(), 'listing' ) as $k => $listing_id ) {
+		// Listora dates a new review now; our sample reviews are spread over the last weeks instead, through
+		// Listora's own insert filter (2.1.1+), so the demo does not read "minutes ago" on every review.
+		$when  = '';
+		$dated = static function ( $row ) use ( &$when ) {
+			if ( '' !== $when && is_array( $row ) ) {
+				$row['created_at'] = $when;
+				$row['updated_at'] = $when;
+			}
+			return $row;
+		};
+		add_filter( 'wb_listora_review_insert_data', $dated );
+		$listings = Ledger::ids( $this->id(), 'listing' );
+		foreach ( $listings as $k => $listing_id ) {
 			$owner = (int) get_post_field( 'post_author', $listing_id );
 			for ( $r = 0; $r < 2 + $k % 3; $r++ ) {
 				$uid = $reviewers[ ( $k * 2 + $r ) % max( 1, count( $reviewers ) ) ] ?? 0;
@@ -300,6 +312,7 @@ final class Listora extends Provider {
 					continue;
 				}
 				$review = $this->content()['reviews'][ ( $k + $r ) % count( $this->content()['reviews'] ) ];
+				$when   = $ctx->date( $k * 4 + $r, count( $listings ) * 4, 45 );
 				wp_set_current_user( $uid );
 				$req = new \WP_REST_Request( 'POST', '/listora/v1/listings/' . $listing_id . '/reviews' );
 				$req->set_param( 'overall_rating', $review[0] );
@@ -328,6 +341,7 @@ final class Listora extends Provider {
 				}
 			}
 		}
+		remove_filter( 'wb_listora_review_insert_data', $dated );
 		remove_filter( 'wb_listora_should_send_notification', '__return_false' );
 		wp_set_current_user( $was );
 	}

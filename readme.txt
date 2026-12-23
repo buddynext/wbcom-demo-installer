@@ -70,6 +70,12 @@ Yes. Nothing you kept depends on it. If sample content is still on the site, uni
 * Fix      - After Start my real site, the kept home page no longer shows sample product counts on its category tiles.
 * Fix      - The "See your site with sample content" notice shows on the Dashboard only, and waits until a product's own setup is finished.
 * Fix      - WP-CLI warns about a PHP memory limit under 256 MB even when the command lifts the limit while it runs.
+* Fix      - Community demo photos import again with WPMediaVerse 2.8 and later.
+* Fix      - The Review step no longer lists BuddyNext photos and albums when WPMediaVerse is off.
+* Fix      - WB Gamification 1.7 and later: the demo opens rewards to members, and Remove everything restores your Live setting.
+* Fix      - Learnomy's test payment method is only turned on when no live Stripe or PayPal gateway is taking payments.
+* Fix      - Directory demo reviews are dated over the past weeks instead of all reading "minutes ago".
+* Fix      - The Listora setup guide shows the listing plans step only when WB Listora Pro provides plans.
 * Dev      - The release zip compresses every file, so store uploads are not blocked by the firewall.
 
 = 1.2.0 - November 2026 =
