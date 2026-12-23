@@ -1,6 +1,6 @@
 {
 	"product": "wbcom-demo-installer",
-	"title": "Wbcom Demo Installer",
+	"title": "Wbcom Assistant",
 	"type": "plugin",
 	"sections": [
 		{

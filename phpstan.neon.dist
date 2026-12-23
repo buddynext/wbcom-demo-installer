@@ -12,6 +12,8 @@ parameters:
 		- content
 	bootstrapFiles:
 		- tests/phpstan-bootstrap.php
+	scanFiles:
+		- libs/package-signatures/package-signatures.php
 	reportUnmatchedIgnoredErrors: false
 	ignoreErrors:
 		# Products the providers talk to are optional and not installed when analysing this plugin.

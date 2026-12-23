@@ -8,7 +8,7 @@ title: Import a demo site (Set up your site)
 
 ## What this does
 
-Wbcom Demo Installer fills a new site with sample content that looks real. You get sample people, posts, courses, stores, places or jobs. You also get a designed home page and a menu.
+Wbcom Assistant fills a new site with sample content that looks real. You get sample people, posts, courses, stores, places or jobs. You also get a designed home page and a menu.
 
 You see your theme and plugins working before your first real member joins. When you are ready, one step removes the sample content again.
 

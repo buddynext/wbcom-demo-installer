@@ -1,5 +1,5 @@
 /**
- * Wbcom Demo Installer wizard.
+ * Wbcom Assistant wizard.
  *
  * Set up: site check, starting point, products, home page, review, build, ready.
  * Finish: choose, confirm, run, report. Every write goes through /wbcom-demo/v1 and the same
@@ -48,7 +48,7 @@
 	}
 
 	function brand( sub ) {
-		return `<header class="wdi-brand"><span class="wdi-brand__logo">${ ic( 'spark', 'wdi-i--lg' ) }</span><div><span class="wdi-brand__title">${ esc( __( 'Wbcom Demo Installer', 'wbcom-demo-installer' ) ) }</span><span class="wdi-brand__sub">${ esc( sub ) }</span></div><a class="wdi-link wdi-brand__exit" href="${ esc( cfg.dashboard ) }">${ esc( __( 'Exit to dashboard', 'wbcom-demo-installer' ) ) }</a></header>`;
+		return `<header class="wdi-brand"><span class="wdi-brand__logo">${ ic( 'spark', 'wdi-i--lg' ) }</span><div><span class="wdi-brand__title">${ esc( __( 'Wbcom Assistant', 'wbcom-demo-installer' ) ) }</span><span class="wdi-brand__sub">${ esc( sub ) }</span></div><a class="wdi-link wdi-brand__exit" href="${ esc( cfg.dashboard ) }">${ esc( __( 'Exit to dashboard', 'wbcom-demo-installer' ) ) }</a></header>`;
 	}
 
 	function card( title, lede, body, foot ) {

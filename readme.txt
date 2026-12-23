@@ -1,4 +1,4 @@
-=== Wbcom Demo Installer ===
+=== Wbcom Assistant ===
 Contributors: wbcomdesigns, vapvarun
 Tags: demo content, sample data, community, setup wizard, buddynext
 Requires at least: 6.5
@@ -12,7 +12,7 @@ See your Wbcom products working with believable sample content in a few minutes,
 
 == Description ==
 
-Wbcom Demo Installer sets up a believable demo of every Wbcom product you have active, from one screen under Appearance > Set up your site. It is made for a fresh site you use to show or try the products: a new install, a staging copy or a sandbox.
+Wbcom Assistant sets up a believable demo of every Wbcom product you have active, from one screen under Appearance > Set up your site. It is made for a fresh site you use to show or try the products: a new install, a staging copy or a sandbox.
 
 * One cast of 20 sample people is shared by every product, so the same person posts in the feed, teaches a course, runs an event and sells a service.
 * Pick a starting point (Community, Learning community, Events community, Job board community, Directory, Services marketplace, or Everything I have), switch products on or off, choose whether to set your home page, menu and logo, and review exactly what will be created.
@@ -65,6 +65,8 @@ Yes. Nothing you kept depends on it. If sample content is still on the site, uni
 
 = 1.3.0 - December 2026 =
 
+* New      - Automatic updates from Wbcom Designs, with no licence key to enter.
+* Improve  - The plugin is now called Wbcom Assistant. The folder, settings and WP-CLI commands are unchanged, so it updates in place.
 * Fix      - The Try the demo page no longer fails on sites running Learnomy 2.4 or later with MediaShield.
 * Fix      - WP Sell Services sample orders are marked as test orders, so the demo keeps its Test payment method on WP Sell Services 2.0 and later.
 * Fix      - After Start my real site, the kept home page no longer shows sample product counts on its category tiles.

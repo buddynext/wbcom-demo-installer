@@ -292,17 +292,18 @@ final class Listora extends Provider {
 		$reviewers = array_values( array_unique( array_merge( $ctx->people( 'reviewer' ), $ctx->people( 'buyer' ) ) ) );
 		$was       = get_current_user_id();
 		add_filter( 'wb_listora_should_send_notification', '__return_false' );
-		// Listora dates a new review now; our sample reviews are spread over the last weeks instead, through
-		// Listora's own insert filter (2.1.1+), so the demo does not read "minutes ago" on every review.
-		$when  = '';
-		$dated = static function ( $row ) use ( &$when ) {
+		// Listora dates a new review now, and honours a created_at param only from moderators. Our sample reviews carry
+		// their spread date on the request instead, which Listora's own insert filter (2.1.1+) passes back to us, so
+		// the demo does not read "minutes ago" on every review.
+		$dated = static function ( $row, $request ) {
+			$when = $request instanceof \WP_REST_Request ? (string) $request->get_param( 'wdi_created_at' ) : '';
 			if ( '' !== $when && is_array( $row ) ) {
 				$row['created_at'] = $when;
 				$row['updated_at'] = $when;
 			}
 			return $row;
 		};
-		add_filter( 'wb_listora_review_insert_data', $dated );
+		add_filter( 'wb_listora_review_insert_data', $dated, 10, 2 );
 		$listings = Ledger::ids( $this->id(), 'listing' );
 		foreach ( $listings as $k => $listing_id ) {
 			$owner = (int) get_post_field( 'post_author', $listing_id );
@@ -312,9 +313,9 @@ final class Listora extends Provider {
 					continue;
 				}
 				$review = $this->content()['reviews'][ ( $k + $r ) % count( $this->content()['reviews'] ) ];
-				$when   = $ctx->date( $k * 4 + $r, count( $listings ) * 4, 45 );
 				wp_set_current_user( $uid );
 				$req = new \WP_REST_Request( 'POST', '/listora/v1/listings/' . $listing_id . '/reviews' );
+				$req->set_param( 'wdi_created_at', $ctx->date( $k * 4 + $r, count( $listings ) * 4, 45 ) );
 				$req->set_param( 'overall_rating', $review[0] );
 				$req->set_param( 'title', $review[1] );
 				$req->set_param( 'content', $review[2] );
@@ -341,7 +342,7 @@ final class Listora extends Provider {
 				}
 			}
 		}
-		remove_filter( 'wb_listora_review_insert_data', $dated );
+		remove_filter( 'wb_listora_review_insert_data', $dated, 10 );
 		remove_filter( 'wb_listora_should_send_notification', '__return_false' );
 		wp_set_current_user( $was );
 	}

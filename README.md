@@ -1,4 +1,4 @@
-# Wbcom Demo Installer
+# Wbcom Assistant
 
 See your theme and plugins working with real-looking content in a few minutes, then remove it all with one click
 when you are ready for real members.

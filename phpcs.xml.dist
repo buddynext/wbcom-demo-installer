@@ -3,6 +3,7 @@
 	<description>WordPress Coding Standards for Wbcom Demo Installer.</description>
 	<file>.</file>
 	<exclude-pattern>/vendor/*</exclude-pattern>
+	<exclude-pattern>/libs/*</exclude-pattern>
 	<exclude-pattern>/node_modules/*</exclude-pattern>
 	<exclude-pattern>/assets/*</exclude-pattern>
 	<exclude-pattern>/media/*</exclude-pattern>

@@ -1,4 +1,4 @@
-/* Dismiss the Wbcom Demo Installer dashboard notice for this admin. */
+/* Dismiss the Wbcom Assistant dashboard notice for this admin. */
 ( function () {
 	'use strict';
 	document.addEventListener( 'click', function ( e ) {
