@@ -79,6 +79,16 @@ Reference products: Reign, Wbcom Essential and Wbcom Demo Installer. The other W
 19. **Coverage follows the admin screen (owner, 2026-12-23):** every option the owner can set in the product's admin is available to AI tools, behind the same capability as that screen (for example `unfiltered_html` for custom JS, `edit_css` for custom CSS).
 20. **Admin only (owner, 2026-12-23).** Abilities are the site owner's setup and management surface, used by the admin, the Demo Installer (central command) and the admin's AI assistant. Every ability requires the capability of the plugin's own admin screen (`manage_options` or the product's manage capability, for example `manage_listora_settings`), declared in `required_capabilities`. There are no member, guest or "my-" abilities (my-profile, my-subscriptions, enroll-me, book-appointment...). Member and visitor actions stay on the plugin's REST routes and screens; mobile apps use REST. An admin ability that acts for a member takes an explicit `user_id` (for example the installer seeding as a sample person) and is still admin-only. Reads that return member data are allowed because the caller is an admin, and `public` stays true so the admin's AI and MCP clients can use them; the capability check is what protects them. Tests: a subscriber, an author and an editor without the product capability are all refused on every ability.
 17. **No PHP notices on any input.** Test with WP_DEBUG and WP_DEBUG_LOG on, and require an empty debug.log after the test run. Customizer choices can be arrays (image choices), not only strings.
+21. **A list or search answers short, with a link to the rest (owner, 2026-12-23).**
+    - 10 rows when the caller sends no `per_page`, 100 at most. Fill the default in the shared run step: core does not fill property defaults. Exports keep their own page size.
+    - A row holds the key facts only: id, name or title, status, date, its own link where it has a page, and what the list is about (amount and currency for an order). Cut a REST route's row to the output schema once, in the shared registry. First compare each schema with a real row, or the cut removes something needed. A row built by the ability's own callback is short already; leave it, so a filter can still add a field.
+    - Long text is cut to about 200 characters. The matching `get-` ability returns all of it; without one the list keeps the full text.
+    - `total` and `has_more` say whether there is more. A list with a cursor keeps `next_cursor`.
+    - `more_url` is the admin screen with the same list, with the same search and filters where that screen has them. Leave it out when there is no screen. Say in its description that the results can differ a little when the screen lacks a filter.
+    - Only the ability's answer changes. The REST routes stay as they are, because the apps and screens use them.
+    - Short settings lists without pages (emails, stages, form fields) stay complete.
+    - Test one list with more than 10 rows: 10 come back, `total` is right, `has_more` is true, a field outside the schema is gone, and `more_url` opens the screen with the same search.
+    - Reference: WP Career Board 1.9.0, `core/class-abilities.php`.
 
 ## How WordPress defines it (reference, WP 7.2 core, MCP Adapter 0.7.4, AI plugin 1.6.0)
 - `wp_register_ability( $name, $args )`:
