@@ -232,7 +232,7 @@ final class Command {
 		}
 		$memory = Engine::memory();
 		if ( $memory['low'] ) {
-			WP_CLI::warning( sprintf( 'PHP memory limit is %d MB; with all products active WordPress needs about 165 MB before a step starts. If a step stops, run WP-CLI with a higher limit: php -d memory_limit=512M $(which wp) wbcom-demo ...', (int) ( $memory['limit'] / MB_IN_BYTES ) ) );
+			WP_CLI::warning( sprintf( 'PHP memory limit is %d MB; the installer needs 256 MB (with all products active WordPress uses most of it before a step starts). Run WP-CLI with a higher limit: php -d memory_limit=512M $(which wp) wbcom-demo ...', (int) ( $memory['limit'] / MB_IN_BYTES ) ) );
 		}
 		// PeepSo switches itself off under WP-CLI (its constructor returns early), so its provider cannot run here.
 		foreach ( (array) get_option( 'active_plugins', array() ) as $plugin ) {
@@ -795,8 +795,17 @@ final class Command {
 	 */
 	private function run_steps( string $label ): void {
 		$guard = 0;
+		$waits = 0;
 		do {
 			$status = Engine::step();
+			if ( ! empty( $status['busy'] ) ) {
+				// Another request holds the step lock (or one died less than two minutes ago): wait for it.
+				if ( ++$waits > 30 ) {
+					WP_CLI::error( 'Another request is still running the build. If none is, wait two minutes and run wp wbcom-demo resume again.' );
+				}
+				sleep( 5 );
+				continue;
+			}
 			if ( ! empty( $status['current'] ) ) {
 				WP_CLI::log( sprintf( '%s: %s (%d/%d)', $label, $status['current'], $status['done'], $status['total'] ) );
 			}
