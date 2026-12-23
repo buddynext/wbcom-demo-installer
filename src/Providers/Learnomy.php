@@ -582,7 +582,9 @@ final class Learnomy extends Provider {
 		);
 		// The test payment method, so a visitor can buy a paid sample course without a real gateway. Never on a
 		// site already taking live payments (Learnomy's own rule, which also withdraws it at checkout).
-		$live = is_callable( array( '\\Learnomy\\Services\\Payment_Settings', 'live_gateway_active' ) ) && call_user_func( array( '\\Learnomy\\Services\\Payment_Settings', 'live_gateway_active' ) );
+		// Fails closed: if Learnomy cannot answer, the site is treated as live and the test gateway stays off.
+		$check = array( '\\Learnomy\\Services\\Payment_Settings', 'live_gateway_active' );
+		$live  = ! is_callable( $check ) || (bool) call_user_func( $check );
 		if ( ! $live ) {
 			$settings['learnomy_settings']['enable_test_gateway'] = true;
 		}
