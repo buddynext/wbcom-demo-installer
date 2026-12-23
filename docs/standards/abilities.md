@@ -88,7 +88,15 @@ Reference products: Reign, Wbcom Essential and Wbcom Demo Installer. The other W
     - Only the ability's answer changes. The REST routes stay as they are, because the apps and screens use them.
     - Short settings lists without pages (emails, stages, form fields) stay complete.
     - Test one list with more than 10 rows: 10 come back, `total` is right, `has_more` is true, a field outside the schema is gone, and `more_url` opens the screen with the same search.
+    - Traps:
+      - Compare the top-level fields with the schema too, not only the rows, or the cut drops something like a count per status.
+      - A route may send its total only as the `X-WP-Total` header. Read it, or `has_more` is wrongly false.
+      - A list ability that is not marked as a list keeps its long answer.
+      - Two lists may name their date or link differently; one shared schema then cuts them.
+      - A wrong type in an output schema makes the whole ability fail. Run every list with rows in it.
     - Reference: WP Career Board 1.9.0, `core/class-abilities.php`.
+22. **No ability deletes a member's account (owner, 2026-12-23).** The site owner does that in the admin screens. Removing a member from a list, suspending or hiding them is not account deletion and stays allowed.
+23. **No new ability refunds a customer or releases a payout (owner, 2026-12-23).** The site owner does those in the admin screens. Reading orders, balances and payout history stays allowed, and so does moving credits, which is not money.
 
 ## How WordPress defines it (reference, WP 7.2 core, MCP Adapter 0.7.4, AI plugin 1.6.0)
 - `wp_register_ability( $name, $args )`:
