@@ -2,6 +2,10 @@
 
 How every Wbcom Collection plugin organises itself so the Wbcom Demo Installer can act as the central command, and how the AI assistant ("What are we building?") can set up, tune and demo any mix of plugins. It goes with the abilities standard (rules 1-19). The standard says HOW to register an ability; this contract says WHICH abilities every plugin offers and how the parts fit.
 
+## 0. Admin only (owner, 2026-12-23)
+
+Every ability in this contract, and every other ability a plugin registers, is for the site admin: setup, settings and management. Each requires the plugin's own admin capability (`required_capabilities`). Members and visitors use the plugin's screens and REST routes, never abilities. See abilities standard rule 20.
+
 ## 1. Who owns what
 
 | Part | Owns | Never does |
@@ -76,7 +80,7 @@ Then the product's own actions: list, get, create, update and delete for its mai
 ## 6. Done means
 
 A plugin is central-command ready when, on a fresh site and on a site upgraded from the previous release:
-- `describe`, `get-settings`, `get-setup-state` and `get-demo-state` run over REST and MCP as admin, and a subscriber is refused;
+- `describe`, `get-settings`, `get-setup-state` and `get-demo-state` run over REST and MCP as admin; a subscriber, author or editor without the product capability is refused on every ability, and no member or guest ability is registered;
 - `update-settings` with a bad value returns 400, and nothing changes;
 - `run-setup` on a fresh site makes `get-setup-state` report complete;
 - `seed-demo` gives presentation-ready content with no network access; `remove-demo` returns every count to zero; owner content is untouched;
