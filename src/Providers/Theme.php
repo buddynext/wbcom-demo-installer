@@ -35,6 +35,9 @@ final class Theme extends Provider {
 	/** The Wbcom Essential blocks the wizard puts on the designed home page. */
 	public const ESSENTIAL = array( 'wbcom-essential/hero', 'wbcom-essential/stats-counter', 'wbcom-essential/cta' );
 
+	/** Class on a home page count that came from the sample (a category tile's "4 products"), removed on keep. */
+	public const SAMPLE_COUNT = 'wdi-sample-count';
+
 	/**
 	 * {@inheritDoc}
 	 */
@@ -345,8 +348,9 @@ final class Theme extends Provider {
 	/**
 	 * Remove the numbers row (members, spaces, discussions...) from the designed home page once sample content is
 	 * removed and the page is kept: its counts were the sample's. Both forms go, the core columns built here and
-	 * the Wbcom Essential stats counter the wizard swaps in; the hero, sections and closing stay. Runs only on our
-	 * own home page, and never touches a page the owner edited past recognition (no match, no change).
+	 * the Wbcom Essential stats counter the wizard swaps in, and so does every count marked SAMPLE_COUNT (a
+	 * category tile's "4 products"); the hero, sections and closing stay. Runs only on our own home page, and
+	 * never touches a page the owner edited past recognition (no match, no change).
 	 */
 	public static function drop_home_numbers(): void {
 		$id   = (int) get_option( 'page_on_front' );
@@ -357,9 +361,39 @@ final class Theme extends Provider {
 		$content = (string) get_post_field( 'post_content', $id );
 		$out     = ! empty( $data['parts']['stats'] ) ? str_replace( (string) $data['parts']['stats'], '', $content ) : $content;
 		$blocks  = parse_blocks( $out );
-		$kept    = array_filter( $blocks, static fn( array $b ): bool => ! ( 'wbcom-essential/stats-counter' === $b['blockName'] && 'wdihomestats' === ( $b['attrs']['uniqueId'] ?? '' ) ) );
-		if ( count( $kept ) !== count( $blocks ) ) {
-			$out = serialize_blocks( array_values( $kept ) );
+		$drop    = static function ( array $blocks ) use ( &$drop ): array {
+			$kept = array();
+			foreach ( $blocks as $b ) {
+				if ( ( 'wbcom-essential/stats-counter' === $b['blockName'] && 'wdihomestats' === ( $b['attrs']['uniqueId'] ?? '' ) )
+					|| ( 'core/paragraph' === $b['blockName'] && self::SAMPLE_COUNT === ( $b['attrs']['className'] ?? '' ) ) ) {
+					continue;
+				}
+				if ( $b['innerBlocks'] ) {
+					// A block's own HTML has one null slot per inner block: rebuild both lists together.
+					$inner   = array();
+					$content = array();
+					$i       = 0;
+					foreach ( $b['innerContent'] as $piece ) {
+						if ( null !== $piece ) {
+							$content[] = $piece;
+							continue;
+						}
+						$child = $drop( array( $b['innerBlocks'][ $i++ ] ) );
+						if ( $child ) {
+							$inner[]   = $child[0];
+							$content[] = null;
+						}
+					}
+					$b['innerBlocks']  = $inner;
+					$b['innerContent'] = $content;
+				}
+				$kept[] = $b;
+			}
+			return $kept;
+		};
+		$kept    = $drop( $blocks );
+		if ( serialize_blocks( $kept ) !== serialize_blocks( $blocks ) ) {
+			$out = serialize_blocks( $kept );
 		}
 		if ( $out !== $content ) {
 			wp_update_post(

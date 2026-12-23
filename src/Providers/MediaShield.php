@@ -205,7 +205,10 @@ final class MediaShield extends Provider {
 		$t      = $this->content()['guide'];
 		$lesson = null;
 		// A lesson that plays a protected video, preview lessons first (Learnomy orders them so), when Learnomy is here.
-		if ( class_exists( '\\Learnomy\\Models\\Lesson' ) ) {
+		// Learnomy 2.4 renamed the lookup (the old name is deprecated); a partner rename skips the link, never the page.
+		$model  = '\\Learnomy\\Models\\Lesson';
+		$lookup = is_callable( array( $model, 'naming_mediashield_video' ) ) ? array( $model, 'naming_mediashield_video' ) : array( $model, 'for_mediashield_video' );
+		if ( is_callable( $lookup ) && is_callable( array( $model, 'get_permalink' ) ) ) {
 			foreach ( get_posts(
 				array(
 					'post_type'   => 'mediashield_video',
@@ -214,10 +217,12 @@ final class MediaShield extends Provider {
 					'numberposts' => 20,
 				)
 			) as $video ) {
-				$lessons = \Learnomy\Models\Lesson::for_mediashield_video( (int) $video );
-				if ( $lessons && ! empty( $lessons[0]->is_preview ) ) {
-					$lesson = (string) \Learnomy\Models\Lesson::get_permalink( $lessons[0] );
-					break;
+				// Every row that names the video, any status: keep a published Protected video preview.
+				foreach ( (array) call_user_func( $lookup, (int) $video ) as $row ) {
+					if ( ! empty( $row->is_preview ) && 'published' === (string) ( $row->status ?? 'published' ) && 'mediashield' === (string) ( $row->content_type ?? 'mediashield' ) ) {
+						$lesson = (string) call_user_func( array( $model, 'get_permalink' ), $row );
+						break 2;
+					}
 				}
 			}
 		}

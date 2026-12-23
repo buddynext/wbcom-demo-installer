@@ -193,6 +193,10 @@ final class Engine {
 	 */
 	public static function memory(): array {
 		$limit = (int) wp_convert_hr_to_bytes( (string) ini_get( 'memory_limit' ) );
+		if ( $limit <= 0 && false !== get_cfg_var( 'memory_limit' ) ) {
+			// Some WP-CLI launches lift the runtime limit to -1 while PHP's own setting stays lower: report that one.
+			$limit = (int) wp_convert_hr_to_bytes( (string) get_cfg_var( 'memory_limit' ) );
+		}
 		return array(
 			'limit' => $limit,
 			'used'  => (int) memory_get_peak_usage(),

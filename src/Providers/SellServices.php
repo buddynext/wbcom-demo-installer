@@ -350,7 +350,7 @@ final class SellServices extends Provider {
 					'service_id'     => $service_id,
 					'package_id'     => 0,
 					'customer_id'    => $buyer,
-					'payment_method' => 'manual',
+					'payment_method' => 'test', // As WP Sell Services' own seeder: from 2.0 any other method is real money and turns the Test gateway off.
 					'subtotal'       => (float) get_post_meta( $service_id, '_wpss_starting_price', true ),
 				)
 			);
@@ -363,7 +363,7 @@ final class SellServices extends Provider {
 			wp_set_current_user( $was );
 			// Paid through Sell Services' own payment step, so the order earns: without it every row read "No earnings"
 			// beside the seller's total. It moves the order on to the brief or the work; the walk continues from there.
-			if ( $provider->mark_as_paid( $order_id, 'demo-' . $order_id, 'manual' ) ) {
+			if ( $provider->mark_as_paid( $order_id, 'demo-' . $order_id, 'test' ) ) {
 				if ( $repo ) {
 					// The payment step stamps "now"; the sample order was paid when it was placed, weeks ago.
 					$repo->update(

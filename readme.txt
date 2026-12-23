@@ -4,7 +4,7 @@ Tags: demo content, sample data, community, setup wizard, buddynext
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 1.2.0
+Stable tag: 1.2.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -62,6 +62,15 @@ That product's sample content waits, and the sample people who made it stay, unt
 Yes. Nothing you kept depends on it. If sample content is still on the site, uninstalling keeps the plugin's record of it so reinstalling can still finish the demo.
 
 == Changelog ==
+
+= 1.2.1 - December 2026 =
+
+* Fix      - The Try the demo page no longer fails on sites running Learnomy 2.4 or later with MediaShield.
+* Fix      - WP Sell Services sample orders are marked as test orders, so the demo keeps its Test payment method on WP Sell Services 2.0 and later.
+* Fix      - After Start my real site, the kept home page no longer shows sample product counts on its category tiles.
+* Fix      - The "See your site with sample content" notice shows on the Dashboard only, and waits until a product's own setup is finished.
+* Fix      - WP-CLI warns about a PHP memory limit under 256 MB even when the command lifts the limit while it runs.
+* Dev      - The release zip compresses every file, so store uploads are not blocked by the firewall.
 
 = 1.2.0 - November 2026 =
 

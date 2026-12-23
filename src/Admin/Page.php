@@ -192,17 +192,36 @@ final class Page {
 	}
 
 	/**
-	 * One-time dashboard notice after activation, until dismissed or a demo exists.
+	 * Whether an active product has not finished its own setup, read from the setup-complete flag its provider
+	 * declares in settings() (an option ending in setup_complete, or a setup_complete key of an array option).
+	 */
+	private static function product_setup_pending(): bool {
+		foreach ( \WbcomDemo\Core\Registry::all() as $provider ) {
+			if ( ! $provider->available() ) {
+				continue;
+			}
+			foreach ( $provider->settings() as $option => $value ) {
+				if ( str_ends_with( (string) $option, 'setup_complete' ) && ! get_option( (string) $option ) ) {
+					return true;
+				}
+				if ( is_array( $value ) && array_key_exists( 'setup_complete', $value ) && empty( ( (array) get_option( (string) $option ) )['setup_complete'] ) ) {
+					return true;
+				}
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * One-time Dashboard notice after activation, until dismissed or a demo exists. One start-up message at a
+	 * time: it waits while an active product still has its own setup to finish.
 	 */
 	public static function notice(): void {
 		if ( ! current_user_can( Plugin::CAP ) || get_user_meta( get_current_user_id(), self::NOTICE, true ) ) {
 			return;
 		}
 		$screen = get_current_screen();
-		if ( ! $screen || ! in_array( $screen->id, array( 'dashboard', 'plugins', 'themes' ), true ) ) {
-			return;
-		}
-		if ( State::IDLE !== ( new State() )->get( 'status' ) ) {
+		if ( ! $screen || 'dashboard' !== $screen->id || State::IDLE !== ( new State() )->get( 'status' ) || self::product_setup_pending() ) {
 			return;
 		}
 		// Show it when a demo can be built now, and also when the wizard can install what is missing (a Reign

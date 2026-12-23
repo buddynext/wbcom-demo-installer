@@ -464,7 +464,7 @@ final class WooCommerce extends Provider {
 			static fn( array $c ): string => ( $c['image'] ? Blocks::image( $c['image'] ) : '' )
 				. Blocks::link_heading( $c['name'], $c['url'] )
 				/* translators: %d: number of products. */
-				. Blocks::paragraph( sprintf( _n( '%d product', '%d products', $c['count'], 'wbcom-demo-installer' ), $c['count'] ) ),
+				. Blocks::paragraph( sprintf( _n( '%d product', '%d products', $c['count'], 'wbcom-demo-installer' ), $c['count'] ), Theme::SAMPLE_COUNT ),
 			$cats
 		);
 		$sections = array();

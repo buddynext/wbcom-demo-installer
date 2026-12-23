@@ -64,9 +64,13 @@ final class Blocks {
 	 * Core paragraph block.
 	 *
 	 * @param string $text Text.
+	 * @param string $css  Extra class name, '' for none.
 	 */
-	public static function paragraph( string $text ): string {
-		return '<!-- wp:paragraph --><p>' . self::text( $text ) . '</p><!-- /wp:paragraph -->';
+	public static function paragraph( string $text, string $css = '' ): string {
+		if ( '' === $css ) {
+			return '<!-- wp:paragraph --><p>' . self::text( $text ) . '</p><!-- /wp:paragraph -->';
+		}
+		return '<!-- wp:paragraph ' . wp_json_encode( array( 'className' => $css ) ) . ' --><p class="' . esc_attr( $css ) . '">' . self::text( $text ) . '</p><!-- /wp:paragraph -->';
 	}
 
 	/**
