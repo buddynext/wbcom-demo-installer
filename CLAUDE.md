@@ -41,6 +41,9 @@ same step engine.
 - `src/Admin/` wizard page and notice; `src/Rest/Controller.php` routes under `wbcom-demo/v1`;
   `src/Cli/Command.php`.
 - `assets/` wizard JS/CSS (tokens `--wdi-*`, logical properties, `-rtl.css` copies).
+- `libs/edd-sl-sdk` (automatic updates, store item 1635604) and `libs/package-signatures`: vendored copies taken
+  unchanged from BuddyNext's `libs/` (owner, 2026-12-23). Never patch them here; fix upstream, then copy BuddyNext's
+  version again.
 
 ## Adding a provider
 
