@@ -433,7 +433,7 @@ final class Listora extends Provider {
 				$t['owner'],
 				array(
 					'listings' => admin_url( 'edit.php?post_type=listora_listing' ),
-					'plans'    => admin_url( 'edit.php?post_type=listora_plan' ),
+					'plans'    => post_type_exists( 'listora_plan' ) ? admin_url( 'edit.php?post_type=listora_plan' ) : null, // Plans come with WB Listora Pro.
 					'badges'   => admin_url( 'admin.php?page=listora-badges' ),
 				)
 			),

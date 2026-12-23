@@ -115,9 +115,11 @@ final class Gamification extends Provider {
 	 * {@inheritDoc}
 	 */
 	public function settings(): array {
-		// The wizard's own Skip sets only this flag.
+		// The wizard's own Skip sets only the first flag. From 1.7.0 a fresh install starts Not live, which hides the
+		// rewards pages from members until the owner launches: a demo is launched, and Remove everything restores it.
 		return array(
 			'wb_gam_wizard_complete' => true,
+			'wb_gam_live'            => '1',
 		);
 	}
 

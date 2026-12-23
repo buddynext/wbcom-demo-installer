@@ -581,11 +581,10 @@ final class Learnomy extends Provider {
 			'learnomy_settings'             => array(),
 		);
 		// The test payment method, so a visitor can buy a paid sample course without a real gateway. Never on a
-		// site already taking live payments: that would let real buyers check out for free.
-		$current = (array) get_option( 'learnomy_settings', array() );
-		if ( 'live' !== ( $current['payment_mode'] ?? '' ) ) {
+		// site already taking live payments (Learnomy's own rule, which also withdraws it at checkout).
+		$live = is_callable( array( '\\Learnomy\\Services\\Payment_Settings', 'live_gateway_active' ) ) && call_user_func( array( '\\Learnomy\\Services\\Payment_Settings', 'live_gateway_active' ) );
+		if ( ! $live ) {
 			$settings['learnomy_settings']['enable_test_gateway'] = true;
-			$settings['learnomy_settings']['payment_mode']        = 'sandbox';
 		}
 		if ( in_array( Theme::theme_family(), array( 'BuddyX', 'BuddyX Pro', 'Reign' ), true ) ) {
 			$settings['learnomy_settings']['container_width'] = 'none';

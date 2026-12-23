@@ -114,18 +114,20 @@ final class BuddyNext extends Provider {
 	 * {@inheritDoc}
 	 */
 	public function plan(): array {
-		$c = $this->content();
-		return array(
+		$c     = $this->content();
+		$media = self::media_ready(); // Without WPMediaVerse the media step skips photo posts, photos and albums.
+		$plan  = array(
 			'space_category' => array( count( array_diff_key( $c['categories'], $this->existing_categories() ) ), 'setup', __( 'space categories', 'wbcom-demo-installer' ) ),
 			// The spaces directory lists top-level spaces until "Include sub-spaces": say both, so the counts add up.
 			'space'          => array( count( $c['spaces'] ) + count( $c['subspaces'] ), 'setup', $c['subspaces'] ? __( 'spaces and sub-spaces', 'wbcom-demo-installer' ) : __( 'spaces', 'wbcom-demo-installer' ) ),
 			// Own posts, links, photo posts, the polls and three shares; other products add their own feed posts.
-			'post'           => array( count( $c['posts'] ) + count( $c['links'] ) + count( $c['photos'] ) + count( $this->polls() ) + 3, 'sample', __( 'feed posts, plus posts other products share to the feed', 'wbcom-demo-installer' ) ),
+			'post'           => array( count( $c['posts'] ) + count( $c['links'] ) + ( $media ? count( $c['photos'] ) : 0 ) + count( $this->polls() ) + 3, 'sample', __( 'feed posts, plus posts other products share to the feed', 'wbcom-demo-installer' ) ),
 			'media'          => array( count( $c['photos'] ) + 6, 'sample', __( 'feed and album photos', 'wbcom-demo-installer' ) ), // Its own label: WPMediaVerse's photos are counted apart.
 			'album'          => array( count( $c['albums'] ), 'sample', __( 'space albums', 'wbcom-demo-installer' ) ),
 			'profile_images' => array( 20, 'sample', __( 'profile pictures', 'wbcom-demo-installer' ) ),
 			'hashtag'        => array( count( array_filter( $this->hashtag_slugs() ) ), 'sample', __( 'hashtags', 'wbcom-demo-installer' ) ),
 		);
+		return $media ? $plan : array_diff_key( $plan, array_flip( array( 'media', 'album' ) ) );
 	}
 
 	/**
@@ -510,12 +512,19 @@ final class BuddyNext extends Provider {
 	}
 
 	/**
+	 * Whether BuddyNext can store media now (WPMediaVerse active): the media step and plan() both ask this.
+	 */
+	private static function media_ready(): bool {
+		return class_exists( '\BuddyNext\Media\MediaClient' ) && \BuddyNext\Media\MediaClient::available();
+	}
+
+	/**
 	 * Photo posts and space albums (needs WPMediaVerse).
 	 *
 	 * @param Context $ctx Context.
 	 */
 	private function media( Context $ctx ): void {
-		if ( ! class_exists( '\BuddyNext\Media\MediaClient' ) || ! \BuddyNext\Media\MediaClient::available() ) {
+		if ( ! self::media_ready() ) {
 			return;
 		}
 		$c        = $this->content();

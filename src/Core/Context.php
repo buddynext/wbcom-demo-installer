@@ -137,7 +137,9 @@ final class Context {
 	}
 
 	/**
-	 * Copy a media pack file to a temp file (uploaders may move or delete their input).
+	 * Copy a media pack file to a temp file (uploaders may move or delete their input). The copy keeps the file's
+	 * own extension: wp_tempnam() names it .tmp, and an uploader that asks WordPress's image editor about the file
+	 * (WPMediaVerse 2.8 does) refuses a .tmp file as unreadable.
 	 *
 	 * @param string $rel Path under media/.
 	 * @return string Temp path, '' on failure.
@@ -151,6 +153,10 @@ final class Context {
 			require_once ABSPATH . 'wp-admin/includes/file.php';
 		}
 		$tmp = wp_tempnam( basename( $src ) );
+		$ext = pathinfo( $src, PATHINFO_EXTENSION );
+		if ( $tmp && $ext && rename( $tmp, $tmp . '.' . $ext ) ) { // phpcs:ignore WordPress.WP.AlternativeFunctions.rename_rename -- our own empty temp file.
+			$tmp .= '.' . $ext;
+		}
 		return ( $tmp && copy( $src, $tmp ) ) ? $tmp : '';
 	}
 
