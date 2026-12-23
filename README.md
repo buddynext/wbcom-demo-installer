@@ -14,7 +14,7 @@ It is for owners and builders of Wbcom-powered sites who want to try or show a f
 who demo a theme or product to a client.
 
 Works with the Reign, BuddyX and BuddyX Pro themes, every Reign add-on, the Wbcom products (BuddyNext, WPMediaVerse,
-Jetonomy, Learnomy, Eventonomy, WP Career Board, WB Listora, WP Sell Services, MediaShield, Product Roadmap, Kanbanomy,
+Jetonomy, Learnomy, Eventonomy, WP Career Board, WB Listora, WP Sell Services, MediaShield, Product Roadmap,
 WB Gamification) and BuddyPress, BuddyBoss Platform, PeepSo, WooCommerce, Dokan, WCFM, WC Vendors, LearnDash,
 Tutor LMS, LifterLMS, Sensei LMS, WP Job Manager and GeoDirectory.
 
