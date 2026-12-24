@@ -51,7 +51,8 @@ final class Ask {
 			$name = $ability->get_name();
 			$ns   = strtok( $name, '/' );
 			$end  = substr( $name, strlen( $ns ) + 1 );
-			if ( in_array( $ns, self::WHOLE, true ) || ( in_array( $ns, self::PRODUCTS, true ) && ( in_array( $end, self::ENDINGS, true ) || self::totals( $ability, $end ) ) ) || 'core/get-site-info' === $name ) {
+			$own  = in_array( preg_replace( '/^(buddynext)-[a-z]+$/', '$1', $ns ), self::PRODUCTS, true ); // BuddyNext splits its abilities by area: buddynext-community, buddynext-members...
+			if ( in_array( $ns, self::WHOLE, true ) || ( $own && ( in_array( $end, self::ENDINGS, true ) || self::totals( $ability, $end ) ) ) || 'core/get-site-info' === $name ) {
 				$out[ $name ] = $ability;
 			}
 		}

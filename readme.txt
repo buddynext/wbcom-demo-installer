@@ -77,7 +77,7 @@ Yes. Nothing you kept depends on it. If sample content is still on the site, uni
 * Improve  - Wbcom Assistant now sits first in the shared Wbcom Designs menu, beside Wbcom Essential, with Home, Set up products, Demo data and Settings inside. Old Appearance and Tools links still work.
 * Fix      - The AI service list names only the services that have a key, not every one WordPress knows about.
 * Fix      - Describe my site and Ask the Assistant refuse text over their length limit before anything is sent to the AI service.
-* Fix      - Ask the Assistant can answer how many events, courses, videos and media items the site has.
+* Fix      - Ask the Assistant can answer how many events, courses, videos, media items, members and spaces the site has.
 * Fix      - Saving an empty Pixabay key asks for the key instead of removing the saved one.
 * Fix      - With Wbcom Essential off, the Wbcom Designs menu no longer lists itself as a second item.
 * Fix      - The Applied note after an Ask change lists only what changed.

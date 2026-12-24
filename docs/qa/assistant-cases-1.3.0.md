@@ -64,6 +64,7 @@ proposal with every value; nothing is written until the owner clicks Apply and c
 | A5 | Photos | Build from an idea with Openverse (and, if the owner has a key, Pixabay). | Posts and spaces get real photos that fit the site, not the same photo repeated. | |
 | A6 | Setup tips | After an AI build, open Set up products. | Each product shows the idea's setup tips; ticking one stays ticked after a reload. | |
 | A7 | Ask a question | In Ask the Assistant, ask "How many events and forum discussions does my site have?" | A plain answer with the real event count, no proposal; for discussions it says it cannot count them yet (known limit below). | |
+| A7b | Ask for members | With BuddyNext active, ask "How many members and active spaces does my community have?" | The same numbers as Community Admin > Overview, no proposal. | |
 | A8 | Follow-up | Ask "And which of those two is bigger?" right after. | It understands "those two" from the previous answer. | |
 | A9 | Ask for a change | Ask "Change the forum so 15 discussions show per page". | A proposal card naming the ability and every value it would set. Nothing has changed yet. | |
 | A10 | Apply | Click Apply, then confirm. | Shows Applied with what changed; the forum page now shows 15 per page. | |
@@ -98,5 +99,6 @@ asks before removing in WP-CLI unless `--yes`; BuddyNext hashtag lookup used a d
 count events (product overview, stats and count abilities are now offered to it, read-only); the Applied result
 listed internal fields.
 
-Known limit: Ask cannot count forum discussions, members or listings yet, because Jetonomy, BuddyNext and Listora
-offer no site-total ability. Ask says so plainly instead of guessing (A7 expects that answer for those three).
+Known limit: Ask cannot count forum discussions or listings yet, because Jetonomy and Listora offer no
+`get-site-overview` ability (central command standard). Ask says so plainly instead of guessing (A7 expects that
+answer for those two). Members and spaces come from BuddyNext's community overview.

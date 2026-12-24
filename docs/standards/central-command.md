@@ -28,6 +28,7 @@ The installer finds plugins through the core Abilities API (`wp_get_abilities()`
 | `<slug>/get-setup-state` | read | `complete` true or false, plus each step (pages, permalinks, gateways, roles...) with done, what is missing, and where to fix it. |
 | `<slug>/run-setup` | write | Creates the missing pages and roles and sets the defaults the wizard would set. `dry_run`; it never overwrites something the owner already set. |
 | `<slug>/get-demo-state` | read | Whether demo content is present: counts per kind and the build id that made it. |
+| `<slug>/get-site-overview` | read | Site totals for the owner's main objects, demo or not, as a flat map (for example `discussions`, `replies`, `spaces`). One `COUNT(*)` per object, no lists, admin capability. The Assistant's Ask box answers "how many" questions from it; with none, Ask says it cannot count that. Names ending in `overview`, `stats` or `counts` are read the same way. |
 | `<slug>/seed-demo` | write | See section 3. |
 | `<slug>/remove-demo` | destructive | `confirm: true` required. Removes only what `seed-demo` recorded. Never removes owner content. |
 
