@@ -293,7 +293,7 @@
 		const src = S.site.photos || [];
 		const pix = src.find( ( p ) => 'pixabay' === p.id ) || {};
 		return `<fieldset class="wdi-photos"><legend>${ esc( __( 'Photos', 'wbcom-demo-installer' ) ) }</legend>
-			${ src.map( ( p ) => `<label class="wdi-photos__opt"><input type="radio" name="photos" value="${ esc( p.id ) }" ${ S.photos === p.id ? 'checked' : '' } ${ p.ready ? '' : 'disabled' }><span><b>${ esc( p.label ) }</b> <span class="wdi-muted wdi-small">${ esc( p.about ) }</span></span></label>` ).join( '' ) }
+			${ src.map( ( p ) => `<label class="wdi-choice-row"><input type="radio" name="photos" value="${ esc( p.id ) }" ${ S.photos === p.id ? 'checked' : '' } ${ p.ready ? '' : 'disabled' }><span><b>${ esc( p.label ) }</b><span class="wdi-muted wdi-small">${ esc( p.about ) }</span></span></label>` ).join( '' ) }
 			${ pix.id && ! pix.ready ? keyField( pix ) : '' }
 			${ S.photos ? `<p class="wdi-small wdi-muted">${ esc( __( 'The AI picks search words for each photo; up to 30 photos are downloaded into your Media Library with the photographer\'s credit in the caption, and go with Remove everything. A photo not found keeps the installer photo. Member portraits always stay the installer\'s own.', 'wbcom-demo-installer' ) ) }</p>` : '' }
 		</fieldset>`;
@@ -887,18 +887,23 @@
 		const src = S.site.photos || [];
 		const pix = src.find( ( p ) => 'pixabay' === p.id ) || {};
 		const def = S.site.photo_def || '';
-		return card(
-			__( 'Settings', 'wbcom-demo-installer' ),
+		// One card per settings section, as in the Wbcom Essential panel: title, help line and status in the head.
+		const sect = ( title, lede, badge, body ) => `<section class="wdi-card"><div class="wdi-card__head wdi-card__head--row"><div><h2>${ esc( title ) }</h2><p>${ esc( lede ) }</p></div>${ badge }</div><div class="wdi-card__body">${ body }</div></section>`;
+		return sect(
+			__( 'AI service', 'wbcom-demo-installer' ),
+			__( 'The assistant uses the AI service you connect in WordPress: Anthropic, Google or OpenAI. Your key stays there; the assistant never stores or shows it.', 'wbcom-demo-installer' ),
+			ai.available ? `<span class="wdi-badge wdi-badge--success">${ esc( sprintf( /* translators: %s: AI connector names. */ __( '%s connected', 'wbcom-demo-installer' ), ( ai.connectors || [] ).join( ', ' ) ) ) }</span>` : `<span class="wdi-badge">${ esc( __( 'Not connected', 'wbcom-demo-installer' ) ) }</span>`,
+			`<p class="wdi-muted">${ esc( __( 'With no service connected, demos and every setup step still work; only the AI ideas, tips and Ask the Assistant are hidden.', 'wbcom-demo-installer' ) ) }</p>
+			${ ai.url ? `<a class="wdi-btn" href="${ esc( ai.url ) }">${ esc( __( 'Open Settings > Connectors', 'wbcom-demo-installer' ) ) }</a>` : `<p class="wdi-muted wdi-small">${ esc( __( 'Connectors need WordPress 7.0 or later.', 'wbcom-demo-installer' ) ) }</p>` }`
+		) + sect(
+			__( 'Photos for AI-planned sites', 'wbcom-demo-installer' ),
+			__( 'The choice Review starts with. You can still change it there for each build.', 'wbcom-demo-installer' ),
 			'',
-			`<section class="wdi-set"><div class="wdi-setup__head"><h2>${ esc( __( 'AI service', 'wbcom-demo-installer' ) ) }</h2>${ ai.available ? `<span class="wdi-badge wdi-badge--success">${ esc( sprintf( /* translators: %s: AI connector names. */ __( '%s connected', 'wbcom-demo-installer' ), ( ai.connectors || [] ).join( ', ' ) ) ) }</span>` : `<span class="wdi-badge">${ esc( __( 'Not connected', 'wbcom-demo-installer' ) ) }</span>` }</div>
-				<p class="wdi-muted">${ esc( __( 'The assistant uses the AI service you connect in WordPress (Settings > Connectors): Anthropic, Google or OpenAI. Your key stays there; the assistant never stores or shows it. With no service connected, demos and every setup step still work; only Describe my site and the AI tips are hidden.', 'wbcom-demo-installer' ) ) }</p>
-				${ ai.url ? `<a class="wdi-btn" href="${ esc( ai.url ) }">${ esc( __( 'Open Settings > Connectors', 'wbcom-demo-installer' ) ) }</a>` : `<p class="wdi-muted wdi-small">${ esc( __( 'Connectors need WordPress 7.0 or later.', 'wbcom-demo-installer' ) ) }</p>` }</section>
-			<fieldset class="wdi-set wdi-photos"><legend>${ esc( __( 'Photos for AI-planned sites', 'wbcom-demo-installer' ) ) }</legend>
-				<p class="wdi-muted wdi-small">${ esc( __( 'The choice Review starts with. You can still change it there for each build.', 'wbcom-demo-installer' ) ) }</p>
-				${ src.map( ( p ) => `<label class="wdi-photos__opt"><input type="radio" name="photo-default" value="${ esc( p.id ) }" ${ def === p.id ? 'checked' : '' } ${ p.ready ? '' : 'disabled' }><span><b>${ esc( p.label ) }</b> <span class="wdi-muted wdi-small">${ esc( p.about ) }</span></span></label>` ).join( '' ) }
-				${ pix.id && pix.ready ? `<div class="wdi-photos__key"><span class="wdi-badge wdi-badge--success">${ esc( __( 'Pixabay key saved', 'wbcom-demo-installer' ) ) }</span><button type="button" class="wdi-btn wdi-btn--danger-ghost" data-go="photo-key-remove">${ esc( __( 'Remove key', 'wbcom-demo-installer' ) ) }</button></div>` : '' }
-				${ pix.id && ! pix.ready ? keyField( pix ) : '' }
-			</fieldset>`
+			`<fieldset class="wdi-choice-list"><legend class="screen-reader-text">${ esc( __( 'Photo source', 'wbcom-demo-installer' ) ) }</legend>
+				${ src.map( ( p ) => `<label class="wdi-choice-row"><input type="radio" name="photo-default" value="${ esc( p.id ) }" ${ def === p.id ? 'checked' : '' } ${ p.ready ? '' : 'disabled' }><span><b>${ esc( p.label ) }</b><span class="wdi-muted wdi-small">${ esc( p.about ) }</span></span></label>` ).join( '' ) }
+			</fieldset>
+			${ pix.id && pix.ready ? `<div class="wdi-photos__key"><span class="wdi-badge wdi-badge--success">${ esc( __( 'Pixabay key saved', 'wbcom-demo-installer' ) ) }</span><button type="button" class="wdi-btn wdi-btn--danger-ghost" data-go="photo-key-remove">${ esc( __( 'Remove key', 'wbcom-demo-installer' ) ) }</button></div>` : '' }
+			${ pix.id && ! pix.ready ? keyField( pix ) : '' }`
 		);
 	}
 
