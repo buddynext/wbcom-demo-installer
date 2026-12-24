@@ -109,19 +109,64 @@ final class AbilityDemo {
 	 * @return array<string,string>
 	 */
 	private static function labels( string $ns ): array {
-		static $cache = array();
-		if ( isset( $cache[ $ns ] ) ) {
-			return $cache[ $ns ];
+		$out = array();
+		foreach ( self::kinds( $ns ) as $id => $kind ) {
+			$out[ $id ] = mb_strtolower( $kind['label'] );
 		}
-		$describe = wp_get_ability( $ns . '/describe' ) ? self::call( $ns . '/describe', array() ) : array();
-		$out      = array();
-		foreach ( is_wp_error( $describe ) ? array() : (array) ( $describe['demo_kinds'] ?? array() ) as $kind ) {
-			$id = (string) ( $kind['id'] ?? $kind['kind'] ?? '' );
-			if ( '' !== $id ) {
-				$out[ $id ] = mb_strtolower( (string) ( $kind['label'] ?? self::words( $id ) ) );
+		return $out;
+	}
+
+	/**
+	 * The product's describe, once per request ([] when it has none or refuses).
+	 *
+	 * @param string $ns Namespace.
+	 * @return array<string,mixed>
+	 */
+	public static function describe( string $ns ): array {
+		static $cache = array();
+		if ( ! isset( $cache[ $ns ] ) ) {
+			$d            = wp_get_ability( $ns . '/describe' ) ? self::call( $ns . '/describe', array() ) : array();
+			$cache[ $ns ] = is_wp_error( $d ) ? array() : $d;
+		}
+		return $cache[ $ns ];
+	}
+
+	/**
+	 * Demo kinds from describe in one shape: id => label, default, max (products answer with id or kind, count or default).
+	 *
+	 * @param string $ns Namespace.
+	 * @return array<string,array{label:string,default:int,max:int}>
+	 */
+	public static function kinds( string $ns ): array {
+		$out = array();
+		foreach ( (array) ( self::describe( $ns )['demo_kinds'] ?? array() ) as $kind ) {
+			$id = is_array( $kind ) ? (string) ( $kind['id'] ?? $kind['kind'] ?? '' ) : '';
+			if ( '' === $id ) {
+				continue;
+			}
+			$default    = (int) ( $kind['default'] ?? $kind['count'] ?? $kind['default_count'] ?? 0 );
+			$out[ $id ] = array(
+				'label'   => (string) ( $kind['label'] ?? self::words( $id ) ),
+				'default' => $default,
+				'max'     => max( $default, (int) ( $kind['max'] ?? $default ) ),
+			);
+		}
+		return $out;
+	}
+
+	/**
+	 * Settings sections from describe: id => label.
+	 *
+	 * @param string $ns Namespace.
+	 * @return array<string,string>
+	 */
+	public static function sections( string $ns ): array {
+		$out = array();
+		foreach ( (array) ( self::describe( $ns )['settings_sections'] ?? array() ) as $sec ) {
+			if ( is_array( $sec ) && '' !== (string) ( $sec['id'] ?? '' ) ) {
+				$out[ (string) $sec['id'] ] = (string) ( $sec['label'] ?? $sec['id'] );
 			}
 		}
-		$cache[ $ns ] = $out;
 		return $out;
 	}
 
@@ -169,6 +214,8 @@ final class AbilityDemo {
 		$input = array(
 			'people'  => $ctx->people(),
 			'profile' => self::profile( $ctx ),
+			// How many of each kind, from the plan the owner confirmed (checked against describe in Plan::clean()).
+			'kinds'   => (array) ( ( (array) $ctx->state->get( 'brief' ) )['amounts'][ $id ] ?? array() ),
 		);
 		$token = (string) $ctx->get( $id, 'ability_step', '' );
 		if ( '' !== $token ) {

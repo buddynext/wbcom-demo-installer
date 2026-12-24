@@ -36,6 +36,7 @@
 		ideas: null, // Ideas the AI suggested.
 		brief: null, // The idea the owner picked; the build writes its text from it.
 		thinking: false,
+		photos: '', // Photo source for an AI build: '' (installer photos), 'openverse' or 'pixabay'.
 		installing: {}, // id => 'busy' | 'done' | error message.
 	};
 
@@ -116,6 +117,7 @@
 			<div class="wdi-idea__head"><div><h2>${ esc( idea.name ) }</h2><p class="wdi-muted">${ esc( idea.tagline ) }</p></div><span class="wdi-badge wdi-badge--accent">${ esc( ( recipes[ idea.recipe ] || {} ).name || idea.recipe ) }</span></div>
 			<div class="wdi-idea__prods">${ idea.products.map( ( id ) => `<span class="wdi-idea__p">${ esc( label( id ) ) }${ idea.missing.includes( id ) ? ` <i>${ esc( __( 'will install', 'wbcom-demo-installer' ) ) }</i>` : '' }</span>` ).join( '' ) }</div>
 			<div class="wdi-idea__cols"><div><h3>${ esc( __( 'Your site will have', 'wbcom-demo-installer' ) ) }</h3><ul>${ idea.highlights.map( ( h ) => `<li>${ esc( h ) }</li>` ).join( '' ) }</ul></div><div><h3>${ esc( __( 'Why these products', 'wbcom-demo-installer' ) ) }</h3><ul>${ Object.entries( idea.why ).map( ( [ id, w ] ) => `<li><b>${ esc( label( id ) ) }:</b> ${ esc( w ) }</li>` ).join( '' ) }</ul></div></div>
+			${ planBits( idea ) }
 			<div class="wdi-idea__foot"><span class="wdi-muted wdi-small">${ esc( idea.audience ) }</span><span class="wdi-spacer"></span><button type="button" class="wdi-btn ${ 0 === i ? 'wdi-btn--primary' : '' }" data-idea="${ i }">${ esc( __( 'Use this idea', 'wbcom-demo-installer' ) ) }</button></div>
 		</article>` ).join( '' );
 		return brand( __( 'Set up your site', 'wbcom-demo-installer' ) ) + stepper( SETUP, 0 ) + card(
@@ -273,6 +275,28 @@
 		return `<div class="wdi-ideanote">${ SPARK }<div><b>${ esc( sprintf( /* translators: %s: site name. */ __( 'From your idea: %s', 'wbcom-demo-installer' ), b.name ) ) }</b> ${ esc( text ) } <button type="button" class="wdi-link wdi-small" data-go="forget-idea">${ esc( __( 'Use no idea', 'wbcom-demo-installer' ) ) }</button></div></div>`;
 	}
 
+	// The set-up part of an idea: colour palette, how much of each kind, where to set each product up.
+	function planBits( idea ) {
+		const label = ( id ) => ( ( S.site.products || [] ).find( ( p ) => p.id === id ) || {} ).label || id;
+		const pal = ( S.site.palettes || {} )[ idea.palette ];
+		const amounts = Object.entries( idea.amounts || {} ).map( ( [ id, kinds ] ) => `${ label( id ) }: ${ Object.entries( kinds ).map( ( [ k, n ] ) => `${ n } ${ k.replace( /[_-]/g, ' ' ) }` ).join( ', ' ) }` );
+		const tips = Object.entries( idea.setup || {} ).flatMap( ( [ id, list ] ) => list.map( ( t ) => `<li><b>${ esc( label( id ) ) }, ${ esc( t.label ) }:</b> ${ esc( t.tip ) }</li>` ) );
+		return `${ pal ? `<p class="wdi-plan__pal"><span class="wdi-plan__sw" style="--sw:${ esc( pal[ 1 ] ) };--bg:${ esc( pal[ 2 ] ) }" aria-hidden="true"></span>${ esc( sprintf( /* translators: %s: colour palette name. */ __( 'Colours: the %s palette', 'wbcom-demo-installer' ), pal[ 0 ] ) ) }</p>` : '' }
+			${ amounts.length ? `<p class="wdi-small">${ esc( __( 'Sample content:', 'wbcom-demo-installer' ) ) } ${ esc( amounts.join( '; ' ) ) }</p>` : '' }
+			${ tips.length ? `<details class="wdi-details"><summary>${ esc( __( 'Set it up for your site', 'wbcom-demo-installer' ) ) }</summary><ul>${ tips.join( '' ) }</ul></details>` : '' }`;
+	}
+
+	// Where the photos come from; Pixabay needs the owner's own free key, saved here and never shown again.
+	function photoChoice() {
+		const src = S.site.photos || [];
+		const pix = src.find( ( p ) => 'pixabay' === p.id ) || {};
+		return `<fieldset class="wdi-photos"><legend>${ esc( __( 'Photos', 'wbcom-demo-installer' ) ) }</legend>
+			${ src.map( ( p ) => `<label class="wdi-photos__opt"><input type="radio" name="photos" value="${ esc( p.id ) }" ${ S.photos === p.id ? 'checked' : '' } ${ p.ready ? '' : 'disabled' }><span><b>${ esc( p.label ) }</b> <span class="wdi-muted wdi-small">${ esc( p.about ) }</span></span></label>` ).join( '' ) }
+			${ pix.id && ! pix.ready ? `<div class="wdi-photos__key"><label for="wdi-pixabay">${ esc( __( 'Pixabay API key', 'wbcom-demo-installer' ) ) }</label><input id="wdi-pixabay" type="password" autocomplete="off" spellcheck="false"><button type="button" class="wdi-btn" data-go="photo-key">${ esc( __( 'Save key', 'wbcom-demo-installer' ) ) }</button><span class="wdi-small wdi-muted">${ esc( __( 'No key yet?', 'wbcom-demo-installer' ) ) } <a class="wdi-link" href="${ esc( pix.signup ) }" target="_blank" rel="noopener">${ esc( __( 'Create a free Pixabay account', 'wbcom-demo-installer' ) ) }</a>, ${ esc( __( 'then copy your key from', 'wbcom-demo-installer' ) ) } <a class="wdi-link" href="${ esc( pix.url ) }" target="_blank" rel="noopener">${ esc( __( 'the API documentation page', 'wbcom-demo-installer' ) ) }</a>.</span></div>` : '' }
+			${ S.photos ? `<p class="wdi-small wdi-muted">${ esc( __( 'The AI picks search words for each photo; up to 30 photos are downloaded into your Media Library with the photographer\'s credit in the caption, and go with Remove everything. A photo not found keeps the installer photo. Member portraits always stay the installer\'s own.', 'wbcom-demo-installer' ) ) }</p>` : '' }
+		</fieldset>`;
+	}
+
 	// Review: what the idea becomes when Build runs.
 	function ideaPlan() {
 		const b = S.brief;
@@ -281,8 +305,10 @@
 		}
 		return `<div class="wdi-ideaplan"><div class="wdi-ideaplan__head">${ SPARK }<div><b>${ esc( S.name ?? b.name ) }</b><span class="wdi-muted">${ esc( S.tagline ?? b.tagline ) }</span></div></div>
 			${ b.highlights.length ? `<h3>${ esc( __( 'Your site will have', 'wbcom-demo-installer' ) ) }</h3><ul>${ b.highlights.map( ( h ) => `<li>${ esc( h ) }</li>` ).join( '' ) }</ul>` : '' }
+			${ planBits( b ) }
+			${ photoChoice() }
 			<h3>${ esc( __( 'When you choose Build', 'wbcom-demo-installer' ) ) }</h3>
-			<ol><li>${ esc( sprintf( /* translators: %s: AI connector names. */ __( 'Your AI connector (%s) writes the text for this site, product by product: people\'s bios, spaces, posts, discussions, courses, events, pages and blog posts. Each product shows on the progress screen as it is written.', 'wbcom-demo-installer' ), ( S.site.ai.connectors || [] ).join( ', ' ) ) ) }</li><li>${ esc( __( 'The demo is built with that text and photos from the installer\'s library, in the counts below.', 'wbcom-demo-installer' ) ) }</li><li>${ esc( __( 'A product whose text does not pass our check uses the sample text, and the build carries on. Finish demo removes everything, as with any demo.', 'wbcom-demo-installer' ) ) }</li></ol>
+			<ol><li>${ esc( sprintf( /* translators: %s: AI connector names. */ __( 'Your AI connector (%s) writes the text for this site, product by product: people\'s bios, spaces, posts, discussions, courses, events, pages and blog posts. Each product shows on the progress screen as it is written.', 'wbcom-demo-installer' ), ( S.site.ai.connectors || [] ).join( ', ' ) ) ) }</li><li>${ esc( S.photos ? __( 'Matching photos are found and downloaded, then the demo is built with that text and those photos, in the counts below.', 'wbcom-demo-installer' ) : __( 'The demo is built with that text and photos from the installer\'s library, in the counts below.', 'wbcom-demo-installer' ) ) }</li><li>${ esc( __( 'A product whose text does not pass our check uses the sample text, and the build carries on. Finish demo removes everything, as with any demo.', 'wbcom-demo-installer' ) ) }</li></ol>
 		</div>`;
 	}
 
@@ -623,7 +649,14 @@
 		const t = totals();
 		const n = Object.values( t ).reduce( ( a, b ) => a + b, 0 );
 		const rows = [ `<tr><td>${ esc( __( 'Whole site', 'wbcom-demo-installer' ) ) }</td><td class="wdi-num">${ esc( sprintf( /* translators: placeholders are counts, product names or theme names. */ __( '%d sample people', 'wbcom-demo-installer' ), S.site.people ) ) }${ 'demo' === S.look ? esc( ', ' + ( hasLogo() ? __( 'home page, menu and logo', 'wbcom-demo-installer' ) : __( 'home page and menu', 'wbcom-demo-installer' ) ) ) : '' }</td></tr>` ]
-			.concat( products().filter( ( p ) => S.include.has( p.id ) ).map( ( p ) => `<tr><td>${ esc( p.label ) }</td><td class="wdi-num">${ esc( Object.values( p.plan ).filter( ( r ) => r[ 0 ] > 0 ).map( ( r ) => fmt( r[ 0 ] ) + ' ' + r[ 2 ] ).join( ', ' ) || p.summary ) }</td></tr>` ) );
+			.concat( products().filter( ( p ) => S.include.has( p.id ) ).map( ( p ) => {
+				// The amounts the AI plan set win over the product's default dry run, so this matches what is built.
+				const set = ( S.brief && S.brief.amounts && S.brief.amounts[ p.id ] ) || null;
+				const text = set
+					? sprintf( /* translators: %s: amounts, e.g. "3 courses". */ __( '%s, with what comes with them', 'wbcom-demo-installer' ), Object.entries( set ).map( ( [ k, v ] ) => fmt( v ) + ' ' + k.replace( /[_-]/g, ' ' ) ).join( ', ' ) )
+					: Object.values( p.plan ).filter( ( r ) => r[ 0 ] > 0 ).map( ( r ) => fmt( r[ 0 ] ) + ' ' + r[ 2 ] ).join( ', ' ) || p.summary;
+				return `<tr><td>${ esc( p.label ) }</td><td class="wdi-num">${ esc( text ) }</td></tr>`;
+			} ) );
 		return brand( __( 'Set up your site', 'wbcom-demo-installer' ) ) + stepper( SETUP, 4 ) + card(
 			__( 'Ready to build', 'wbcom-demo-installer' ),
 			__( 'This is what will be created.', 'wbcom-demo-installer' ),
@@ -709,6 +742,7 @@
 				${ done( 'finish-all', __( 'Remove everything', 'wbcom-demo-installer' ), __( 'Puts the site back as it was before the demo: your home page, menu and settings return.', 'wbcom-demo-installer' ) ) }
 				${ done( 'finish-again', __( 'Try a different demo', 'wbcom-demo-installer' ), __( 'Removes everything, then takes you back to pick another demo.', 'wbcom-demo-installer' ) ) }
 			</ul><p class="wdi-muted wdi-small">${ esc( __( 'You see what will be removed and confirm before anything changes. Your own users and posts are never touched.', 'wbcom-demo-installer' ) ) }</p><p class="wdi-small">${ filmLink( cfg.goLive, __( 'Take your demo site live', 'wbcom-demo-installer' ), sprintf( /* translators: %s: film length (m:ss). */ __( 'Watch how to take it live (%s)', 'wbcom-demo-installer' ), ( cfg.goLive || [] )[ 1 ] ) ) }</p></section>
+			${ ( st.setup || [] ).length ? `<details class="wdi-details" open><summary>${ esc( __( 'Set it up for your site', 'wbcom-demo-installer' ) ) }</summary><ul>${ st.setup.flatMap( ( p ) => p.tips.map( ( t ) => `<li><b>${ esc( p.product ) }, ${ esc( t.label ) }:</b> ${ esc( t.tip ) }</li>` ) ).join( '' ) }</ul></details>` : '' }
 			<details class="wdi-details"><summary>${ esc( __( 'What the demo added', 'wbcom-demo-installer' ) ) }</summary><ul>${ ledgerTiles() }</ul></details>
 			${ ( st.notes || [] ).map( ( n ) => `<p class="wdi-muted wdi-small">${ esc( n ) }</p>` ).join( '' ) }
 			${ ( st.reused || [] ).length ? `<p class="wdi-muted wdi-small">${ esc( sprintf( /* translators: %s: comma-separated page and menu names. */ __( 'Reused from an earlier demo, as they are: %s.', 'wbcom-demo-installer' ), st.reused.join( ', ' ) ) ) }</p>` : '' }
@@ -1198,7 +1232,7 @@
 					// Only what the owner changed; the current name and tagline stay untouched.
 					name: undefined !== S.name && S.name.trim() !== id.name ? S.name.trim() : '',
 					tagline: undefined !== S.tagline && S.tagline.trim() !== id.tagline ? S.tagline.trim() : '',
-					brief: S.brief || {},
+					brief: S.brief ? Object.assign( {}, S.brief, { photos: S.photos } ) : {},
 					demo: S.demo || '',
 				} );
 				S.view = 'building';
@@ -1224,6 +1258,17 @@
 				S.view = 'start';
 				render();
 			}
+		} else if ( 'photo-key' === to ) {
+			const field = app.querySelector( '#wdi-pixabay' );
+			btn.disabled = true;
+			try {
+				S.site.photos = ( await api( '/photo-key', { key: field ? field.value : '' } ) ).photos;
+				S.photos = 'pixabay';
+				S.error = '';
+			} catch ( err ) {
+				S.error = err.message;
+			}
+			render();
 		} else if ( 'ai-open' === to || 'ai-close' === to ) {
 			S.aiOpen = 'ai-open' === to;
 			go( 'start' );
@@ -1318,6 +1363,9 @@
 			render();
 		} else if ( 'look' === t.name ) {
 			S.look = t.value;
+		} else if ( 'photos' === t.name ) {
+			S.photos = t.value;
+			render();
 		} else if ( 'mode' === t.name ) {
 			S.mode = t.value;
 			S.preview = null;

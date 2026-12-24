@@ -77,7 +77,8 @@ final class Ideas {
 			. 'community or business (no "demo", "sample" or "test"), and highlights naming the actual spaces, courses, '
 			. 'events, listings, jobs or services it would have. BuddyNext, WPMediaVerse and Jetonomy are always part of '
 			. 'every idea, and Wbcom Essential adds its About, Join, FAQ and Blog pages and blog posts to every idea. Make the three ideas clearly different from each other. No links, no prices unless asked, no '
-			. 'emoji. Write every text value in the language given.';
+			. 'emoji. Write every text value in the language given. When set up choices are listed, pick a palette, '
+			. 'amounts and setup tips for each idea from those lists only.';
 	}
 
 	/**
@@ -97,13 +98,14 @@ final class Ideas {
 			$products[] = sprintf( '- %s (%s): %s', $id, $p['label'], wp_strip_all_tags( $p['summary'] ) );
 		}
 		return sprintf(
-			"The owner describes the site:\n\"%s\"\n\nLanguage for every text value: %s (WordPress locale %s).\nCurrent site name: %s\n\nStarting points (use the id):\n%s\n\nProducts (use the id):\n%s\n\nSuggest exactly %d ideas.",
+			"The owner describes the site:\n\"%s\"\n\nLanguage for every text value: %s (WordPress locale %s).\nCurrent site name: %s\n\nStarting points (use the id):\n%s\n\nProducts (use the id):\n%s\n\n%s\n\nSuggest exactly %d ideas.",
 			$description,
 			self::language(),
 			get_locale(),
 			(string) get_option( 'blogname' ),
 			implode( "\n", $recipes ),
 			implode( "\n", $products ),
+			Plan::prompt(),
 			self::COUNT
 		);
 	}
@@ -129,6 +131,7 @@ final class Ideas {
 	public static function schema(): array {
 		$recipes  = array_values( array_diff( array_keys( Recipes::all() ), array( 'everything' ) ) );
 		$products = array_keys( self::products() );
+		$plan     = Plan::schema(); // Palette, amounts and setup tips, when this site offers them.
 		// Only keywords every connector accepts (Anthropic rejects minItems above 1, and length limits vary):
 		// counts and lengths are enforced in check(), and the prompt states them.
 		$text = static fn( int $max ): array => array(
@@ -146,8 +149,8 @@ final class Ideas {
 					'items'       => array(
 						'type'                 => 'object',
 						'additionalProperties' => false,
-						'required'             => array( 'name', 'tagline', 'recipe', 'products', 'why', 'highlights', 'audience', 'tone' ),
-						'properties'           => array(
+						'required'             => array_merge( array( 'name', 'tagline', 'recipe', 'products', 'why', 'highlights', 'audience', 'tone' ), array_keys( $plan ) ),
+						'properties'           => $plan + array(
 							'name'       => $text( 60 ),
 							'tagline'    => $text( 120 ),
 							'audience'   => $text( 160 ),
@@ -188,6 +191,20 @@ final class Ideas {
 				),
 			),
 		);
+	}
+
+	/**
+	 * A plan's amounts and setup tips for the idea's own products only.
+	 *
+	 * @param array<string,mixed> $plan Plan::clean() result.
+	 * @param string[]            $ids  The idea's products.
+	 * @return array<string,mixed>
+	 */
+	private static function only( array $plan, array $ids ): array {
+		$keep            = array_flip( $ids );
+		$plan['amounts'] = array_intersect_key( $plan['amounts'], $keep );
+		$plan['setup']   = array_intersect_key( $plan['setup'], $keep );
+		return $plan;
 	}
 
 	/**
@@ -234,7 +251,7 @@ final class Ideas {
 				'missing'    => array_values( array_filter( $ids, static fn( $id ) => 'active' !== $products[ $id ]['state'] ) ),
 				'why'        => $why,
 				'highlights' => array_values( array_filter( array_map( static fn( $h ) => $clean( $h, 120 ), array_slice( (array) ( $idea['highlights'] ?? array() ), 0, 6 ) ) ) ),
-			);
+			) + self::only( Plan::clean( $idea ), $ids );
 		}
 		return $out;
 	}

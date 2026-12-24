@@ -1,0 +1,321 @@
+<?php
+/**
+ * Photos from an open image source in place of the installer's own library, chosen by the owner on Review.
+ *
+ * The AI writes search words for each library photo next to the text it rewrites (Pack). A build step looks each one
+ * up (Openverse needs no account; Pixabay needs the owner's free API key) and stages the file; Context::media() then
+ * hands the staged file to whatever would have used the library photo, so it lands in the Media Library through the
+ * same path, is recorded in the ledger and goes with Remove everything. Any miss keeps the library photo.
+ *
+ * @package WbcomDemo
+ */
+
+namespace WbcomDemo\Ai;
+
+use WbcomDemo\Core\State;
+
+defined( 'ABSPATH' ) || exit;
+
+/**
+ * Open image sources.
+ */
+final class Photos {
+
+	/**
+	 * Option holding the owner's Pixabay API key (saved only when the owner enters one; removed on uninstall).
+	 */
+	public const KEY_OPTION = 'wbcom_demo_pixabay_key';
+
+	/**
+	 * Most photos one build fetches; the rest stay library photos.
+	 * ponytail: fixed cap keeps a build inside Openverse's anonymous rate limit; raise it with an Openverse key.
+	 */
+	private const MAX = 30;
+
+	/**
+	 * Photos fetched per build request.
+	 */
+	private const BATCH = 4;
+
+	/**
+	 * Library folders whose photos may be swapped. Avatars stay: stock faces must not stand in for sample people.
+	 */
+	public const FOLDERS = array( 'photos', 'products', 'covers' );
+
+	/**
+	 * The source to use: 'openverse', 'pixabay' (only with a saved key), or '' for the installer's library.
+	 *
+	 * @param string $asked What the wizard or WP-CLI asked for.
+	 */
+	public static function source( string $asked ): string {
+		if ( 'openverse' === $asked || ( 'pixabay' === $asked && '' !== self::key() ) ) {
+			return $asked;
+		}
+		return '';
+	}
+
+	/**
+	 * The saved Pixabay key.
+	 */
+	private static function key(): string {
+		return (string) get_option( self::KEY_OPTION, '' );
+	}
+
+	/**
+	 * Save or clear the Pixabay key. Pixabay keys are letters, digits and dashes.
+	 *
+	 * @param string $key Key; '' removes it.
+	 * @return bool|\WP_Error
+	 */
+	public static function save_key( string $key ) {
+		$key = trim( $key );
+		if ( '' === $key ) {
+			delete_option( self::KEY_OPTION );
+			return true;
+		}
+		if ( ! preg_match( '/^[A-Za-z0-9-]{10,64}$/', $key ) ) {
+			return new \WP_Error( 'wbcom_demo_pixabay_key', __( 'That does not look like a Pixabay API key. Copy it from pixabay.com/api/docs while signed in.', 'wbcom-demo-installer' ), array( 'status' => 400 ) );
+		}
+		update_option( self::KEY_OPTION, $key, false );
+		return true;
+	}
+
+	/**
+	 * What the wizard shows about the sources. The key itself is never sent back.
+	 *
+	 * @return array<int,array<string,mixed>>
+	 */
+	public static function sources(): array {
+		return array(
+			array(
+				'id'    => '',
+				'label' => __( 'Installer photos', 'wbcom-demo-installer' ),
+				'about' => __( 'The photos that come with the installer. Nothing is downloaded.', 'wbcom-demo-installer' ),
+				'ready' => true,
+			),
+			array(
+				'id'    => 'openverse',
+				'label' => __( 'Openverse', 'wbcom-demo-installer' ),
+				'about' => __( 'Openly licensed photos from WordPress.org\'s Openverse that match your site. No account needed; each photo keeps its credit in its caption.', 'wbcom-demo-installer' ),
+				'ready' => true,
+				'url'   => 'https://openverse.org',
+			),
+			array(
+				'id'     => 'pixabay',
+				'label'  => __( 'Pixabay', 'wbcom-demo-installer' ),
+				'about'  => __( 'Free photos from Pixabay that match your site. Needs a free Pixabay account: sign up, then copy your API key from the API documentation page.', 'wbcom-demo-installer' ),
+				'ready'  => '' !== self::key(),
+				'url'    => 'https://pixabay.com/api/docs/',
+				'signup' => 'https://pixabay.com/accounts/register/',
+			),
+		);
+	}
+
+	/**
+	 * Note the AI's search words for library photos (Pack calls this with each answered chunk).
+	 *
+	 * @param array<string,string> $queries File name => search words.
+	 * @param State                $state   Build state.
+	 */
+	public static function want( array $queries, State $state ): void {
+		$all = (array) $state->get( 'photo_queries' );
+		foreach ( $queries as $file => $words ) {
+			$file  = basename( (string) $file );
+			$words = mb_substr( trim( sanitize_text_field( (string) $words ) ), 0, 80 );
+			if ( '' === $words || isset( $all[ $file ] ) || count( $all ) >= self::MAX || ! self::swappable( $file ) ) {
+				continue;
+			}
+			$all[ $file ] = $words;
+		}
+		$state->set( 'photo_queries', $all );
+	}
+
+	/**
+	 * Whether a library file name belongs to a folder whose photos may be swapped.
+	 *
+	 * @param string $file File name.
+	 */
+	private static function swappable( string $file ): bool {
+		foreach ( self::FOLDERS as $folder ) {
+			if ( is_file( WBCOM_DEMO_DIR . 'media/' . $folder . '/' . $file ) ) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * Fetch the next few photos. True while more are left, so the engine runs the step again.
+	 *
+	 * @param State $state Build state.
+	 */
+	public static function step( State $state ): bool {
+		$source = (string) ( ( (array) $state->get( 'brief' ) )['photos'] ?? '' );
+		$map    = (array) $state->get( 'photo_map' );
+		$tried  = (array) $state->get( 'photo_tried' );
+		$todo   = array_diff_key( (array) $state->get( 'photo_queries' ), $map, array_flip( $tried ) );
+		if ( '' === $source ) {
+			return false;
+		}
+		$used = array_column( $map, 'url' ); // One photo once, even when two texts ask for the same words.
+		foreach ( array_slice( $todo, 0, self::BATCH, true ) as $file => $words ) {
+			$tried[] = $file;
+			$got     = self::fetch( (string) $words, $source, (string) $file, (string) $state->get( 'build_id' ), $used );
+			$used[]  = $got['url'] ?? '';
+			if ( $got ) {
+				$map[ $file ] = $got + array( 'words' => (string) $words );
+			}
+		}
+		$state->set( 'photo_map', $map )->set( 'photo_tried', $tried );
+		return count( $todo ) > self::BATCH;
+	}
+
+	/**
+	 * Find one photo and stage it.
+	 *
+	 * @param string   $words    Search words.
+	 * @param string   $source   Source id.
+	 * @param string   $file     Library file name it replaces.
+	 * @param string   $build_id Build id (staging folder).
+	 * @param string[] $used     Photo links this build already took.
+	 * @return array{path:string,credit:string,url:string}|null
+	 */
+	private static function fetch( string $words, string $source, string $file, string $build_id, array $used ): ?array {
+		$hits = 'pixabay' === $source ? self::pixabay( $words ) : self::openverse( $words );
+		$hit  = current( array_filter( $hits, static fn( $h ) => ! in_array( $h['url'], $used, true ) ) );
+		if ( ! $hit ) {
+			return null;
+		}
+		require_once ABSPATH . 'wp-admin/includes/file.php';
+		$tmp = download_url( $hit['url'], 30 );
+		if ( is_wp_error( $tmp ) ) {
+			return null;
+		}
+		$mime = (string) wp_get_image_mime( $tmp );
+		$ext  = array(
+			'image/jpeg' => 'jpg',
+			'image/png'  => 'png',
+			'image/webp' => 'webp',
+		)[ $mime ] ?? '';
+		$dir  = self::dir( $build_id );
+		if ( '' === $ext || ! wp_mkdir_p( $dir ) ) {
+			wp_delete_file( $tmp );
+			return null;
+		}
+		$path = $dir . '/' . pathinfo( $file, PATHINFO_FILENAME ) . '.' . $ext;
+		if ( ! copy( $tmp, $path ) ) {
+			wp_delete_file( $tmp );
+			return null;
+		}
+		wp_delete_file( $tmp );
+		return array(
+			'path'   => $path,
+			'credit' => $hit['credit'],
+			'url'    => $hit['url'],
+		);
+	}
+
+	/**
+	 * Openverse search: openly licensed photos that allow commercial use and changes.
+	 *
+	 * @param string $words Search words.
+	 * @return array<int,array{url:string,credit:string}>
+	 */
+	private static function openverse( string $words ): array {
+		$data = self::get(
+			'https://api.openverse.org/v1/images/?' . http_build_query(
+				array(
+					'q'            => $words,
+					'license_type' => 'commercial,modification',
+					'mature'       => 'false',
+					'page_size'    => 8,
+				)
+			)
+		);
+		$out  = array();
+		foreach ( (array) ( $data['results'] ?? array() ) as $r ) {
+			if ( empty( $r['url'] ) ) {
+				continue;
+			}
+			$lic   = strtolower( (string) ( $r['license'] ?? '' ) );
+			$lic   = 'cc0' === $lic ? 'CC0' : ( 'pdm' === $lic ? 'Public Domain Mark' : 'CC ' . strtoupper( $lic ) );
+			$out[] = array(
+				'url'    => (string) $r['url'],
+				/* translators: 1: photo title, 2: photographer, 3: licence, e.g. "CC BY 2.0", 4: page link. */
+				'credit' => sprintf( __( '"%1$s" by %2$s, %3$s, via Openverse: %4$s', 'wbcom-demo-installer' ), (string) ( $r['title'] ?? '' ), (string) ( $r['creator'] ?? __( 'unknown', 'wbcom-demo-installer' ) ), trim( $lic . ' ' . ( $r['license_version'] ?? '' ) ), (string) ( $r['foreign_landing_url'] ?? '' ) ),
+			);
+		}
+		return $out;
+	}
+
+	/**
+	 * Pixabay search.
+	 *
+	 * @param string $words Search words.
+	 * @return array<int,array{url:string,credit:string}>
+	 */
+	private static function pixabay( string $words ): array {
+		$data = self::get(
+			'https://pixabay.com/api/?' . http_build_query(
+				array(
+					'key'         => self::key(),
+					'q'           => mb_substr( $words, 0, 100 ),
+					'image_type'  => 'photo',
+					'safesearch'  => 'true',
+					'orientation' => 'horizontal',
+					'per_page'    => 8,
+				)
+			)
+		);
+		$out  = array();
+		foreach ( (array) ( $data['hits'] ?? array() ) as $r ) {
+			if ( is_array( $r ) && ! empty( $r['largeImageURL'] ) ) {
+				$out[] = array(
+					'url'    => (string) $r['largeImageURL'],
+					/* translators: 1: photographer, 2: page link. */
+					'credit' => sprintf( __( 'Photo by %1$s on Pixabay: %2$s', 'wbcom-demo-installer' ), (string) ( $r['user'] ?? '' ), (string) ( $r['pageURL'] ?? '' ) ),
+				);
+			}
+		}
+		return $out;
+	}
+
+	/**
+	 * GET a JSON answer.
+	 *
+	 * @param string $url URL.
+	 * @return array<string,mixed>
+	 */
+	private static function get( string $url ): array {
+		$res = wp_safe_remote_get( $url, array( 'timeout' => 15 ) );
+		if ( is_wp_error( $res ) || 200 !== wp_remote_retrieve_response_code( $res ) ) {
+			return array();
+		}
+		return (array) json_decode( wp_remote_retrieve_body( $res ), true );
+	}
+
+	/**
+	 * Staging folder of a build.
+	 *
+	 * @param string $build_id Build id.
+	 */
+	private static function dir( string $build_id ): string {
+		return wp_upload_dir()['basedir'] . '/wbcom-demo-photos/' . sanitize_key( $build_id );
+	}
+
+	/**
+	 * Delete every staged photo (the Media Library keeps its own copies). Runs when a build ends.
+	 */
+	public static function clean_up(): void {
+		$root = wp_upload_dir()['basedir'] . '/wbcom-demo-photos';
+		foreach ( (array) glob( $root . '/*/*' ) as $f ) {
+			wp_delete_file( (string) $f );
+		}
+		foreach ( (array) glob( $root . '/*', GLOB_ONLYDIR ) as $d ) {
+			rmdir( (string) $d ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_rmdir -- our own emptied folder.
+		}
+		if ( is_dir( $root ) ) {
+			rmdir( $root ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_rmdir
+		}
+	}
+}

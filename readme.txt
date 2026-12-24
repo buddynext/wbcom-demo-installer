@@ -66,6 +66,9 @@ Yes. Nothing you kept depends on it. If sample content is still on the site, uni
 = 1.3.0 - December 2026 =
 
 * New      - Automatic updates from Wbcom Designs, with no licence key to enter.
+* New      - Listora, Eventonomy, WB Gamification and Learnomy set themselves up and add their own demo content, and Remove everything asks each one to take its content back.
+* New      - AI site ideas now include a colour palette, how much sample content of each kind, and where to set each product up for that kind of site. You see all of it before you build.
+* New      - Photos that match your site, from Openverse (no account) or Pixabay (your own free API key), with each photographer's credit in the caption. They go with Remove everything.
 * Improve  - The plugin is now called Wbcom Assistant. The folder, settings and WP-CLI commands are unchanged, so it updates in place.
 * Fix      - The Try the demo page no longer fails on sites running Learnomy 2.4 or later with MediaShield.
 * Fix      - WP Sell Services sample orders are marked as test orders, so the demo keeps its Test payment method on WP Sell Services 2.0 and later.

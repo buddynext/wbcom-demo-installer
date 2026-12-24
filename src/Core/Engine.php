@@ -32,6 +32,11 @@ final class Engine {
 	private const AI_STEP = '__ai:';
 
 	/**
+	 * Queue step that fetches open-source photos for the text the AI wrote (Ai\Photos), a few per request.
+	 */
+	private const PHOTO_STEP = '__photos';
+
+	/**
 	 * The brief kept in the state, plain text only.
 	 *
 	 * @param array<string,mixed> $raw Idea and description from the wizard or WP-CLI.
@@ -49,7 +54,9 @@ final class Engine {
 			'tone'        => $text( $raw['tone'] ?? '', 60 ),
 			'highlights'  => array_slice( array_filter( array_map( static fn( $h ) => $text( $h, 120 ), (array) ( $raw['highlights'] ?? array() ) ) ), 0, 6 ),
 			'language'    => (string) ( $all[ get_locale() ]['english_name'] ?? 'English' ),
-		);
+			// Where photos come from: the installer's own library unless the owner chose an open image source.
+			'photos'      => \WbcomDemo\Ai\Photos::source( (string) ( $raw['photos'] ?? '' ) ),
+		) + \WbcomDemo\Ai\Plan::clean( $raw ); // Checked again: the wizard sends the plan back.
 	}
 
 	/**
@@ -168,6 +175,8 @@ final class Engine {
 			'home'        => \WbcomDemo\Providers\Theme::home_upgrade(),
 			'memory'      => self::memory(),
 			'ai'          => \WbcomDemo\Ai\Assistant::overview(),
+			'photos'      => \WbcomDemo\Ai\Photos::sources(),
+			'palettes'    => \WbcomDemo\Ai\Plan::palettes(),
 			// Names of every starting point, also those whose product is not installed yet (AI ideas name them).
 			'all_recipes' => array_map(
 				static fn( array $r ): array => array(
@@ -312,6 +321,11 @@ final class Engine {
 						$queue[] = array( $id, self::AI_STEP . $n );
 					}
 				}
+			}
+			if ( '' !== $brief['photos'] ) {
+				// After the text (which names each photo's search words), before any content uses a photo.
+				$queue[] = array( 'people', self::PHOTO_STEP );
+				$state->set( 'photo_queries', array() )->set( 'photo_map', array() )->set( 'photo_tried', array() );
 			}
 		}
 		foreach ( Registry::all() as $id => $p ) {
@@ -493,6 +507,11 @@ final class Engine {
 							$warnings[] = sprintf( '%s: %s', $provider->label(), $why );
 							$state->set( 'warnings', array_values( array_unique( $warnings ) ) );
 						}
+					} elseif ( self::PHOTO_STEP === $step ) {
+						if ( \WbcomDemo\Ai\Photos::step( $state ) ) {
+							array_unshift( $queue, $item ); // More photos to fetch: same step next request.
+							$state->set( 'done', (int) $state->get( 'done' ) - 1 );
+						}
 					} elseif ( self::SETTINGS_STEP === $step ) {
 						self::apply_settings( $provider );
 						// WP-CLI runs the build in one process: tell it to carry on in a fresh one (Cli\Command::run_steps()).
@@ -549,6 +568,9 @@ final class Engine {
 				/* translators: %s: product name. */
 				$label = sprintf( __( 'the text for %s', 'wbcom-demo-installer' ), $label );
 			}
+			if ( self::PHOTO_STEP === $next[1] ) {
+				$label = __( 'photos for your site', 'wbcom-demo-installer' );
+			}
 		}
 		$counts = array();
 		foreach ( Ledger::counts() as $row ) {
@@ -596,6 +618,19 @@ final class Engine {
 			'warnings'         => (array) $state->get( 'warnings' ),
 			'reused'           => (array) $state->get( 'reused' ),
 			'notes'            => (array) $state->get( 'notes' ), // What the products said about their own demo.
+			// Where to set each product up for this kind of site, from the AI plan the owner confirmed.
+			'setup'            => array_values(
+				array_filter(
+					array_map(
+						static fn( $pid, $tips ) => Registry::get( (string) $pid ) ? array(
+							'product' => Registry::get( (string) $pid )->label(),
+							'tips'    => (array) $tips,
+						) : null,
+						array_keys( (array) ( ( (array) $state->get( 'brief' ) )['setup'] ?? array() ) ),
+						(array) ( ( (array) $state->get( 'brief' ) )['setup'] ?? array() )
+					)
+				)
+			),
 			'built_at'         => $state->get( 'built_at' ),
 			'ledger'           => $counts,
 			'report'           => $state->get( 'report' ),

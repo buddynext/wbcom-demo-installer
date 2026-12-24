@@ -205,6 +205,27 @@ final class Controller {
 		);
 		register_rest_route(
 			self::NS,
+			'/photo-key',
+			array(
+				'methods'             => 'POST',
+				'permission_callback' => $auth,
+				'args'                => array(
+					'key' => array(
+						'type'              => 'string',
+						'required'          => true,
+						'maxLength'         => 64,
+						'sanitize_callback' => 'sanitize_text_field',
+					),
+				),
+				'callback'            => static function ( \WP_REST_Request $r ) {
+					// The owner's own Pixabay key; never sent back, the wizard only learns whether one is saved.
+					$done = \WbcomDemo\Ai\Photos::save_key( (string) $r['key'] );
+					return is_wp_error( $done ) ? $done : rest_ensure_response( array( 'photos' => \WbcomDemo\Ai\Photos::sources() ) );
+				},
+			)
+		);
+		register_rest_route(
+			self::NS,
 			'/adopt',
 			array(
 				'methods'             => 'POST',

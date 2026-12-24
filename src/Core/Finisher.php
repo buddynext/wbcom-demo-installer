@@ -376,6 +376,7 @@ final class Finisher {
 	 * @param array<string,mixed> $f     Finish data.
 	 */
 	private static function complete( State $state, array $f ): void {
+		\WbcomDemo\Ai\Photos::clean_up(); // A build that never finished may have left staged photos.
 		$kept_options = (array) ( $f['kept_options'] ?? array() );
 		if ( 'all' === $f['mode'] ) {
 			// Product settings go back only once nothing chosen is left: a retry may still need them on.

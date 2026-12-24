@@ -107,13 +107,24 @@ final class Pack {
 				)
 			);
 		}
-		$answer = Assistant::json( self::system( $brief ), self::prompt( $provider, $brief, $items ), self::schema(), 8000 );
+		$answer = Assistant::json( self::system( $brief ), self::prompt( $provider, $brief, $items ), self::schema( '' !== (string) ( $brief['photos'] ?? '' ) ), 8000 );
 		if ( is_wp_error( $answer ) ) {
 			return $answer->get_error_message();
 		}
 		$map = self::check( $part, $answer );
 		if ( count( $map ) < 0.6 * count( $part ) ) {
 			return __( 'the AI text did not pass the check, so the sample text was used', 'wbcom-demo-installer' );
+		}
+		if ( '' !== (string) ( $brief['photos'] ?? '' ) ) {
+			$queries = array();
+			foreach ( (array) ( $answer['items'] ?? array() ) as $row ) {
+				$n    = is_array( $row ) ? (int) substr( (string) ( $row['id'] ?? '' ), 1 ) : -1;
+				$file = (string) ( $part[ $n ]['photo'] ?? '' );
+				if ( '' !== $file && is_string( $row['image'] ?? null ) ) {
+					$queries[ $file ] = $row['image'];
+				}
+			}
+			Photos::want( $queries, $state );
 		}
 		$maps                    = (array) $state->get( 'ai_maps' );
 		$maps[ $provider->id() ] = array_merge( (array) ( $maps[ $provider->id() ] ?? array() ), $map );
@@ -324,7 +335,11 @@ final class Pack {
 			. 'in the same text. Add hashtags only to texts that already have hashtags. When an item has a photo, the new text must still fit what that photo shows (the file '
 			. 'name describes it). Write as the real members of this site would: specific, warm, believable, varied voices, '
 			. 'no marketing tone, no emoji, no links, no prices or numbers that were not in the original, no real people\'s '
-			. 'names. Plain text only, no HTML or Markdown. Write in ' . ( (string) ( $brief['language'] ?? 'English' ) ) . '.';
+			. 'names. Plain text only, no HTML or Markdown. Write in ' . ( (string) ( $brief['language'] ?? 'English' ) ) . '.'
+			. ( '' !== (string) ( $brief['photos'] ?? '' )
+				? ' For every item that has a photo, also give "image": 2 to 5 plain English search words for a stock photo that fits '
+					. 'the new text (a place, object, activity or scene; no named people, brands or logos).'
+				: '' );
 	}
 
 	/**
@@ -352,9 +367,20 @@ final class Pack {
 	/**
 	 * Answer schema (portable keywords only, see Ideas::schema()).
 	 *
+	 * @param bool $photos Whether to ask for photo search words.
 	 * @return array<string,mixed>
 	 */
-	private static function schema(): array {
+	private static function schema( bool $photos = false ): array {
+		$props = array(
+			'id'   => array( 'type' => 'string' ),
+			'text' => array( 'type' => 'string' ),
+		);
+		if ( $photos ) {
+			$props['image'] = array(
+				'type'        => 'string',
+				'description' => 'Only for items with a photo: search words for a matching stock photo.',
+			);
+		}
 		return array(
 			'type'                 => 'object',
 			'additionalProperties' => false,
@@ -367,10 +393,7 @@ final class Pack {
 						'type'                 => 'object',
 						'additionalProperties' => false,
 						'required'             => array( 'id', 'text' ),
-						'properties'           => array(
-							'id'   => array( 'type' => 'string' ),
-							'text' => array( 'type' => 'string' ),
-						),
+						'properties'           => $props,
 					),
 				),
 			),
