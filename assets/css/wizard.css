@@ -278,7 +278,49 @@ html, body { margin: 0; }
 .wdi-photos__key input { flex: 1 1 220px; min-block-size: 40px; }
 .wdi-photos__key .wdi-small { flex: 1 1 100%; }
 
+/* Assistant sections (Home, Set up products, Demo data, Settings) beside every screen but a running build. */
+.wdi-app.has-sec { grid-template-columns: minmax(0, 200px) minmax(0, 720px); justify-content: center; column-gap: var(--wdi-space-2xl); justify-items: stretch; }
+.wdi-app.has-sec > * { grid-column: 2; }
+.wdi-app.has-sec > .wdi-brand { grid-column: 1 / -1; grid-row: 1; max-width: none; }
+.wdi-app.has-sec > .wdi-sec { grid-column: 1; grid-row: 2 / span 3; align-self: start; }
+.wdi-sec { display: flex; flex-direction: column; gap: var(--wdi-space-xs); }
+.wdi-sec__a { display: flex; align-items: center; gap: 10px; min-height: 40px; padding-inline: var(--wdi-space-md); border: 0; border-radius: var(--wdi-r-md); background: none; color: var(--wdi-text); font: inherit; font-size: 14px; font-weight: 500; text-align: start; cursor: pointer; }
+.wdi-sec__a[aria-current] { background: var(--wdi-accent-soft); color: var(--wdi-accent); font-weight: 600; }
+.wdi-sec__a:focus-visible { outline: 2px solid var(--wdi-accent); outline-offset: 2px; }
+.wdi-btn--sm { min-height: 32px; padding-inline: 10px; font-size: 13px; }
+.wdi-btn--danger-ghost { background: var(--wdi-surface); border-color: var(--wdi-danger); color: var(--wdi-danger); }
+.wdi-btn[aria-pressed="true"] { background: var(--wdi-text); border-color: var(--wdi-text); color: var(--wdi-surface); }
+.wdi-setup__filter { display: flex; flex-wrap: wrap; gap: var(--wdi-space-sm); margin-block-end: var(--wdi-space-lg); }
+.wdi-setup__p { border: 1px solid var(--wdi-border); border-radius: var(--wdi-r-md); padding: var(--wdi-space-lg); }
+.wdi-setup__p + .wdi-setup__p { margin-block-start: var(--wdi-space-md); }
+.wdi-setup__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--wdi-space-sm); }
+.wdi-setup__head h2 { margin: 0; font-size: 16px; }
+.wdi-setup__bar { height: 6px; margin-block: var(--wdi-space-md) var(--wdi-space-xs); border-radius: 999px; background: var(--wdi-surface-2); overflow: hidden; }
+.wdi-setup__bar span { display: block; height: 100%; background: var(--wdi-accent); }
+.wdi-setup__steps { list-style: none; margin: 0; padding: 0; }
+.wdi-setup__step { display: flex; align-items: flex-start; gap: 10px; padding-block: var(--wdi-space-sm); border-block-start: 1px solid var(--wdi-border); font-size: 14px; }
+.wdi-setup__step > span { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.wdi-setup__step > .wdi-i { margin-block-start: 2px; color: var(--wdi-text-2); }
+.wdi-setup__step.is-done > .wdi-i { color: var(--wdi-success); }
+.wdi-setup__step.is-done b { font-weight: 500; color: var(--wdi-text-2); }
+.wdi-setup__tips { margin-block-start: var(--wdi-space-md); padding: var(--wdi-space-md); border-radius: var(--wdi-r-md); background: var(--wdi-surface-2); }
+.wdi-setup__tips ul { list-style: none; margin: var(--wdi-space-sm) 0 0; padding: 0; display: grid; gap: var(--wdi-space-sm); }
+.wdi-setup__tip { display: flex; align-items: flex-start; gap: 10px; font-size: 14px; cursor: pointer; }
+.wdi-setup__tip input { flex: none; width: 18px; height: 18px; margin: 2px 0 0; accent-color: var(--wdi-accent); }
+.wdi-set { display: grid; gap: var(--wdi-space-sm); margin: 0; padding: 0; border: 0; }
+.wdi-set + .wdi-set { margin-block-start: var(--wdi-space-xl); padding-block-start: var(--wdi-space-xl); border-block-start: 1px solid var(--wdi-border); }
+.wdi-set p { margin: 0; }
+.wdi-set > .wdi-btn { justify-self: start; }
+
+@media (hover: hover) {
+	.wdi-sec__a:not([aria-current]):hover { background: var(--wdi-surface-2); }
+}
+
 @media (max-width: 1024px) {
+	.wdi-app.has-sec { grid-template-columns: minmax(0, 720px); }
+	.wdi-app.has-sec > * { grid-column: 1; }
+	.wdi-app.has-sec > .wdi-sec { grid-column: 1; grid-row: 2; flex-direction: row; overflow-x: auto; }
+	.wdi-sec__a { flex: none; }
 	.wdi-app { padding-block: var(--wdi-space-xl) 32px; }
 }
 

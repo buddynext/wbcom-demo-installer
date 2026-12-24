@@ -286,13 +286,18 @@
 			${ tips.length ? `<details class="wdi-details"><summary>${ esc( __( 'Set it up for your site', 'wbcom-demo-installer' ) ) }</summary><ul>${ tips.join( '' ) }</ul></details>` : '' }`;
 	}
 
+	// The Pixabay key field: saved once, never shown again.
+	function keyField( pix ) {
+		return `<div class="wdi-photos__key"><label for="wdi-pixabay">${ esc( __( 'Pixabay API key', 'wbcom-demo-installer' ) ) }</label><input id="wdi-pixabay" type="password" autocomplete="off" spellcheck="false"><button type="button" class="wdi-btn" data-go="photo-key">${ esc( __( 'Save key', 'wbcom-demo-installer' ) ) }</button><span class="wdi-small wdi-muted">${ esc( __( 'No key yet?', 'wbcom-demo-installer' ) ) } <a class="wdi-link" href="${ esc( pix.signup ) }" target="_blank" rel="noopener">${ esc( __( 'Create a free Pixabay account', 'wbcom-demo-installer' ) ) }</a>, ${ esc( __( 'then copy your key from', 'wbcom-demo-installer' ) ) } <a class="wdi-link" href="${ esc( pix.url ) }" target="_blank" rel="noopener">${ esc( __( 'the API documentation page', 'wbcom-demo-installer' ) ) }</a>.</span></div>`;
+	}
+
 	// Where the photos come from; Pixabay needs the owner's own free key, saved here and never shown again.
 	function photoChoice() {
 		const src = S.site.photos || [];
 		const pix = src.find( ( p ) => 'pixabay' === p.id ) || {};
 		return `<fieldset class="wdi-photos"><legend>${ esc( __( 'Photos', 'wbcom-demo-installer' ) ) }</legend>
 			${ src.map( ( p ) => `<label class="wdi-photos__opt"><input type="radio" name="photos" value="${ esc( p.id ) }" ${ S.photos === p.id ? 'checked' : '' } ${ p.ready ? '' : 'disabled' }><span><b>${ esc( p.label ) }</b> <span class="wdi-muted wdi-small">${ esc( p.about ) }</span></span></label>` ).join( '' ) }
-			${ pix.id && ! pix.ready ? `<div class="wdi-photos__key"><label for="wdi-pixabay">${ esc( __( 'Pixabay API key', 'wbcom-demo-installer' ) ) }</label><input id="wdi-pixabay" type="password" autocomplete="off" spellcheck="false"><button type="button" class="wdi-btn" data-go="photo-key">${ esc( __( 'Save key', 'wbcom-demo-installer' ) ) }</button><span class="wdi-small wdi-muted">${ esc( __( 'No key yet?', 'wbcom-demo-installer' ) ) } <a class="wdi-link" href="${ esc( pix.signup ) }" target="_blank" rel="noopener">${ esc( __( 'Create a free Pixabay account', 'wbcom-demo-installer' ) ) }</a>, ${ esc( __( 'then copy your key from', 'wbcom-demo-installer' ) ) } <a class="wdi-link" href="${ esc( pix.url ) }" target="_blank" rel="noopener">${ esc( __( 'the API documentation page', 'wbcom-demo-installer' ) ) }</a>.</span></div>` : '' }
+			${ pix.id && ! pix.ready ? keyField( pix ) : '' }
 			${ S.photos ? `<p class="wdi-small wdi-muted">${ esc( __( 'The AI picks search words for each photo; up to 30 photos are downloaded into your Media Library with the photographer\'s credit in the caption, and go with Remove everything. A photo not found keeps the installer photo. Member portraits always stay the installer\'s own.', 'wbcom-demo-installer' ) ) }</p>` : '' }
 		</fieldset>`;
 	}
@@ -760,6 +765,77 @@
 		);
 	}
 
+	/* ---------- Set up products and Settings ---------- */
+
+	async function openSetup() {
+		S.setup = null;
+		go( 'setup' );
+		try {
+			S.setup = await api( '/setup' );
+		} catch ( err ) {
+			S.setup = [];
+			S.error = err.message;
+		}
+		if ( 'setup' === S.view ) {
+			render();
+		}
+	}
+
+	function viewSetup() {
+		const all = S.setup;
+		const left = ( p ) => p.steps.filter( ( s ) => ! s.done && ! s.optional ).length + p.tips.filter( ( t ) => ! t.done ).length;
+		const filters = [ [ 'all', __( 'All', 'wbcom-demo-installer' ) ], [ 'todo', __( 'Needs setup', 'wbcom-demo-installer' ) ], [ 'done', __( 'Done', 'wbcom-demo-installer' ) ] ];
+		const want = S.setupFilter || 'all';
+		const shown = ( all || [] ).filter( ( p ) => 'all' === want || ( 'done' === want ) === ! left( p ) );
+		const step = ( s ) => `<li class="wdi-setup__step ${ s.done ? 'is-done' : '' }">${ ic( s.done ? 'check' : 'clock' ) }<span><span><b>${ esc( s.label ) }</b>${ s.optional ? ` <span class="wdi-badge">${ esc( __( 'Optional', 'wbcom-demo-installer' ) ) }</span>` : '' }</span>${ ! s.done && s.missing ? `<span class="wdi-muted wdi-small">${ esc( s.missing ) }</span>` : '' }${ ! s.done && s.where ? `<span class="wdi-muted wdi-small">${ esc( sprintf( /* translators: %s: where in the admin, e.g. "Learnomy > Setup". */ __( 'Where: %s', 'wbcom-demo-installer' ), s.where ) ) }</span>` : '' }</span>${ ! s.done && s.url ? `<a class="wdi-btn wdi-btn--sm" href="${ esc( s.url ) }">${ esc( __( 'Open', 'wbcom-demo-installer' ) ) }</a>` : '' }</li>`;
+		const tip = ( t ) => `<li><label class="wdi-setup__tip"><input type="checkbox" data-tip="${ esc( t.product ) }:${ t.index }" ${ t.done ? 'checked' : '' }><span><b>${ esc( t.label ) }:</b> ${ esc( t.tip ) }</span></label></li>`;
+		const product = ( p ) => {
+			const req = p.steps.filter( ( s ) => ! s.optional );
+			const done = req.filter( ( s ) => s.done ).length;
+			const n = left( p );
+			return `<section class="wdi-setup__p" aria-label="${ esc( p.name ) }">
+				<div class="wdi-setup__head"><h2>${ esc( p.name ) }</h2>${ n ? `<span class="wdi-badge wdi-badge--warning">${ esc( sprintf( /* translators: %d: number of things left to do. */ _n( '%d to do', '%d to do', n, 'wbcom-demo-installer' ), n ) ) }</span>` : `<span class="wdi-badge wdi-badge--success">${ esc( __( 'Done', 'wbcom-demo-installer' ) ) }</span>` }</div>
+				${ req.length ? `<div class="wdi-setup__bar" role="img" aria-label="${ esc( sprintf( /* translators: 1: steps done, 2: steps in all. */ __( '%1$d of %2$d steps done', 'wbcom-demo-installer' ), done, req.length ) ) }"><span style="width:${ Math.round( 100 * done / req.length ) }%"></span></div>` : '' }
+				${ p.steps.length ? `<ul class="wdi-setup__steps">${ p.steps.map( step ).join( '' ) }</ul>` : '' }
+				${ p.tips.length ? `<div class="wdi-setup__tips"><span class="wdi-badge wdi-badge--accent">${ esc( __( 'From your AI plan', 'wbcom-demo-installer' ) ) }</span><ul>${ p.tips.map( tip ).join( '' ) }</ul></div>` : '' }
+			</section>`;
+		};
+		let body;
+		if ( null === all ) {
+			body = `<p class="wdi-muted" aria-busy="true"><span class="wdi-spin" aria-hidden="true"></span> ${ esc( __( 'Asking each product how far its setup is…', 'wbcom-demo-installer' ) ) }</p>`;
+		} else if ( ! all.length ) {
+			body = `<p class="wdi-muted">${ esc( __( 'None of the active products reports its setup steps yet. Each product\'s own settings are in its menu.', 'wbcom-demo-installer' ) ) }</p>`;
+		} else {
+			body = `<div class="wdi-setup__filter" role="group" aria-label="${ esc( __( 'Show', 'wbcom-demo-installer' ) ) }">${ filters.map( ( [ id, l ] ) => `<button type="button" class="wdi-btn wdi-btn--sm" data-go="setup-filter" data-f="${ id }" aria-pressed="${ want === id }">${ esc( l ) }</button>` ).join( '' ) }</div>
+				${ shown.length ? shown.map( product ).join( '' ) : `<p class="wdi-muted">${ esc( __( 'Nothing here.', 'wbcom-demo-installer' ) ) }</p>` }`;
+		}
+		return brand( __( 'Set up products', 'wbcom-demo-installer' ) ) + card(
+			__( 'Set up products', 'wbcom-demo-installer' ),
+			__( 'Each product\'s own setup steps, read from the product itself. None of them needs a demo or AI. When you build from an AI idea, its tips for your kind of site sit beside the product they belong to.', 'wbcom-demo-installer' ),
+			body
+		);
+	}
+
+	function viewSettings() {
+		const ai = S.site.ai || {};
+		const src = S.site.photos || [];
+		const pix = src.find( ( p ) => 'pixabay' === p.id ) || {};
+		const def = S.site.photo_def || '';
+		return brand( __( 'Settings', 'wbcom-demo-installer' ) ) + card(
+			__( 'Settings', 'wbcom-demo-installer' ),
+			'',
+			`<section class="wdi-set"><div class="wdi-setup__head"><h2>${ esc( __( 'AI service', 'wbcom-demo-installer' ) ) }</h2>${ ai.available ? `<span class="wdi-badge wdi-badge--success">${ esc( sprintf( /* translators: %s: AI connector names. */ __( '%s connected', 'wbcom-demo-installer' ), ( ai.connectors || [] ).join( ', ' ) ) ) }</span>` : `<span class="wdi-badge">${ esc( __( 'Not connected', 'wbcom-demo-installer' ) ) }</span>` }</div>
+				<p class="wdi-muted">${ esc( __( 'The assistant uses the AI service you connect in WordPress (Settings > Connectors): Anthropic, Google or OpenAI. Your key stays there; the assistant never stores or shows it. With no service connected, demos and every setup step still work; only Describe my site and the AI tips are hidden.', 'wbcom-demo-installer' ) ) }</p>
+				${ ai.url ? `<a class="wdi-btn" href="${ esc( ai.url ) }">${ esc( __( 'Open Settings > Connectors', 'wbcom-demo-installer' ) ) }</a>` : `<p class="wdi-muted wdi-small">${ esc( __( 'Connectors need WordPress 7.0 or later.', 'wbcom-demo-installer' ) ) }</p>` }</section>
+			<fieldset class="wdi-set wdi-photos"><legend>${ esc( __( 'Photos for AI-planned sites', 'wbcom-demo-installer' ) ) }</legend>
+				<p class="wdi-muted wdi-small">${ esc( __( 'The choice Review starts with. You can still change it there for each build.', 'wbcom-demo-installer' ) ) }</p>
+				${ src.map( ( p ) => `<label class="wdi-photos__opt"><input type="radio" name="photo-default" value="${ esc( p.id ) }" ${ def === p.id ? 'checked' : '' } ${ p.ready ? '' : 'disabled' }><span><b>${ esc( p.label ) }</b> <span class="wdi-muted wdi-small">${ esc( p.about ) }</span></span></label>` ).join( '' ) }
+				${ pix.id && pix.ready ? `<div class="wdi-photos__key"><span class="wdi-badge wdi-badge--success">${ esc( __( 'Pixabay key saved', 'wbcom-demo-installer' ) ) }</span><button type="button" class="wdi-btn wdi-btn--danger-ghost" data-go="photo-key-remove">${ esc( __( 'Remove key', 'wbcom-demo-installer' ) ) }</button></div>` : '' }
+				${ pix.id && ! pix.ready ? keyField( pix ) : '' }
+			</fieldset>`
+		);
+	}
+
 	/* ---------- Finish ---------- */
 
 	function viewFinish() {
@@ -843,9 +919,16 @@
 			report: viewReport,
 			nodata: viewNoData,
 			ideas: viewIdeas,
+			setup: viewSetup,
+			settings: viewSettings,
 		};
 		const focusKey = document.activeElement && ( document.activeElement.dataset.prod || document.activeElement.dataset.custom || ( document.activeElement.name && document.activeElement.name + ':' + document.activeElement.value ) );
-		app.innerHTML = ( S.error ? `<div class="wdi-callout wdi-callout--danger wdi-error" role="alert">${ ic( 'alert' ) }<div>${ esc( S.error ) }${ S.stalled ? ` <button type="button" class="wdi-btn" data-go="retry">${ esc( __( 'Try again', 'wbcom-demo-installer' ) ) }</button>` : '' }</div></div>` : '' ) + ( views[ S.view ] || viewCheck )();
+		// The Assistant's sections; hidden while a build or removal runs, so it is never left half way.
+		const sec = { setup: 'setup', settings: 'settings', finish: 'data', confirm: 'data', report: 'data', nodata: 'data' }[ S.view ] || 'home';
+		const busy = [ 'building', 'finishing' ].includes( S.view );
+		const nav = busy ? '' : `<nav class="wdi-sec" aria-label="${ esc( __( 'Assistant', 'wbcom-demo-installer' ) ) }">${ [ [ 'home', 'home', __( 'Home', 'wbcom-demo-installer' ) ], [ 'setup', 'check', __( 'Set up products', 'wbcom-demo-installer' ) ], [ 'data', 'trash', __( 'Demo data', 'wbcom-demo-installer' ) ], [ 'settings', 'gear', __( 'Settings', 'wbcom-demo-installer' ) ] ].map( ( [ id, icon, label ] ) => `<button type="button" class="wdi-sec__a" data-go="sec-${ id }" ${ sec === id ? 'aria-current="page"' : '' }>${ ic( icon ) }${ esc( label ) }</button>` ).join( '' ) }</nav>`;
+		app.classList.toggle( 'has-sec', ! busy );
+		app.innerHTML = nav + ( S.error ? `<div class="wdi-callout wdi-callout--danger wdi-error" role="alert">${ ic( 'alert' ) }<div>${ esc( S.error ) }${ S.stalled ? ` <button type="button" class="wdi-btn" data-go="retry">${ esc( __( 'Try again', 'wbcom-demo-installer' ) ) }</button>` : '' }</div></div>` : '' ) + ( views[ S.view ] || viewCheck )();
 		if ( focusKey ) {
 			const el = app.querySelector( `[data-prod="${ focusKey }"], [data-custom="${ focusKey }"]` ) || ( focusKey.includes( ':' ) && app.querySelector( `input[name="${ focusKey.split( ':' )[ 0 ] }"][value="${ focusKey.split( ':' )[ 1 ] }"]` ) );
 			if ( el ) {
@@ -924,6 +1007,7 @@
 	async function refresh() {
 		const res = await api( '/site' );
 		S.site = res.site;
+		S.photos = S.photos || S.site.photo_def || ''; // The owner's default from Settings.
 		S.status = res.status;
 		route();
 		upgradeHome();
@@ -1039,6 +1123,12 @@
 		const st = S.status.status;
 		const want = cfg.demo; // A theme's link on one demo: read once, whatever state the site is in.
 		cfg.demo = '';
+		if ( [ 'setup', 'settings' ].includes( cfg.view ) && ! [ 'building', 'finishing' ].includes( st ) ) {
+			const v = cfg.view;
+			cfg.view = '';
+			'setup' === v ? openSetup() : go( 'settings' );
+			return;
+		}
 		if ( 'building' === st ) {
 			S.view = 'building';
 			render();
@@ -1259,6 +1349,32 @@
 				S.view = 'start';
 				render();
 			}
+		} else if ( to.startsWith( 'sec-' ) ) {
+			const built = 'built' === S.status.status;
+			if ( 'sec-home' === to ) {
+				go( built ? 'ready' : 'start' );
+			} else if ( 'sec-setup' === to ) {
+				openSetup();
+			} else if ( 'sec-data' === to ) {
+				built ? openFinish() : go( 'nodata' );
+			} else {
+				go( 'settings' );
+			}
+			app.querySelector( '.wdi-sec [aria-current]' )?.focus();
+		} else if ( 'setup-filter' === to ) {
+			S.setupFilter = btn.dataset.f;
+			render();
+			app.querySelector( `[data-f="${ S.setupFilter }"]` )?.focus();
+		} else if ( 'photo-key-remove' === to ) {
+			btn.disabled = true;
+			try {
+				S.site.photos = ( await api( '/photo-key', { key: '' } ) ).photos;
+				S.site.photo_def = 'pixabay' === S.site.photo_def ? '' : S.site.photo_def;
+				S.photos = 'pixabay' === S.photos ? '' : S.photos;
+			} catch ( err ) {
+				S.error = err.message;
+			}
+			render();
 		} else if ( 'photo-key' === to ) {
 			const field = app.querySelector( '#wdi-pixabay' );
 			btn.disabled = true;
@@ -1367,6 +1483,28 @@
 		} else if ( 'photos' === t.name ) {
 			S.photos = t.value;
 			render();
+		} else if ( 'photo-default' === t.name ) {
+			api( '/settings', { photos: t.value } ).then( ( r ) => {
+				S.site.photo_def = r.photo_def;
+				S.photos = S.brief ? S.photos : r.photo_def;
+			} ).catch( ( err ) => {
+				S.error = err.message;
+				render();
+			} );
+		} else if ( t.dataset.tip ) {
+			const [ product, index ] = t.dataset.tip.split( ':' );
+			api( '/tip', { product, index: Number( index ), done: t.checked } ).then( () => {
+				const tip = ( S.setup || [] ).flatMap( ( p ) => p.tips ).find( ( x ) => x.product === product && x.index === Number( index ) );
+				if ( tip ) {
+					tip.done = t.checked;
+				}
+				render();
+				app.querySelector( `[data-tip="${ t.dataset.tip }"]` )?.focus();
+			} ).catch( ( err ) => {
+				t.checked = ! t.checked;
+				S.error = err.message;
+				render();
+			} );
 		} else if ( 'mode' === t.name ) {
 			S.mode = t.value;
 			S.preview = null;

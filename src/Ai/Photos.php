@@ -24,7 +24,8 @@ final class Photos {
 	/**
 	 * Option holding the owner's Pixabay API key (saved only when the owner enters one; removed on uninstall).
 	 */
-	public const KEY_OPTION = 'wbcom_demo_pixabay_key';
+	public const KEY_OPTION     = 'wbcom_demo_pixabay_key';
+	public const DEFAULT_OPTION = 'wbcom_demo_photo_source';
 
 	/**
 	 * Most photos one build fetches; the rest stay library photos.
@@ -52,6 +53,27 @@ final class Photos {
 			return $asked;
 		}
 		return '';
+	}
+
+	/**
+	 * The owner's default photo source for AI builds (Settings), while that source can still be used.
+	 */
+	public static function default(): string {
+		return self::source( (string) get_option( self::DEFAULT_OPTION, '' ) );
+	}
+
+	/**
+	 * Save the default photo source; one that cannot be used now is refused.
+	 *
+	 * @param string $source '', openverse or pixabay.
+	 * @return true|\WP_Error
+	 */
+	public static function save_default( string $source ) {
+		if ( '' !== $source && self::source( $source ) !== $source ) {
+			return new \WP_Error( 'wbcom_demo_photo_source', __( 'Save a Pixabay API key first.', 'wbcom-demo-installer' ), array( 'status' => 400 ) );
+		}
+		'' === $source ? delete_option( self::DEFAULT_OPTION ) : update_option( self::DEFAULT_OPTION, $source, false );
+		return true;
 	}
 
 	/**

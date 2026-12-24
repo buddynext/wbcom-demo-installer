@@ -382,6 +382,7 @@ final class Finisher {
 			// Product settings go back only once nothing chosen is left: a retry may still need them on.
 			if ( ! Ledger::next_batch( $f['remove'], array(), 1 ) ) {
 				$kept_options = array_merge( $kept_options, Snapshot::restore( true ) );
+				delete_option( Setup::TIPS ); // The plan's tips belong to the demo that is gone.
 				self::remove_switching( $state );
 			}
 			self::restore_fresh_site( $state ); // Last: restoring a setting can turn it off again.

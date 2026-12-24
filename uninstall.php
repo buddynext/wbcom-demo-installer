@@ -28,6 +28,8 @@ if ( $wbcom_demo_exists ) {
 	$wpdb->query( $wpdb->prepare( 'DROP TABLE IF EXISTS %i', $wbcom_demo_table ) );
 }
 delete_option( 'wbcom_demo_state' );
+delete_option( 'wbcom_demo_tips' );
+delete_option( 'wbcom_demo_photo_source' );
 delete_option( 'wbcom_demo_snapshot' );
 delete_option( 'wbcom_demo_db_version' );
 delete_option( 'wbcom_demo_pixabay_key' );

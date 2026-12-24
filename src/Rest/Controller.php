@@ -226,6 +226,64 @@ final class Controller {
 		);
 		register_rest_route(
 			self::NS,
+			'/setup',
+			array(
+				'methods'             => 'GET',
+				'permission_callback' => $auth,
+				'callback'            => static fn() => rest_ensure_response( \WbcomDemo\Core\Setup::products() ),
+			)
+		);
+		register_rest_route(
+			self::NS,
+			'/tip',
+			array(
+				'methods'             => 'POST',
+				'permission_callback' => $auth,
+				'args'                => array(
+					'product' => array(
+						'type'     => 'string',
+						'required' => true,
+						'pattern'  => '^[a-z0-9_-]{1,64}$',
+					),
+					'index'   => array(
+						'type'     => 'integer',
+						'required' => true,
+						'minimum'  => 0,
+					),
+					'done'    => array(
+						'type'     => 'boolean',
+						'required' => true,
+					),
+				),
+				'callback'            => static function ( \WP_REST_Request $r ) {
+					if ( ! \WbcomDemo\Core\Setup::tick( (string) $r['product'], (int) $r['index'], (bool) $r['done'] ) ) {
+						return new \WP_Error( 'wbcom_demo_tip', __( 'That tip is no longer on this site. Reload the page.', 'wbcom-demo-installer' ), array( 'status' => 404 ) );
+					}
+					return rest_ensure_response( array( 'done' => (bool) $r['done'] ) );
+				},
+			)
+		);
+		register_rest_route(
+			self::NS,
+			'/settings',
+			array(
+				'methods'             => 'POST',
+				'permission_callback' => $auth,
+				'args'                => array(
+					'photos' => array(
+						'type'     => 'string',
+						'required' => true,
+						'enum'     => array( '', 'openverse', 'pixabay' ),
+					),
+				),
+				'callback'            => static function ( \WP_REST_Request $r ) {
+					$done = \WbcomDemo\Ai\Photos::save_default( (string) $r['photos'] );
+					return is_wp_error( $done ) ? $done : rest_ensure_response( array( 'photo_def' => \WbcomDemo\Ai\Photos::default() ) );
+				},
+			)
+		);
+		register_rest_route(
+			self::NS,
 			'/adopt',
 			array(
 				'methods'             => 'POST',

@@ -176,6 +176,7 @@ final class Engine {
 			'memory'      => self::memory(),
 			'ai'          => \WbcomDemo\Ai\Assistant::overview(),
 			'photos'      => \WbcomDemo\Ai\Photos::sources(),
+			'photo_def'   => \WbcomDemo\Ai\Photos::default(),
 			'palettes'    => \WbcomDemo\Ai\Plan::palettes(),
 			// Names of every starting point, also those whose product is not installed yet (AI ideas name them).
 			'all_recipes' => array_map(
@@ -541,6 +542,7 @@ final class Engine {
 		}
 		if ( ! $queue ) {
 			$state->set( 'status', State::BUILT )->set( 'built_at', current_time( 'mysql', true ) );
+			Setup::keep_tips( (array) ( ( (array) $state->get( 'brief' ) )['setup'] ?? array() ) );
 			/**
 			 * A demo build finished.
 			 *

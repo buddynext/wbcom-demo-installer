@@ -12,7 +12,7 @@ See your Wbcom products working with believable sample content in a few minutes,
 
 == Description ==
 
-Wbcom Assistant sets up a believable demo of every Wbcom product you have active, from one screen under Appearance > Set up your site. It is made for a fresh site you use to show or try the products: a new install, a staging copy or a sandbox.
+Wbcom Assistant sets up a believable demo of every Wbcom product you have active, from one screen under Wbcom Designs > Assistant. It is made for a fresh site you use to show or try the products: a new install, a staging copy or a sandbox.
 
 * One cast of 20 sample people is shared by every product, so the same person posts in the feed, teaches a course, runs an event and sells a service.
 * Pick a starting point (Community, Learning community, Events community, Job board community, Directory, Services marketplace, or Everything I have), switch products on or off, choose whether to set your home page, menu and logo, and review exactly what will be created.
@@ -69,6 +69,10 @@ Yes. Nothing you kept depends on it. If sample content is still on the site, uni
 * New      - Listora, Eventonomy, WB Gamification and Learnomy set themselves up and add their own demo content, and Remove everything asks each one to take its content back.
 * New      - AI site ideas now include a colour palette, how much sample content of each kind, and where to set each product up for that kind of site. You see all of it before you build.
 * New      - Photos that match your site, from Openverse (no account) or Pixabay (your own free API key), with each photographer's credit in the caption. They go with Remove everything.
+* New      - Set up products lists each product's own setup steps, with the AI plan's tips beside them to tick off.
+* New      - Settings shows the connected AI service and saves your photo choice and Pixabay key.
+* Improve  - Wbcom Assistant now sits first in the shared Wbcom Designs menu, beside Wbcom Essential, with Home, Set up products, Demo data and Settings inside. Old Appearance and Tools links still work.
+* Fix      - The AI service list names only the services that have a key, not every one WordPress knows about.
 * Improve  - The plugin is now called Wbcom Assistant. The folder, settings and WP-CLI commands are unchanged, so it updates in place.
 * Fix      - The Try the demo page no longer fails on sites running Learnomy 2.4 or later with MediaShield.
 * Fix      - WP Sell Services sample orders are marked as test orders, so the demo keeps its Test payment method on WP Sell Services 2.0 and later.

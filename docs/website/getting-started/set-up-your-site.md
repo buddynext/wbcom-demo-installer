@@ -29,7 +29,7 @@ You see your theme and plugins working before your first real member joins. When
 
 ## Steps
 
-1. Go to **Appearance > Set up your site**.
+1. Go to **Wbcom Designs > Assistant**.
 
 2. Read the **Site check**. It shows your theme, the products that are ready, and your own users and posts. Your own users and posts are never changed.
 
@@ -81,7 +81,7 @@ Under **Done exploring?** you choose what happens next:
 
 **Watch how to take it live** plays a short film of these choices.
 
-Each choice shows what it will remove and asks you to confirm first. You can also do this later under **Tools > Demo data**. See [Remove the demo content](finish-demo.md) for the details.
+Each choice shows what it will remove and asks you to confirm first. You can also do this later under **Wbcom Designs > Assistant > Demo data**. See [Remove the demo content](finish-demo.md) for the details.
 
 ## Good to know
 
@@ -160,7 +160,7 @@ Choose **See every combination** on the Starting point step. It opens three more
 
 Reign, the Reign add-ons, LearnDash, BuddyBoss Platform, PeepSo and every Pro add-on are paid. You buy, install and license them yourself.
 
-- **Not installed:** the card marks it with **Get it**. Reign add-ons come from your [Wbcom account](https://wbcomdesigns.com/my-account/?ref=nav). Other paid plugins come from their own sellers. Upload the zip under **Plugins > Add New > Upload Plugin** and activate its licence. Then open **Appearance > Set up your site** again, and the card offers to set up the rest.
+- **Not installed:** the card marks it with **Get it**. Reign add-ons come from your [Wbcom account](https://wbcomdesigns.com/my-account/?ref=nav). Other paid plugins come from their own sellers. Upload the zip under **Plugins > Add New > Upload Plugin** and activate its licence. Then open **Wbcom Designs > Assistant** again, and the card offers to set up the rest.
 - **Waiting for an upload:** the card names each paid plugin it needs, with where to get it. If you may upload plugins, it shows an **Upload plugin** button. Otherwise it asks you to ask an administrator. After you add the plugin, choose **Check again** and the card updates.
 - **Installed but switched off:** the card switches it on when you choose **Set up and use this demo**.
 - **An older version:** the card updates free plugins to their latest release. Reign and its add-ons update through your licence, just like **Dashboard > Updates**. Without an active licence, the card asks you to activate it first.
@@ -232,7 +232,7 @@ No. No email is sent to anyone while the demo builds.
 
 ### I closed the tab during the build. What now?
 
-Open **Appearance > Set up your site** again. The build carries on from the step where it stopped. More fixes are in [Demo problems and fixes](../troubleshooting/troubleshooting.md).
+Open **Wbcom Designs > Assistant** again. The build carries on from the step where it stopped. More fixes are in [Demo problems and fixes](../troubleshooting/troubleshooting.md).
 
 ## For developers
 

@@ -19,13 +19,15 @@ defined( 'ABSPATH' ) || exit;
 final class Page {
 
 	public const SLUG    = 'wbcom-demo';
+	public const MENU    = 'wbcom-designs'; // The Wbcom Designs menu that Wbcom Essential and the other Wbcom plugins share.
 	private const NOTICE = 'wbcom_demo_notice_dismissed';
 
 	/**
 	 * Hooks.
 	 */
 	public static function init(): void {
-		add_action( 'admin_menu', array( self::class, 'menu' ) );
+		add_action( 'admin_menu', array( self::class, 'menu' ), 20 ); // After the plugins that own the shared menu.
+		add_action( 'load-toplevel_page_' . self::MENU, array( self::class, 'open' ), 5 ); // Before Essential sends it to its own panel.
 		add_action( 'admin_init', array( self::class, 'clear_redirects' ), 0 );
 		add_action( 'admin_init', array( self::class, 'takeover' ) );
 		add_action( 'admin_init', array( self::class, 'to_demo_data' ) );
@@ -44,7 +46,7 @@ final class Page {
 		if ( $view ) {
 			$args['view'] = $view;
 		}
-		return add_query_arg( $args, admin_url( 'themes.php' ) );
+		return add_query_arg( $args, admin_url( 'admin.php' ) );
 	}
 
 	/**
@@ -59,24 +61,29 @@ final class Page {
 	}
 
 	/**
-	 * Menu entry.
+	 * Wbcom Designs > Assistant, first in the shared menu; the menu itself only when no other Wbcom plugin added it.
+	 * The old Appearance and Tools entries stay registered (so their links still open) but are not listed.
 	 */
 	public static function menu(): void {
-		add_theme_page(
-			__( 'Set up your site', 'wbcom-demo-installer' ),
-			__( 'Set up your site', 'wbcom-demo-installer' ),
-			Plugin::CAP,
-			self::SLUG,
-			'__return_null'
-		);
-		// A permanent way back to what the demo left, after the wizard is closed (card 10483387455).
-		add_management_page(
-			__( 'Demo data', 'wbcom-demo-installer' ),
-			__( 'Demo data', 'wbcom-demo-installer' ),
-			Plugin::CAP,
-			self::SLUG . '-data',
-			'__return_null'
-		);
+		global $admin_page_hooks;
+		if ( empty( $admin_page_hooks[ self::MENU ] ) ) {
+			add_menu_page( 'Wbcom Designs', 'Wbcom Designs', Plugin::CAP, self::MENU, '__return_null', 'dashicons-screenoptions', 58.5 );
+		}
+		add_submenu_page( self::MENU, __( 'Wbcom Assistant', 'wbcom-demo-installer' ), __( 'Assistant', 'wbcom-demo-installer' ), Plugin::CAP, self::SLUG, '__return_null', 0 );
+		add_theme_page( __( 'Set up your site', 'wbcom-demo-installer' ), '', Plugin::CAP, self::SLUG, '__return_null' );
+		add_management_page( __( 'Demo data', 'wbcom-demo-installer' ), '', Plugin::CAP, self::SLUG . '-data', '__return_null' );
+		remove_submenu_page( 'themes.php', self::SLUG );
+		remove_submenu_page( 'tools.php', self::SLUG . '-data' );
+	}
+
+	/**
+	 * A click on "Wbcom Designs" itself opens the Assistant.
+	 */
+	public static function open(): void {
+		if ( current_user_can( Plugin::CAP ) ) {
+			wp_safe_redirect( self::url() );
+			exit;
+		}
 	}
 
 	/**
@@ -131,6 +138,12 @@ final class Page {
 		}
 		if ( ! current_user_can( Plugin::CAP ) ) {
 			wp_die( esc_html__( 'Only site administrators can set up or remove demo content.', 'wbcom-demo-installer' ), 403 );
+		}
+		if ( 'admin.php' !== $GLOBALS['pagenow'] ) { // Appearance > Set up your site, from an older link.
+			// phpcs:ignore WordPress.Security.NonceVerification.Recommended
+			$keep = array_map( 'sanitize_key', wp_unslash( array_intersect_key( $_GET, array_flip( array( 'view', 'demo' ) ) ) ) );
+			wp_safe_redirect( add_query_arg( $keep, self::url() ) );
+			exit;
 		}
 		wp_enqueue_style( 'wbcom-demo', WBCOM_DEMO_URL . 'assets/css/wizard.css', array(), self::ver( 'assets/css/wizard.css' ) );
 		wp_style_add_data( 'wbcom-demo', 'rtl', 'replace' );

@@ -43,7 +43,7 @@ final class Assistant {
 		$names = array();
 		if ( function_exists( 'wp_get_connectors' ) ) {
 			foreach ( wp_get_connectors() as $connector ) {
-				if ( 'ai_provider' === $connector['type'] ) {
+				if ( 'ai_provider' === $connector['type'] && self::connected( $connector ) ) {
 					$names[] = (string) $connector['name'];
 				}
 			}
@@ -55,6 +55,28 @@ final class Assistant {
 			'url'        => function_exists( 'wp_get_connectors' ) ? admin_url( 'options-connectors.php' ) : '',
 			'manage'     => current_user_can( 'manage_options' ),
 		);
+	}
+
+	/**
+	 * Whether a connector can answer: its plugin is active and a key is saved, defined or in the environment.
+	 * Only whether the key is empty is checked; it is never read further.
+	 *
+	 * @param array<string,mixed> $connector A core connector.
+	 */
+	private static function connected( array $connector ): bool {
+		$auth = (array) ( $connector['authentication'] ?? array() );
+		if ( empty( $connector['plugin']['is_active'] ) ) {
+			return false;
+		}
+		if ( 'api_key' !== ( $auth['method'] ?? 'api_key' ) ) {
+			return true; // Another sign-in method: core and the provider plugin decide.
+		}
+		$setting  = (string) ( $auth['setting_name'] ?? '' );
+		$constant = (string) ( $auth['constant_name'] ?? '' );
+		$env      = (string) ( $auth['env_var_name'] ?? '' );
+		return ( '' !== $setting && '' !== (string) get_option( $setting, '' ) )
+			|| ( '' !== $constant && defined( $constant ) && '' !== (string) constant( $constant ) )
+			|| ( '' !== $env && '' !== (string) getenv( $env ) );
 	}
 
 	/**

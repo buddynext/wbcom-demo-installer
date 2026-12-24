@@ -39,7 +39,7 @@ That product added its own demo data earlier. Remove it in that product first, s
 
 ### The build stopped, or I closed the tab
 
-Open **Appearance > Set up your site** again. The build carries on from the step where it stopped.
+Open **Wbcom Designs > Assistant** again. The build carries on from the step where it stopped.
 
 ### A product was switched off before I removed the demo
 

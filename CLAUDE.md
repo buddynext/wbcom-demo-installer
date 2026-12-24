@@ -1,7 +1,7 @@
 # Wbcom Demo Installer - working guide
 
 Admin-only plugin that builds believable demo content across Wbcom products from one wizard
-(Appearance > Set up your site) and removes it again on Finish demo. WP-CLI (`wp wbcom-demo`) runs the
+(Wbcom Designs > Assistant) and removes it again on Finish demo. WP-CLI (`wp wbcom-demo`) runs the
 same step engine.
 
 ## Rules

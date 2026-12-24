@@ -14,11 +14,11 @@ Your own users and content are never removed.
 
 ## Before you start
 
-You need a demo built with **Appearance > Set up your site**. See [Import a demo site](set-up-your-site.md).
+You need a demo built with **Wbcom Designs > Assistant**. See [Import a demo site](set-up-your-site.md).
 
 ## Steps
 
-1. Go to **Tools > Demo data**. This screen is there whenever the demo has left anything on the site.
+1. Go to **Wbcom Designs > Assistant > Demo data**. This screen is there whenever the demo has left anything on the site.
 
    You can also start from the wizard's last screen, under **Done exploring?** Each choice there goes straight to the confirm step with that choice made; **Back** brings you to these choices if you want **Let me choose** instead. **Start my real site** keeps your setup. **Remove everything** removes it all. **Try a different demo** removes it all and lets you pick another demo.
 
