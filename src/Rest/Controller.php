@@ -235,6 +235,68 @@ final class Controller {
 		);
 		register_rest_route(
 			self::NS,
+			'/ask',
+			array(
+				'methods'             => 'POST',
+				'permission_callback' => $auth,
+				'args'                => array(
+					'question' => array(
+						'type'              => 'string',
+						'required'          => true,
+						'minLength'         => 2,
+						'maxLength'         => 1000,
+						'sanitize_callback' => 'sanitize_textarea_field',
+					),
+					'history'  => array(
+						'type'     => 'array',
+						'default'  => array(),
+						'maxItems' => 6,
+						'items'    => array(
+							'type'       => 'object',
+							'properties' => array(
+								'q' => array(
+									'type'      => 'string',
+									'maxLength' => 1000,
+								),
+								'a' => array(
+									'type'      => 'string',
+									'maxLength' => 4000,
+								),
+							),
+						),
+					),
+				),
+				'callback'            => static function ( \WP_REST_Request $r ) {
+					$out = \WbcomDemo\Ai\Ask::answer( (string) $r['question'], (array) $r['history'] );
+					return is_wp_error( $out ) ? $out : rest_ensure_response( $out );
+				},
+			)
+		);
+		register_rest_route(
+			self::NS,
+			'/apply',
+			array(
+				'methods'             => 'POST',
+				'permission_callback' => $auth,
+				'args'                => array(
+					'ability' => array(
+						'type'     => 'string',
+						'required' => true,
+						'pattern'  => '^[a-z0-9-]+/[a-z0-9-]+$',
+					),
+					'input'   => array(
+						'type'    => 'object',
+						'default' => array(),
+					),
+				),
+				'callback'            => static function ( \WP_REST_Request $r ) {
+					$out = \WbcomDemo\Ai\Ask::apply( (string) $r['ability'], (array) $r['input'] );
+					return is_wp_error( $out ) ? $out : rest_ensure_response( $out );
+				},
+			)
+		);
+		register_rest_route(
+			self::NS,
 			'/tip',
 			array(
 				'methods'             => 'POST',

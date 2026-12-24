@@ -318,6 +318,24 @@ body.wdi-screen #wpfooter { color: var(--wdi-text-2); }
 .wdi-set p { margin: 0; }
 .wdi-set > .wdi-btn { justify-self: start; }
 
+/* Ask the Assistant */
+.wdi-ask .wdi-card__head h1 { display: flex; align-items: center; gap: var(--wdi-space-sm); }
+.wdi-ask .wdi-card__body { display: grid; gap: var(--wdi-space-md); }
+.wdi-ask__turns { display: grid; gap: var(--wdi-space-lg); }
+.wdi-ask__turn { display: grid; gap: var(--wdi-space-sm); padding-block-end: var(--wdi-space-lg); border-block-end: 1px solid var(--wdi-border); }
+.wdi-ask__q { justify-self: end; max-width: 85%; margin: 0; padding: var(--wdi-space-sm) var(--wdi-space-md); border-radius: var(--wdi-r-md); background: var(--wdi-accent-soft); color: var(--wdi-text); font-weight: 600; }
+.wdi-ask__a p, .wdi-ask__a ul, .wdi-ask__a ol { margin: 0 0 var(--wdi-space-sm); }
+.wdi-ask__a ul, .wdi-ask__a ol { padding-inline-start: 22px; }
+.wdi-ask__a ul { list-style: disc; }
+.wdi-ask__a ol { list-style: decimal; }
+.wdi-ask__props { display: grid; gap: var(--wdi-space-sm); }
+.wdi-ask__props > p { margin: 0; }
+.wdi-ask__prop { display: grid; gap: var(--wdi-space-sm); padding: var(--wdi-space-md); border: 1px solid var(--wdi-border-strong); border-radius: var(--wdi-r-md); background: var(--wdi-surface-2); }
+.wdi-ask__prop-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--wdi-space-sm); }
+.wdi-ask__vals { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; font-size: 14px; overflow-wrap: anywhere; }
+.wdi-ask__prop-foot { display: flex; flex-wrap: wrap; align-items: center; gap: var(--wdi-space-sm); }
+.wdi-ask__prop-foot .wdi-badge { display: inline-flex; align-items: center; gap: 4px; }
+
 @media (hover: hover) {
 	.wdi-sec__a:not([aria-current]):hover { background: var(--wdi-surface-2); }
 }
