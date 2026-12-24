@@ -31,6 +31,16 @@ final class Ask {
 	private const WHOLE = array( 'reign', 'wbcom-essential' );
 
 	/**
+	 * The Collection products whose management abilities the Assistant uses; other plugins' abilities are never sent.
+	 */
+	private const PRODUCTS = array( 'eventonomy', 'jetonomy', 'learnomy', 'listora', 'wpmediaverse', 'wb-gamification', 'buddynext', 'mediashield' );
+
+	/**
+	 * Keys whose values never go to the AI service (payment keys, API keys, licence keys, passwords).
+	 */
+	private const SECRET = '/secret|token|password|passwd|api_?key|apikey|private|webhook|licen[cs]e|salt|signature|credential/i';
+
+	/**
 	 * The abilities the Assistant may use: the owner's management abilities, never member or demo ones.
 	 *
 	 * @return array<string,\WP_Ability> Keyed by name.
@@ -41,7 +51,7 @@ final class Ask {
 			$name = $ability->get_name();
 			$ns   = strtok( $name, '/' );
 			$end  = substr( $name, strlen( $ns ) + 1 );
-			if ( in_array( $ns, self::WHOLE, true ) || in_array( $end, self::ENDINGS, true ) || 'core/get-site-info' === $name ) {
+			if ( in_array( $ns, self::WHOLE, true ) || ( in_array( $ns, self::PRODUCTS, true ) && in_array( $end, self::ENDINGS, true ) ) || 'core/get-site-info' === $name ) {
 				$out[ $name ] = $ability;
 			}
 		}
@@ -76,10 +86,8 @@ final class Ask {
 		if ( function_exists( 'set_time_limit' ) ) {
 			@set_time_limit( 240 ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
 		}
-		$all      = self::abilities();
-		$readers  = array_filter( $all, array( self::class, 'reads' ) );
-		$resolver = new \WP_AI_Client_Ability_Function_Resolver( ...array_values( $readers ) );
-		$earlier  = '';
+		$all     = self::abilities();
+		$earlier = '';
 		foreach ( array_slice( $history, -3 ) as $turn ) {
 			$earlier .= 'Owner: ' . sanitize_textarea_field( (string) ( $turn['q'] ?? '' ) ) . "\nAssistant: " . sanitize_textarea_field( (string) ( $turn['a'] ?? '' ) ) . "\n\n";
 		}
@@ -108,7 +116,7 @@ final class Ask {
 			$reply      = $result->toMessage();
 			$messages[] = new \WordPress\AiClient\Messages\DTO\UserMessage( $parts );
 			$messages[] = $reply;
-			if ( ! $resolver->has_ability_calls( $reply ) && ! self::calls( $reply ) ) {
+			if ( ! self::calls( $reply ) ) {
 				return array(
 					'answer'    => trim( self::text( $reply ) ),
 					'proposals' => array_values( $proposals ),
@@ -121,7 +129,10 @@ final class Ask {
 				$ability = $all[ $name ] ?? null;
 				if ( $ability && self::reads( $ability ) ) {
 					$read[]  = $ability->get_label();
-					$parts[] = new \WordPress\AiClient\Messages\DTO\MessagePart( $resolver->execute_ability( $call ) );
+					$found   = $ability->execute( $call->getArgs() ? $call->getArgs() : null );
+					$parts[] = new \WordPress\AiClient\Messages\DTO\MessagePart(
+						new \WordPress\AiClient\Tools\DTO\FunctionResponse( $call->getId(), $call->getName(), is_wp_error( $found ) ? array( 'error' => $found->get_error_message() ) : self::redact( $found ) )
+					);
 					continue;
 				}
 				if ( $ability ) {
@@ -193,6 +204,25 @@ final class Ask {
 			);
 		}
 		return $out;
+	}
+
+	/**
+	 * An ability's answer with every secret-looking value replaced, so keys never reach the AI service.
+	 *
+	 * @param mixed $data Ability result.
+	 * @return mixed
+	 */
+	private static function redact( $data ) {
+		if ( is_object( $data ) ) {
+			$data = (array) $data;
+		}
+		if ( ! is_array( $data ) ) {
+			return $data;
+		}
+		foreach ( $data as $key => $value ) {
+			$data[ $key ] = is_string( $key ) && preg_match( self::SECRET, $key ) && '' !== $value && null !== $value && ! is_bool( $value ) ? '[hidden]' : self::redact( $value );
+		}
+		return $data;
 	}
 
 	/**

@@ -788,7 +788,14 @@
 
 	// Setting paths and values in plain lines: settings.currency: EUR.
 	function flat( obj, pre = '' ) {
-		return Object.entries( obj || {} ).flatMap( ( [ k, v ] ) => ( v && 'object' === typeof v && ! Array.isArray( v ) ? flat( v, pre + k + ' › ' ) : [ [ pre + k, Array.isArray( v ) ? v.join( ', ' ) : String( v ) ] ] ) );
+		// Every value is shown: nested objects as paths, lists of plain values joined, anything else as JSON.
+		const show = ( v ) => {
+			if ( Array.isArray( v ) && v.every( ( x ) => null === x || 'object' !== typeof x ) ) {
+				return v.length ? v.join( ', ' ) : __( '(empty list)', 'wbcom-demo-installer' );
+			}
+			return v && 'object' === typeof v ? JSON.stringify( v ) : ( '' === v ? __( '(empty)', 'wbcom-demo-installer' ) : String( v ) );
+		};
+		return Object.entries( obj || {} ).flatMap( ( [ k, v ] ) => ( v && 'object' === typeof v && ! Array.isArray( v ) && Object.keys( v ).length ? flat( v, pre + k + ' › ' ) : [ [ pre + k, show( v ) ] ] ) );
 	}
 
 	function askCard() {
@@ -812,7 +819,7 @@
 			} else {
 				foot = `<span class="wdi-spacer"></span><button type="button" class="wdi-btn wdi-btn--primary" data-go="apply" data-p="${ key }">${ esc( __( 'Apply', 'wbcom-demo-installer' ) ) }</button>`;
 			}
-			return `<div class="wdi-ask__prop"><div class="wdi-ask__prop-head"><b>${ esc( p.label ) }</b>${ p.destructive ? `<span class="wdi-badge wdi-badge--warning">${ esc( __( 'Removes or replaces', 'wbcom-demo-installer' ) ) }</span>` : '' }</div>${ rows ? `<ul class="wdi-ask__vals">${ rows }</ul>` : '' }<div class="wdi-ask__prop-foot">${ foot }</div></div>`;
+			return `<div class="wdi-ask__prop"><div class="wdi-ask__prop-head"><b>${ esc( p.label ) }</b> <code class="wdi-small">${ esc( p.ability ) }</code>${ p.destructive ? `<span class="wdi-badge wdi-badge--warning">${ esc( __( 'Removes or replaces', 'wbcom-demo-installer' ) ) }</span>` : '' }</div>${ rows ? `<ul class="wdi-ask__vals">${ rows }</ul>` : '' }<div class="wdi-ask__prop-foot">${ foot }</div></div>`;
 		};
 		const turns = A.turns.map( ( t, ti ) => `<div class="wdi-ask__turn"><p class="wdi-ask__q">${ esc( t.q ) }</p><div class="wdi-ask__a">${ prose( t.a ) }</div>${ t.proposals.length ? `<div class="wdi-ask__props"><p class="wdi-small wdi-muted">${ esc( __( 'Nothing changes until you apply it.', 'wbcom-demo-installer' ) ) }</p>${ t.proposals.map( ( p, i ) => prop( p, ti, i ) ).join( '' ) }</div>` : '' }${ t.read.length ? `<p class="wdi-small wdi-muted">${ esc( sprintf( /* translators: %s: list of things the assistant looked up. */ __( 'Looked up: %s', 'wbcom-demo-installer' ), t.read.join( ', ' ) ) ) }</p>` : '' }</div>` ).join( '' );
 		return `<section class="wdi-card wdi-ask"><div class="wdi-card__head"><h1>${ SPARK }${ esc( __( 'Ask the Assistant', 'wbcom-demo-installer' ) ) }</h1><p>${ esc( __( 'Ask what is left to set up, how something works, or to change a setting. It reads each product\'s own settings to answer; any change waits for you to apply it.', 'wbcom-demo-installer' ) ) }</p></div><div class="wdi-card__body">
