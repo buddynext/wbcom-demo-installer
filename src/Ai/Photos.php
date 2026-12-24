@@ -167,7 +167,19 @@ final class Photos {
 			}
 		}
 		$state->set( 'photo_map', $map )->set( 'photo_tried', $tried );
-		return count( $todo ) > self::BATCH;
+		$more = count( $todo ) > self::BATCH;
+		$miss = count( $tried ) - count( $map );
+		if ( ! $more && $miss > 0 ) {
+			$state->set(
+				'notes',
+				array_merge(
+					(array) $state->get( 'notes' ),
+					/* translators: 1: number of photos, 2: photo source name. */
+					array( sprintf( _n( '%1$d photo could not be fetched from %2$s, so the installer\'s own photo is used there.', '%1$d photos could not be fetched from %2$s, so the installer\'s own photos are used there.', $miss, 'wbcom-demo-installer' ), $miss, 'pixabay' === $source ? 'Pixabay' : 'Openverse' ) )
+				)
+			);
+		}
+		return $more;
 	}
 
 	/**

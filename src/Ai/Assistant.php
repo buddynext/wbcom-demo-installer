@@ -86,12 +86,17 @@ final class Assistant {
 		}
 		$options = new \WordPress\AiClient\Providers\Http\DTO\RequestOptions();
 		$options->setTimeout( (float) self::TIMEOUT );
-		$text = wp_ai_client_prompt( $prompt )
-			->using_system_instruction( $system )
-			->using_max_tokens( $tokens )
-			->using_request_options( $options )
-			->as_json_response( $schema )
-			->generate_text();
+		for ( $try = 0; $try < 2; $try++ ) { // One retry: a dropped connection should not cost a product its text.
+			$text = wp_ai_client_prompt( $prompt )
+				->using_system_instruction( $system )
+				->using_max_tokens( $tokens )
+				->using_request_options( $options )
+				->as_json_response( $schema )
+				->generate_text();
+			if ( ! is_wp_error( $text ) || false === stripos( $text->get_error_message(), 'cURL error' ) ) {
+				break;
+			}
+		}
 		if ( is_wp_error( $text ) ) {
 			/* translators: %s: error from the AI connector. */
 			return new \WP_Error( 'wbcom_demo_ai_failed', sprintf( __( 'The AI connector did not answer: %s', 'wbcom-demo-installer' ), $text->get_error_message() ), array( 'status' => 502 ) );

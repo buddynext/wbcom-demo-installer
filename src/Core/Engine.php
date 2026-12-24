@@ -315,8 +315,8 @@ final class Engine {
 		if ( $brief ) {
 			// The text is written first, so every content step already reads it.
 			foreach ( Registry::all() as $id => $p ) {
-				// A product that seeds itself gets the brief as its profile instead (AbilityDemo).
-				if ( ( 'people' === $id || in_array( $id, $products, true ) ) && $p->available() && '' === AbilityDemo::ns( $p ) ) {
+				// A product that seeds itself writes its own demo from the brief; only our home section is rewritten here (Pack::texts).
+				if ( ( 'people' === $id || in_array( $id, $products, true ) ) && $p->available() ) {
 					for ( $n = 0, $chunks = \WbcomDemo\Ai\Pack::chunks( $id ); $n < $chunks; $n++ ) {
 						$queue[] = array( $id, self::AI_STEP . $n );
 					}

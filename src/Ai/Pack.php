@@ -154,9 +154,12 @@ final class Pack {
 		/** This filter is documented in src/Core/Provider.php */
 		$content   = (array) apply_filters( 'wbcom_demo_content', (array) require $file, $id );
 		self::$raw = false;
-		$skip      = array_merge( self::SKIP_KEYS, $provider->ai_skip_keys() );
-		$keep      = array_flip( $provider->ai_keep() );
-		$found     = array();
+		if ( '' !== \WbcomDemo\Core\AbilityDemo::ns( $provider ) ) {
+			$content = array( 'home' => $content['home'] ?? array() ); // The product writes the rest itself.
+		}
+		$skip  = array_merge( self::SKIP_KEYS, $provider->ai_skip_keys() );
+		$keep  = array_flip( $provider->ai_keep() );
+		$found = array();
 		self::collect( $content, $skip, $keep, '', $found );
 		return array_values( $found );
 	}
