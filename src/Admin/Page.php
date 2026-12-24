@@ -29,7 +29,7 @@ final class Page {
 		add_action( 'admin_menu', array( self::class, 'menu' ), 20 ); // After the plugins that own the shared menu.
 		add_action( 'load-toplevel_page_' . self::MENU, array( self::class, 'open' ), 5 ); // Before Essential sends it to its own panel.
 		add_action( 'admin_init', array( self::class, 'clear_redirects' ), 0 );
-		add_action( 'admin_init', array( self::class, 'takeover' ) );
+		add_action( 'admin_init', array( self::class, 'old_link' ) );
 		add_action( 'admin_init', array( self::class, 'to_demo_data' ) );
 		add_action( 'admin_notices', array( self::class, 'notice' ) );
 		add_action( 'wp_ajax_wbcom_demo_dismiss', array( self::class, 'dismiss' ) );
@@ -69,7 +69,10 @@ final class Page {
 		if ( empty( $admin_page_hooks[ self::MENU ] ) ) {
 			add_menu_page( 'Wbcom Designs', 'Wbcom Designs', Plugin::CAP, self::MENU, '__return_null', 'dashicons-screenoptions', 58.5 );
 		}
-		add_submenu_page( self::MENU, __( 'Wbcom Assistant', 'wbcom-demo-installer' ), __( 'Assistant', 'wbcom-demo-installer' ), Plugin::CAP, self::SLUG, '__return_null', 0 );
+		$hook = add_submenu_page( self::MENU, __( 'Wbcom Assistant', 'wbcom-demo-installer' ), __( 'Assistant', 'wbcom-demo-installer' ), Plugin::CAP, self::SLUG, array( self::class, 'render' ), 0 );
+		if ( $hook ) {
+			add_action( 'load-' . $hook, array( self::class, 'load' ) );
+		}
 		add_theme_page( __( 'Set up your site', 'wbcom-demo-installer' ), '', Plugin::CAP, self::SLUG, '__return_null' );
 		add_management_page( __( 'Demo data', 'wbcom-demo-installer' ), '', Plugin::CAP, self::SLUG . '-data', '__return_null' );
 		remove_submenu_page( 'themes.php', self::SLUG );
@@ -129,22 +132,40 @@ final class Page {
 	}
 
 	/**
-	 * Render the wizard as a full-page takeover (no admin menus) and stop.
+	 * Appearance > Set up your site, from an older link or a theme's "Build this site" button, opens the Assistant.
 	 */
-	public static function takeover(): void {
+	public static function old_link(): void {
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only page routing.
-		if ( ! isset( $_GET['page'] ) || self::SLUG !== $_GET['page'] || wp_doing_ajax() ) {
+		if ( ! isset( $_GET['page'] ) || self::SLUG !== $_GET['page'] || 'admin.php' === $GLOBALS['pagenow'] || wp_doing_ajax() || ! current_user_can( Plugin::CAP ) ) {
 			return;
 		}
-		if ( ! current_user_can( Plugin::CAP ) ) {
-			wp_die( esc_html__( 'Only site administrators can set up or remove demo content.', 'wbcom-demo-installer' ), 403 );
-		}
-		if ( 'admin.php' !== $GLOBALS['pagenow'] ) { // Appearance > Set up your site, from an older link.
-			// phpcs:ignore WordPress.Security.NonceVerification.Recommended
-			$keep = array_map( 'sanitize_key', wp_unslash( array_intersect_key( $_GET, array_flip( array( 'view', 'demo' ) ) ) ) );
-			wp_safe_redirect( add_query_arg( $keep, self::url() ) );
-			exit;
-		}
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		$keep = array_map( 'sanitize_key', wp_unslash( array_intersect_key( $_GET, array_flip( array( 'view', 'demo' ) ) ) ) );
+		wp_safe_redirect( add_query_arg( $keep, self::url() ) );
+		exit;
+	}
+
+	/**
+	 * The Assistant's screen: its assets, and no other plugin's notices over it.
+	 */
+	public static function load(): void {
+		remove_all_actions( 'admin_notices' );
+		remove_all_actions( 'all_admin_notices' );
+		add_filter( 'admin_body_class', static fn( $classes ) => $classes . ' wdi-screen' );
+		add_action( 'admin_enqueue_scripts', array( self::class, 'assets' ) );
+	}
+
+	/**
+	 * The app inside the normal admin screen; assets/js/wizard.js renders into #wdi-app.
+	 */
+	public static function render(): void {
+		include WBCOM_DEMO_DIR . 'src/Admin/view.php';
+	}
+
+	/**
+	 * The Assistant's styles, script and settings.
+	 */
+	public static function assets(): void {
 		wp_enqueue_style( 'wbcom-demo', WBCOM_DEMO_URL . 'assets/css/wizard.css', array(), self::ver( 'assets/css/wizard.css' ) );
 		wp_style_add_data( 'wbcom-demo', 'rtl', 'replace' );
 		// Wbcom Essential's own block code, so the wizard can build its hero, stats and call to action for the
@@ -200,8 +221,6 @@ final class Page {
 				'goLive'    => \WbcomDemo\Core\Demos::GO_LIVE,
 			)
 		);
-		include WBCOM_DEMO_DIR . 'src/Admin/view.php';
-		exit;
 	}
 
 	/**
