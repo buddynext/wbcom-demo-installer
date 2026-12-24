@@ -204,8 +204,8 @@ final class Context {
 			array_filter(
 				array(
 					'post_author'  => $author,
-					'post_title'   => $photo ? ucfirst( $photo['words'] ) : '', // Not the title embedded in the photo.
-					'post_excerpt' => $photo ? $photo['credit'] : '', // The photographer's credit, as the licence asks.
+					'post_title'   => $photo ? sanitize_text_field( ucfirst( $photo['words'] ) ) : '', // Not the title embedded in the photo.
+					'post_excerpt' => $photo ? sanitize_text_field( $photo['credit'] ) : '', // The photographer's credit, as the licence asks.
 				)
 			)
 		);

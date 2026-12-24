@@ -859,7 +859,8 @@
 		S.view = view;
 		// A reload on a setup step comes back to it with the same choices (this tab only).
 		if ( [ 'start', 'products', 'look', 'review' ].includes( view ) ) {
-			store( 'wdi-flow', JSON.stringify( { view, recipe: S.recipe, include: [ ...S.include ], look: S.look, demo: S.demo, focus: S.focus || '' } ) );
+			// The picked AI idea comes back too: without it a reload on Review would build without the plan.
+			store( 'wdi-flow', JSON.stringify( { view, recipe: S.recipe, include: [ ...S.include ], look: S.look, demo: S.demo, focus: S.focus || '', brief: S.brief, name: S.name, tagline: S.tagline, photos: S.photos } ) );
 		} else if ( [ 'check', 'building', 'ready', 'report' ].includes( view ) ) {
 			store( 'wdi-flow', null );
 		}
@@ -1087,7 +1088,7 @@
 			}
 			const back = ! want && 'check' === S.view && JSON.parse( store( 'wdi-flow' ) || 'null' );
 			if ( back && ( S.site.recipes || {} )[ back.recipe ] ) {
-				Object.assign( S, { recipe: back.recipe, include: new Set( back.include ), look: back.look, demo: back.demo, focus: back.focus } );
+				Object.assign( S, { recipe: back.recipe, include: new Set( back.include ), look: back.look, demo: back.demo, focus: back.focus, brief: back.brief || null, name: back.name, tagline: back.tagline, photos: back.photos || '' } );
 				go( back.view );
 				return;
 			}

@@ -238,11 +238,11 @@ final class Photos {
 				continue;
 			}
 			$lic   = strtolower( (string) ( $r['license'] ?? '' ) );
-			$lic   = 'cc0' === $lic ? 'CC0' : ( 'pdm' === $lic ? 'Public Domain Mark' : 'CC ' . strtoupper( $lic ) );
+			$lic   = 'cc0' === $lic ? 'CC0' : ( 'pdm' === $lic ? 'Public Domain Mark' : 'CC ' . strtoupper( self::text( $lic ) ) );
 			$out[] = array(
 				'url'    => (string) $r['url'],
 				/* translators: 1: photo title, 2: photographer, 3: licence, e.g. "CC BY 2.0", 4: page link. */
-				'credit' => sprintf( __( '"%1$s" by %2$s, %3$s, via Openverse: %4$s', 'wbcom-demo-installer' ), (string) ( $r['title'] ?? '' ), (string) ( $r['creator'] ?? __( 'unknown', 'wbcom-demo-installer' ) ), trim( $lic . ' ' . ( $r['license_version'] ?? '' ) ), (string) ( $r['foreign_landing_url'] ?? '' ) ),
+				'credit' => sprintf( __( '"%1$s" by %2$s, %3$s, via Openverse: %4$s', 'wbcom-demo-installer' ), self::text( $r['title'] ?? '' ), self::text( $r['creator'] ?? __( 'unknown', 'wbcom-demo-installer' ) ), trim( $lic . ' ' . self::text( $r['license_version'] ?? '' ) ), self::link( $r['foreign_landing_url'] ?? '' ) ),
 			);
 		}
 		return $out;
@@ -273,11 +273,29 @@ final class Photos {
 				$out[] = array(
 					'url'    => (string) $r['largeImageURL'],
 					/* translators: 1: photographer, 2: page link. */
-					'credit' => sprintf( __( 'Photo by %1$s on Pixabay: %2$s', 'wbcom-demo-installer' ), (string) ( $r['user'] ?? '' ), (string) ( $r['pageURL'] ?? '' ) ),
+					'credit' => sprintf( __( 'Photo by %1$s on Pixabay: %2$s', 'wbcom-demo-installer' ), self::text( $r['user'] ?? '' ), self::link( $r['pageURL'] ?? '' ) ),
 				);
 			}
 		}
 		return $out;
+	}
+
+	/**
+	 * A remote field as plain text (it becomes a caption, which an admin's save does not filter).
+	 *
+	 * @param mixed $v Value.
+	 */
+	private static function text( $v ): string {
+		return mb_substr( sanitize_text_field( is_scalar( $v ) ? (string) $v : '' ), 0, 120 );
+	}
+
+	/**
+	 * A remote page link, http or https only.
+	 *
+	 * @param mixed $v Value.
+	 */
+	private static function link( $v ): string {
+		return esc_url_raw( is_scalar( $v ) ? (string) $v : '', array( 'http', 'https' ) );
 	}
 
 	/**
