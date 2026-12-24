@@ -184,6 +184,10 @@ final class Page {
 		}
 		wp_enqueue_script( 'wbcom-demo', WBCOM_DEMO_URL . 'assets/js/wizard.js', array_values( array_unique( $deps ) ), self::ver( 'assets/js/wizard.js' ), true );
 		wp_set_script_translations( 'wbcom-demo', 'wbcom-demo-installer' );
+		// The site and its demo state ride in the page, as the block editor preloads its data, so the Assistant
+		// opens complete instead of showing an empty box while it asks for them.
+		$preload = array_reduce( array( '/' . \WbcomDemo\Rest\Controller::NS . '/site' ), 'rest_preload_api_request', array() );
+		wp_add_inline_script( 'wp-api-fetch', sprintf( 'wp.apiFetch.use( wp.apiFetch.createPreloadingMiddleware( %s ) );', wp_json_encode( $preload ) ), 'after' );
 		$home = array(
 			'url'   => admin_url(),
 			'label' => __( 'Go to dashboard', 'wbcom-demo-installer' ),

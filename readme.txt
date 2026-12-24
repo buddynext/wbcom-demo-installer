@@ -71,6 +71,8 @@ Yes. Nothing you kept depends on it. If sample content is still on the site, uni
 * New      - Photos that match your site, from Openverse (no account) or Pixabay (your own free API key), with each photographer's credit in the caption. They go with Remove everything.
 * New      - Set up products lists each product's own setup steps, with the AI plan's tips beside them to tick off.
 * New      - Settings shows the connected AI service and saves your photo choice and Pixabay key.
+* New      - Ask the Assistant on Home: ask in plain words what is left to set up or how something works; it reads each product's own settings to answer, and any change it suggests waits for you to apply it.
+* Improve  - The Assistant opens inside the normal admin screen with your site already loaded, in the same layout as the Wbcom Essential panel.
 * Improve  - Wbcom Assistant now sits first in the shared Wbcom Designs menu, beside Wbcom Essential, with Home, Set up products, Demo data and Settings inside. Old Appearance and Tools links still work.
 * Fix      - The AI service list names only the services that have a key, not every one WordPress knows about.
 * Improve  - The plugin is now called Wbcom Assistant. The folder, settings and WP-CLI commands are unchanged, so it updates in place.

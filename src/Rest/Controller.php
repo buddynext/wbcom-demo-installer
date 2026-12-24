@@ -19,7 +19,7 @@ defined( 'ABSPATH' ) || exit;
  */
 final class Controller {
 
-	private const NS = 'wbcom-demo/v1';
+	public const NS = 'wbcom-demo/v1';
 
 	/**
 	 * Register routes.
