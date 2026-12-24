@@ -28,6 +28,19 @@ final class Finisher {
 	public static function selection( string $mode, array $custom = array() ): array {
 		$remove = array();
 		$keep   = array();
+		// A product that seeded itself (AbilityDemo) is removed whole by its remove-demo: one ticked kind takes all of it.
+		$whole = array();
+		foreach ( Ledger::counts() as $row ) {
+			if ( AbilityDemo::BUILD === $row->object_type ) {
+				$whole[ $row->provider ] = false;
+			}
+		}
+		foreach ( array_keys( array_filter( $custom ) ) as $key ) {
+			$prov = strtok( (string) $key, ':' );
+			if ( isset( $whole[ $prov ] ) ) {
+				$whole[ $prov ] = true;
+			}
+		}
 		foreach ( Ledger::counts() as $row ) {
 			$key = $row->provider . ':' . $row->object_type;
 			if ( 'people:user' === $key || in_array( $key, $remove, true ) || in_array( $key, $keep, true ) ) {
@@ -36,7 +49,7 @@ final class Finisher {
 			if ( 'all' === $mode ) {
 				$del = true;
 			} elseif ( 'custom' === $mode ) {
-				$del = ! empty( $custom[ $key ] );
+				$del = $whole[ $row->provider ] ?? ! empty( $custom[ $key ] );
 			} else {
 				$del = 'sample' === $row->kind;
 			}
@@ -81,6 +94,9 @@ final class Finisher {
 			'keep'   => array(),
 		);
 		foreach ( Ledger::counts() as $row ) {
+			if ( AbilityDemo::BUILD === $row->object_type ) {
+				continue; // Internal: stands for the product's whole demo.
+			}
 			$key             = $row->provider . ':' . $row->object_type;
 			$side            = in_array( $key, $sel['remove'], true ) ? 'remove' : 'keep';
 			$p               = Registry::get( $row->provider );
@@ -217,7 +233,7 @@ final class Finisher {
 				$f['trying'] = (int) $row->id;
 				$state->set( 'finish', $f )->save();
 				try {
-					$ok = $p->remove( $row );
+					$ok = $p->build_remove( $row );
 				} catch ( \Throwable $e ) {
 					$ok = false;
 				}

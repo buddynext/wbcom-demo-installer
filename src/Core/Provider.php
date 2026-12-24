@@ -212,6 +212,72 @@ abstract class Provider {
 	abstract public function remove( object $row ): bool;
 
 	/**
+	 * The product's abilities namespace when it can set itself up and seed its own demo (AbilityDemo), or ''.
+	 * Its own content in content/<id>.php stays the fallback for product versions without those abilities.
+	 */
+	public function ability_ns(): string {
+		return '';
+	}
+
+	/**
+	 * The product's seed-demo kind names mapped to this provider's ledger types, where they differ
+	 * ("courses" => "course"), so guide() and home() find what the product seeded.
+	 *
+	 * @return array<string,string>
+	 */
+	public function ability_types(): array {
+		return array();
+	}
+
+	/**
+	 * What a build creates: the product's own dry run when it seeds itself, else plan().
+	 *
+	 * @return array<string,array{0:int,1:string,2:string}>
+	 */
+	final public function build_plan(): array {
+		$ns = AbilityDemo::ns( $this );
+		return '' !== $ns ? AbilityDemo::plan( $this, $ns ) : $this->plan();
+	}
+
+	/**
+	 * Build steps: the product's setup and seed when it seeds itself, else steps().
+	 *
+	 * @param Context $ctx Build context.
+	 * @return string[]
+	 */
+	final public function build_steps( Context $ctx ): array {
+		return '' !== AbilityDemo::ns( $this ) ? AbilityDemo::steps() : $this->steps( $ctx );
+	}
+
+	/**
+	 * Run one build step. True when the same step must run again (the product has more to seed).
+	 *
+	 * @param string  $step Step key.
+	 * @param Context $ctx  Build context.
+	 */
+	final public function build_run( string $step, Context $ctx ): bool {
+		$ns = AbilityDemo::ns( $this );
+		if ( '' !== $ns && str_starts_with( $step, 'ability:' ) ) {
+			return AbilityDemo::run( $this, $ns, $step, $ctx );
+		}
+		$this->run( $step, $ctx );
+		return false;
+	}
+
+	/**
+	 * Remove one ledger row: rows an ability build made go through the product's remove-demo.
+	 *
+	 * @param object $row Ledger row.
+	 */
+	final public function build_remove( object $row ): bool {
+		$ns = AbilityDemo::ns( $this );
+		if ( '' !== $ns && ( AbilityDemo::BUILD === $row->object_type || 'ability' === ( $row->meta['via'] ?? '' ) ) ) {
+			return AbilityDemo::remove( $ns );
+		}
+		return $this->remove( $row );
+	}
+
+	/**
 	 * Pages and menu items this product offers to the theme adapter.
 	 *
 	 * @return array<int,array{title:string,url?:string,page_id?:int}>
@@ -490,6 +556,10 @@ abstract class Provider {
 	 */
 	public function type_labels(): array {
 		$labels = array();
+		$ns     = AbilityDemo::ns( $this );
+		if ( '' !== $ns ) {
+			return AbilityDemo::type_labels( $this, $ns ); // Never the dry run: status asks on every poll.
+		}
 		foreach ( $this->plan() as $type => $row ) {
 			$labels[ $type ] = $row[2];
 		}

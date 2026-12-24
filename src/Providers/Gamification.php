@@ -46,6 +46,13 @@ final class Gamification extends Provider {
 	/**
 	 * {@inheritDoc}
 	 */
+	public function ability_ns(): string {
+		return 'wb-gamification';
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
 	public function label(): string {
 		return 'WB Gamification';
 	}

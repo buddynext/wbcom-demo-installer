@@ -100,7 +100,7 @@ final class Engine {
 		$products = array();
 		foreach ( Registry::all() as $id => $p ) {
 			// A provider with nothing to build (guide only, e.g. Woo Sell Services) is not offered in the wizard.
-			if ( in_array( $id, array( 'people', 'theme' ), true ) || ! $p->available() || ! $p->plan() ) {
+			if ( in_array( $id, array( 'people', 'theme' ), true ) || ! $p->available() || ! $p->build_plan() ) {
 				continue;
 			}
 			$products[] = array(
@@ -111,7 +111,7 @@ final class Engine {
 				'summary'   => $p->summary(),
 				'pro'       => $p->pro_label(),
 				'icon'      => $p->icon(),
-				'plan'      => $p->plan(),
+				'plan'      => $p->build_plan(),
 			);
 		}
 		$users          = count_users();
@@ -276,6 +276,7 @@ final class Engine {
 			->set( 'errors', array() )
 			->set( 'warnings', array() )
 			->set( 'reused', array() )
+			->set( 'notes', array() )
 			->set( 'fresh_site', (string) get_option( 'fresh_site', '0' ) )
 			->set( 'started_at', current_time( 'mysql', true ) )
 			->set( 'failed', array() )
@@ -305,7 +306,8 @@ final class Engine {
 		if ( $brief ) {
 			// The text is written first, so every content step already reads it.
 			foreach ( Registry::all() as $id => $p ) {
-				if ( ( 'people' === $id || in_array( $id, $products, true ) ) && $p->available() ) {
+				// A product that seeds itself gets the brief as its profile instead (AbilityDemo).
+				if ( ( 'people' === $id || in_array( $id, $products, true ) ) && $p->available() && '' === AbilityDemo::ns( $p ) ) {
 					for ( $n = 0, $chunks = \WbcomDemo\Ai\Pack::chunks( $id ); $n < $chunks; $n++ ) {
 						$queue[] = array( $id, self::AI_STEP . $n );
 					}
@@ -322,7 +324,7 @@ final class Engine {
 			if ( $p->available() && ( $p->settings() || $p->activation_redirects() ) ) {
 				$queue[] = array( $id, self::SETTINGS_STEP );
 			}
-			foreach ( $p->steps( $ctx ) as $step ) {
+			foreach ( $p->build_steps( $ctx ) as $step ) {
 				$queue[] = array( $id, $step );
 			}
 		}
@@ -362,7 +364,7 @@ final class Engine {
 			if ( $p->settings() || $p->activation_redirects() ) {
 				$queue[] = array( $id, self::SETTINGS_STEP );
 			}
-			foreach ( $p->steps( $ctx ) as $step ) {
+			foreach ( $p->build_steps( $ctx ) as $step ) {
 				$queue[] = array( $id, $step );
 			}
 		}
@@ -500,7 +502,11 @@ final class Engine {
 					} else {
 						// Each step starts with no date or parent, whatever an earlier step in this process left set.
 						Clock::reset();
-						$provider->run( $step, $ctx );
+						if ( $provider->build_run( $step, $ctx ) ) {
+							// The product has more to seed: run the same step again next request.
+							array_unshift( $queue, $item );
+							$state->set( 'done', (int) $state->get( 'done' ) - 1 );
+						}
 					}
 				} catch ( \Throwable $e ) {
 					$failed[] = $id;
@@ -546,6 +552,9 @@ final class Engine {
 		}
 		$counts = array();
 		foreach ( Ledger::counts() as $row ) {
+			if ( AbilityDemo::BUILD === $row->object_type ) {
+				continue; // Internal: stands for the product's whole demo.
+			}
 			$counts[] = array(
 				'provider' => $row->provider,
 				'type'     => $row->object_type,
@@ -586,6 +595,7 @@ final class Engine {
 			'errors'           => $state->get( 'errors' ),
 			'warnings'         => (array) $state->get( 'warnings' ),
 			'reused'           => (array) $state->get( 'reused' ),
+			'notes'            => (array) $state->get( 'notes' ), // What the products said about their own demo.
 			'built_at'         => $state->get( 'built_at' ),
 			'ledger'           => $counts,
 			'report'           => $state->get( 'report' ),

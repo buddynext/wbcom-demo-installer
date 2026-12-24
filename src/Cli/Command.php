@@ -39,6 +39,7 @@ final class Command {
 	 * @param array<string,string> $assoc Assoc args.
 	 */
 	public function status( $args, $assoc ): void {
+		$this->as_admin(); // Products' own demos are read through admin-only abilities.
 		$site   = Engine::site();
 		$status = Engine::status();
 		if ( 'json' === ( $assoc['format'] ?? '' ) ) {
@@ -249,6 +250,9 @@ final class Command {
 		$problems = array_merge( (array) $status['errors'], (array) $status['warnings'] );
 		foreach ( $problems as $problem ) {
 			WP_CLI::warning( $problem );
+		}
+		foreach ( (array) ( $status['notes'] ?? array() ) as $note ) {
+			WP_CLI::log( $note );
 		}
 		if ( ! empty( $status['reused'] ) ) {
 			WP_CLI::log( 'Reused from an earlier demo, as they are: ' . implode( ', ', (array) $status['reused'] ) . '.' );

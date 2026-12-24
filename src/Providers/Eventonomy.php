@@ -31,6 +31,23 @@ final class Eventonomy extends Provider {
 	/**
 	 * {@inheritDoc}
 	 */
+	public function ability_ns(): string {
+		return 'eventonomy';
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
+	public function ability_types(): array {
+		return array(
+			'events' => 'event',
+			'venues' => 'venue',
+		);
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
 	public function label(): string {
 		return 'Eventonomy';
 	}

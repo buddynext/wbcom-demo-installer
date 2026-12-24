@@ -29,6 +29,20 @@ final class Learnomy extends Provider {
 	/**
 	 * {@inheritDoc}
 	 */
+	public function ability_ns(): string {
+		return 'learnomy';
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
+	public function ability_types(): array {
+		return array( 'courses' => 'course' );
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
 	public function label(): string {
 		return 'Learnomy';
 	}
