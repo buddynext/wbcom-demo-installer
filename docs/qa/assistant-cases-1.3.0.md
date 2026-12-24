@@ -90,6 +90,10 @@ which accepts an array answer or a `WP_Error` failure). Results of the last run 
 | Without AI, REST | N1-N12 equivalents, keep and adopt, remove, access | all pass |
 | Without AI, browser | Home, starting points, build, look around links, try a different demo, 390 dark | pass |
 | Without AI, WP-CLI | status, dry run, build, ideas refused, finish | pass |
+| With AI, REST | A1-A11, A7b (BuddyNext members and spaces), A13 secrets (3 questions, no key or secret in any answer), A15 AI off mid-way (Describe and Ask say how to connect one, setup and screens keep working) | pass |
+| With AI, browser | Describe my site (3 ideas), Ask a change, proposal card, Yes apply, 390 dark | pass |
+| RTL, browser | Home at 1440 light and 390 dark: menus on the right, steps run right to left, arrows mirrored, no sideways scroll | pass |
+| Latest dev branches | Every Collection plugin rebuilt from its newest version branch on 2026-12-25; Assistant home, site check, describe and Ask work; debug.log empty | pass |
 
 
 Fixes found by this run: length limits on Describe and Ask were not enforced (custom sanitizers skipped
