@@ -162,6 +162,10 @@ final class AbilityDemo {
 			return false;
 		}
 		$calls = (int) $ctx->get( $id, 'ability_calls', 0 ) + 1;
+		if ( 1 === $calls ) {
+			// Recorded before the first seed, so a build that stops part way is still removed whole on Finish.
+			$ctx->record( $id, self::BUILD, 1, 'sample', array( 'ns' => $ns ) );
+		}
 		$input = array(
 			'people'  => $ctx->people(),
 			'profile' => self::profile( $ctx ),
@@ -190,12 +194,7 @@ final class AbilityDemo {
 		$next = (string) ( $result['next_step'] ?? '' );
 		$ctx->set( $id, 'ability_step', $next );
 		$ctx->set( $id, 'ability_calls', $calls );
-		if ( '' !== $next && $calls < self::MAX_STEPS ) {
-			return true;
-		}
-		// Recorded last, so Finish (newest first) calls remove-demo before the per-object rows, which are then gone.
-		$ctx->record( $id, self::BUILD, 1, 'sample', array( 'ns' => $ns ) );
-		return false;
+		return '' !== $next && $calls < self::MAX_STEPS;
 	}
 
 	/**

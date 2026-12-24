@@ -265,14 +265,26 @@ abstract class Provider {
 	}
 
 	/**
+	 * Whether this row can be removed now. A row the product's own demo made needs its abilities; without them
+	 * Finish keeps it waiting (and keeps the sample people who own it), like a row of an inactive product.
+	 *
+	 * @param object $row Ledger row.
+	 */
+	final public function removable( object $row ): bool {
+		return $this->available() && ( ( AbilityDemo::BUILD !== $row->object_type && 'ability' !== ( $row->meta['via'] ?? '' ) ) || '' !== AbilityDemo::ns( $this ) );
+	}
+
+	/**
 	 * Remove one ledger row: rows an ability build made go through the product's remove-demo.
 	 *
 	 * @param object $row Ledger row.
 	 */
 	final public function build_remove( object $row ): bool {
-		$ns = AbilityDemo::ns( $this );
-		if ( '' !== $ns && ( AbilityDemo::BUILD === $row->object_type || 'ability' === ( $row->meta['via'] ?? '' ) ) ) {
-			return AbilityDemo::remove( $ns );
+		if ( AbilityDemo::BUILD === $row->object_type || 'ability' === ( $row->meta['via'] ?? '' ) ) {
+			// Decided by the row, never by today's settings: the provider's own remove() must not act on an id
+			// the product recorded. Without the abilities the row stays, reported as not removed.
+			$ns = AbilityDemo::ns( $this );
+			return '' !== $ns && AbilityDemo::remove( $ns );
 		}
 		return $this->remove( $row );
 	}

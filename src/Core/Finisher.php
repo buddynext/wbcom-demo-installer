@@ -226,7 +226,7 @@ final class Finisher {
 			$done = array();
 			foreach ( $rows as $row ) {
 				$p = Registry::get( $row->provider );
-				if ( ! $p || ! $p->available() ) {
+				if ( ! $p || ! $p->removable( $row ) ) {
 					$f['waiting'][] = (int) $row->id;
 					continue;
 				}
