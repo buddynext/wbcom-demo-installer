@@ -66,10 +66,14 @@ final class Page {
 	 */
 	public static function menu(): void {
 		global $admin_page_hooks;
-		if ( empty( $admin_page_hooks[ self::MENU ] ) ) {
+		$own = empty( $admin_page_hooks[ self::MENU ] );
+		if ( $own ) {
 			add_menu_page( 'Wbcom Designs', 'Wbcom Designs', Plugin::CAP, self::MENU, '__return_null', 'dashicons-screenoptions', 58.5 );
 		}
 		$hook = add_submenu_page( self::MENU, __( 'Wbcom Assistant', 'wbcom-demo-installer' ), __( 'Assistant', 'wbcom-demo-installer' ), Plugin::CAP, self::SLUG, array( self::class, 'render' ), 0 );
+		if ( $own ) {
+			remove_submenu_page( self::MENU, self::MENU ); // WordPress copies the parent in as a first item; the Assistant is the menu's home.
+		}
 		if ( $hook ) {
 			add_action( 'load-' . $hook, array( self::class, 'load' ) );
 		}

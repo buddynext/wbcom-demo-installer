@@ -288,6 +288,9 @@ final class Command {
 	 * [--dry-run]
 	 * : Show what would be removed and kept.
 	 *
+	 * [--yes]
+	 * : Remove without asking first.
+	 *
 	 * @param array<int,string>    $args  Args.
 	 * @param array<string,string> $assoc Assoc args.
 	 */
@@ -310,6 +313,7 @@ final class Command {
 			}
 			return;
 		}
+		WP_CLI::confirm( sprintf( 'Permanently remove %d demo items?', array_sum( array_column( $preview['remove'], 'count' ) ) ), $assoc );
 		$status = Finisher::start( $mode, $custom );
 		if ( is_wp_error( $status ) ) {
 			WP_CLI::error( $status->get_error_message() );

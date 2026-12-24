@@ -171,6 +171,7 @@ final class Controller {
 						'type'              => 'string',
 						'required'          => true,
 						'maxLength'         => 600,
+						'validate_callback' => 'rest_validate_request_arg', // A custom sanitizer replaces core's check of the limits above.
 						'sanitize_callback' => 'sanitize_textarea_field',
 					),
 				),
@@ -193,6 +194,7 @@ final class Controller {
 						// A catalog id, or an update id such as update:plugin:reign-geodirectory/reign-geolocation.php
 						// (Installer::install() accepts only ids its own lists hold).
 						'pattern'           => '^[a-z0-9_:./-]+$',
+						'validate_callback' => 'rest_validate_request_arg', // A custom sanitizer replaces core's check of the limits above.
 						'sanitize_callback' => 'sanitize_text_field',
 					),
 				),
@@ -214,6 +216,7 @@ final class Controller {
 						'type'              => 'string',
 						'required'          => true,
 						'maxLength'         => 64,
+						'validate_callback' => 'rest_validate_request_arg', // A custom sanitizer replaces core's check of the limits above.
 						'sanitize_callback' => 'sanitize_text_field',
 					),
 				),
@@ -245,6 +248,7 @@ final class Controller {
 						'required'          => true,
 						'minLength'         => 2,
 						'maxLength'         => 1000,
+						'validate_callback' => 'rest_validate_request_arg', // A custom sanitizer replaces core's check of the limits above.
 						'sanitize_callback' => 'sanitize_textarea_field',
 					),
 					'history'  => array(

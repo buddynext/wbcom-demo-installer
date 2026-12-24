@@ -51,7 +51,7 @@ final class Ask {
 			$name = $ability->get_name();
 			$ns   = strtok( $name, '/' );
 			$end  = substr( $name, strlen( $ns ) + 1 );
-			if ( in_array( $ns, self::WHOLE, true ) || ( in_array( $ns, self::PRODUCTS, true ) && in_array( $end, self::ENDINGS, true ) ) || 'core/get-site-info' === $name ) {
+			if ( in_array( $ns, self::WHOLE, true ) || ( in_array( $ns, self::PRODUCTS, true ) && ( in_array( $end, self::ENDINGS, true ) || self::totals( $ability, $end ) ) ) || 'core/get-site-info' === $name ) {
 				$out[ $name ] = $ability;
 			}
 		}
@@ -61,6 +61,17 @@ final class Ask {
 		 * @param array<string,\WP_Ability> $out Keyed by ability name.
 		 */
 		return (array) apply_filters( 'wbcom_demo_ask_abilities', $out );
+	}
+
+	/**
+	 * A product's site-wide totals (overview, stats, counts), so "how many events do I have" gets a real number;
+	 * read-only and small, never a member's own view.
+	 *
+	 * @param \WP_Ability $ability Ability.
+	 * @param string      $end     Name after the product namespace.
+	 */
+	private static function totals( \WP_Ability $ability, string $end ): bool {
+		return self::reads( $ability ) && 1 === preg_match( '/^(get-[a-z-]*(overview|stats|counts)|count-[a-z-]+)$/', $end ) && ! preg_match( '/(^|-)my-|notification/', $end );
 	}
 
 	/**

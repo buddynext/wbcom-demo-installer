@@ -90,14 +90,14 @@ final class Assistant {
 	 */
 	public static function json( string $system, string $prompt, array $schema, int $tokens = 4000 ) {
 		/**
-		 * Answer instead of the AI (lab tests). Return an array to use it, null to call the model.
+		 * Answer instead of the AI (lab tests). Return an array to use it, a WP_Error to act as a failed call, null to call the model.
 		 *
-		 * @param array<string,mixed>|null $answer Answer.
-		 * @param string                   $prompt The request.
-		 * @param array<string,mixed>      $schema Schema.
+		 * @param array<string,mixed>|\WP_Error|null $answer Answer.
+		 * @param string                             $prompt The request.
+		 * @param array<string,mixed>                $schema Schema.
 		 */
 		$pre = apply_filters( 'wbcom_demo_ai_pre_json', null, $prompt, $schema );
-		if ( is_array( $pre ) ) {
+		if ( is_array( $pre ) || is_wp_error( $pre ) ) {
 			return $pre;
 		}
 		if ( ! self::available() ) {

@@ -132,6 +132,10 @@ body.wdi-screen #wpfooter { color: var(--wdi-text-2); }
 .wdi-callout--warning { background: var(--wdi-warning-soft); }
 .wdi-callout--warning .wdi-i { color: var(--wdi-warning); }
 .wdi-callout--info { background: var(--wdi-info-soft); }
+.wdi-ask-off { align-items: center; }
+.wdi-ask-off > span { flex: 1; min-width: 0; }
+.wdi-ask-off .wdi-i { margin-top: 0; color: var(--wdi-accent); }
+.wdi-ask-off .wdi-link { white-space: nowrap; font-weight: 600; }
 .wdi-callout--info .wdi-i { color: var(--wdi-info); }
 .wdi-callout--danger { background: var(--wdi-danger-soft); }
 .wdi-callout--success { background: var(--wdi-success-soft); }

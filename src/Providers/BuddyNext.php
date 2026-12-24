@@ -727,15 +727,16 @@ final class BuddyNext extends Provider {
 			return array();
 		}
 		$svc  = new \BuddyNext\Hashtags\HashtagService();
+		$read = method_exists( $svc, 'extract' ) ? 'extract' : 'extract_from_text'; // extract() since BuddyNext 1.3.1.
 		$tags = array();
 		// Every text this provider posts (feed posts, link and photo captions, comments, replies): any of them may
 		// carry a hashtag, also after an AI pack rewrote them.
 		$content = $this->content();
 		array_walk_recursive(
 			$content,
-			static function ( $text ) use ( $svc, &$tags ): void {
+			static function ( $text ) use ( $svc, $read, &$tags ): void {
 				if ( is_string( $text ) && str_contains( $text, '#' ) ) {
-					foreach ( $svc->extract_from_text( $text ) as $slug ) {
+					foreach ( $svc->$read( $text ) as $slug ) {
 						$tags[ $slug ] = $tags[ $slug ] ?? null === $svc->get_by_slug( $slug );
 					}
 				}

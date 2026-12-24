@@ -141,7 +141,7 @@ wp wbcom-demo demos
 wp wbcom-demo build --demo=reign-learndash --yes
 wp wbcom-demo build --recipe=community [--include=buddynext,jetonomy] [--keep-look] [--dry-run]
 wp wbcom-demo status
-wp wbcom-demo finish [--mode=keep|all] [--dry-run]
+wp wbcom-demo finish [--mode=keep|all] [--dry-run] [--yes]
 wp wbcom-demo install <product> | --all
 ```
 

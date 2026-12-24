@@ -801,7 +801,8 @@
 	function askCard() {
 		const ai = S.site.ai || {};
 		if ( ! ai.available ) {
-			return `<section class="wdi-card wdi-ask"><div class="wdi-card__head"><h1>${ SPARK }${ esc( __( 'Ask the Assistant', 'wbcom-demo-installer' ) ) }</h1><p>${ esc( __( 'Ask what is left to set up, how something works, or to change a setting, in your own words. It needs an AI service: connect Anthropic, Google or OpenAI in Settings > Connectors.', 'wbcom-demo-installer' ) ) }</p></div><div class="wdi-card__body">${ ai.url ? `<a class="wdi-btn" href="${ esc( ai.url ) }">${ esc( __( 'Open Settings > Connectors', 'wbcom-demo-installer' ) ) }</a>` : `<p class="wdi-muted">${ esc( __( 'AI services need WordPress 7.0 or later.', 'wbcom-demo-installer' ) ) }</p>` }</div></section>`;
+			// One quiet line, so the demo steps below stay first; Ask needs an AI service the owner connects in core.
+			return `<div class="wdi-callout wdi-callout--info wdi-ask-off">${ SPARK }<span><b>${ esc( __( 'Ask the Assistant', 'wbcom-demo-installer' ) ) }</b> ${ esc( __( 'answers setup questions in your own words once an AI service (Anthropic, Google or OpenAI) is connected.', 'wbcom-demo-installer' ) ) }</span>${ ai.url ? `<a class="wdi-link" href="${ esc( ai.url ) }">${ esc( __( 'Connect one', 'wbcom-demo-installer' ) ) }</a>` : `<span class="wdi-muted">${ esc( __( 'Needs WordPress 7.0 or later.', 'wbcom-demo-installer' ) ) }</span>` }</div>`;
 		}
 		const A = S.ask;
 		const tries = [ __( 'What is left to set up on my site?', 'wbcom-demo-installer' ), __( 'Who can create events, and how do I change it?', 'wbcom-demo-installer' ), __( 'Change the site colours to something calm', 'wbcom-demo-installer' ) ];
@@ -1469,7 +1470,8 @@
 				const res = await api( '/apply', { ability: p.ability, input: p.input } );
 				S.ask.state[ key ] = 'done';
 				const r = res.result;
-				S.ask.out[ key ] = r && 'object' === typeof r ? flat( r ).slice( 0, 8 ).map( ( [ k, v ] ) => `<li><span class="wdi-muted">${ esc( k ) }</span> ${ esc( v ) }</li>` ).join( '' ) : '';
+				// What changed only: empty lists and the ability's own bookkeeping (dry_run false) mean nothing to an owner.
+				S.ask.out[ key ] = r && 'object' === typeof r ? flat( r ).filter( ( [ k, v ] ) => ! /^\(empty/.test( v ) && ! /^dry_run$/.test( k ) ).slice( 0, 8 ).map( ( [ k, v ] ) => `<li><span class="wdi-muted">${ esc( k ) }</span> ${ esc( v ) }</li>` ).join( '' ) : '';
 			} catch ( err ) {
 				S.ask.state[ key ] = '';
 				S.error = err.message;
@@ -1503,9 +1505,16 @@
 			render();
 		} else if ( 'photo-key' === to ) {
 			const field = app.querySelector( '#wdi-pixabay' );
+			if ( ! field || ! field.value.trim() ) {
+				// An empty key would clear the saved one, so ask for the key instead.
+				S.error = __( 'Paste your Pixabay API key first.', 'wbcom-demo-installer' );
+				render();
+				app.querySelector( '#wdi-pixabay' )?.focus();
+				return;
+			}
 			btn.disabled = true;
 			try {
-				S.site.photos = ( await api( '/photo-key', { key: field ? field.value : '' } ) ).photos;
+				S.site.photos = ( await api( '/photo-key', { key: field.value } ) ).photos;
 				S.photos = 'pixabay';
 				S.error = '';
 			} catch ( err ) {
