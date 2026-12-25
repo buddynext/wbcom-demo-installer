@@ -139,6 +139,7 @@ final class CareerBoard extends Provider {
 			'job'         => array( count( $jobs ), 'sample', __( 'jobs', 'wbcom-demo-installer' ) ),
 			'application' => array( $candidates ? $applications : 0, 'sample', __( 'applications', 'wbcom-demo-installer' ) ),
 			'attachment'  => array( $candidates, 'sample', __( 'resume files', 'wbcom-demo-installer' ) ),
+			'logo'        => array( count( $this->content()['companies'] ), 'sample', __( 'company logos', 'wbcom-demo-installer' ) ),
 		);
 	}
 
@@ -213,6 +214,11 @@ final class CareerBoard extends Provider {
 			}
 			update_user_meta( $owner, '_wcb_company_id', (int) $id );
 			$ctx->record( $this->id(), 'company', (int) $id );
+			// The company's logo (WP Career Board's own sample artwork), shown on job cards and Featured Jobs.
+			$logo = $ctx->attachment( 'logos/' . sanitize_title( $name ) . '.webp', $owner, $this->id(), 'sample', 'logo' );
+			if ( $logo ) {
+				set_post_thumbnail( (int) $id, $logo );
+			}
 			$ids[ $i ] = array( (int) $id, $owner, $name );
 		}
 		$ctx->set( $this->id(), 'companies', $ids );
@@ -337,7 +343,7 @@ final class CareerBoard extends Provider {
 		if ( 'term' === $row->object_type ) {
 			return self::remove_unused_term( $id, (string) ( $row->meta['taxonomy'] ?? '' ) );
 		}
-		if ( 'attachment' === $row->object_type ) {
+		if ( 'attachment' === $row->object_type || 'logo' === $row->object_type ) {
 			return self::delete_post( $id, true );
 		}
 		if ( get_post( $id ) ) {
