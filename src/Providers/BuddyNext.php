@@ -584,7 +584,7 @@ final class BuddyNext extends Provider {
 			if ( ! $media_id ) {
 				continue;
 			}
-			$date = $ctx->date( 10 + $i * 9, 50, 40 );
+			$date = $ctx->date( max( 0, 48 - $i * 9 ), 50, 40 ); // Newest first, so a photo is on the first screen of the feed.
 			$data = array(
 				'type'       => 'photo',
 				'content'    => $text,
@@ -631,7 +631,7 @@ final class BuddyNext extends Provider {
 					'title'       => $a['title'],
 					'description' => $a['desc'],
 					'privacy'     => 'public',
-					'created_at'  => $ctx->date( 35 + 12 * $k, 60, 60 ), // Back-dated like the feed, so albums do not top it as "just now".
+					'created_at'  => $ctx->date( max( 0, 57 - 12 * $k ), 60, 60 ), // The newest on the first screen of the feed, the rest back-dated.
 				)
 			);
 			if ( is_wp_error( $album_id ) || (int) $album_id <= 0 ) {
