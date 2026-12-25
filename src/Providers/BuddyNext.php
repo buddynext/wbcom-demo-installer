@@ -1066,7 +1066,8 @@ final class BuddyNext extends Provider {
 		foreach ( array_slice( $ctx->people(), 0, 8 ) as $id ) {
 			$people[] = array( (string) ( $ctx->profile( $id )['name'] ?? get_the_author_meta( 'display_name', $id ) ), buddynext_member_url( $id ), buddynext_user_avatar_url( $id, 192 ) );
 		}
-		$spaces  = ( new \BuddyNext\Spaces\SpaceService() )->list_spaces_with_total(
+		$svc     = new \BuddyNext\Spaces\SpaceService();
+		$spaces  = $svc->list_spaces_with_total(
 			array(
 				'per_page' => 3,
 				'orderby'  => 'member_count',
@@ -1135,8 +1136,9 @@ final class BuddyNext extends Provider {
 				'closing' => (string) $h['closing'],
 			),
 			'stats'    => array(
-				array( count( $ctx->people() ), __( 'members', 'wbcom-demo-installer' ) ),
-				array( (int) $spaces['total'], __( 'spaces', 'wbcom-demo-installer' ) ),
+				// The numbers a visitor sees on the members and spaces directories.
+				array( ( new \BuddyNext\Profile\MemberDirectoryService() )->directory_total( 0 ), __( 'members', 'wbcom-demo-installer' ) ),
+				array( method_exists( $svc, 'directory_total' ) ? $svc->directory_total( 0 ) : (int) $spaces['total'], __( 'spaces', 'wbcom-demo-installer' ) ),
 			),
 			'sections' => array( $section ),
 		);

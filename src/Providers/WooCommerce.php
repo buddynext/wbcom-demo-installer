@@ -458,6 +458,7 @@ final class WooCommerce extends Provider {
 			array(
 				'taxonomy'   => 'product_cat',
 				'hide_empty' => true,
+				'exclude'    => array( (int) get_option( 'default_product_cat' ) ), // As the tiles below.
 			)
 		);
 		$cats     = array();
@@ -467,7 +468,7 @@ final class WooCommerce extends Provider {
 				'hide_empty' => true,
 				'orderby'    => 'count',
 				'order'      => 'DESC',
-				'number'     => 4,
+				'number'     => 6, // Every category the count above names, up to a row of six.
 				'exclude'    => array( (int) get_option( 'default_product_cat' ) ), // Uncategorized.
 			)
 		);
@@ -508,6 +509,7 @@ final class WooCommerce extends Provider {
 			'stats'    => array(
 				array( $products, __( 'products', 'wbcom-demo-installer' ) ),
 				array( $count, __( 'product categories', 'wbcom-demo-installer' ) ),
+				array( (int) get_comments( array( 'post_type' => 'product', 'status' => 'approve', 'count' => true ) ), __( 'customer reviews', 'wbcom-demo-installer' ) ),
 			),
 			'sections' => $sections,
 		);

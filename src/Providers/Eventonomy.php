@@ -481,7 +481,11 @@ final class Eventonomy extends Provider {
 		$host   = function_exists( 'evnm_dashboard_url' ) ? (string) evnm_dashboard_url( 'create' ) : '';
 		$list   = array( 'perPage' => 6 );
 		// Eventonomy keeps events in its own tables with no public count; these are the events and venues on this site.
-		$counts = array( count( Ledger::ids( $this->id(), 'event' ) ), count( Ledger::ids( $this->id(), 'venue' ) ) );
+		// Upcoming only, the number the events page lists.
+		$repo     = new \Eventonomy\Repository\EventRepository();
+		$now      = gmdate( 'Y-m-d H:i:s' );
+		$upcoming = count( array_filter( Ledger::ids( $this->id(), 'event' ), static fn( $id ) => (string) ( $repo->get( $id )['next_occurrence_utc'] ?? '' ) >= $now ) );
+		$counts   = array( $upcoming, count( Ledger::ids( $this->id(), 'venue' ) ) );
 		return array(
 			'hero'     => array(
 				'title'   => (string) $h['title'],
@@ -492,7 +496,7 @@ final class Eventonomy extends Provider {
 				'cta'     => $host ? array( (string) $h['host'], $host ) : array(),
 			),
 			'stats'    => array(
-				array( $counts[0], __( 'events', 'wbcom-demo-installer' ) ),
+				array( $counts[0], __( 'upcoming events', 'wbcom-demo-installer' ) ),
 				array( $counts[1], __( 'venues', 'wbcom-demo-installer' ) ),
 			),
 			'sections' => array(

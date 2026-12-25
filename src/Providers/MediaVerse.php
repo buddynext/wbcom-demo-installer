@@ -465,11 +465,15 @@ final class MediaVerse extends Provider {
 				),
 			)
 		) : '';
+		$stats  = array( array( (int) \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->count_published(), __( 'photos shared', 'wbcom-demo-installer' ) ) );
 		$photos = Blocks::heading( (string) $h['latest'][0] ) . Blocks::paragraph( (string) $h['latest'][1] ) . $grid . ( $links ? Blocks::buttons( array_slice( $links, 0, 1 ) ) : '' );
 		// With a community platform in the demo, media is one of its features: the community leads the page and
 		// the photos are one of its sections.
 		if ( array_filter( Registry::all(), static fn( Provider $p ): bool => $p->community() && $ctx->includes( $p->id() ) ) ) {
-			return array( 'sections' => array( $photos ) );
+			return array(
+				'stats'    => $stats,
+				'sections' => array( $photos ),
+			);
 		}
 		return array(
 			'hero'     => array(
@@ -479,7 +483,7 @@ final class MediaVerse extends Provider {
 				'buttons' => $links,
 				'closing' => (string) $h['closing'],
 			),
-			'stats'    => array( array( (int) \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->count_published(), __( 'photos shared', 'wbcom-demo-installer' ) ) ),
+			'stats'    => $stats,
 			'sections' => array( $photos ),
 		);
 	}
