@@ -72,6 +72,32 @@ final class CareerBoard extends Provider {
 	/**
 	 * {@inheritDoc}
 	 */
+	public function share_post_type(): string {
+		return 'wcb_job';
+	}
+
+	/**
+	 * {@inheritDoc}
+	 *
+	 * A job card shows its company's logo.
+	 *
+	 * @param Context $ctx See parent.
+	 */
+	public function shareables( Context $ctx ): array {
+		return array_map(
+			static function ( array $item ): array {
+				if ( '' === $item['image'] ) {
+					$item['image'] = (string) get_the_post_thumbnail_url( (int) get_post_meta( $item['id'], '_wcb_company_id', true ), 'large' );
+				}
+				return $item;
+			},
+			parent::shareables( $ctx )
+		);
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
 	public function order(): int {
 		return 50;
 	}

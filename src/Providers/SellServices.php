@@ -72,6 +72,13 @@ final class SellServices extends Provider {
 	/**
 	 * {@inheritDoc}
 	 */
+	public function share_post_type(): string {
+		return 'wpss_service';
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
 	public function order(): int {
 		return 60;
 	}

@@ -71,9 +71,25 @@ final class Listora extends Provider {
 
 	/**
 	 * {@inheritDoc}
+	 *
+	 * Listora reports its listings by listing type (general, restaurant...): all are listings here.
+	 */
+	public function ability_types(): array {
+		return array( '*' => 'listing' );
+	}
+
+	/**
+	 * {@inheritDoc}
 	 */
 	public function share_type(): string {
 		return 'listing';
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
+	public function share_post_type(): string {
+		return 'listora_listing';
 	}
 
 	/**

@@ -80,7 +80,7 @@ final class AbilityDemo {
 		$out    = array();
 		foreach ( (array) ( $dry['counts'] ?? array() ) as $kind => $n ) {
 			if ( (int) $n > 0 ) {
-				$out[ $types[ $kind ] ?? (string) $kind ] = array( (int) $n, 'sample', $labels[ $kind ] ?? self::words( (string) $kind ) );
+				$out[ $types[ $kind ] ?? $types['*'] ?? (string) $kind ] = array( (int) $n, 'sample', $labels[ $kind ] ?? self::words( (string) $kind ) );
 			}
 		}
 		return $out;
@@ -231,7 +231,7 @@ final class AbilityDemo {
 		foreach ( (array) ( $result['created'] ?? array() ) as $kind => $ids ) {
 			foreach ( is_array( $ids ) ? $ids : array() as $object ) {
 				// So the provider's guide and home page find the objects, and Finish can count them.
-				$ctx->record( $id, $types[ $kind ] ?? (string) $kind, (int) $object, 'sample', array( 'via' => 'ability' ) );
+				$ctx->record( $id, $types[ $kind ] ?? $types['*'] ?? (string) $kind, (int) $object, 'sample', array( 'via' => 'ability' ) );
 			}
 		}
 		$notes = (array) $ctx->state->get( 'notes' );

@@ -221,7 +221,7 @@ abstract class Provider {
 
 	/**
 	 * The product's seed-demo kind names mapped to this provider's ledger types, where they differ
-	 * ("courses" => "course"), so guide() and home() find what the product seeded.
+	 * ("courses" => "course"), so guide() and home() find what the product seeded. '*' maps every other kind.
 	 *
 	 * @return array<string,string>
 	 */
@@ -552,19 +552,28 @@ abstract class Provider {
 	}
 
 	/**
+	 * Post type of the shared items when they are posts, '' when the product keeps them in its own tables
+	 * (it then overrides shareables()).
+	 */
+	public function share_post_type(): string {
+		return '';
+	}
+
+	/**
 	 * Up to three of this build's items for members to share on the feed: the first, middle and newest.
-	 * Each: url, title, excerpt, image, author (user id), date (UTC). Items stored as posts work as is;
-	 * a product with its own tables overrides this.
+	 * Each: url, title, excerpt, image, author (user id), date (UTC). Only public items are shared.
 	 *
 	 * @param Context $ctx Context.
-	 * @return array<int,array{url:string,title:string,excerpt:string,image:string,author:int,date:string}>
+	 * @return array<int,array<string,mixed>> Each: url, title, excerpt, image, author, date; posts also id.
 	 */
 	public function shareables( Context $ctx ): array { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.Found -- overrides may use it.
+		$type  = $this->share_post_type();
 		$items = array();
-		foreach ( self::pick( Ledger::ids( $this->id(), $this->share_type() ) ) as $id ) {
+		foreach ( '' === $type ? array() : self::pick( Ledger::ids( $this->id(), $this->share_type() ) ) as $id ) {
 			$post = get_post( $id );
-			if ( $post && 'publish' === $post->post_status ) {
+			if ( $post && $type === $post->post_type && 'publish' === $post->post_status && is_post_publicly_viewable( $post ) && '' === $post->post_password ) {
 				$items[] = array(
+					'id'      => (int) $post->ID,
 					'url'     => (string) get_permalink( $post ),
 					'title'   => get_the_title( $post ),
 					'excerpt' => '' !== $post->post_excerpt ? $post->post_excerpt : $post->post_content,

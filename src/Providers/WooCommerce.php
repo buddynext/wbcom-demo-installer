@@ -79,6 +79,13 @@ final class WooCommerce extends Provider {
 	/**
 	 * {@inheritDoc}
 	 */
+	public function share_post_type(): string {
+		return 'product';
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
 	public function order(): int {
 		return 75; // After the community products, before the guide-only integrations.
 	}

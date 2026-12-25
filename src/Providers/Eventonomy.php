@@ -89,6 +89,39 @@ final class Eventonomy extends Provider {
 
 	/**
 	 * {@inheritDoc}
+	 *
+	 * Eventonomy keeps events in its own tables: read them through its repository, public and published only.
+	 *
+	 * @param Context $ctx See parent.
+	 */
+	public function shareables( Context $ctx ): array {
+		if ( ! class_exists( '\\Eventonomy\\Repository\\EventRepository' ) ) {
+			return array();
+		}
+		$repo  = new \Eventonomy\Repository\EventRepository();
+		$items = array();
+		foreach ( self::pick( Ledger::ids( $this->id(), 'event' ) ) as $k => $id ) {
+			$e   = $repo->get( $id );
+			$url = $e ? (string) apply_filters( 'evnm_event_permalink', '', (int) $e['id'], $e ) : '';
+			if ( ! $e || 'published' !== $e['status'] || 'public' !== $e['visibility'] || '' === $url ) {
+				continue;
+			}
+			$settings = is_array( $e['settings'] ) ? $e['settings'] : (array) json_decode( (string) $e['settings'], true );
+			$items[]  = array(
+				'url'     => $url,
+				'title'   => (string) $e['title'],
+				'excerpt' => (string) ( '' !== (string) $e['excerpt'] ? $e['excerpt'] : $e['content'] ),
+				'image'   => (string) ( $settings['image'] ?? '' ),
+				'author'  => (int) $e['author_id'],
+				// Shared in the last weeks, spread by position (events are dated by when they happen).
+				'date'    => $ctx->date( 40 + $k * 6, 60, 30 ),
+			);
+		}
+		return $items;
+	}
+
+	/**
+	 * {@inheritDoc}
 	 */
 	public function order(): int {
 		return 45;
