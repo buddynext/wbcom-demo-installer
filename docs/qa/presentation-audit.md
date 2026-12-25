@@ -1,0 +1,54 @@
+# Presentation audit: everything the Assistant generates, section by section
+
+The bar: a site owner can show the demo to a customer as it is. Every section is checked as a visitor, built
+through the wizard in the browser (the path owners use; it swaps in the Wbcom Essential hero, numbers and call to
+action), at 1440 and 390, light and dark, once without AI and once with AI (Describe my site, an idea, Build).
+
+## What is checked in every section
+
+- Purpose: the section says one thing a visitor of this kind of site cares about.
+- Content: real-looking words, no placeholder, no internal or demo-tool wording; numbers are true.
+- Pictures: every card has a photo or picture; nothing stretched, blurred or blank; no initials where a person
+  should have a photo.
+- Life: dates spread out, different people, no row repeated, nothing "just now" in a stack.
+- Layout: lines up with the sections above and below; spacing matches; no orphan heading; no sideways scroll at 390.
+- Action: a clear next step where one makes sense; links land on a real, filled page.
+- Look: readable in light and dark; the palette and fonts of the chosen look.
+
+## Sections
+
+| # | Where | Section | Made by |
+|---|---|---|---|
+| H1 | Every page | Header: logo or site name, menu, search, dark toggle, login | Theme provider (logo, menu) |
+| H2 | Every page | Footer: logo, widgets, copyright | Theme |
+| P1 | Home | Hero: photo, title, line, two buttons | Lead product's `home()` hero, Essential hero block |
+| P2 | Home | Numbers row | Each product's `stats`, Essential stats counter |
+| P3 | Home | Lead product section (courses, events, jobs, listings, services, products) | Lead product's `sections` |
+| P4 | Home | Forum: latest discussions | Jetonomy `sections` |
+| P5 | Home | Meet the members | People / BuddyNext `people` |
+| P6 | Home | What members are sharing | BuddyNext `crowd` |
+| P7 | Home | Popular spaces | BuddyNext `crowd` |
+| P8 | Home | Closing call to action | Lead product's hero `closing`, Essential CTA block |
+| G1 | Try the demo | Who you can be, tour, what is included | Guide |
+| S1 | About, Join, FAQ | Site pages | Pages provider (Essential) |
+| S2 | Blog | Blog index and 6 posts | Pages provider (Essential) |
+| X1 | Product screens | Each product's own archive and single pages, as linked from the menu | The products |
+
+Results go in the table at the end, one row per starting point and mode.
+
+## Results
+
+### Community, without AI (Reign, 1440 and 390)
+
+| Section | Before | Now |
+|---|---|---|
+| P3-P8 width | Middle sections at the theme's 840px column, hero and numbers at 1140px: two widths on one page | Every section at 1140px |
+| P6 What members are sharing | Four "posted created an album, 10m ago" rows | Written posts, with the space named |
+| P7 Popular spaces | Four cards, then a third copy of the hero buttons | Three cards in one row; the buttons stay in the hero and closing |
+| Photos | 30 sample photos, none on the home page | "Photos from the members": a photo grid with a gallery link |
+| Points | Leaderboard only in the menu | "Most helpful members": the top three, with a link to the leaderboard |
+| H2 Footer | Empty in the lab (a kept earlier demo had filled the area) | Lab baseline cleaned; logo, about line and footer menu show |
+| 390 | - | No sideways scroll; every section stacks |
+
+Open, in the products: discussions all read "6 days ago" (Jetonomy sample dates); member names wrap in the
+members block's four-across grid (BuddyNext block).

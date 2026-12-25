@@ -1050,12 +1050,19 @@ final class BuddyNext extends Provider {
 					'layout' => 'grid',
 				)
 			)
-				. Blocks::heading( (string) $h['feed'], 3 ) . Blocks::dynamic( 'buddynext/community-activity', array( 'count' => 4 ) )
+				. Blocks::heading( (string) $h['feed'], 3 ) . Blocks::dynamic(
+					'buddynext/community-activity',
+					array(
+						'count'         => 4,
+						'show'          => 'posts', // What members wrote; album and event cards read as one-line notices.
+						'showSpaceName' => true,
+					)
+				)
 				. Blocks::heading( (string) $h['popular'], 3 ) . Blocks::dynamic(
 					'buddynext/spaces-showcase',
 					array(
 						'source' => 'popular',
-						'count'  => 4, // Its grid is two across: an even count leaves no card alone on a row.
+						'count'  => 3, // Three across at the page's 1140px width, one row.
 						'layout' => 'grid',
 					)
 				);
@@ -1070,8 +1077,8 @@ final class BuddyNext extends Provider {
 				$section .= Blocks::heading( (string) $h['popular'], 3 ) . Blocks::columns( $cards );
 			}
 		}
-		if ( $buttons ) {
-			$section .= Blocks::buttons( $buttons );
+		if ( $buttons && ! Blocks::has( 'buddynext/members-showcase' ) ) {
+			$section .= Blocks::buttons( $buttons ); // The blocks carry their own links; the hero and closing carry these.
 		}
 		return array(
 			'hero'     => array(

@@ -7,6 +7,7 @@
 
 namespace WbcomDemo\Providers;
 
+use WbcomDemo\Core\Blocks;
 use WbcomDemo\Core\Context;
 use WbcomDemo\Core\Provider;
 
@@ -276,6 +277,24 @@ final class Gamification extends Provider {
 				)
 			),
 			'highlights' => self::guide_highlights( $t['highlights'] ),
+		);
+	}
+
+	/**
+	 * Home page section: the three members with the most points, linked to the full leaderboard.
+	 */
+	public function home( Context $ctx ): array {
+		if ( ! Blocks::has( 'wb-gamification/top-members' ) ) {
+			return array();
+		}
+		$h    = (array) $this->content()['home'];
+		$link = $this->menu_items();
+		return array(
+			'sections' => array(
+				Blocks::heading( (string) $h['leaders'][0] ) . Blocks::paragraph( (string) $h['leaders'][1] )
+				. Blocks::dynamic( 'wb-gamification/top-members', array( 'limit' => 3 ) )
+				. ( $link ? Blocks::buttons( array( array( (string) $h['leaders'][2], (string) $link[0]['url'] ) ) ) : '' ),
+			),
 		);
 	}
 

@@ -429,9 +429,7 @@ final class MediaVerse extends Provider {
 	 * @param Context $ctx See parent.
 	 */
 	public function home( Context $ctx ): array {
-		// With a community platform in the demo, media is one of its features: the community leads the page.
-		if ( ! class_exists( '\WPMediaVerse\Core\SettingsHelper' ) || ! class_exists( '\WPMediaVerse\Core\Plugin' )
-			|| array_filter( Registry::all(), static fn( Provider $p ): bool => $p->community() && $ctx->includes( $p->id() ) ) ) {
+		if ( ! class_exists( '\WPMediaVerse\Core\SettingsHelper' ) || ! class_exists( '\WPMediaVerse\Core\Plugin' ) ) {
 			return array();
 		}
 		$h     = (array) ( $this->content()['home'] ?? array() );
@@ -440,8 +438,25 @@ final class MediaVerse extends Provider {
 			return $id && 'publish' === get_post_status( $id ) ? (string) get_permalink( $id ) : '';
 		};
 		$links = array_values( array_filter( array( '' !== $page( 'explore' ) ? array( (string) $h['browse'], $page( 'explore' ) ) : null, '' !== $page( 'upload' ) ? array( (string) $h['upload'], $page( 'upload' ) ) : null ) ) );
-		// No photo grid: the mvs/media-grid block is unstyled outside WPMediaVerse's own pages (its grid CSS loads only
-		// there), so the section links to the gallery instead. Add the block here once WPMediaVerse styles it anywhere.
+		$grid  = Blocks::has( 'mvs/media-grid' ) ? Blocks::dynamic(
+			'mvs/media-grid',
+			array(
+				'perPage'        => 8,
+				'showPagination' => false,
+				'padding'        => array(
+					'top'    => 0,
+					'right'  => 0,
+					'bottom' => 0,
+					'left'   => 0,
+				),
+			)
+		) : '';
+		$photos = Blocks::heading( (string) $h['latest'][0] ) . Blocks::paragraph( (string) $h['latest'][1] ) . $grid . ( $links ? Blocks::buttons( array_slice( $links, 0, 1 ) ) : '' );
+		// With a community platform in the demo, media is one of its features: the community leads the page and
+		// the photos are one of its sections.
+		if ( array_filter( Registry::all(), static fn( Provider $p ): bool => $p->community() && $ctx->includes( $p->id() ) ) ) {
+			return array( 'sections' => array( $photos ) );
+		}
 		return array(
 			'hero'     => array(
 				'title'   => (string) $h['title'],
@@ -451,7 +466,7 @@ final class MediaVerse extends Provider {
 				'closing' => (string) $h['closing'],
 			),
 			'stats'    => array( array( (int) \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->count_published(), __( 'photos shared', 'wbcom-demo-installer' ) ) ),
-			'sections' => array( Blocks::heading( (string) $h['latest'][0] ) . Blocks::paragraph( (string) $h['latest'][1] ) . ( $links ? Blocks::buttons( $links ) : '' ) ),
+			'sections' => array( $photos ),
 		);
 	}
 
