@@ -65,6 +65,13 @@ final class CareerBoard extends Provider {
 	/**
 	 * {@inheritDoc}
 	 */
+	public function share_type(): string {
+		return 'job';
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
 	public function order(): int {
 		return 50;
 	}

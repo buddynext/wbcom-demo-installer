@@ -72,6 +72,13 @@ final class Listora extends Provider {
 	/**
 	 * {@inheritDoc}
 	 */
+	public function share_type(): string {
+		return 'listing';
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
 	public function order(): int {
 		return 55;
 	}

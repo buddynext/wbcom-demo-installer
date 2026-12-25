@@ -78,6 +78,39 @@ final class Learnomy extends Provider {
 	/**
 	 * {@inheritDoc}
 	 */
+	public function share_type(): string {
+		return 'course';
+	}
+
+	/**
+	 * {@inheritDoc}
+	 *
+	 * @param Context $ctx See parent.
+	 */
+	public function shareables( Context $ctx ): array {
+		if ( ! function_exists( '\\Learnomy\\route_url' ) || ! class_exists( '\\Learnomy\\Models\\Course' ) ) {
+			return array();
+		}
+		$ids   = self::pick( Ledger::ids( $this->id(), 'course' ) );
+		$items = array();
+		foreach ( \Learnomy\Models\Course::find_published_in( $ids ) as $c ) {
+			$at      = (int) array_search( (int) $c->id, $ids, true );
+			$items[] = array(
+				'url'     => (string) \Learnomy\route_url( 'course', array( 'slug' => (string) $c->slug ) ),
+				'title'   => (string) $c->title,
+				'excerpt' => (string) ( $c->short_description ? $c->short_description : $c->description_plain ),
+				'image'   => (string) ( $c->thumbnail_id ? wp_get_attachment_image_url( (int) $c->thumbnail_id, 'large' ) : $c->thumbnail_url ),
+				'author'  => (int) $c->author_id,
+				// Shared within the last weeks, spread by position.
+				'date'    => $ctx->date( 40 + $at * 6, 60, 30 ),
+			);
+		}
+		return $items;
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
 	public function order(): int {
 		return 40;
 	}

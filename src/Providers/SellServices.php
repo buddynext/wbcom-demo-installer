@@ -65,6 +65,13 @@ final class SellServices extends Provider {
 	/**
 	 * {@inheritDoc}
 	 */
+	public function share_type(): string {
+		return 'service';
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
 	public function order(): int {
 		return 60;
 	}

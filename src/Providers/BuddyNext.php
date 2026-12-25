@@ -196,8 +196,48 @@ final class BuddyNext extends Provider {
 			'media'    => $this->media( $ctx ),
 			'social'   => $this->social( $ctx ),
 			'hashtags' => $this->hashtags( $ctx ),
+			'shares'   => $this->shares( $ctx ),
 			default    => null,
 		};
+	}
+
+	/**
+	 * Members share a few of each product's new items (the first, middle and newest) as link cards, a little after
+	 * each went up, so the feed shows the courses, events, jobs or places the site is about.
+	 *
+	 * @param Context $ctx Context.
+	 */
+	private function shares( Context $ctx ): void {
+		$lines  = (array) ( $this->content()['shares'] ?? array() );
+		$people = $ctx->people();
+		$seq    = 0;
+		foreach ( \WbcomDemo\Core\Registry::all() as $id => $p ) {
+			$type = $p->share_type();
+			if ( '' === $type || empty( $lines[ $type ] ) || ! $people || ! $ctx->includes( $id ) ) {
+				continue;
+			}
+			foreach ( $p->shareables( $ctx ) as $k => $item ) {
+				// A member other than the author, as a recommendation reads.
+				$member = (int) $people[ ( $seq * 5 + 3 ) % count( $people ) ];
+				if ( $member === $item['author'] ) {
+					$member = (int) $people[ ( $seq * 5 + 4 ) % count( $people ) ];
+				}
+				$res = \BuddyNext\Feed\IntegrationActivity::publish(
+					$member,
+					$lines[ $type ][ $k % count( $lines[ $type ] ) ],
+					$item['url'],
+					$item['title'],
+					'link',
+					wp_trim_words( wp_strip_all_tags( $item['excerpt'] ), 24 ),
+					0,
+					array( 'image' => $item['image'] ),
+					$ctx->after( $item['date'], ++$seq )
+				);
+				if ( is_wp_error( $res ) ) {
+					$ctx->warn( $this->id(), 'shared ' . $type, $res );
+				}
+			}
+		}
 	}
 
 	/**

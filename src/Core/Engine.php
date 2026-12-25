@@ -345,6 +345,10 @@ final class Engine {
 				$queue[] = array( $id, $step );
 			}
 		}
+		// Members share the products' new items on the feed, once they all exist.
+		if ( in_array( 'buddynext', $products, true ) ) {
+			$queue[] = array( 'buddynext', 'shares' );
+		}
 		// Product pages without a sidebar, also when the owner keeps their own home page and menu.
 		$queue[] = array( 'theme', 'pages' );
 		$state->set( 'queue', $queue )->set( 'total', count( $queue ) )->set( 'done', 0 )

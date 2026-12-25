@@ -545,6 +545,50 @@ abstract class Provider {
 	}
 
 	/**
+	 * Ledger type of the items members share on the community feed (courses, events...), '' for none.
+	 */
+	public function share_type(): string {
+		return '';
+	}
+
+	/**
+	 * Up to three of this build's items for members to share on the feed: the first, middle and newest.
+	 * Each: url, title, excerpt, image, author (user id), date (UTC). Items stored as posts work as is;
+	 * a product with its own tables overrides this.
+	 *
+	 * @param Context $ctx Context.
+	 * @return array<int,array{url:string,title:string,excerpt:string,image:string,author:int,date:string}>
+	 */
+	public function shareables( Context $ctx ): array { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.Found -- overrides may use it.
+		$items = array();
+		foreach ( self::pick( Ledger::ids( $this->id(), $this->share_type() ) ) as $id ) {
+			$post = get_post( $id );
+			if ( $post && 'publish' === $post->post_status ) {
+				$items[] = array(
+					'url'     => (string) get_permalink( $post ),
+					'title'   => get_the_title( $post ),
+					'excerpt' => '' !== $post->post_excerpt ? $post->post_excerpt : $post->post_content,
+					'image'   => (string) get_the_post_thumbnail_url( $post, 'large' ),
+					'author'  => (int) $post->post_author,
+					'date'    => $post->post_date_gmt,
+				);
+			}
+		}
+		return $items;
+	}
+
+	/**
+	 * The first, middle and last of a list, each once.
+	 *
+	 * @param int[] $ids Ids.
+	 * @return int[]
+	 */
+	protected static function pick( array $ids ): array {
+		$n = count( $ids );
+		return $n ? array_values( array_unique( array( $ids[0], $ids[ intdiv( $n, 2 ) ], $ids[ $n - 1 ] ) ) ) : array();
+	}
+
+	/**
 	 * Object types to remove only after everything else (e.g. a tag registry that counts posts).
 	 *
 	 * @return string[]
