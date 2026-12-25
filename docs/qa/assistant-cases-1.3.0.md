@@ -106,3 +106,32 @@ listed internal fields.
 Known limit: Ask cannot count forum discussions or listings yet, because Jetonomy and Listora offer no
 `get-site-overview` ability (central command standard). Ask says so plainly instead of guessing (A7 expects that
 answer for those two). Members and spaces come from BuddyNext's community overview.
+
+## C. Model site matrix (every starting point, Free and Free + Pro)
+
+Each starting point must leave a site an owner could show as it is: a home page about that set, real photos on
+every card, people with pictures, a feed that reads like a living site, and Remove everything leaves nothing.
+Run each row on the same clean site (database restored between rows), Reign, `WP_DEBUG_LOG` on, home page checked
+as a visitor at 1440 and 390.
+
+| Set | Products | Free | Free + Pro | Home page at 1440 / 390 | Open product issues |
+|---|---|---|---|---|---|
+| community | BuddyNext, WPMediaVerse, Jetonomy, Roadmap, Gamification, Essential | 476 items, log empty | same 476 (Pro adds no content) | pass | feed newest rows all "created an album, just now" (BuddyNext) |
+| learning | + Learnomy, MediaShield | 613, log empty | same 613 | layout pass | courses have no photos, Learnomy's own people show initials (Learnomy) |
+| events | + Eventonomy | 540, log empty | 559 | pass | feed rows "admin scheduled an event" (Eventonomy, BuddyNext) |
+| jobs | + WP Career Board | 507, log empty | 517 | layout off | job blocks wider than the content column, featured cards thin (Career Board) |
+| directory | + WB Listora | 483, log empty | 503 | layout off | directory blocks wider than the content column (Listora) |
+| services | + WP Sell Services | 507, log empty | same 507 | pass | feed newest rows (BuddyNext) |
+| shop | WooCommerce, Essential | 114, only WooCommerce's own notice | n/a | pass, 390 pass | none |
+
+Every row: Remove everything reports "Nothing from the demo was left behind" and the log stays empty.
+
+Fixed by this run: a home page and menu kept from an earlier demo were reused by any later demo (a community
+site opened on an events home); now only a demo of the same products reuses them. Shop reviews refreshed ratings
+through a method WooCommerce 11.4 deprecates.
+
+Open, for the products: Pro add-ons add no demo content of their own on most sets, so a Pro owner's model site
+does not show Pro features yet. ConnectPress and Ad Manager have no starting point yet.
+
+Memory: with every Collection plugin and its Pro add-on active, one WP-CLI request peaks near 210 MB, close to the
+common 256 MB host limit.
