@@ -180,9 +180,9 @@ First set up an AI connector under **Settings > Connectors**. Anthropic, Google 
 
 Choose **Use no idea** on any step to go back to the normal choices.
 
-The build then writes the demo text for that site, in your site's language. That covers bios, spaces, posts, discussions, courses, events, listings, jobs, services and the Wbcom Essential pages. Photos still come from the installer's own library.
+The build then writes the demo text for that site, in your site's language. That covers bios, spaces, posts, discussions, courses, events, listings, jobs, services and the Wbcom Essential pages. Photos come from the installer's own library unless you choose Openverse or Pixabay on **Review**.
 
-If a product's AI text does not pass the installer's checks, that product uses the sample text instead. So a build never fails because of AI. The requests go through your connector and are billed to your account. Removing the demo works as usual.
+If part of the AI text does not pass the installer's checks, that part uses the sample text instead. So a build never fails because of AI. The requests go through your connector and are billed to your account. Removing the demo works as usual. [Build with AI or without AI](with-or-without-ai.md) compares the two side by side.
 
 Without a connector, administrators see one short tip on the Starting point step, with a link to **Settings > Connectors**.
 

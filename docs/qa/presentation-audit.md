@@ -92,3 +92,13 @@ Open:
 | AI: Suggest 3 site ideas | Failed: "Generation stopped due to token limit (3000)" | Room for three full ideas (6000); ideas come back |
 | AI jobs home | - | Jobs lead, every section worded for Lisbon kitchens and cafes, one palette throughout, debug.log empty |
 | AI jobs: venues, discussions | - | Open: products that build their own demo (Listora, Jetonomy) keep their own sample text (New York venues on a Lisbon site): the AI only rewrites what the installer can read before the build |
+
+### Directory and events with AI ("a guide to Lisbon food markets and street-food stalls")
+
+| Section | Before | Now |
+|---|---|---|
+| Places and events | Products that build their own demo kept their sample text: New York venues on a Lisbon site | Their text is rewritten as it is handed to the Assistant (wbcom_demo_content): Lisbon stalls, events at Mouraria and Alfama |
+| Categories and places | The AI merged different values: nine neighbourhoods became one, Park/Beach/Garden all became "Market" | Two originals never become one text (prompt and check); 0 duplicates in 172 texts |
+| Fallback | - | A part that fails the check keeps the sample text and the ready screen names the product |
+
+Open: Listora's own photos are of New York; map pins keep the sample city; event times show the site's timezone (the lab is on EST); the ectoplasm palette mixes olive, orange and purple; the home feed shows written posts only, while the bar is a mixed feed (needs BuddyNext's activity wording fixed).

@@ -55,4 +55,4 @@ releases you get as updates. Pro add-ons need your licence, so install them from
 
 ## Does it need an AI service?
 
-No. Without one everything works with the installer's sample content. You need WordPress 7.0 or later and an AI connector set up in **Settings > Connectors**. Then you can describe your site and get three ideas. The one you pick is built with text written for it. The installer has no AI service or key of its own.
+No. Without one everything works with the installer's sample content. You need WordPress 7.0 or later and an AI connector set up in **Settings > Connectors**. Then you can describe your site and get three ideas. The one you pick is built with text written for it. The installer has no AI service or key of its own. Both ways build the same finished site; see [Build with AI or without AI](../getting-started/with-or-without-ai.md).

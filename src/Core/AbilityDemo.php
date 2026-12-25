@@ -221,7 +221,8 @@ final class AbilityDemo {
 		if ( '' !== $token ) {
 			$input['step'] = $token;
 		}
-		$result = self::call( $ns . '/seed-demo', array_filter( $input ) );
+		// During an AI build, the text the product passes through wbcom_demo_content is rewritten on the way in.
+		$result = \WbcomDemo\Ai\Pack::seeding( $ctx->state, static fn() => self::call( $ns . '/seed-demo', array_filter( $input ) ) );
 		if ( is_wp_error( $result ) ) {
 			$ctx->warn( $id, __( 'sample content', 'wbcom-demo-installer' ), $result );
 			return false;

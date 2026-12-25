@@ -48,22 +48,36 @@ final class Pack {
 	private static bool $raw = false;
 
 	/**
+	 * The build's state while a product seeds its own demo (AbilityDemo::run), else null.
+	 *
+	 * @var State|null
+	 */
+	private static ?State $seeding = null;
+
+	/**
 	 * Hooks.
 	 */
 	public static function init(): void {
-		add_filter( 'wbcom_demo_content', array( self::class, 'apply' ), 5, 2 );
+		add_filter( 'wbcom_demo_content', array( self::class, 'apply' ), 5, 3 );
 	}
 
 	/**
 	 * Use the pack's text in place of the curated text (wbcom_demo_content filter).
 	 *
+	 * A product that seeds its own demo passes its sample text here too (with the profile as a third argument):
+	 * during an AI build its text is rewritten on the way in, so its demo reads for the owner's site as ours does.
+	 *
 	 * @param array<int|string,mixed> $content Content.
 	 * @param string                  $id      Provider id.
+	 * @param array<string,string>    $profile Set when a product's own seed asks.
 	 * @return array<int|string,mixed>
 	 */
-	public static function apply( array $content, string $id ): array {
+	public static function apply( array $content, string $id, ?array $profile = null ): array {
 		if ( self::$raw ) {
 			return $content;
+		}
+		if ( null !== $profile && self::$seeding ) {
+			self::rewrite_own( $content, $id, self::$seeding );
 		}
 		if ( null === self::$maps ) {
 			$state      = new State();
@@ -96,6 +110,73 @@ final class Pack {
 		if ( ! $part ) {
 			return '';
 		}
+		$map = self::ask( $provider, $part, $state );
+		if ( is_string( $map ) ) {
+			return $map;
+		}
+		$maps                    = (array) $state->get( 'ai_maps' );
+		$maps[ $provider->id() ] = array_merge( (array) ( $maps[ $provider->id() ] ?? array() ), $map );
+		$state->set( 'ai_maps', $maps );
+		self::$maps = $maps;
+		$provider->forget_content(); // WP-CLI runs every step in one process: the next read must see the pack.
+		return '';
+	}
+
+	/**
+	 * Run a product's own seed with this build's state, so the text it passes through the filter is rewritten.
+	 *
+	 * @param State    $state Build state.
+	 * @param callable $seed  The seed call.
+	 * @return mixed What the seed returned.
+	 */
+	public static function seeding( State $state, callable $seed ) {
+		self::$seeding = $state->get( 'brief' ) ? $state : null;
+		try {
+			return $seed();
+		} finally {
+			self::$seeding = null;
+		}
+	}
+
+	/**
+	 * Rewrite the text a product's own seed passed in that this build has not rewritten yet, into the build's map.
+	 *
+	 * @param array<int|string,mixed> $content Content the product passed.
+	 * @param string                  $id      Its id.
+	 * @param State                   $state   Build state.
+	 */
+	private static function rewrite_own( array $content, string $id, State $state ): void {
+		$provider = Registry::get( $id );
+		if ( ! $provider ) {
+			return;
+		}
+		$maps  = (array) $state->get( 'ai_maps' );
+		$known = (array) ( $maps[ $id ] ?? array() );
+		$found = array();
+		self::collect( $content, array_merge( self::SKIP_KEYS, $provider->ai_skip_keys() ), array_flip( $provider->ai_keep() ), '', $found );
+		$todo = array_values( array_filter( $found, static fn( array $t ): bool => ! isset( $known[ $t['text'] ] ) && ! in_array( $t['text'], $known, true ) ) );
+		foreach ( self::split( $todo ) as $part ) {
+			$map = self::ask( $provider, array_map( static fn( array $t ): array => array( 'text' => $t['text'], 'photo' => '' ), $part ), $state );
+			if ( is_string( $map ) ) {
+				$state->set( 'notes', array_values( array_unique( array_merge( (array) $state->get( 'notes' ), array( $provider->label() . ': ' . $map ) ) ) ) );
+				return; // The product's own text is used for the rest.
+			}
+			$known       = array_merge( $known, $map );
+			$maps[ $id ] = $known; // Saved per chunk, so the next chunk's check sees what is taken.
+			$state->set( 'ai_maps', $maps );
+			self::$maps = $maps;
+		}
+	}
+
+	/**
+	 * Ask the AI to rewrite one chunk; the checked map, or why it was not used.
+	 *
+	 * @param Provider                                   $provider Provider.
+	 * @param array<int,array{text:string,photo:string}> $part     Texts, by index.
+	 * @param State                                      $state    Build state.
+	 * @return array<string,string>|string
+	 */
+	private static function ask( Provider $provider, array $part, State $state ) {
 		$brief = (array) $state->get( 'brief' );
 		$items = array();
 		foreach ( $part as $n => $item ) {
@@ -115,7 +196,8 @@ final class Pack {
 		if ( is_wp_error( $answer ) ) {
 			return $answer->get_error_message();
 		}
-		$map = self::check( $part, $answer );
+		// New texts this product already uses, so a later chunk cannot reuse one for a different original.
+		$map = self::check( $part, $answer, array_flip( (array) ( ( (array) $state->get( 'ai_maps' ) )[ $provider->id() ] ?? array() ) ) );
 		if ( count( $map ) < 0.6 * count( $part ) ) {
 			return __( 'the AI text did not pass the check, so the sample text was used', 'wbcom-demo-installer' );
 		}
@@ -130,12 +212,7 @@ final class Pack {
 			}
 			Photos::want( $queries, $state );
 		}
-		$maps                    = (array) $state->get( 'ai_maps' );
-		$maps[ $provider->id() ] = array_merge( (array) ( $maps[ $provider->id() ] ?? array() ), $map );
-		$state->set( 'ai_maps', $maps );
-		self::$maps = $maps;
-		$provider->forget_content(); // WP-CLI runs every step in one process: the next read must see the pack.
-		return '';
+		return $map;
 	}
 
 	/**
@@ -281,9 +358,10 @@ final class Pack {
 	 *
 	 * @param array<int,array{text:string,photo:string}> $part   Texts sent, by index.
 	 * @param array<string,mixed>                        $answer Decoded answer.
+	 * @param array<string,string>                       $taken  New text => original, already used.
 	 * @return array<string,string> Original => new.
 	 */
-	public static function check( array $part, array $answer ): array {
+	public static function check( array $part, array $answer, array $taken = array() ): array {
 		$back = array();
 		foreach ( (array) ( $answer['items'] ?? array() ) as $row ) {
 			if ( is_array( $row ) && isset( $row['id'], $row['text'] ) && is_string( $row['text'] ) ) {
@@ -311,7 +389,13 @@ final class Pack {
 			if ( ! preg_match( '/(^|\s)#\p{L}/u', $old ) && preg_match( '/(^|\s)#\p{L}/u', $new ) ) {
 				continue;
 			}
-			$map[ $old ] = $new;
+			// Two originals must not become one text: categories would merge and names repeat. The later one keeps its
+			// original text.
+			if ( isset( $taken[ $new ] ) && $taken[ $new ] !== $old ) {
+				continue;
+			}
+			$taken[ $new ] = $old;
+			$map[ $old ]   = $new;
 		}
 		return $map;
 	}
@@ -338,7 +422,8 @@ final class Pack {
 		return 'You rewrite the sample content of a demo website so it fits one specific site. You receive short texts '
 			. 'with ids: names, titles, descriptions, posts, replies and bios. Return every id with its new text. Keep each '
 			. 'text\'s role and length close to the original (a title stays a short title, a reply stays a short reply, a '
-			. 'one-word category stays one or two words). Keep every token like {@3}, %s or %1$s exactly as it appears, '
+			. 'one-word category stays one or two words). Different texts stay different: never give two ids the same new '
+			. 'text, and give each place, street or neighbourhood its own (a site in one city has many). Keep every token like {@3}, %s or %1$s exactly as it appears, '
 			. 'in the same text. Add hashtags only to texts that already have hashtags. When an item has a photo, the new text must still fit what that photo shows (the file '
 			. 'name describes it). Write as the real members of this site would: specific, warm, believable, varied voices, '
 			. 'no marketing tone, no emoji, no links, no prices or numbers that were not in the original, no real people\'s '
