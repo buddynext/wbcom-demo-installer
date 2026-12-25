@@ -35,4 +35,7 @@ delete_option( 'wbcom_demo_db_version' );
 delete_option( 'wbcom_demo_pixabay_key' );
 delete_option( 'wbcom_demo_lock' );
 delete_option( 'wbcom_demo_guide' );
+delete_option( 'wbcom_demo_preset_activated' );
+delete_option( 'wbcom-demo-installer_license_key' );
+delete_transient( 'wbcom_demo_preset_backoff' );
 delete_metadata( 'user', 0, 'wbcom_demo_notice_dismissed', '', true );

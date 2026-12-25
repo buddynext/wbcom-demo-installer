@@ -39,14 +39,11 @@ spl_autoload_register(
 // a preset free key, so the owner never enters a licence. Licensing gates updates only, never a feature.
 define( 'WBCOM_DEMO_LICENCE_HOST', 'https://updates.wbcomdesigns.com' );
 define( 'WBCOM_DEMO_EDD_ITEM_ID', 1635604 );
-define( 'WBCOM_DEMO_FREE_LICENSE_KEY', '' ); // ponytail: empty until the store's preset free key is set; no update checks run before that.
+define( 'WBCOM_DEMO_FREE_LICENSE_KEY', 'wbcomassistantfree9f2c8a4e7d1b6c3f0a5e8d2b4c7f1a69' );
 
 add_action(
 	'edd_sl_sdk_registry',
 	static function ( $registry ): void {
-		if ( '' === WBCOM_DEMO_FREE_LICENSE_KEY ) {
-			return;
-		}
 		$registry->register(
 			array(
 				'id'           => 'wbcom-demo-installer',
@@ -58,6 +55,35 @@ add_action(
 				'license'      => WBCOM_DEMO_FREE_LICENSE_KEY,
 			)
 		);
+	}
+);
+
+// Activate the preset key once per site so the store authorises update downloads for this domain (Jetonomy's way).
+// At most one try per 12 hours until it succeeds, with a short timeout, so an offline server never slows the admin.
+// Define WBCOM_DEMO_NO_LICENSE_PHONE_HOME to turn the call off (air-gapped sites, tests).
+add_action(
+	'admin_init',
+	static function (): void {
+		if ( ( defined( 'WBCOM_DEMO_NO_LICENSE_PHONE_HOME' ) && WBCOM_DEMO_NO_LICENSE_PHONE_HOME ) || get_option( 'wbcom_demo_preset_activated' )
+			|| get_transient( 'wbcom_demo_preset_backoff' ) || ! class_exists( '\\EasyDigitalDownloads\\Updater\\Requests\\API' ) ) {
+			return;
+		}
+		set_transient( 'wbcom_demo_preset_backoff', 1, 12 * HOUR_IN_SECONDS );
+		update_option( 'wbcom-demo-installer_license_key', WBCOM_DEMO_FREE_LICENSE_KEY, false ); // Where the SDK reads it.
+		\EasyDigitalDownloads\Updater\Requests\API::set_fallback( WBCOM_DEMO_LICENCE_HOST, 'https://wbcomdesigns.com' );
+		$cap  = static fn( array $args ): array => array( 'timeout' => 5 ) + $args;
+		add_filter( 'http_request_args', $cap );
+		$body = ( new \EasyDigitalDownloads\Updater\Requests\API( WBCOM_DEMO_LICENCE_HOST ) )->make_request(
+			array(
+				'edd_action' => 'activate_license',
+				'license'    => WBCOM_DEMO_FREE_LICENSE_KEY,
+				'item_id'    => WBCOM_DEMO_EDD_ITEM_ID,
+			)
+		);
+		remove_filter( 'http_request_args', $cap );
+		if ( 'valid' === ( $body->license ?? '' ) ) {
+			update_option( 'wbcom_demo_preset_activated', 1, false );
+		}
 	}
 );
 
