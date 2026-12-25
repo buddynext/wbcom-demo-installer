@@ -84,6 +84,7 @@ Yes. Nothing you kept depends on it. If sample content is still on the site, uni
 * Fix      - With Wbcom Essential off, the Wbcom Designs menu no longer lists itself as a second item.
 * Fix      - The Applied note after an Ask change lists only what changed.
 * Fix      - BuddyNext 1.3.1 and later: demo hashtags are read without a deprecation notice.
+* Fix      - Home page sections are as wide as the hero, so job, listing and other product blocks line up with the headings above them.
 * Dev      - wp wbcom-demo finish asks before removing anything; pass --yes to skip the question.
 * Dev      - The wbcom_demo_ai_pre_json filter can return a WP_Error to test a failed AI call.
 * Improve  - The plugin is now called Wbcom Assistant. The folder, settings and WP-CLI commands are unchanged, so it updates in place.

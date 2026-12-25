@@ -223,7 +223,7 @@ final class Blocks {
 	 * @param string $inner Inner blocks.
 	 */
 	public static function section( string $inner ): string {
-		return '<!-- wp:group {"style":{"spacing":{"padding":{"top":"48px","bottom":"48px"}}},"layout":{"type":"constrained"}} --><div class="wp-block-group" style="padding-top:48px;padding-bottom:48px">' . $inner . '</div><!-- /wp:group -->';
+		return '<!-- wp:group {"style":{"spacing":{"padding":{"top":"48px","bottom":"48px"}}},"layout":{"type":"constrained","contentSize":"1140px"}} --><div class="wp-block-group" style="padding-top:48px;padding-bottom:48px">' . $inner . '</div><!-- /wp:group -->';
 	}
 
 	/**
