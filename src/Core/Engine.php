@@ -178,6 +178,8 @@ final class Engine {
 			'photos'      => \WbcomDemo\Ai\Photos::sources(),
 			'photo_def'   => \WbcomDemo\Ai\Photos::default(),
 			'palettes'    => \WbcomDemo\Ai\Plan::palettes(),
+			// What each amount in an AI idea counts, by product and kind ("Earned points"), for its plan card.
+			'kinds'       => array_map( static fn( array $p ): array => array_map( static fn( array $k ): string => $k['label'], $p['kinds'] ), \WbcomDemo\Ai\Plan::products() ),
 			// Names of every starting point, also those whose product is not installed yet (AI ideas name them).
 			'all_recipes' => array_map(
 				static fn( array $r ): array => array(

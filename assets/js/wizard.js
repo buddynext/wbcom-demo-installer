@@ -276,7 +276,8 @@
 	function planBits( idea ) {
 		const label = ( id ) => ( ( S.site.products || [] ).find( ( p ) => p.id === id ) || {} ).label || id;
 		const pal = ( S.site.palettes || {} )[ idea.palette ];
-		const amounts = Object.entries( idea.amounts || {} ).map( ( [ id, kinds ] ) => `${ label( id ) }: ${ Object.entries( kinds ).map( ( [ k, n ] ) => `${ n } ${ k.replace( /[_-]/g, ' ' ) }` ).join( ', ' ) }` );
+		const kind = ( id, k ) => ( ( S.site.kinds || {} )[ id ] || {} )[ k ] || k.replace( /[_-]/g, ' ' );
+		const amounts = Object.entries( idea.amounts || {} ).map( ( [ id, kinds ] ) => `${ label( id ) }: ${ Object.entries( kinds ).map( ( [ k, n ] ) => `${ n } ${ kind( id, k ).toLowerCase() }` ).join( ', ' ) }` );
 		const tips = Object.entries( idea.setup || {} ).flatMap( ( [ id, list ] ) => list.map( ( t ) => `<li><b>${ esc( label( id ) ) }, ${ esc( t.label ) }:</b> ${ esc( t.tip ) }</li>` ) );
 		return `${ pal ? `<p class="wdi-plan__pal"><span class="wdi-plan__sw" style="--sw:${ esc( pal[ 1 ] ) };--bg:${ esc( pal[ 2 ] ) }" aria-hidden="true"></span>${ esc( sprintf( /* translators: %s: colour palette name. */ __( 'Colours: the %s palette', 'wbcom-demo-installer' ), pal[ 0 ] ) ) }</p>` : '' }
 			${ amounts.length ? `<p class="wdi-small">${ esc( __( 'Sample content:', 'wbcom-demo-installer' ) ) } ${ esc( amounts.join( '; ' ) ) }</p>` : '' }
@@ -1109,6 +1110,10 @@
 		}
 		S.homeBusy = true;
 		const accent = 'var(--reign-colors-theme, var(--wp--preset--color--primary, #2563eb))';
+		// Buttons take the theme's own button colours (a palette's buttons can differ from its brand colour), so the
+		// hero and closing buttons match every other button on the site. Essential maps these on Reign and BuddyX.
+		const button = 'var(--wbcom-button-bg, var(--wp--preset--color--primary, #2563eb))';
+		const buttonText = 'var(--wbcom-button-color, #ffffff)';
 		const box = ( t, r, b, l ) => ( { top: t, right: r, bottom: b, left: l } );
 		const L = home.layout || {};
 		const made = {};
@@ -1131,8 +1136,8 @@
 				overlayOpacity: 55,
 				contentAlign: 'left',
 				minHeight: 460,
-				buttonOneBg: accent,
-				buttonOneColor: '#ffffff',
+				buttonOneBg: button,
+				buttonOneColor: buttonText,
 				buttonTwoBg: 'transparent',
 				buttonTwoColor: '#ffffff',
 				padding: box( 80, 48, 80, 48 ),
@@ -1162,9 +1167,9 @@
 				backgroundColor: 'color-mix(in srgb, ' + accent + ' 10%, transparent)',
 				headingColor: 'inherit',
 				descriptionColor: 'inherit',
-				buttonBg: accent,
-				buttonColor: '#ffffff',
-				buttonBgHover: accent,
+				buttonBg: button,
+				buttonColor: buttonText,
+				buttonBgHover: button,
 				contentAlign: 'left',
 				padding: box( 40, 40, 40, 40 ),
 				paddingMobile: box( 28, 24, 28, 24 ),

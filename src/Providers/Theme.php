@@ -267,19 +267,24 @@ final class Theme extends Provider {
 		$people   = array();
 		$parts    = array();
 		$lead     = -1;
-		$by_crowd = 'community' === $ctx->state->get( 'lead' ); // A community demo: the community's hero, numbers and members first.
 		foreach ( array_values( $this->included( $ctx ) ) as $p ) {
 			$part = $p->home( $ctx );
-			if ( ! $part ) {
-				continue;
+			if ( $part ) {
+				$parts[] = array( $p, $part );
 			}
-			$parts[] = array( $p, $part );
+		}
+		// A community demo: the community's hero, numbers and members first. A build that is no gallery demo (an AI
+		// idea, the owner's own mix) is one when no other product brings a hero: nothing else could lead the page.
+		$lead_as  = (string) $ctx->state->get( 'lead' );
+		$by_crowd = 'community' === $lead_as || ( '' === (string) $ctx->state->get( 'demo_id' )
+			&& ! array_filter( $parts, static fn( array $x ): bool => ! $x[0]->community() && ! empty( $x[1]['hero'] ) ) );
+		foreach ( $parts as $n => list( $p, $part ) ) {
 			if ( ! empty( $part['hero'] ) ) {
 				if ( $p->community() !== $by_crowd ) {
 					$fallback = $fallback ? $fallback : $part['hero'];
 				} elseif ( ! $hero ) {
 					$hero = $part['hero'];
-					$lead = count( $parts ) - 1;
+					$lead = $n;
 				}
 			}
 		}

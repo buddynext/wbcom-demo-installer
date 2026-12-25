@@ -107,7 +107,11 @@ final class Pack {
 				)
 			);
 		}
-		$answer = Assistant::json( self::system( $brief ), self::prompt( $provider, $brief, $items ), self::schema( '' !== (string) ( $brief['photos'] ?? '' ) ), 8000 );
+		$ask    = static fn() => Assistant::json( self::system( $brief ), self::prompt( $provider, $brief, $items ), self::schema( '' !== (string) ( $brief['photos'] ?? '' ) ), 8000 );
+		$answer = $ask();
+		if ( is_wp_error( $answer ) ) {
+			$answer = $ask(); // Once more: a model can fail its output format on one try and pass on the next.
+		}
 		if ( is_wp_error( $answer ) ) {
 			return $answer->get_error_message();
 		}

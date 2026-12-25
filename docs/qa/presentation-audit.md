@@ -52,3 +52,13 @@ Results go in the table at the end, one row per starting point and mode.
 
 Open, in the products: discussions all read "6 days ago" (Jetonomy sample dates); member names wrap in the
 members block's four-across grid (BuddyNext block).
+
+### Community, with AI ("a community for independent bakers and pastry chefs")
+
+| Section | Before | Now |
+|---|---|---|
+| Order | Photos, discussions and points above the members, feed and spaces: an AI idea is no gallery demo, so the community did not lead | A build that is no gallery demo leads with its community when no other product brings a hero |
+| P1 Hero, P6 feed | Default tech wording ("Your people, your spaces"; "#webperf"): one AI batch failed its output format and the sample text stayed | A failed batch is asked once more; hero, members text and feed read for bakers |
+| Buttons | Hero and closing buttons in the palette's brand orange, every other button in its olive button colour | Hero and closing buttons use the theme's button colours |
+| Idea card | "Sample content: WB Gamification: 10 members, 150 activity, ... 1 challenges" | Each amount named by what it counts: "150 earned points" |
+| Photos | Installer photos (DJ desk, server rack) under "Photos from our bakers" | Open: Openverse finds matching photos with no account, but the default is the installer's photos (owner decision) |
