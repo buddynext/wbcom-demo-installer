@@ -290,6 +290,7 @@ final class MediaVerse extends Provider {
 			'Architecture' => array( __( 'Lines and light', 'wbcom-demo-installer' ), __( 'Buildings, glass and the shapes cities make.', 'wbcom-demo-installer' ) ),
 			'Food'         => array( __( 'Food we loved', 'wbcom-demo-installer' ), __( 'Dishes worth travelling for.', 'wbcom-demo-installer' ) ),
 		);
+		$k = 0;
 		foreach ( (array) $ctx->get( $this->id(), 'by_category', array() ) as $cat => $items ) {
 			if ( empty( $titles[ $cat ] ) ) {
 				continue;
@@ -311,7 +312,7 @@ final class MediaVerse extends Provider {
 					'title'       => $titles[ $cat ][0],
 					'description' => $titles[ $cat ][1],
 					'privacy'     => 'public',
-					'created_at'  => $ctx->date( 40, 60, 60 ),
+					'created_at'  => $ctx->date( 30 + 10 * $k++, 60, 60 ), // A different day for each album.
 				)
 			);
 			if ( ! is_wp_error( $album ) && (int) $album > 0 ) {

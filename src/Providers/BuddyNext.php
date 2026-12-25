@@ -564,7 +564,7 @@ final class BuddyNext extends Provider {
 			return;
 		}
 		$space_svc = new \BuddyNext\Spaces\SpaceService();
-		foreach ( $c['albums'] as $a ) {
+		foreach ( array_values( $c['albums'] ) as $k => $a ) {
 			$space_id = (int) ( $spaces[ $a['space'] ] ?? 0 );
 			if ( ! $space_id ) {
 				continue;
@@ -589,6 +589,7 @@ final class BuddyNext extends Provider {
 					'title'       => $a['title'],
 					'description' => $a['desc'],
 					'privacy'     => 'public',
+					'created_at'  => $ctx->date( 35 + 12 * $k, 60, 60 ), // Back-dated like the feed, so albums do not top it as "just now".
 				)
 			);
 			if ( is_wp_error( $album_id ) || (int) $album_id <= 0 ) {
