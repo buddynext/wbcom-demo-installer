@@ -270,6 +270,10 @@ button.wdi-chip:focus-visible { outline: 2px solid var(--wdi-accent); outline-of
 .wdi-idea__head p { margin: 2px 0 0; font-size: 13.5px; }
 .wdi-idea__prods { display: flex; flex-wrap: wrap; gap: 6px; }
 .wdi-idea__p { font-size: 12.5px; padding: 3px 9px; border-radius: var(--wdi-r-sm); background: var(--wdi-surface-2); }
+.wdi-idea__p { display: inline-flex; align-items: center; gap: 6px; }
+.wdi-mark { width: 16px; height: 16px; flex: none; }
+.wdi-mark--lg { width: 28px; height: 28px; }
+.wdi-prod.is-off .wdi-mark { filter: grayscale(1); opacity: .6; }
 .wdi-idea__p i { font-style: normal; font-size: 11px; font-weight: 600; color: var(--wdi-warning); }
 .wdi-idea__cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--wdi-space-md); }
 .wdi-idea h3 { margin: 0 0 4px; font-size: 12px; font-weight: 600; color: var(--wdi-text-2); text-transform: uppercase; letter-spacing: 0.04em; }

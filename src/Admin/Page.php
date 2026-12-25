@@ -214,6 +214,11 @@ final class Page {
 				'back'      => $back['url'],
 				'backLabel' => $back['label'],
 				'home'      => home_url( '/' ),
+				// Product marks from the Wbcom brand kit, by product id; a product without one keeps its icon.
+				'marks'     => array_combine(
+					array_map( static fn( $f ) => basename( $f, '.svg' ), (array) glob( WBCOM_DEMO_DIR . 'assets/img/products/*.svg' ) ),
+					array_map( static fn( $f ) => WBCOM_DEMO_URL . 'assets/img/products/' . basename( $f ), (array) glob( WBCOM_DEMO_DIR . 'assets/img/products/*.svg' ) )
+				),
 				'customize' => admin_url( 'customize.php' ),
 				'users'     => admin_url( 'user-new.php' ),
 				'plugins'   => admin_url( 'plugins.php' ),
