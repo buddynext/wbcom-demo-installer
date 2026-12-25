@@ -62,3 +62,23 @@ members block's four-across grid (BuddyNext block).
 | Buttons | Hero and closing buttons in the palette's brand orange, every other button in its olive button colour | Hero and closing buttons use the theme's button colours |
 | Idea card | "Sample content: WB Gamification: 10 members, 150 activity, ... 1 challenges" | Each amount named by what it counts: "150 earned points" |
 | Photos | Installer photos (DJ desk, server rack) under "Photos from our bakers" | Open: Openverse finds matching photos with no account, but the default is the installer's photos (owner decision) |
+
+### Learning, events, jobs, directory and services, without AI (Reign, 1440 and 390)
+
+Each built from the wizard's "Use this demo", with the community, discussions, photos and points products active.
+
+| Section | Before | Now |
+|---|---|---|
+| Meet the members | Learning: the newest members, so Learnomy's own students and instructors (no photos, initials only) | The demo's own people, picked by id, each with a photo |
+| Sub-headings | "What members are sharing" and "Popular spaces" sat right under the card above them | Room above every sub-heading, like the gap between sections |
+| Directory, services | A search bar with no heading, above "Browse by category" | "Find a place" / "Find a service": heading, then the search and the categories |
+| Learning courses | Course cards show Learnomy's own covers (the course title on a colour) | Kept: Learnomy's chosen covers, made for its demo and bundled with it |
+| 390 | - | No sideways scroll on learning and directory; the directory's type tabs scroll inside their own row |
+| debug.log | - | Empty after every build |
+
+Open:
+- Shop: not checked yet; the lab has no WooCommerce.
+- Discussions all read "6 days ago" (Jetonomy sample dates).
+- The jobs "Featured opportunities" cards have no logos and the "View all jobs" link sits tight under them (Career Board block).
+- One 404 on every page: the lab's older WPMediaVerse misses its icon file; the current release ships it.
+- With AI: only the community starting point has been checked; the others follow.

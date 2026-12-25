@@ -517,8 +517,9 @@ final class Listora extends Provider {
 				),
 			),
 			'sections' => array(
-				get_comment_delimited_block_content( 'listora/listing-search', array(), '' )
-					. Blocks::heading( (string) $h['cats'][0] ) . Blocks::paragraph( (string) $h['cats'][1] )
+				// Heading first, then search and the categories under it, like every other section of the page.
+				Blocks::heading( (string) $h['cats'][0] ) . Blocks::paragraph( (string) $h['cats'][1] )
+					. get_comment_delimited_block_content( 'listora/listing-search', array(), '' )
 					. get_comment_delimited_block_content( 'listora/listing-categories', $cats, '' ),
 				Blocks::heading( (string) $h['featured'][0] ) . Blocks::paragraph( (string) $h['featured'][1] )
 					. get_comment_delimited_block_content( 'listora/listing-featured', $featured, '' )

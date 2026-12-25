@@ -40,7 +40,8 @@ final class Blocks {
 		$style = array_filter(
 			array(
 				'color'   => $white ? array( 'text' => '#ffffff' ) : null,
-				'spacing' => $flush ? array( 'margin' => array( 'top' => '0' ) ) : null,
+				// A sub-heading inside a section opens a new group: room above it, like the gap between sections.
+				'spacing' => $flush ? array( 'margin' => array( 'top' => '0' ) ) : ( 3 === $level ? array( 'margin' => array( 'top' => '3rem' ) ) : null ),
 			)
 		);
 		$json  = array_filter(
@@ -49,7 +50,7 @@ final class Blocks {
 				'style' => $style ? $style : null,
 			)
 		);
-		$css   = trim( ( $white ? 'color:#ffffff;' : '' ) . ( $flush ? 'margin-top:0' : '' ), ';' );
+		$css   = trim( ( $white ? 'color:#ffffff;' : '' ) . ( $flush ? 'margin-top:0' : ( 3 === $level ? 'margin-top:3rem' : '' ) ), ';' );
 		return sprintf(
 			'<!-- wp:heading%1$s --><h%2$d class="wp-block-heading%3$s"%4$s>%5$s</h%2$d><!-- /wp:heading -->',
 			$json ? ' ' . wp_json_encode( $json ) : '',

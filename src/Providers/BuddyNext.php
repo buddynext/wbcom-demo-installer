@@ -1045,9 +1045,12 @@ final class BuddyNext extends Provider {
 			$section .= Blocks::dynamic(
 				'buddynext/members-showcase',
 				array(
-					'source' => 'newest', // The sample people, not the site's admin.
-					'count'  => 8,
-					'layout' => 'grid',
+					// The sample people with their portraits, by id: other products' demos add members of their own
+					// (students, instructors) who would otherwise be the newest.
+					'source'  => 'picked',
+					'userIds' => array_slice( array_map( 'intval', $ctx->people() ), 0, 8 ),
+					'count'   => 8,
+					'layout'  => 'grid',
 				)
 			)
 				. Blocks::heading( (string) $h['feed'], 3 ) . Blocks::dynamic(
