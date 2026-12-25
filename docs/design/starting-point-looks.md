@@ -65,5 +65,5 @@ two abilities, in the theme step, through the snapshot. WP-CLI: `wp wbcom-demo b
 
 - Home page at 1440 and 390, light and dark toggle: headings, buttons and cards read, no layout shift from the
   fonts (both families load with `font-display: swap`).
-- `reign/get-site-design` after build returns the look's palette and fonts.
+- `reign/get-design` after build returns the look's palette and fonts.
 - Remove everything restores the palette and fonts the site had before.
