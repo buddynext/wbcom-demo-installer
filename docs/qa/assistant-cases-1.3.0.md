@@ -130,7 +130,7 @@ Fixed by this run: a home page and menu kept from an earlier demo were reused by
 site opened on an events home); now only a demo of the same products reuses them. Shop reviews refreshed ratings
 through a method WooCommerce 11.4 deprecates.
 
-Open, for the products: Pro add-ons add no demo content of their own on most sets, so a Pro owner's model site
+Open, for the products: Pro features are not seeded on most sets yet. Rule (owner): the Free plugin seeds Pro kinds too when Pro is active, so a Pro owner's model site
 does not show Pro features yet. ConnectPress and Ad Manager have no starting point yet.
 
 Memory: with every Collection plugin and its Pro add-on active, one WP-CLI request peaks near 210 MB, close to the

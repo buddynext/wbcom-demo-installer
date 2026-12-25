@@ -42,6 +42,9 @@ Then the product's own actions: list, get, create, update and delete for its mai
 - **Dates:** spread over the last 90 days and the next 60, so feeds, calendars and "minutes ago" look alive.
 - **Amounts:** each kind has a sensible default (for example 6 courses, 12 events, 24 listings) and accepts a count.
 - **The shared cast:** when the installer passes `people` (user ids of its sample members), the plugin uses them as authors, members, buyers and attendees. Activity then links up across plugins: the same person posts, enrols, books and reviews.
+- **Free seeds Pro too (owner, 2026-12-25):** the Free plugin's one demo service seeds every kind, Pro features included. When Pro is active it also seeds the Pro kinds (through the same Pro classes or REST routes Pro already offers), lists them in `describe` `demo_kinds`, and removes them in `remove-demo`. Pro adds no demo code of its own, so a Pro site shows its Pro features without a second seeder.
+- **Every person has a picture and every item a photo:** people the plugin makes get profile pictures; courses, events, listings, jobs, services and products get a featured image. No initials avatars or colour tiles on a demo.
+- **Owned by the cast, dated by the item:** demo items are authored by people from the input `people`, never the admin account; anything another plugin shows about them (a feed card) takes the item's own date.
 
 **seed-demo input:** `kinds` {kind: count} (empty means defaults), `profile` {business, audience, tone, language}, which the plugin uses to pick or word its content (with AI connected, the installer may pass rewritten text through the `wbcom_demo_content` filter shape), `people` [user ids], `start_date`, `dry_run`, `step` (a token for start + step).
 
