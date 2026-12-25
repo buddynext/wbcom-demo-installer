@@ -46,7 +46,7 @@ The Assistant then writes the text for every product on the site, including the 
 ## What to expect from AI
 
 - **Some text can stay as our sample text.** If a part of the AI's answer does not pass the checks, that part keeps our own text, and the build carries on. The ready screen names which product it was. A build never fails because of AI.
-- **Photos follow the photo choice, not the words.** With our photo library, a photo may not match your topic. Choose Openverse or Pixabay on **Review** for photos that match.
+- **Photos are there to show the layout.** The sample photos show what each section can look like; you add your own when you make the site real. If you want photos closer to your topic for the demo itself, choose Openverse or Pixabay on **Review**.
 - **Numbers, dates, prices and map locations are not rewritten.** Places keep their sample map pins, and times show in your site's timezone. Set your timezone under **Settings > General** before you build.
 - **Each idea is new.** Asking again gives different ideas, and building the same idea twice gives different wording.
 
