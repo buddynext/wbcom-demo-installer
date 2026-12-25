@@ -172,21 +172,8 @@ final class Page {
 	public static function assets(): void {
 		wp_enqueue_style( 'wbcom-demo', WBCOM_DEMO_URL . 'assets/css/wizard.css', array(), self::ver( 'assets/css/wizard.css' ) );
 		wp_style_add_data( 'wbcom-demo', 'rtl', 'replace' );
-		// Wbcom Essential's own block code, so the wizard can build its hero, stats and call to action for the
-		// designed home page exactly as the editor saves them.
 		$deps = array( 'wp-api-fetch', 'wp-i18n' );
-		foreach ( \WbcomDemo\Providers\Theme::ESSENTIAL as $name ) {
-			$type = \WP_Block_Type_Registry::get_instance()->get_registered( $name );
-			if ( $type ) {
-				$deps = array_merge( $deps, array( 'wp-blocks' ), (array) $type->editor_script_handles );
-			}
-		}
-		if ( in_array( 'wp-blocks', $deps, true ) ) {
-			// What the block editor hands its blocks from block.json (title, attributes): without it they do not register.
-			$defs = array_intersect_key( get_block_editor_server_block_settings(), array_flip( \WbcomDemo\Providers\Theme::ESSENTIAL ) );
-			wp_add_inline_script( 'wp-blocks', 'wp.blocks.unstable__bootstrapServerSideBlockDefinitions(' . wp_json_encode( $defs ) . ');' );
-		}
-		wp_enqueue_script( 'wbcom-demo', WBCOM_DEMO_URL . 'assets/js/wizard.js', array_values( array_unique( $deps ) ), self::ver( 'assets/js/wizard.js' ), true );
+		wp_enqueue_script( 'wbcom-demo', WBCOM_DEMO_URL . 'assets/js/wizard.js', $deps, self::ver( 'assets/js/wizard.js' ), true );
 		wp_set_script_translations( 'wbcom-demo', 'wbcom-demo-installer' );
 		// The site and its demo state ride in the page, as the block editor preloads its data, so the Assistant
 		// opens complete instead of showing an empty box while it asks for them.
@@ -223,8 +210,6 @@ final class Page {
 				'users'     => admin_url( 'user-new.php' ),
 				'plugins'   => admin_url( 'plugins.php' ),
 				'upload'    => admin_url( 'plugin-install.php?tab=upload' ),
-				// The Wbcom Essential block code on this page; when the wizard updates Essential it reloads first.
-				'essential' => defined( 'WBCOM_ESSENTIAL_VERSION' ) ? (string) WBCOM_ESSENTIAL_VERSION : '',
 				// phpcs:ignore WordPress.Security.NonceVerification.Recommended
 				'view'      => isset( $_GET['view'] ) ? sanitize_key( wp_unslash( $_GET['view'] ) ) : '',
 				// A demo to open on, from a theme's "Build this site" link: a gallery demo id or a purpose; the wizard ignores unknown ones.

@@ -35,9 +35,6 @@ final class Theme extends Provider {
 	/** Post meta on the designed home page: the products it was made for (see made_for()). */
 	private const FOR_META = '_wbcom_demo_for';
 
-	/** The Wbcom Essential blocks the wizard puts on the designed home page. */
-	public const ESSENTIAL = array( 'wbcom-essential/hero', 'wbcom-essential/stats-counter', 'wbcom-essential/cta' );
-
 	/** Class on a home page count that came from the sample (a category tile's "4 products"), removed on keep. */
 	public const SAMPLE_COUNT = 'wdi-sample-count';
 
@@ -284,43 +281,27 @@ final class Theme extends Provider {
 			$sections = array_merge( $people, $sections ); // The members section opens a community demo's page.
 			$people   = array();
 		}
-		$admin  = (int) get_current_user_id();
-		$layout = array();
-		$parts  = array();
-		$body   = '';
+		$admin = (int) get_current_user_id();
+		$numbers = '';
+		$body    = '';
 		if ( $hero ) {
-			$inner          = Blocks::heading( (string) $hero['title'], 1, true ) . Blocks::paragraph( (string) $hero['text'] ) . ( ! empty( $hero['buttons'] ) ? Blocks::buttons( $hero['buttons'] ) : '' );
-			$photo          = ! empty( $hero['image'] ) ? $ctx->attachment( (string) $hero['image'], $admin, $this->id(), 'setup' ) : 0;
-			$parts['hero']  = $photo ? Blocks::cover( $photo, $inner ) : Blocks::section( $inner );
-			$layout['hero'] = array(
-				'title'   => (string) $hero['title'],
-				'text'    => (string) $hero['text'],
-				'buttons' => array_slice( $hero['buttons'], 0, 2 ),
-				'image'   => $photo ? array(
-					'id'  => $photo,
-					'url' => (string) wp_get_attachment_image_url( $photo, 'full' ),
-					'alt' => '',
-				) : null,
-			);
-			$body          .= $parts['hero'];
+			// The same photo header as About and Join (Pages provider): one look for every page, built here on every path.
+			$inner = Blocks::heading( (string) $hero['title'], 1, true ) . Blocks::paragraph( (string) $hero['text'] ) . ( ! empty( $hero['buttons'] ) ? Blocks::buttons( $hero['buttons'] ) : '' );
+			$photo = ! empty( $hero['image'] ) ? $ctx->attachment( (string) $hero['image'], $admin, $this->id(), 'setup' ) : 0;
+			$body .= $photo ? Blocks::cover( $photo, $inner ) : Blocks::section( $inner );
 		}
 		if ( $stats ) {
 			// The four that matter most: products list theirs first, the community's follow.
-			$stats           = array_slice( $stats, 0, 4 );
-			$cols            = array_map( static fn( array $s ): string => Blocks::heading( number_format_i18n( (int) $s[0] ), 3 ) . Blocks::paragraph( (string) $s[1] ), $stats );
-			$parts['stats']  = Blocks::section( Blocks::columns( $cols ) );
-			$layout['stats'] = array_map( static fn( array $s ): array => array( (int) $s[0], (string) $s[1] ), $stats );
-			$body           .= $parts['stats'];
+			$cols    = array_map( static fn( array $s ): string => Blocks::heading( number_format_i18n( (int) $s[0] ), 2, false, true ) . Blocks::paragraph( (string) $s[1] ), array_slice( $stats, 0, 4 ) );
+			$numbers = Blocks::section( Blocks::columns( $cols ) );
+			$body   .= $numbers;
 		}
 		foreach ( array_merge( $sections, $people ) as $section ) {
 			$body .= Blocks::section( (string) $section );
 		}
 		if ( $hero && ! empty( $hero['buttons'] ) ) {
-			$cta           = ! empty( $hero['cta'] ) ? $hero['cta'] : $hero['buttons'][0];
-			$heading       = (string) ( $hero['closing'] ?? $hero['title'] );
-			$parts['cta']  = Blocks::section( Blocks::heading( $heading ) . Blocks::buttons( array( $cta ) ) );
-			$layout['cta'] = array( $heading, $cta );
-			$body         .= $parts['cta'];
+			$cta   = ! empty( $hero['cta'] ) ? $hero['cta'] : $hero['buttons'][0];
+			$body .= Blocks::section( Blocks::heading( (string) ( $hero['closing'] ?? $hero['title'] ) ) . Blocks::buttons( array( $cta ) ) );
 		}
 		$id = wp_insert_post(
 			array(
@@ -330,12 +311,9 @@ final class Theme extends Provider {
 				'post_name'    => 'home',
 				'post_content' => $body,
 				'post_author'  => $admin,
-				// With the page itself, so a retried step finds it (above). See home_upgrade() for how it is used.
+				// With the page itself, so a retried step finds it (above); drop_home_numbers() removes the numbers row.
 				'meta_input'   => array(
-					self::HOME_META => array(
-						'layout' => $layout,
-						'parts'  => $parts,
-					),
+					self::HOME_META => array( 'parts' => array( 'stats' => $numbers ) ),
 					self::FOR_META  => $this->made_for( $ctx ),
 				),
 			),
@@ -347,16 +325,13 @@ final class Theme extends Provider {
 		}
 		$ctx->record( $this->id(), 'page', (int) $id, 'setup' );
 		self::no_sidebar( (int) $id, true );
-		// The hero, numbers and closing are core blocks here (valid on every path, WP-CLI too). When Wbcom Essential
-		// is active the wizard swaps them for its hero, stats counter and call to action, built by those blocks' own
-		// code in the browser so the editor accepts them (see home_upgrade(), which reads HOME_META).
 		return (int) $id;
 	}
 
 	/**
 	 * Remove the numbers row (members, spaces, discussions...) from the designed home page once sample content is
 	 * removed and the page is kept: its counts were the sample's. Both forms go, the core columns built here and
-	 * the Wbcom Essential stats counter the wizard swaps in, and so does every count marked SAMPLE_COUNT (a
+	 * the Wbcom Essential stats counter older versions swapped in, and so does every count marked SAMPLE_COUNT (a
 	 * category tile's "4 products"); the hero, sections and closing stay. Runs only on our own home page, and
 	 * never touches a page the owner edited past recognition (no match, no change).
 	 */
@@ -411,34 +386,6 @@ final class Theme extends Provider {
 				)
 			);
 		}
-	}
-
-	/**
-	 * The designed home page still waiting for its Wbcom Essential blocks, for the wizard: page id, the core-block
-	 * parts to replace and what goes in their place. Empty when done, not ours, or Wbcom Essential is not active.
-	 *
-	 * @return array<string,mixed>
-	 */
-	public static function home_upgrade(): array {
-		$id   = (int) get_option( 'page_on_front' );
-		$data = $id ? get_post_meta( $id, self::HOME_META, true ) : '';
-		if ( ! is_array( $data ) || empty( $data['parts'] ) ) {
-			return array();
-		}
-		$registry = \WP_Block_Type_Registry::get_instance();
-		foreach ( self::ESSENTIAL as $block ) {
-			if ( ! $registry->is_registered( $block ) ) {
-				return array();
-			}
-		}
-		$content = (string) get_post_field( 'post_content', $id );
-		$parts   = array_filter( (array) $data['parts'], static fn( $markup ): bool => is_string( $markup ) && str_contains( $content, $markup ) );
-		return $parts ? array(
-			'id'        => $id,
-			'parts'     => $parts,
-			'layout'    => $data['layout'],
-			'essential' => defined( 'WBCOM_ESSENTIAL_VERSION' ) ? (string) WBCOM_ESSENTIAL_VERSION : '',
-		) : array();
 	}
 
 	/**
@@ -650,6 +597,21 @@ final class Theme extends Provider {
 		// BuddyX offers its own demo pages on every admin screen; with this demo built, answer "No thanks" for the owner.
 		if ( str_starts_with( get_template(), 'buddyx' ) ) {
 			Snapshot::write( 'buddyx_demo_setup_state', 'dismissed' );
+		}
+		// Posts, the blog and author pages read full width like the rest of the demo, not beside the theme's sample
+		// widgets (Reign keeps one layout for single posts and one for post archives).
+		if ( 'Reign' === self::theme_family() ) {
+			Snapshot::write( 'theme_mod:reign_post_single_layout', 'full_width' );
+			Snapshot::write( 'theme_mod:reign_post_archive_layout', 'full_width' );
+		}
+		// WordPress's "Hello world!" post stays out of the demo's blog: private while the demo is on, back on removal.
+		$hello = get_post( 1 );
+		if ( $hello && 'post' === $hello->post_type && 'hello-world' === $hello->post_name && 'publish' === $hello->post_status ) {
+			Snapshot::write( 'post_status:1', 'private' );
+		}
+		// The store's account page is an app of its own, like the product pages below.
+		if ( function_exists( 'wc_get_page_id' ) && wc_get_page_id( 'myaccount' ) > 0 ) {
+			self::no_sidebar( (int) wc_get_page_id( 'myaccount' ) );
 		}
 		foreach ( $this->included( $ctx ) as $p ) {
 			// Reign keeps a layout per archive type and falls back to a right sidebar with the default widgets.

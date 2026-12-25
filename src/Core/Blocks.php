@@ -238,11 +238,12 @@ final class Blocks {
 	public static function cover( int $id, string $inner ): string {
 		$url = (string) wp_get_attachment_image_url( $id, 'full' );
 		return sprintf(
-			'<!-- wp:cover {"url":"%1$s","id":%2$d,"dimRatio":60,"minHeight":420,"isDark":true,"align":"full","style":{"color":{"text":"#ffffff"},"spacing":{"margin":{"bottom":"40px"}}},"layout":{"type":"constrained"}} --><div class="wp-block-cover alignfull is-dark has-text-color" style="color:#ffffff;margin-bottom:40px;min-height:420px"><img class="wp-block-cover__image-background wp-image-%2$d" alt="" src="%1$s" data-object-fit="cover"/><span aria-hidden="true" class="wp-block-cover__background has-background-dim-60 has-background-dim"></span><div class="wp-block-cover__inner-container">%3$s</div></div><!-- /wp:cover -->',
+			'<!-- wp:cover {"url":"%1$s","id":%2$d,"dimRatio":60,"minHeight":420,"isDark":true,"align":"full","style":{"color":{"text":"#ffffff"},"spacing":{"margin":{"bottom":"40px"}}},"layout":{"type":"constrained","contentSize":"1140px"}} --><div class="wp-block-cover alignfull is-dark has-text-color" style="color:#ffffff;margin-bottom:40px;min-height:420px"><img class="wp-block-cover__image-background wp-image-%2$d" alt="" src="%1$s" data-object-fit="cover"/><span aria-hidden="true" class="wp-block-cover__background has-background-dim-60 has-background-dim"></span><div class="wp-block-cover__inner-container">%3$s</div></div><!-- /wp:cover -->',
 			esc_url( $url ),
 			$id,
 			// In a group of its own: BuddyX caps a cover's direct children at its own --content-width, which overrides
-			// the cover's layout; the group's children keep to 1140px on every theme.
+			// the cover's layout; the group's children keep to 1140px on every theme. The cover's own layout is 1140px
+			// too, or Reign caps the group at its narrower content width and the text sits indented from the page.
 			'<!-- wp:group {"layout":{"type":"constrained","contentSize":"1140px"}} --><div class="wp-block-group">' . $inner . '</div><!-- /wp:group -->'
 		);
 	}

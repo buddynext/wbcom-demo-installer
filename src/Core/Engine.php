@@ -171,8 +171,6 @@ final class Engine {
 			'brand'       => \WbcomDemo\Providers\Theme::branded(),
 			// The Starting point gallery: demos for the active theme and what each needs.
 			'demos'       => Demos::overview(),
-			// The designed home page's hero, numbers and closing, for the wizard to swap for Wbcom Essential blocks.
-			'home'        => \WbcomDemo\Providers\Theme::home_upgrade(),
 			'memory'      => self::memory(),
 			'ai'          => \WbcomDemo\Ai\Assistant::overview(),
 			'photos'      => \WbcomDemo\Ai\Photos::sources(),
