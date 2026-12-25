@@ -42,7 +42,7 @@ Then the product's own actions: list, get, create, update and delete for its mai
 - **Dates:** spread over the last 90 days and the next 60, so feeds, calendars and "minutes ago" look alive.
 - **Amounts:** each kind has a sensible default (for example 6 courses, 12 events, 24 listings) and accepts a count.
 - **The shared cast:** when the installer passes `people` (user ids of its sample members), the plugin uses them as authors, members, buyers and attendees. Activity then links up across plugins: the same person posts, enrols, books and reviews.
-- **Free seeds Pro too (owner, 2026-12-25):** the Free plugin's one demo service seeds every kind, Pro features included. When Pro is active it also seeds the Pro kinds (through the same Pro classes or REST routes Pro already offers), lists them in `describe` `demo_kinds`, and removes them in `remove-demo`. Pro adds no demo code of its own, so a Pro site shows its Pro features without a second seeder.
+- **Pro is an installer extra (owner, 2026-12-25):** the plugin seeds its Free demo; the installer adds the Pro layer on top when Pro is active (Pro options on the same demo items, and the few Pro-only items), through the plugin's own REST routes or abilities, never its tables, recorded in the installer's ledger so Finish removes it first. Pro ships no demo code. The installer also fills what a plugin's demo lacks for a model site (photos, pictures, owners) the same way.
 - **Every person has a picture and every item a photo:** people the plugin makes get profile pictures; courses, events, listings, jobs, services and products get a featured image. No initials avatars or colour tiles on a demo.
 - **Owned by the cast, dated by the item:** demo items are authored by people from the input `people`, never the admin account; anything another plugin shows about them (a feed card) takes the item's own date.
 
@@ -62,6 +62,7 @@ Then the product's own actions: list, get, create, update and delete for its mai
 - links between plugins (a course's community space, an event's forum topic, a listing owner's job post);
 - the site's look (through `reign/update-settings`) and designed pages (through `wbcom-essential/compose-page`);
 - the menu, the home page and the "Try the demo" guide;
+- the Pro layer when a Pro add-on is active (see Demo data, "Pro is an installer extra");
 - a ledger of what it added, so Finish removes the extras and then calls each plugin's `remove-demo`.
 
 ## 4. How the code is organised in each plugin
