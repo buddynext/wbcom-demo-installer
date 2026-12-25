@@ -32,6 +32,9 @@ final class Theme extends Provider {
 	 */
 	private const MENU_META = '_wbcom_demo_menu';
 
+	/** Post meta on the designed home page: the products it was made for (see made_for()). */
+	private const FOR_META = '_wbcom_demo_for';
+
 	/** The Wbcom Essential blocks the wizard puts on the designed home page. */
 	public const ESSENTIAL = array( 'wbcom-essential/hero', 'wbcom-essential/stats-counter', 'wbcom-essential/cta' );
 
@@ -238,12 +241,14 @@ final class Theme extends Provider {
 	 * @param Context $ctx Context.
 	 */
 	private function designed_home( Context $ctx ): int {
-		// One home page per site: made before a retry of this step, or kept by the owner from an earlier demo (adopted).
+		// One home page per set of products: made before a retry of this step, or kept by the owner from an earlier demo
+		// of the same products (adopted). A kept page made for other products stays as it is and a new one is made.
 		$found = get_posts(
 			array(
 				'post_type'   => 'page',
 				'post_status' => 'publish',
-				'meta_key'    => self::HOME_META, // phpcs:ignore WordPress.DB.SlowDBQuery -- one page, read once per build.
+				'meta_key'    => self::FOR_META, // phpcs:ignore WordPress.DB.SlowDBQuery -- one page, read once per build.
+				'meta_value'  => $this->made_for( $ctx ), // phpcs:ignore WordPress.DB.SlowDBQuery -- same.
 				'fields'      => 'ids',
 				'numberposts' => 1,
 			)
@@ -352,6 +357,7 @@ final class Theme extends Provider {
 						'layout' => $layout,
 						'parts'  => $parts,
 					),
+					self::FOR_META  => $this->made_for( $ctx ),
 				),
 			),
 			true
@@ -562,6 +568,7 @@ final class Theme extends Provider {
 				'taxonomy'   => 'nav_menu',
 				'hide_empty' => false,
 				'meta_key'   => self::MENU_META, // phpcs:ignore WordPress.DB.SlowDBQuery -- one menu, read once per build.
+				'meta_value' => $this->made_for( $ctx ), // phpcs:ignore WordPress.DB.SlowDBQuery -- same.
 				'fields'     => 'ids',
 				'number'     => 1,
 			)
@@ -593,7 +600,7 @@ final class Theme extends Provider {
 		if ( is_wp_error( $menu_id ) ) {
 			return;
 		}
-		add_term_meta( (int) $menu_id, self::MENU_META, 1, true );
+		add_term_meta( (int) $menu_id, self::MENU_META, $this->made_for( $ctx ), true );
 		$ctx->record( $this->id(), 'menu', (int) $menu_id, 'setup' );
 		// Themes hook wp_update_nav_menu_item and call get_current_screen() unguarded (BuddyX Pro menu
 		// icons, card 10480406536), which is undefined in a REST request. Loading the screen API makes it return null.
@@ -892,6 +899,18 @@ final class Theme extends Provider {
 	 * @param Context $ctx Context.
 	 * @return Provider[]
 	 */
+	/**
+	 * The products a home page or menu is made for, as one string: a page or menu kept from an earlier demo is reused
+	 * only by a build of the same products, so a community site never opens on an events home.
+	 *
+	 * @param Context $ctx Context.
+	 */
+	private function made_for( Context $ctx ): string {
+		$ids = array_keys( $this->included( $ctx ) );
+		sort( $ids );
+		return implode( ',', $ids );
+	}
+
 	private function included( Context $ctx ): array {
 		return array_filter( Registry::all(), static fn( Provider $p ) => $ctx->includes( $p->id() ) && $p->available() );
 	}

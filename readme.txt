@@ -78,6 +78,8 @@ Yes. Nothing you kept depends on it. If sample content is still on the site, uni
 * Fix      - The AI service list names only the services that have a key, not every one WordPress knows about.
 * Fix      - Describe my site and Ask the Assistant refuse text over their length limit before anything is sent to the AI service.
 * Fix      - Ask the Assistant can answer how many events, courses, videos, media items, members and spaces the site has.
+* Fix      - A home page and menu kept from an earlier demo are used again only by a demo of the same products, so a new demo always gets a home page about it.
+* Fix      - Shop reviews update product ratings without a WooCommerce 11.4 deprecation notice.
 * Fix      - Saving an empty Pixabay key asks for the key instead of removing the saved one.
 * Fix      - With Wbcom Essential off, the Wbcom Designs menu no longer lists itself as a second item.
 * Fix      - The Applied note after an Ask change lists only what changed.

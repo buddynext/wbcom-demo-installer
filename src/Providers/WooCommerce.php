@@ -302,10 +302,18 @@ final class WooCommerce extends Provider {
 			}
 			$ctx->record( $this->id(), 'review', (int) $id );
 		}
-		// Average rating and review counts on each product, as WooCommerce works them out after a new review.
+		// Average rating and review counts on each product, worked out by WooCommerce's own counters (what its
+		// deprecated WC_Comments::clear_transients() did, without the 11.4 deprecation notice).
 		if ( class_exists( 'WC_Comments' ) ) {
 			foreach ( array_unique( array_filter( array_map( 'intval', $ids ) ) ) as $product_id ) {
-				\WC_Comments::clear_transients( $product_id );
+				$product = wc_get_product( $product_id );
+				if ( ! $product instanceof \WC_Product ) {
+					continue;
+				}
+				$product->set_rating_counts( \WC_Comments::get_rating_counts_for_product( $product ) );
+				$product->set_average_rating( \WC_Comments::get_average_rating_for_product( $product ) );
+				$product->set_review_count( \WC_Comments::get_review_count_for_product( $product ) );
+				$product->save();
 			}
 		}
 	}
