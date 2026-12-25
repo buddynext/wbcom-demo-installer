@@ -306,7 +306,7 @@ final class Engine {
 		$tagline = trim( sanitize_text_field( $tagline ) );
 		if ( '' !== $name && get_option( 'blogname' ) !== $name ) {
 			Snapshot::write( 'blogname', $name );
-			$state->set( 'own_name', true ); // The theme shows this name instead of the sample logo.
+			$state->set( 'own_name', true ); // Other products' copies of the site title follow it (Sell Services).
 		}
 		if ( '' !== $tagline && get_option( 'blogdescription' ) !== $tagline ) {
 			Snapshot::write( 'blogdescription', $tagline );

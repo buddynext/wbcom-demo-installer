@@ -172,43 +172,17 @@ final class Theme extends Provider {
 	}
 
 	/**
-	 * Logo and site icon from the brand pack.
+	 * Site icon from the brand pack; the header shows the site name.
 	 *
 	 * @param Context $ctx Context.
 	 */
 	private function logo( Context $ctx ): void {
-		// The brand pack is the BuddyNext wordmark and icon: on a site without BuddyNext (BuddyPress, PeepSo, a
-		// shop, a directory) it would brand the owner's site as a product they do not use, so the header keeps the
-		// site name instead.
-		if ( ! self::branded() ) {
-			return;
-		}
-		// A demo about something else (courses, events, a shop) is not a BuddyNext community: no BuddyNext wordmark.
-		if ( '' !== (string) $ctx->state->get( 'demo_id' ) && 'community' !== $ctx->state->get( 'lead' ) ) {
+		// The header always shows the site name, never our wordmark. The BuddyNext icon fits only a BuddyNext community.
+		if ( ! self::branded() || ( '' !== (string) $ctx->state->get( 'demo_id' ) && 'community' !== $ctx->state->get( 'lead' ) ) ) {
 			return;
 		}
 		$admin = (int) get_current_user_id();
-		// The sample logo is a wordmark; an owner who typed their own site name sees that name in the header instead.
-		$logo = $ctx->state->get( 'own_name' ) ? 0 : $ctx->attachment( 'brand/site-logo.png', $admin, $this->id(), 'setup' );
-		if ( $logo && current_theme_supports( 'custom-logo' ) ) {
-			Snapshot::write( 'theme_mod:custom_logo', $logo );
-			// The logo carries the name, so the site title beside it repeats it and crowds the menu. BuddyX shows
-			// both unless "Display Site Title and Tagline" is off; BuddyX Pro and Reign already hide it. That core
-			// checkbox stores header_textcolor 'blank' (BuddyX then hides the text visually, still read by screen
-			// readers), so write that: the owner sees the box unticked and can tick it to bring the title back.
-			if ( 'BuddyX' === self::theme_family() ) {
-				Snapshot::write( 'theme_mod:header_textcolor', 'blank' );
-			}
-			// Both BuddyX themes swap to dark_mode_logo (a URL) in dark mode; without it an owner's old dark logo, or the
-			// navy wordmark on a near-black header, would show there.
-			if ( in_array( self::theme_family(), array( 'BuddyX', 'BuddyX Pro' ), true ) ) {
-				$dark = $ctx->attachment( 'brand/site-logo-dark.png', $admin, $this->id(), 'setup' );
-				if ( $dark ) {
-					Snapshot::write( 'theme_mod:dark_mode_logo', (string) wp_get_attachment_url( $dark ) );
-				}
-			}
-		}
-		$icon = $ctx->attachment( 'brand/site-icon.png', $admin, $this->id(), 'setup' );
+		$icon  = $ctx->attachment( 'brand/site-icon.png', $admin, $this->id(), 'setup' );
 		if ( $icon ) {
 			Snapshot::write( 'site_icon', $icon );
 		}
@@ -823,7 +797,8 @@ final class Theme extends Provider {
 		$line                   = $pages instanceof Pages && $ctx->includes( 'pages' ) ? $pages->footer_line() : '';
 		$blocks                 = (array) get_option( 'widget_block', array() );
 		$b                      = $next( $blocks );
-		$blocks[ $b ]           = array( 'content' => '<!-- wp:site-logo {"width":140} /-->' . "\n" . ( '' !== $line ? Blocks::paragraph( $line ) : '<!-- wp:site-tagline /-->' ) );
+		$who                    = get_theme_mod( 'custom_logo' ) ? '<!-- wp:site-logo {"width":140} /-->' : '<!-- wp:site-title {"level":3,"isLink":false} /-->';
+		$blocks[ $b ]           = array( 'content' => $who . "\n" . ( '' !== $line ? Blocks::paragraph( $line ) : '<!-- wp:site-tagline /-->' ) );
 		$blocks['_multiwidget'] = 1;
 		$place( 0, 'block-' . $b );
 
@@ -870,7 +845,7 @@ final class Theme extends Provider {
 			$widgets                 = (array) get_option( 'widget_nav_menu', array() );
 			$w                       = $next( $widgets );
 			$widgets[ $w ]           = array(
-				'title'    => get_bloginfo( 'name' ),
+				'title'    => __( 'Explore', 'wbcom-demo-installer' ), // The column beside it already names the site.
 				'nav_menu' => (int) $menu_id,
 			);
 			$widgets['_multiwidget'] = 1;
