@@ -230,7 +230,7 @@ final class MediaVerse extends Provider {
 				$repo->set( $id, 'category', wp_json_encode( array( $p['category'] ) ) );
 			}
 			$by_cat[ $p['category'] ][] = array( $id, $owner );
-			$this->engage( $id, $i, $owner, $people );
+			$this->engage( $id, $i, $owner, $people, $date, $ctx );
 			if ( $favs && method_exists( $favs, 'toggle' ) ) {
 				for ( $f = 0; $f < 1 + $i % 5; $f++ ) {
 					$fan = $people[ ( $i + $f * 4 + 1 ) % count( $people ) ];
@@ -249,9 +249,11 @@ final class MediaVerse extends Provider {
 	 * @param int   $media_id Media.
 	 * @param int   $i        Sequence.
 	 * @param int   $owner    Owner (does not react to their own photo).
-	 * @param int[] $people   Sample people.
+	 * @param int[]   $people   Sample people.
+	 * @param string  $date     When the photo went up (UTC).
+	 * @param Context $ctx      Context.
 	 */
-	private function engage( int $media_id, int $i, int $owner, array $people ): void {
+	private function engage( int $media_id, int $i, int $owner, array $people, string $date, Context $ctx ): void {
 		$reactions = $this->service( 'reactions' );
 		$comments  = $this->service( 'comments' );
 		$types     = array( 'like', 'love', 'wow', 'like', 'love', 'haha' );
@@ -269,7 +271,18 @@ final class MediaVerse extends Provider {
 			$uid = $people[ ( $i + $c * 5 + 3 ) % $n ];
 			if ( $uid !== $owner && $comments && method_exists( $comments, 'add' ) ) {
 				wp_set_current_user( $uid );
-				$comments->add( $media_id, $uid, $lines[ ( $i + $c ) % count( $lines ) ] );
+				$cid = $comments->add( $media_id, $uid, $lines[ ( $i + $c ) % count( $lines ) ] );
+				if ( is_int( $cid ) && $cid ) {
+					// Left a little after the photo went up, not at build time.
+					$date = $ctx->after( $date, $i * 3 + $c );
+					wp_update_comment(
+						array(
+							'comment_ID'       => $cid,
+							'comment_date'     => get_date_from_gmt( $date ),
+							'comment_date_gmt' => $date,
+						)
+					);
+				}
 			}
 		}
 		wp_set_current_user( $was );

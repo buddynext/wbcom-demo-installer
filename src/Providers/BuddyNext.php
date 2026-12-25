@@ -305,7 +305,9 @@ final class BuddyNext extends Provider {
 				$this->join_members( $ctx, $members, $id, $i, (int) $kept['owner_id'], $s, count( $all ) );
 				continue;
 			}
-			Clock::set( $ctx->date( $i, count( $all ) + 4, 90 ) );
+			// Opened before its first posts, so "Created" on the space reads as part of the story.
+			$data['created_at'] = $ctx->date( $i, count( $all ) + 4, 90 );
+			Clock::set( $data['created_at'] );
 			$id = $spaces->create( $owner, $data );
 			if ( is_wp_error( $id ) ) {
 				continue;

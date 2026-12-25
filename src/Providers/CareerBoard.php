@@ -327,6 +327,16 @@ final class CareerBoard extends Provider {
 				$aid  = (int) ( $data['id'] ?? $data['application_id'] ?? 0 );
 				if ( $aid ) {
 					$ctx->record( $this->id(), 'application', $aid );
+					// Sent a little after the job was posted, not at build time.
+					$at = $ctx->after( (string) get_post_field( 'post_date_gmt', $job_id ), $k * 3 + $a );
+					wp_update_post(
+						array(
+							'ID'            => $aid,
+							'post_date'     => get_date_from_gmt( $at ),
+							'post_date_gmt' => $at,
+							'edit_date'     => true,
+						)
+					);
 				}
 			}
 		}

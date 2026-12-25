@@ -403,6 +403,8 @@ final class SellServices extends Provider {
 					$ctx->warn( $this->id(), 'review', 'not created' );
 				} else {
 					$ctx->record( $this->id(), 'review', (int) $review->id, 'sample', array( 'order' => $order_id ) );
+					// Written a little after the order completed, not at build time.
+					( new \WPSellServices\Database\Repositories\ReviewRepository() )->update( (int) $review->id, array( 'created_at' => $ctx->after( $at['completed_at'], $seq + 4 ) ) );
 				}
 			}
 		}
