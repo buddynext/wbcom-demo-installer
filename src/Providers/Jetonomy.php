@@ -256,7 +256,7 @@ final class Jetonomy extends Provider {
 				continue;
 			}
 			$author = $ctx->person( $who );
-			$date   = $ctx->date( ( $i * 7 ) % $total, $total, 50 );
+			$date   = $ctx->date( $ctx->spread( $i, $total ), $total, 50 );
 			$type   = match ( $spaces[ $space ]['type'] ) {
 				'qa'    => 'question',
 				'ideas' => 'idea',

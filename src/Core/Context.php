@@ -101,6 +101,25 @@ final class Context {
 	}
 
 	/**
+	 * Position $i of $n in a fixed shuffle that visits every position once, so items written in
+	 * content order (grouped by space or type) still spread over the whole timeline.
+	 *
+	 * @param int $i Index.
+	 * @param int $n Count.
+	 */
+	public function spread( int $i, int $n ): int {
+		$n = max( 1, $n );
+		$k = 6;
+		do {
+			++$k;
+			for ( $a = $k, $b = $n; $b; ) {
+				list( $a, $b ) = array( $b, $a % $b );
+			}
+		} while ( 1 !== $a );
+		return ( $i * $k ) % $n;
+	}
+
+	/**
 	 * A date some minutes to days after another, never in the future.
 	 *
 	 * @param string $after MySQL datetime, UTC.
