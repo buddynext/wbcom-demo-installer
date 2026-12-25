@@ -31,7 +31,7 @@ final class Ideas {
 		if ( mb_strlen( $description ) < 10 ) {
 			return new \WP_Error( 'wbcom_demo_ai_short', __( 'Describe your site in a sentence or two: who it is for and what people do there.', 'wbcom-demo-installer' ), array( 'status' => 400 ) );
 		}
-		$answer = Assistant::json( self::system(), self::prompt( mb_substr( $description, 0, 600 ) ), self::schema(), 3000 );
+		$answer = Assistant::json( self::system(), self::prompt( mb_substr( $description, 0, 600 ) ), self::schema(), 6000 ); // Three ideas, each with its palette, amounts and tips: 3000 cut some off mid-answer.
 		if ( is_wp_error( $answer ) ) {
 			return $answer;
 		}

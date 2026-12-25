@@ -82,3 +82,13 @@ Open:
 - The jobs "Featured opportunities" cards have no logos and the "View all jobs" link sits tight under them (Career Board block).
 - One 404 on every page: the lab's older WPMediaVerse misses its icon file; the current release ships it.
 - With AI: only the community starting point has been checked; the others follow.
+
+### Shop, without AI, and jobs with AI ("a job board for restaurant and cafe staff in Lisbon")
+
+| Section | Before | Now |
+|---|---|---|
+| Shop footer, About, Join, FAQ, blog | The community text on a store: "We are a community of designers...", "Join the community", "Ask in the forums" | A store version (content/niches/shop): "We are a small store for everyday things made to last", "Create your account", delivery and returns questions, care-guide posts |
+| Shop products grid | Starts 22px right of its heading | Open: the theme indents every list with a margin (filed on the theme board) |
+| AI: Suggest 3 site ideas | Failed: "Generation stopped due to token limit (3000)" | Room for three full ideas (6000); ideas come back |
+| AI jobs home | - | Jobs lead, every section worded for Lisbon kitchens and cafes, one palette throughout, debug.log empty |
+| AI jobs: venues, discussions | - | Open: products that build their own demo (Listora, Jetonomy) keep their own sample text (New York venues on a Lisbon site): the AI only rewrites what the installer can read before the build |
