@@ -30,7 +30,7 @@ return array(
 		'browse'   => 'Browse the directory',
 		'add'      => 'Add your listing',
 		'closing'  => 'Run a place people should know about? Add it to the directory.',
-		'cats'     => array( 'Find a place', 'Search by name or area, or pick a category to see every listing in it, with filters for rating and what is open now.' ),
+		'cats'     => array( 'Find a place', 'Search by name or area, or pick a category to see every listing in it.' ),
 		'featured' => array( 'Places people love', 'The best-rated listings, each with photos, hours, reviews and its spot on the map.' ),
 		'all'      => 'See all listings',
 	),

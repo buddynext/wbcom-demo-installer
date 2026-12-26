@@ -1083,21 +1083,23 @@ final class BuddyNext extends Provider {
 			)
 		);
 
-		$section = Blocks::heading( (string) $h['people'][0] ) . Blocks::paragraph( (string) $h['people'][1] );
+		$more    = array();
+		$section = Blocks::head( (string) $h['people'][0], (string) $h['people'][1], '' !== $page( 'people' ) ? (string) $h['all_members'] : '', $page( 'people' ) );
 		if ( Blocks::has( 'buddynext/members-showcase' ) ) {
 			// BuddyNext's own blocks: live, server-rendered, edited in the block editor like any block.
-			$section .= Blocks::dynamic(
-				'buddynext/members-showcase',
-				array(
-					// The sample people with their portraits, by id: other products' demos add members of their own
-					// (students, instructors) who would otherwise be the newest.
-					'source'  => 'picked',
-					'userIds' => array_slice( array_map( 'intval', $ctx->people() ), 0, 8 ),
-					'count'   => 8,
-					'layout'  => 'grid',
-				)
-			)
-				. Blocks::heading( (string) $h['feed'], 3 ) . Blocks::dynamic(
+			$section .= Blocks::split(
+				Blocks::dynamic(
+					'buddynext/members-showcase',
+					array(
+						// The sample people with their portraits, by id: other products' demos add members of their own
+						// (students, instructors) who would otherwise be the newest.
+						'source'  => 'picked',
+						'userIds' => array_slice( array_map( 'intval', $ctx->people() ), 0, 6 ),
+						'count'   => 6,
+						'layout'  => 'list',
+					)
+				),
+				Blocks::dynamic(
 					'buddynext/community-activity',
 					array(
 						'count'         => 4,
@@ -1105,14 +1107,15 @@ final class BuddyNext extends Provider {
 						'showSpaceName' => true,
 					)
 				)
-				. Blocks::heading( (string) $h['popular'], 3 ) . Blocks::dynamic(
-					'buddynext/spaces-showcase',
-					array(
-						'source' => 'popular',
-						'count'  => 3, // Three across at the page's 1140px width, one row.
-						'layout' => 'grid',
-					)
-				);
+			);
+			$more[]   = Blocks::head( (string) $h['popular'], (string) $h['popular_text'], '' !== $page( 'spaces' ) ? (string) $h['spaces'] : '', $page( 'spaces' ) ) . Blocks::dynamic(
+				'buddynext/spaces-showcase',
+				array(
+					'source' => 'popular',
+					'count'  => 3, // Three across at the page's 1140px width, one row.
+					'layout' => 'grid',
+				)
+			);
 		} else {
 			$section .= Blocks::people( $people );
 			$cards    = array();
@@ -1140,7 +1143,7 @@ final class BuddyNext extends Provider {
 				array( ( new \BuddyNext\Profile\MemberDirectoryService() )->directory_total( 0 ), __( 'members', 'wbcom-demo-installer' ) ),
 				array( method_exists( $svc, 'directory_total' ) ? $svc->directory_total( 0 ) : (int) $spaces['total'], __( 'spaces', 'wbcom-demo-installer' ) ),
 			),
-			'sections' => array( $section ),
+			'sections' => array_merge( array( $section ), $more ),
 		);
 	}
 

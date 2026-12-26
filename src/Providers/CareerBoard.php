@@ -503,8 +503,9 @@ final class CareerBoard extends Provider {
 		$jobs     = $page( 'jobs_archive_page' );
 		$post     = $page( 'post_job_page' );
 		$featured = array(
-			'perPage' => 3,
-			'title'   => (string) $h['featured'],
+			'perPage'     => 3,
+			'title'       => (string) $h['featured'],
+			'showViewAll' => false, // The section's own link goes there.
 		);
 		$buttons  = array_values( array_filter( array( $jobs ? array( (string) $h['browse'], $jobs ) : null, $post ? array( (string) $h['post'], $post ) : null ) ) );
 		return array(
@@ -521,9 +522,8 @@ final class CareerBoard extends Provider {
 				array( (int) ( wp_count_posts( 'wcb_company' )->publish ?? 0 ), __( 'companies hiring', 'wbcom-demo-installer' ) ),
 			),
 			'sections' => array(
-				Blocks::heading( (string) $h['search'][0] ) . Blocks::paragraph( (string) $h['search'][1] )
-					. get_comment_delimited_block_content( 'wp-career-board/job-search-hero', array(), '' ),
-				get_comment_delimited_block_content( 'wp-career-board/featured-jobs', $featured, '' ),
+				Blocks::head( (string) $h['search'][0], (string) $h['search'][1], $jobs ? (string) $h['browse'] : '', $jobs )
+					. Blocks::dynamic( 'wp-career-board/job-search-hero' ) . Blocks::dynamic( 'wp-career-board/featured-jobs', $featured ),
 			),
 		);
 	}

@@ -237,32 +237,32 @@ final class Pages extends Provider {
 		$join_image = $ctx->attachment( $c['join']['image'], $admin, $this->id(), 'setup', 'image' );
 		$cols       = array();
 		foreach ( $about['values'] as $value ) {
-			$cols[] = Blocks::card( Blocks::heading( $value[0], 3, false, true ) . "\n" . Blocks::paragraph( $value[1] ) );
+			$cols[] = Blocks::heading( $value[0], 3, false, true ) . Blocks::paragraph( $value[1] );
 		}
 		// A photo hero opens About and Join. On Reign the page title moves into it (hide_title() below); BuddyX always
 		// prints the title above the content, so there the hero carries only the opening line.
 		$reign  = 'Reign' === Theme::theme_family();
 		$hero   = static fn( int $photo, string $title, string $intro ): string => $photo
 			? Blocks::cover( $photo, ( $reign ? Blocks::heading( $title, 1, true ) : '' ) . Blocks::paragraph( $intro ) )
-			: Blocks::paragraph( $intro );
+			: Blocks::section( Blocks::paragraph( $intro ) );
+		// The same way out at the bottom of both: the other page's photo, one line and the sign-up button.
+		$close  = static function ( int $photo ) use ( $c ): string {
+			$inner = Blocks::heading( (string) $c['join']['closing'], 2, (bool) $photo, true ) . Blocks::button( (string) $c['join']['button'], wp_registration_url() );
+			return $photo ? Blocks::cover( $photo, $inner, 280 ) : Blocks::section( $inner );
+		};
 		$quoted = get_userdata( $ctx->person( (int) $about['quote'][1] ) );
 		$blocks = array(
 			'about' => array(
 				$hero( (int) $image, (string) $about['title'], (string) $about['intro'] ),
-				Blocks::columns( $cols ),
-				Blocks::quote( $about['quote'][0], $quoted ? $quoted->display_name : '' ),
-				Blocks::heading( __( 'From the blog', 'wbcom-demo-installer' ) ),
-				self::posts_block( $cats, 'grid', 3 ), // One row of three: no carousel arrows over the cards.
+				Blocks::section( Blocks::cards( $cols ) . Blocks::quote( $about['quote'][0], $quoted ? $quoted->display_name : '' ) ),
+				// One row of three: no carousel arrows over the cards.
+				Blocks::section( Blocks::head( __( 'From the blog', 'wbcom-demo-installer' ), (string) $c['blog']['intro'] ) . self::posts_block( $cats, 'grid', 3 ), true ),
+				$close( (int) $join_image ),
 			),
 			'join'  => array(
 				$hero( (int) $join_image, (string) $c['join']['title'], (string) $c['join']['intro'] ),
-				Blocks::columns(
-					array_map(
-						static fn( array $step ): string => Blocks::card( Blocks::heading( $step[0], 3, false, true ) . "\n" . Blocks::paragraph( $step[1] ) ),
-						$c['join']['steps']
-					)
-				),
-				Blocks::button( $c['join']['button'], wp_registration_url() ),
+				Blocks::section( Blocks::cards( array_map( static fn( array $step ): string => Blocks::heading( $step[0], 3, false, true ) . Blocks::paragraph( $step[1] ), $c['join']['steps'] ) ) ),
+				$close( (int) $image ),
 			),
 			'faq'   => array_merge(
 				array( Blocks::paragraph( $c['faq']['intro'] ) ),
@@ -283,8 +283,7 @@ final class Pages extends Provider {
 						'overlayColor'       => '#111111', // Titles stay readable on bright photos.
 					)
 				) . ' /-->',
-				Blocks::heading( __( 'Latest posts', 'wbcom-demo-installer' ) ),
-				self::posts_block( $cats, 'grid', 9 ),
+				Blocks::section( Blocks::heading( __( 'Latest posts', 'wbcom-demo-installer' ), 2, false, true ) . self::posts_block( $cats, 'grid', 9 ) ),
 			),
 		);
 		$titles = array(

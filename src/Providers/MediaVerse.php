@@ -456,7 +456,9 @@ final class MediaVerse extends Provider {
 		$grid   = Blocks::has( 'mvs/media-grid' ) ? Blocks::dynamic(
 			'mvs/media-grid',
 			array(
-				'perPage'        => 8,
+				'perPage'        => 12, // Fills its rows at four across and at three on a phone.
+				'columns'        => 4,
+				'layout'         => 'grid',
 				'showPagination' => false,
 				'padding'        => array(
 					'top'    => 0,
@@ -467,7 +469,7 @@ final class MediaVerse extends Provider {
 			)
 		) : '';
 		$stats  = array( array( (int) \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->count_published(), __( 'photos shared', 'wbcom-demo-installer' ) ) );
-		$photos = Blocks::heading( (string) $h['latest'][0] ) . Blocks::paragraph( (string) $h['latest'][1] ) . $grid . ( $links ? Blocks::buttons( array_slice( $links, 0, 1 ) ) : '' );
+		$photos = Blocks::head( (string) $h['latest'][0], (string) $h['latest'][1], (string) ( $links[0][0] ?? '' ), (string) ( $links[0][1] ?? '' ) ) . $grid;
 		// With a community platform in the demo, media is one of its features: the community leads the page and
 		// the photos are one of its sections.
 		if ( array_filter( Registry::all(), static fn( Provider $p ): bool => $p->community() && $ctx->includes( $p->id() ) ) ) {

@@ -31,7 +31,8 @@ return array(
 			array( 'Introduce yourself', 'Tell us what you are working on and one thing you want to learn.' ),
 			array( 'Join three spaces', 'Follow the topics you care about. The feed fills up with them from day one.' ),
 		),
-		'button' => 'Create your account',
+		'button'  => 'Create your account',
+		'closing' => 'Your seat is ready. Come and say hello.',
 	),
 	'faq'        => array(
 		'title' => 'Questions and answers',

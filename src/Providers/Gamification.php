@@ -286,16 +286,16 @@ final class Gamification extends Provider {
 	 * @param Context $ctx Build context.
 	 */
 	public function home( Context $ctx ): array {
-		if ( ! Blocks::has( 'wb-gamification/top-members' ) ) {
+		// Jetonomy's section already shows who helps the most: one leaderboard on the page.
+		if ( ! Blocks::has( 'wb-gamification/top-members' ) || ( $ctx->includes( 'jetonomy' ) && \WbcomDemo\Core\Registry::get( 'jetonomy' )?->available() ) ) {
 			return array();
 		}
 		$h    = (array) $this->content()['home'];
 		$link = $this->menu_items();
 		return array(
 			'sections' => array(
-				Blocks::heading( (string) $h['leaders'][0] ) . Blocks::paragraph( (string) $h['leaders'][1] )
-				. Blocks::dynamic( 'wb-gamification/top-members', array( 'limit' => 3 ) )
-				. ( $link ? Blocks::buttons( array( array( (string) $h['leaders'][2], (string) $link[0]['url'] ) ) ) : '' ),
+				Blocks::head( (string) $h['leaders'][0], (string) $h['leaders'][1], $link ? (string) $h['leaders'][2] : '', (string) ( $link[0]['url'] ?? '' ) )
+					. Blocks::dynamic( 'wb-gamification/top-members', array( 'limit' => 3 ) ),
 			),
 		);
 	}

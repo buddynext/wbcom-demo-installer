@@ -559,9 +559,9 @@ final class SellServices extends Provider {
 		$h      = (array) ( $this->content()['home'] ?? array() );
 		$browse = (string) wpss_get_page_url( 'services_page' );
 		$sell   = (string) wpss_get_page_url( 'become_vendor' );
-		$cats   = array( 'maxItems' => 8 );
+		$cats   = array( 'maxItems' => 4 ); // One row.
 		$grid   = array(
-			'perPage'        => 6,
+			'perPage'        => 3,
 			'showPagination' => false,
 		);
 		return array(
@@ -586,13 +586,13 @@ final class SellServices extends Provider {
 				),
 			),
 			'sections' => array(
-				// Heading first, then search and the categories under it, like every other section of the page.
-				Blocks::heading( (string) $h['cats'][0] ) . Blocks::paragraph( (string) $h['cats'][1] )
+				Blocks::head( (string) $h['popular'][0], (string) $h['popular'][1], (string) $h['all'], $browse )
+					. get_comment_delimited_block_content( 'wpss/service-grid', $grid, '' ),
+			),
+			'more'     => array(
+				Blocks::head( (string) $h['cats'][0], (string) $h['cats'][1] )
 					. get_comment_delimited_block_content( 'wpss/service-search', array(), '' )
 					. get_comment_delimited_block_content( 'wpss/service-categories', $cats, '' ),
-				Blocks::heading( (string) $h['popular'][0] ) . Blocks::paragraph( (string) $h['popular'][1] )
-					. get_comment_delimited_block_content( 'wpss/service-grid', $grid, '' )
-					. Blocks::button( (string) $h['all'], $browse ),
 			),
 		);
 	}

@@ -748,13 +748,20 @@ final class Learnomy extends Provider {
 		}
 		$h       = (array) ( $this->content()['home'] ?? array() );
 		$catalog = (string) \Learnomy\route_url( 'catalog' );
-		$courses = array(
-			'count'   => 6,
+		// The three with the most students, by id: the block itself only offers the latest. A course sold elsewhere has no
+		// price to show, so it does not open the page.
+		$popular = array_filter( \Learnomy\Models\Course::list_published( 1, 50 ), static fn( $c ): bool => 'external' !== ( $c->pricing_model ?? '' ) );
+		usort( $popular, static fn( $a, $b ): int => (int) $b->student_count <=> (int) $a->student_count );
+		$courses  = array(
+			'source'  => 'ids',
+			'ids'     => implode( ',', array_map( static fn( $c ): int => (int) $c->id, array_slice( $popular, 0, 3 ) ) ),
+			'count'   => 3,
 			'columns' => 3,
 		);
-		$people  = array(
-			'count'   => 4,
-			'columns' => 4,
+		$teachers = min( 4, count( array_unique( array_map( static fn( $c ): int => (int) $c->author_id, \Learnomy\Models\Course::list_published( 1, 50 ) ) ) ) );
+		$people   = array(
+			'count'   => $teachers,
+			'columns' => $teachers,
 		);
 		return array(
 			'hero'     => array(
@@ -769,12 +776,9 @@ final class Learnomy extends Provider {
 				array( \Learnomy\Models\Enrollment::count_distinct_students(), __( 'students', 'wbcom-demo-installer' ) ),
 			),
 			'sections' => array(
-				Blocks::heading( (string) $h['courses'][0] ) . Blocks::paragraph( (string) $h['courses'][1] )
-					. get_comment_delimited_block_content( 'learnomy/course-grid', $courses, '' )
-					. Blocks::button( (string) $h['all'], $catalog ),
-				Blocks::heading( (string) $h['teachers'][0] ) . Blocks::paragraph( (string) $h['teachers'][1] )
-					. get_comment_delimited_block_content( 'learnomy/instructor-grid', $people, '' ),
+				Blocks::head( (string) $h['courses'][0], (string) $h['courses'][1], (string) $h['all'], $catalog ) . Blocks::dynamic( 'learnomy/course-grid', $courses ),
 			),
+			'more'     => $teachers > 1 ? array( Blocks::head( (string) $h['teachers'][0], (string) $h['teachers'][1] ) . Blocks::dynamic( 'learnomy/instructor-grid', $people ) ) : array(),
 		);
 	}
 

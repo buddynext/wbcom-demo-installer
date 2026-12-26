@@ -479,7 +479,7 @@ final class Eventonomy extends Provider {
 		$h      = (array) ( $this->content()['home'] ?? array() );
 		$events = (string) evnm_events_page_url();
 		$host   = function_exists( 'evnm_dashboard_url' ) ? (string) evnm_dashboard_url( 'create' ) : '';
-		$list   = array( 'perPage' => 6 );
+		$list   = array( 'perPage' => 3 ); // One row; the block's own Load more brings the rest, so the section has no link.
 		// Eventonomy keeps events in its own tables with no public count; these are the events and venues on this site.
 		// Upcoming only, the number the events page lists.
 		$repo     = new \Eventonomy\Repository\EventRepository();
@@ -500,9 +500,7 @@ final class Eventonomy extends Provider {
 				array( $counts[1], __( 'venues', 'wbcom-demo-installer' ) ),
 			),
 			'sections' => array(
-				Blocks::heading( (string) $h['coming'][0] ) . Blocks::paragraph( (string) $h['coming'][1] )
-					. get_comment_delimited_block_content( 'eventonomy/events-list', $list, '' )
-					. Blocks::button( (string) $h['all'], $events ),
+				Blocks::head( (string) $h['coming'][0], (string) $h['coming'][1] ) . Blocks::dynamic( 'eventonomy/events-list', $list ),
 			),
 		);
 	}

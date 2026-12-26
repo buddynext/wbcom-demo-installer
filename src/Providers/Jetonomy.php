@@ -510,9 +510,8 @@ final class Jetonomy extends Provider {
 		$part   = array(
 			'stats'    => array( array( \Jetonomy\Models\Post::count_by_status( array( 'publish' ) ), __( 'discussions', 'wbcom-demo-installer' ) ) ),
 			'sections' => array(
-				Blocks::heading( (string) $h['latest'][0] ) . Blocks::paragraph( (string) $h['latest'][1] )
-					. get_comment_delimited_block_content( 'jetonomy/forum-feed', $feed, '' )
-					. Blocks::button( (string) $h['all'], $forums ),
+				Blocks::head( (string) $h['latest'][0], (string) $h['latest'][1], (string) $h['all'], $forums )
+					. Blocks::split( Blocks::dynamic( 'jetonomy/forum-feed', $feed ), Blocks::dynamic( 'jetonomy/leaderboard', array( 'count' => 7 ) ), 66 ),
 			),
 		);
 		if ( $lead ) {

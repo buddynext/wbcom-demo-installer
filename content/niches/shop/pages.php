@@ -28,7 +28,8 @@ return array(
 			array( 'Save your address', 'Checkout fills it in for you next time.' ),
 			array( 'Follow your orders', 'See where each order is and download your receipts.' ),
 		),
-		'button' => 'Create your account',
+		'button'  => 'Create your account',
+		'closing' => 'One account for every order.',
 	),
 	'faq'        => array(
 		'title' => 'Questions and answers',

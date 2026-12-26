@@ -284,7 +284,8 @@ return array(
 		'closing' => 'Come and say hello. The community is waiting.',
 		'people'  => array( 'Meet the members', 'Designers, developers and makers who share what they learn and help each other out.' ),
 		'popular' => 'Popular spaces',
-		'feed'    => 'What members are sharing',
+		'popular_text' => 'Small groups inside the community, each around one thing people care about.',
+		'all_members'  => 'See all members',
 	),
 	'guide'      => array(
 		'name'         => 'BuddyNext',

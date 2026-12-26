@@ -520,7 +520,7 @@ final class Listora extends Provider {
 			'limit'   => 8,
 		);
 		$featured = array(
-			'count'   => 6,
+			'count'   => 3, // One row; the block prints its own See all.
 			'columns' => 3,
 			'sort'    => 'rating',
 		);
@@ -547,13 +547,19 @@ final class Listora extends Provider {
 				),
 			),
 			'sections' => array(
-				// Heading first, then search and the categories under it, like every other section of the page.
-				Blocks::heading( (string) $h['cats'][0] ) . Blocks::paragraph( (string) $h['cats'][1] )
-					. get_comment_delimited_block_content( 'listora/listing-search', array(), '' )
-					. get_comment_delimited_block_content( 'listora/listing-categories', $cats, '' ),
-				Blocks::heading( (string) $h['featured'][0] ) . Blocks::paragraph( (string) $h['featured'][1] )
-					. get_comment_delimited_block_content( 'listora/listing-featured', $featured, '' )
-					. ( $browse ? Blocks::button( (string) $h['all'], $browse ) : '' ),
+				Blocks::head( (string) $h['featured'][0], (string) $h['featured'][1] ) . Blocks::dynamic( 'listora/listing-featured', $featured ),
+			),
+			// Search over the categories: one clean bar, its filters are on the directory page.
+			'more'     => array(
+				Blocks::head( (string) $h['cats'][0], (string) $h['cats'][1] )
+					. Blocks::dynamic(
+						'listora/listing-search',
+						array(
+							'showTypeFilter'  => false,
+							'showMoreFilters' => false,
+						)
+					)
+					. Blocks::dynamic( 'listora/listing-categories', $cats ),
 			),
 		);
 	}
