@@ -56,13 +56,17 @@ final class Snapshot {
 	 *
 	 * @param bool|null $settings Null restores everything; false only the look (logo, menu, home page, name);
 	 *                            true only product settings. Restored entries leave the snapshot.
+	 * @param string[]  $only     Only these names; empty for every one.
 	 * @return string[] Names kept because the owner changed them.
 	 */
-	public static function restore( ?bool $settings = null ): array {
+	public static function restore( ?bool $settings = null, array $only = array() ): array {
 		$kept = array();
 		$snap = self::load();
 		foreach ( $snap as $name => $entry ) {
 			if ( null !== $settings && is_array( $entry ) && ! empty( $entry['setting'] ) !== $settings ) {
+				continue;
+			}
+			if ( $only && ! in_array( $name, $only, true ) ) {
 				continue;
 			}
 			unset( $snap[ $name ] );

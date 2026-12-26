@@ -20,15 +20,16 @@ return array(
 		'quote'  => array( 'The mug I bought three winters ago still goes camping with me every month.', 2 ),
 	),
 	'join'       => array(
-		'title'  => 'Create your account',
-		'image'  => 'photos/cafe-friends.jpg',
-		'intro'  => 'An account keeps your addresses, your orders and your reviews in one place. It is free and takes a minute.',
-		'steps'  => array(
+		'title'   => 'Create your account',
+		'image'   => 'photos/cafe-friends.jpg',
+		'intro'   => 'An account keeps your addresses, your orders and your reviews in one place. It is free and takes a minute.',
+		'steps'   => array(
 			array( 'Create your account', 'Your email and a password. Nothing else is needed.' ),
 			array( 'Save your address', 'Checkout fills it in for you next time.' ),
 			array( 'Follow your orders', 'See where each order is and download your receipts.' ),
 		),
-		'button' => 'Create your account',
+		'button'  => 'Create your account',
+		'closing' => 'One account for every order.',
 	),
 	'faq'        => array(
 		'title' => 'Questions and answers',

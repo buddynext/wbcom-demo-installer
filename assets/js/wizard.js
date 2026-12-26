@@ -533,10 +533,17 @@
 		return [ 'Reign', 'BuddyX', 'BuddyX Pro' ].includes( ( S.site.theme || {} ).family );
 	}
 
-	// Whether the build sets the sample logo: BuddyNext is active and the chosen demo (if any) is a community demo.
+	// The site name and tagline the build uses: what the owner typed, else those of the demo's brand, else the current ones.
+	function identity() {
+		const d = 'demo' === S.look && S.demo && ( S.site.demos || [] ).find( ( x ) => x.id === S.demo );
+		const brand = ( d && d.brand ) || {};
+		return { brand: brand.name || '', name: S.name ?? ( brand.name || S.site.identity.name ), tagline: S.tagline ?? ( brand.tagline || S.site.identity.tagline ) };
+	}
+
+	// Whether the build sets the demo's logo: only with the demo's own name.
 	function hasLogo() {
-		const d = S.demo && ( S.site.demos || [] ).find( ( x ) => x.id === S.demo );
-		return !! S.site.brand && ( ! d || 'community' === d.lead );
+		const id = identity();
+		return !! id.brand && id.name.trim() === id.brand;
 	}
 
 	// Pick a demo: build exactly its products.
@@ -660,11 +667,11 @@
 			__( 'Home page and menu', 'wbcom-demo-installer' ),
 			sprintf( /* translators: placeholders are counts, product names or theme names. */ __( '%s can open on your demo from the first visit.', 'wbcom-demo-installer' ), S.site.theme.name ),
 			`${ ideaNote( 'look' ) }<div class="wdi-choices" role="radiogroup">
-				<label class="wdi-choice"><input type="radio" name="look" value="demo" ${ 'demo' === S.look ? 'checked' : '' }><span class="wdi-choice__ic">${ ic( 'home' ) }</span><span><b>${ esc( hasLogo() ? __( 'Use the community home page, menu and logo', 'wbcom-demo-installer' ) : __( 'Use the demo home page and menu', 'wbcom-demo-installer' ) ) }</b><span class="wdi-muted">${ esc( __( 'The home page opens on the main product you chose, and the menu links every product.', 'wbcom-demo-installer' ) ) }</span> <span class="wdi-badge wdi-badge--accent">${ esc( __( 'Recommended for a new site', 'wbcom-demo-installer' ) ) }</span></span></label>
+				<label class="wdi-choice"><input type="radio" name="look" value="demo" ${ 'demo' === S.look ? 'checked' : '' }><span class="wdi-choice__ic">${ ic( 'home' ) }</span><span><b>${ esc( hasLogo() ? __( 'Use the demo home page, menu and logo', 'wbcom-demo-installer' ) : __( 'Use the demo home page and menu', 'wbcom-demo-installer' ) ) }</b><span class="wdi-muted">${ esc( __( 'The home page opens on the main product you chose, and the menu links every product.', 'wbcom-demo-installer' ) ) }</span> <span class="wdi-badge wdi-badge--accent">${ esc( __( 'Recommended for a new site', 'wbcom-demo-installer' ) ) }</span></span></label>
 				<label class="wdi-choice"><input type="radio" name="look" value="keep" ${ 'keep' === S.look ? 'checked' : '' }><span class="wdi-choice__ic">${ ic( 'palette' ) }</span><span><b>${ esc( __( 'Keep my home page, menu and logo', 'wbcom-demo-installer' ) ) }</b><span class="wdi-muted">${ esc( __( 'Sample content is added. Your home page, menu and theme settings stay exactly as they are.', 'wbcom-demo-installer' ) ) }</span></span></label>
 			</div>
 			${ lookChoices() }
-			<div class="wdi-callout wdi-callout--info">${ ic( 'undo' ) }<div>${ esc( __( 'We save your current home page, menu and logo first, so you can put them back when you finish the demo. A menu you already have is never edited: the demo adds its own Demo menu.', 'wbcom-demo-installer' ) ) }</div></div>`,
+			<div class="wdi-callout wdi-callout--info">${ ic( 'undo' ) }<div>${ esc( __( 'We save your current home page, menu and logo first, so you can put them back when you finish the demo. A menu you already have is never edited: the demo adds its own.', 'wbcom-demo-installer' ) ) }</div></div>`,
 			foot( 'products', 'review' )
 		);
 	}
@@ -687,9 +694,9 @@
 			`<div class="wdi-table-wrap"><table class="wdi-table"><thead><tr><th>${ esc( __( 'Product', 'wbcom-demo-installer' ) ) }</th><th>${ esc( __( 'Creates', 'wbcom-demo-installer' ) ) }</th></tr></thead><tbody>${ rows.join( '' ) }</tbody></table></div>
 			${ ideaPlan() }
 			<div class="wdi-fields">
-				<label class="wdi-field"><span>${ esc( __( 'Site name', 'wbcom-demo-installer' ) ) }</span><input type="text" id="wdi-name" maxlength="80" value="${ esc( S.name ?? S.site.identity.name ) }"></label>
-				<label class="wdi-field"><span>${ esc( __( 'Tagline', 'wbcom-demo-installer' ) ) }</span><input type="text" id="wdi-tagline" maxlength="140" value="${ esc( S.tagline ?? S.site.identity.tagline ) }"></label>
-				<p class="wdi-muted wdi-small">${ esc( hasLogo() ? __( 'A new site name shows in the header in place of the sample logo. Remove everything puts your current name and tagline back.', 'wbcom-demo-installer' ) : __( 'The header shows this name. Remove everything puts your current name and tagline back.', 'wbcom-demo-installer' ) ) }</p>
+				<label class="wdi-field"><span>${ esc( __( 'Site name', 'wbcom-demo-installer' ) ) }</span><input type="text" id="wdi-name" maxlength="80" value="${ esc( identity().name ) }"></label>
+				<label class="wdi-field"><span>${ esc( __( 'Tagline', 'wbcom-demo-installer' ) ) }</span><input type="text" id="wdi-tagline" maxlength="140" value="${ esc( identity().tagline ) }"></label>
+				<p class="wdi-muted wdi-small">${ esc( identity().brand ? __( 'The header shows the logo of this demo. Type your own site name to show that instead. Your current name, tagline and logo come back when you finish the demo.', 'wbcom-demo-installer' ) : __( 'The header shows this name. Remove everything puts your current name and tagline back.', 'wbcom-demo-installer' ) ) }</p>
 			</div>
 			<div class="wdi-assure"><div>${ ic( 'mail' ) }<span><b>${ esc( __( 'Nothing is emailed.', 'wbcom-demo-installer' ) ) }</b> ${ esc( __( 'Sample people never get mail, now or later.', 'wbcom-demo-installer' ) ) }</span></div><div>${ ic( 'shield' ) }<span><b>${ esc( __( 'Your own users and content', 'wbcom-demo-installer' ) ) }</b> ${ esc( sprintf( /* translators: placeholders are counts, product names or theme names. */ _n( '(%1$s user, %2$s posts and pages, with the pages your plugins made) are not changed.', '(%1$s users, %2$s posts and pages, with the pages your plugins made) are not changed.', S.site.users, 'wbcom-demo-installer' ), fmt( S.site.users ), fmt( S.site.posts ) ) ) }</span></div><div>${ ic( 'clock' ) }<span><b>${ esc( sprintf( /* translators: placeholders are counts, product names or theme names. */ _n( 'About %d minute.', 'About %d minutes.', Math.max( 1, Math.round( n / 300 ) ), 'wbcom-demo-installer' ), Math.max( 1, Math.round( n / 300 ) ) ) ) }</b> ${ esc( __( 'Dates are spread over the last two months.', 'wbcom-demo-installer' ) ) }</span></div></div>`,
 			( S.site.live && S.site.live.length ? `<label class="wdi-consent"><input type="checkbox" id="wdi-consent" ${ S.consent ? 'checked' : '' }> <span>${ esc( sprintf( /* translators: %s: what the site already has. */ __( 'This site already has %s. I understand the demo is made for a fresh site, and I want sample content added here.', 'wbcom-demo-installer' ), S.site.live.join( ', ' ) ) ) }</span></label>` : '' ) +
@@ -762,7 +769,7 @@
 				<div class="wdi-tile"><h2>${ ic( 'palette' ) }${ esc( __( 'Make it yours', 'wbcom-demo-installer' ) ) }</h2><ul>${ edit ? `<li><a class="wdi-link" href="${ esc( edit ) }">${ esc( __( 'Edit the home page', 'wbcom-demo-installer' ) ) }</a></li>` : '' }<li><a class="wdi-link" href="${ esc( cfg.customize ) }">${ esc( __( 'Logo, colours and site name', 'wbcom-demo-installer' ) ) }</a></li>${ ( S.site.manage || [] ).map( ( m ) => `<li><a class="wdi-link" href="${ esc( m.url ) }">${ esc( sprintf( /* translators: %s: product name. */ __( 'Manage %s', 'wbcom-demo-installer' ), m.title ) ) }</a></li>` ).join( '' ) }<li><a class="wdi-link" href="${ esc( cfg.plugins ) }">${ esc( __( 'All plugins', 'wbcom-demo-installer' ) ) }</a></li></ul></div>
 			</div>
 			<section class="wdi-done" aria-labelledby="wdi-done-h"><h2 id="wdi-done-h">${ ic( 'undo' ) }${ esc( __( 'Done exploring?', 'wbcom-demo-installer' ) ) }</h2><ul>
-				${ done( 'finish-keep', __( 'Start my real site', 'wbcom-demo-installer' ), __( 'Removes the sample people, their content and the Try the demo page. Keeps the pages, menu, categories and settings; the home page sections fill as you add your own.', 'wbcom-demo-installer' ), __( 'Recommended', 'wbcom-demo-installer' ) ) }
+				${ done( 'finish-keep', __( 'Start my real site', 'wbcom-demo-installer' ), __( 'Removes the sample people, their content and the Try the demo page. Your own name and logo come back. Keeps the pages, menu, categories and settings; the home page sections fill as you add your own.', 'wbcom-demo-installer' ), __( 'Recommended', 'wbcom-demo-installer' ) ) }
 				${ done( 'finish-all', __( 'Remove everything', 'wbcom-demo-installer' ), __( 'Puts the site back as it was before the demo: your home page, menu and settings return.', 'wbcom-demo-installer' ) ) }
 				${ done( 'finish-again', __( 'Try a different demo', 'wbcom-demo-installer' ), __( 'Removes everything, then takes you back to pick another demo.', 'wbcom-demo-installer' ) ) }
 			</ul><p class="wdi-muted wdi-small">${ esc( __( 'You see what will be removed and confirm before anything changes. Your own users and posts are never touched.', 'wbcom-demo-installer' ) ) }</p><p class="wdi-small">${ filmLink( cfg.goLive, __( 'Take your demo site live', 'wbcom-demo-installer' ), sprintf( /* translators: %s: film length (m:ss). */ __( 'Watch how to take it live (%s)', 'wbcom-demo-installer' ), ( cfg.goLive || [] )[ 1 ] ) ) }</p></section>
@@ -991,7 +998,7 @@
 			${ ( r.leftovers || [] ).length ? `<details class="wdi-details"><summary>${ esc( __( 'Records the products keep on purpose', 'wbcom-demo-installer' ) ) }</summary><p class="wdi-muted wdi-small">${ ( r.leftovers || [] ).map( esc ).join( ' ' ) } ${ esc( __( 'They are not sample content and are not shown on the site.', 'wbcom-demo-installer' ) ) }</p></details>` : '' }
 			<div class="wdi-tiles"><div class="wdi-tile"><h2>${ ic( 'users' ) }${ esc( __( 'Next', 'wbcom-demo-installer' ) ) }</h2><ul><li><a class="wdi-link" href="${ esc( cfg.users ) }">${ esc( __( 'Invite your first members', 'wbcom-demo-installer' ) ) }</a></li><li><a class="wdi-link" href="${ esc( cfg.home ) }">${ esc( __( 'Visit your site', 'wbcom-demo-installer' ) ) }</a></li></ul></div>${ empty
 				? `<div class="wdi-tile"><h2>${ ic( 'trash' ) }${ esc( __( 'Installer no longer needed', 'wbcom-demo-installer' ) ) }</h2><span class="wdi-muted">${ esc( __( 'You can deactivate and delete it. Nothing you kept depends on it.', 'wbcom-demo-installer' ) ) }</span></div>`
-				: `<div class="wdi-tile"><h2>${ ic( 'shield' ) }${ esc( __( 'Keep the installer for now', 'wbcom-demo-installer' ) ) }</h2><span class="wdi-muted">${ esc( __( 'It still tracks what the demo left, so you can remove it later from Appearance > Set up your site. Once only setup is left you can keep it as yours.', 'wbcom-demo-installer' ) ) }</span></div>` }</div>`,
+				: `<div class="wdi-tile"><h2>${ ic( 'shield' ) }${ esc( __( 'Keep the installer for now', 'wbcom-demo-installer' ) ) }</h2><span class="wdi-muted">${ esc( __( 'It still tracks what the demo left, so you can remove it later from Wbcom Designs > Assistant > Demo data. Once only setup is left you can keep it as yours.', 'wbcom-demo-installer' ) ) }</span></div>` }</div>`,
 			`<div class="wdi-card__foot">${ kept || r.left ? `<button type="button" class="wdi-btn" data-go="finish">${ esc( __( 'Remove more', 'wbcom-demo-installer' ) ) }</button>` : '' }${ empty && ! S.again ? `<button type="button" class="wdi-btn" data-go="again">${ esc( __( 'Try a different demo', 'wbcom-demo-installer' ) ) }</button>` : '' }<span class="wdi-spacer"></span>${ empty && S.again ? `<a class="wdi-link wdi-small" href="${ esc( cfg.back ) }">${ esc( cfg.backLabel ) }</a><button type="button" class="wdi-btn wdi-btn--primary" data-go="again">${ esc( __( 'Pick another demo', 'wbcom-demo-installer' ) ) }${ ic( 'right' ) }</button>` : `<a class="wdi-btn wdi-btn--primary" href="${ esc( cfg.back ) }">${ esc( cfg.backLabel ) }</a>` }</div>`
 		);
 	}
@@ -1315,15 +1322,15 @@
 		if ( 'build' === to ) {
 			btn.disabled = true;
 			try {
-				const id = S.site.identity;
+				const id = identity();
 				S.status = await api( '/build', {
 					recipe: S.recipe,
 					include: [ ...S.include ],
 					look: S.look,
 					consent: !! S.consent,
-					// Only what the owner changed; the current name and tagline stay untouched.
-					name: undefined !== S.name && S.name.trim() !== id.name ? S.name.trim() : '',
-					tagline: undefined !== S.tagline && S.tagline.trim() !== id.tagline ? S.tagline.trim() : '',
+					// As the Review step shows them.
+					name: id.name.trim(),
+					tagline: id.tagline.trim(),
 					brief: Object.assign( {}, S.brief || {}, S.brief ? { photos: S.photos } : {}, S.style ? { style: S.style } : {} ),
 					demo: S.demo || '',
 				} );

@@ -242,6 +242,9 @@ final class AbilityDemo {
 		$next = (string) ( $result['next_step'] ?? '' );
 		$ctx->set( $id, 'ability_step', $next );
 		$ctx->set( $id, 'ability_calls', $calls );
+		if ( '' === $next ) {
+			$p->seeded( $ctx );
+		}
 		return '' !== $next && $calls < self::MAX_STEPS;
 	}
 

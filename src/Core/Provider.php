@@ -70,7 +70,7 @@ abstract class Provider {
 	 * - 'sections': block markup, one entry per home page section, in order.
 	 *
 	 * @param Context $ctx Context.
-	 * @return array{hero?:array{title:string,text:string,image:string,buttons:array<int,array{0:string,1:string}>,closing?:string,cta?:array{0:string,1:string}},stats?:array<int,array{0:int,1:string}>,sections?:string[]}
+	 * @return array{hero?:array{title:string,text:string,image:string,buttons:array<int,array{0:string,1:string}>,closing?:string,cta?:array{0:string,1:string}},stats?:array<int,array{0:int,1:string}>,sections?:string[],more?:string[]}
 	 */
 	public function home( Context $ctx ): array { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.Found -- the contract passes it for providers that record what they add.
 		return array();
@@ -287,6 +287,22 @@ abstract class Provider {
 			return '' !== $ns && AbilityDemo::remove( $ns );
 		}
 		return $this->remove( $row );
+	}
+
+	/**
+	 * After the product seeded its own demo (AbilityDemo): what still has to change for it to read as a real site.
+	 *
+	 * @param Context $ctx Context.
+	 */
+	public function seeded( Context $ctx ): void {} // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.Found -- for the products that need it.
+
+	/**
+	 * Links only a signed-in member can use (messages, notifications), for the theme's member menu.
+	 *
+	 * @return array<int,array{title:string,url?:string,page_id?:int}>
+	 */
+	public function member_items(): array {
+		return array();
 	}
 
 	/**

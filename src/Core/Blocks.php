@@ -16,6 +16,9 @@ defined( 'ABSPATH' ) || exit;
  */
 final class Blocks {
 
+	/** Class of a page section this plugin made: Start my real site looks for sections that lost their content. */
+	public const SECTION = 'wdi-section';
+
 	/**
 	 * Escaped text that can never run as a shortcode: names and descriptions can come from members (a group's
 	 * description), and the page content is rendered through do_shortcode().
@@ -104,10 +107,11 @@ final class Blocks {
 	 * Core group block drawn as a card: a thin border and rounded corners, no fill, so it reads on the theme's light
 	 * and dark backgrounds alike (a grey at 24% opacity works on both).
 	 *
-	 * @param string $inner Inner blocks.
+	 * @param string $inner  Inner blocks.
+	 * @param string $layout 'constrained', or 'default' for content as wide as the card.
 	 */
-	public static function card( string $inner ): string {
-		return '<!-- wp:group {"style":{"border":{"radius":"12px","width":"1px","color":"#8080803d"},"spacing":{"padding":{"top":"24px","bottom":"24px","left":"24px","right":"24px"}}},"layout":{"type":"constrained"}} --><div class="wp-block-group has-border-color" style="border-color:#8080803d;border-width:1px;border-radius:12px;padding-top:24px;padding-right:24px;padding-bottom:24px;padding-left:24px">' . $inner . '</div><!-- /wp:group -->';
+	public static function card( string $inner, string $layout = 'constrained' ): string {
+		return '<!-- wp:group {"style":{"border":{"radius":"12px","width":"1px","color":"#8080803d"},"spacing":{"padding":{"top":"24px","bottom":"24px","left":"24px","right":"24px"}}},"layout":{"type":"' . $layout . '"}} --><div class="wp-block-group has-border-color" style="border-color:#8080803d;border-width:1px;border-radius:12px;padding-top:24px;padding-right:24px;padding-bottom:24px;padding-left:24px">' . $inner . '</div><!-- /wp:group -->';
 	}
 
 	/**
@@ -218,33 +222,119 @@ final class Blocks {
 	}
 
 	/**
-	 * Core group block holding one page section, spaced from the next. Spacing only: no colours, so the theme's
-	 * light and dark modes both read.
+	 * Core group block holding one page section, the full width of the page with its content at 1140px. Its own padding
+	 * is the only space between sections (no margin), so banded sections touch.
 	 *
 	 * @param string $inner Inner blocks.
+	 * @param bool   $band  Draw it as a band: a grey at 6% opacity, which reads on light and dark backgrounds alike.
 	 */
-	public static function section( string $inner ): string {
-		return '<!-- wp:group {"style":{"spacing":{"padding":{"top":"48px","bottom":"48px"}}},"layout":{"type":"constrained","contentSize":"1140px"}} --><div class="wp-block-group" style="padding-top:48px;padding-bottom:48px">' . $inner . '</div><!-- /wp:group -->';
+	public static function section( string $inner, bool $band = false ): string {
+		$pad = 'clamp(40px, 4.5vw, 64px)';
+		$css = array(
+			'spacing' => array(
+				'padding' => array(
+					'top'    => $pad,
+					'right'  => '20px',
+					'bottom' => $pad,
+					'left'   => '20px',
+				),
+				'margin'  => array(
+					'top'    => '0',
+					'bottom' => '0',
+				),
+			),
+		);
+		if ( $band ) {
+			$css['color'] = array( 'background' => '#8080800f' );
+		}
+		return '<!-- wp:group ' . wp_json_encode(
+			array(
+				'align'     => 'full',
+				'className' => self::SECTION,
+				'style'     => $css,
+				'layout'    => array(
+					'type'        => 'constrained',
+					'contentSize' => '1140px',
+				),
+			)
+		) . ' --><div class="wp-block-group alignfull ' . self::SECTION . ( $band ? ' has-background' : '' ) . '" style="' . ( $band ? 'background-color:#8080800f;' : '' )
+			. 'margin-top:0;margin-bottom:0;padding-top:' . $pad . ';padding-right:20px;padding-bottom:' . $pad . ';padding-left:20px">' . $inner . '</div><!-- /wp:group -->';
+	}
+
+	/**
+	 * The top of a section: its heading and one sentence, with the section's one link at the end of the row. On a phone
+	 * the link goes under the sentence.
+	 *
+	 * @param string $title Heading.
+	 * @param string $text  One sentence.
+	 * @param string $label Link label, '' for none (a product block that prints its own link needs no second one).
+	 * @param string $url   Link.
+	 */
+	public static function head( string $title, string $text, string $label = '', string $url = '' ): string {
+		$words = '<!-- wp:group {"style":{"spacing":{"blockGap":"8px"}},"layout":{"type":"default"}} --><div class="wp-block-group">'
+			. self::heading( $title, 2, false, true )
+			. '<!-- wp:paragraph {"style":{"spacing":{"margin":{"top":"8px","bottom":"0"}}}} --><p style="margin-top:8px;margin-bottom:0">' . self::text( $text ) . '</p><!-- /wp:paragraph --></div><!-- /wp:group -->';
+		$link  = '' === $label || '' === $url ? '' : '<!-- wp:paragraph {"style":{"typography":{"fontWeight":"600"},"spacing":{"margin":{"top":"0","bottom":"0"}}}} --><p style="margin-top:0;margin-bottom:0;font-weight:600"><a href="' . esc_url( $url ) . '">' . self::text( $label ) . '</a></p><!-- /wp:paragraph -->';
+		return '<!-- wp:group {"style":{"spacing":{"margin":{"bottom":"24px"},"blockGap":"12px"}},"layout":{"type":"flex","flexWrap":"wrap","justifyContent":"space-between","verticalAlignment":"bottom"}} --><div class="wp-block-group" style="margin-bottom:24px">' . $words . $link . '</div><!-- /wp:group -->';
+	}
+
+	/**
+	 * The site's numbers in one card: four across, two by two on phones.
+	 *
+	 * @param array<int,array{0:int,1:string}> $stats Number and label.
+	 */
+	public static function numbers( array $stats ): string {
+		$out = '';
+		foreach ( $stats as $s ) {
+			$out .= '<!-- wp:group {"layout":{"type":"default"}} --><div class="wp-block-group">'
+				. '<!-- wp:paragraph {"align":"center","style":{"typography":{"fontSize":"2.25rem","fontWeight":"700","lineHeight":"1.1"},"spacing":{"margin":{"top":"0","bottom":"0"}}}} --><p class="has-text-align-center" style="margin-top:0;margin-bottom:0;font-size:2.25rem;font-weight:700;line-height:1.1">' . self::text( number_format_i18n( (int) $s[0] ) ) . '</p><!-- /wp:paragraph -->'
+				. '<!-- wp:paragraph {"align":"center","style":{"spacing":{"margin":{"top":"4px","bottom":"0"}}}} --><p class="has-text-align-center" style="margin-top:4px;margin-bottom:0">' . self::text( (string) $s[1] ) . '</p><!-- /wp:paragraph --></div><!-- /wp:group -->';
+		}
+		return self::card( '<!-- wp:group {"style":{"spacing":{"blockGap":"24px"}},"layout":{"type":"grid","minimumColumnWidth":"' . ( count( $stats ) > 2 ? '7.5rem' : '9rem' ) . '","columnCount":' . count( $stats ) . '}} --><div class="wp-block-group">' . $out . '</div><!-- /wp:group -->', 'default' );
+	}
+
+	/**
+	 * A row of cards of one height: each column is its card.
+	 *
+	 * @param string[] $inner Inner blocks per card.
+	 */
+	public static function cards( array $inner ): string {
+		$card = '<!-- wp:column {"style":{"border":{"radius":"12px","width":"1px","color":"#8080803d"},"spacing":{"padding":{"top":"24px","right":"24px","bottom":"24px","left":"24px"}}}} --><div class="wp-block-column has-border-color" style="border-color:#8080803d;border-width:1px;border-radius:12px;padding-top:24px;padding-right:24px;padding-bottom:24px;padding-left:24px">';
+		return '<!-- wp:columns --><div class="wp-block-columns">' . implode( '', array_map( static fn( string $c ): string => $card . $c . '</div><!-- /wp:column -->', $inner ) ) . '</div><!-- /wp:columns -->';
+	}
+
+	/**
+	 * Two blocks side by side, stacked on phones.
+	 *
+	 * @param string $start Inner blocks of the first column.
+	 * @param string $end   Inner blocks of the second column.
+	 * @param int    $share The first column's width in percent.
+	 */
+	public static function split( string $start, string $end, int $share = 50 ): string {
+		$col = static fn( string $c, int $w ): string => '<!-- wp:column {"width":"' . $w . '%"} --><div class="wp-block-column" style="flex-basis:' . $w . '%">' . $c . '</div><!-- /wp:column -->';
+		return '<!-- wp:columns --><div class="wp-block-columns">' . $col( $start, $share ) . $col( $end, 100 - $share ) . '</div><!-- /wp:columns -->';
 	}
 
 	/**
 	 * Core cover block: a photo with a dark overlay and the hero text over it, the full width of the page
 	 * (BuddyX, BuddyX Pro and Reign support wide alignments; other themes keep it in their content column). The text
-	 * keeps to a 1140px content width, and the next block starts 40px below it on every theme.
+	 * keeps to a 1140px content width. Wide and low, it shows the upper part of the photo, where faces are. No margin: the section after it brings its own space.
 	 *
 	 * @param int    $id    Attachment id.
 	 * @param string $inner Inner blocks.
+	 * @param int    $height Least height in pixels.
 	 */
-	public static function cover( int $id, string $inner ): string {
+	public static function cover( int $id, string $inner, int $height = 420 ): string {
 		$url = (string) wp_get_attachment_image_url( $id, 'full' );
 		return sprintf(
-			'<!-- wp:cover {"url":"%1$s","id":%2$d,"dimRatio":60,"minHeight":420,"isDark":true,"align":"full","style":{"color":{"text":"#ffffff"},"spacing":{"margin":{"bottom":"40px"}}},"layout":{"type":"constrained","contentSize":"1140px"}} --><div class="wp-block-cover alignfull is-dark has-text-color" style="color:#ffffff;margin-bottom:40px;min-height:420px"><img class="wp-block-cover__image-background wp-image-%2$d" alt="" src="%1$s" data-object-fit="cover"/><span aria-hidden="true" class="wp-block-cover__background has-background-dim-60 has-background-dim"></span><div class="wp-block-cover__inner-container">%3$s</div></div><!-- /wp:cover -->',
+			'<!-- wp:cover {"url":"%1$s","id":%2$d,"dimRatio":60,"focalPoint":{"x":0.5,"y":0.25},"minHeight":%4$d,"isDark":true,"align":"full","style":{"color":{"text":"#ffffff"},"spacing":{"margin":{"top":"0","bottom":"0"},"padding":{"right":"20px","left":"20px"}}},"layout":{"type":"constrained","contentSize":"1140px"}} --><div class="wp-block-cover alignfull is-dark has-text-color" style="color:#ffffff;margin-top:0;margin-bottom:0;padding-right:20px;padding-left:20px;min-height:%4$dpx"><img class="wp-block-cover__image-background wp-image-%2$d" alt="" src="%1$s" style="object-position:50%% 25%%" data-object-fit="cover" data-object-position="50%% 25%%"/><span aria-hidden="true" class="wp-block-cover__background has-background-dim-60 has-background-dim"></span><div class="wp-block-cover__inner-container">%3$s</div></div><!-- /wp:cover -->',
 			esc_url( $url ),
 			$id,
 			// In a group of its own: BuddyX caps a cover's direct children at its own --content-width, which overrides
 			// the cover's layout; the group's children keep to 1140px on every theme. The cover's own layout is 1140px
 			// too, or Reign caps the group at its narrower content width and the text sits indented from the page.
-			'<!-- wp:group {"layout":{"type":"constrained","contentSize":"1140px"}} --><div class="wp-block-group">' . $inner . '</div><!-- /wp:group -->'
+			'<!-- wp:group {"layout":{"type":"constrained","contentSize":"1140px"}} --><div class="wp-block-group">' . $inner . '</div><!-- /wp:group -->',
+			$height
 		);
 	}
 

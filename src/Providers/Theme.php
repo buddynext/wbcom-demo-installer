@@ -28,15 +28,26 @@ final class Theme extends Provider {
 	private const HOME_META = '_wbcom_demo_home';
 
 	/**
-	 * Term meta on the menu a demo made, so a retried step or a later build finds it instead of making "Demo menu 2".
+	 * Term meta on the menu a demo made, so a retried step or a later build finds it instead of making "Main menu 2".
 	 */
 	private const MENU_META = '_wbcom_demo_menu';
+
+	/**
+	 * What a demo's brand changes on the site (names as Snapshot::write() takes them).
+	 */
+	public const BRAND = array( 'blogname', 'blogdescription', 'site_icon', 'theme_mod:custom_logo', 'theme_mod:reign_dark_mode_logo' );
 
 	/** Post meta on the designed home page: the products it was made for (see made_for()). */
 	private const FOR_META = '_wbcom_demo_for';
 
 	/** Class on a home page count that came from the sample (a category tile's "4 products"), removed on keep. */
 	public const SAMPLE_COUNT = 'wdi-sample-count';
+
+	/** Blocks the home page fills with sample ids, and the source each shows once the sample is gone. */
+	private const PICKED = array(
+		'learnomy/course-grid'       => 'latest',
+		'buddynext/members-showcase' => 'newest',
+	);
 
 	/**
 	 * {@inheritDoc}
@@ -91,8 +102,6 @@ final class Theme extends Provider {
 	 * {@inheritDoc}
 	 */
 	public function plan(): array {
-		// BuddyX and BuddyX Pro also get the light-text logo for dark mode.
-		$dark = in_array( self::theme_family(), array( 'BuddyX', 'BuddyX Pro' ), true );
 		$home = (bool) array_filter( Registry::all(), static fn( Provider $p ): bool => $p->available() && $p->offers_home() );
 		$plan = array(
 			'menu'  => array( 1, 'setup', __( 'menu', 'wbcom-demo-installer' ) ),
@@ -102,11 +111,9 @@ final class Theme extends Provider {
 		if ( $home ) {
 			$plan['page'] = array( 1, 'setup', __( 'home page', 'wbcom-demo-installer' ) );
 		}
-		$brand  = self::branded() ? ( $dark ? 3 : 2 ) : 0;
-		$photos = $brand + ( $home ? 1 : 0 );
-		if ( $photos ) {
-			$label = $brand ? ( $home ? __( 'logo, site icon and home page photo', 'wbcom-demo-installer' ) : __( 'logo and site icon', 'wbcom-demo-installer' ) ) : __( 'home page photo', 'wbcom-demo-installer' );
-			$plan  = array( 'attachment' => array( $photos, 'setup', $label ) ) + $plan;
+		// The logo of a gallery demo's brand is named on Review by the wizard: this plan is the same for every demo.
+		if ( $home ) {
+			$plan = array( 'attachment' => array( 1, 'setup', __( 'home page photo', 'wbcom-demo-installer' ) ) ) + $plan;
 		}
 		return $plan;
 	}
@@ -139,27 +146,31 @@ final class Theme extends Provider {
 	}
 
 	/**
-	 * Whether the BuddyNext brand pack fits this site: BuddyNext is active.
-	 */
-	public static function branded(): bool {
-		$p = Registry::get( 'buddynext' );
-		return $p && $p->available();
-	}
-
-	/**
-	 * Site icon from the brand pack; the header shows the site name.
+	 * The demo's own brand, as the normal WordPress site logo and icon the owner changes in the usual place. Nothing
+	 * when the owner typed their own site name: the header shows that.
 	 *
 	 * @param Context $ctx Context.
 	 */
 	private function logo( Context $ctx ): void {
-		// The header always shows the site name, never our wordmark. The BuddyNext icon fits only a BuddyNext community.
-		if ( ! self::branded() || ( '' !== (string) $ctx->state->get( 'demo_id' ) && 'community' !== $ctx->state->get( 'lead' ) ) ) {
+		$slug = (string) $ctx->state->get( 'brand' );
+		if ( '' === $slug ) {
 			return;
 		}
 		$admin = (int) get_current_user_id();
-		$icon  = $ctx->attachment( 'brand/site-icon.png', $admin, $this->id(), 'setup' );
-		if ( $icon ) {
-			Snapshot::write( 'site_icon', $icon );
+		foreach ( array(
+			'theme_mod:custom_logo' => 'logo',
+			'site_icon'             => 'icon',
+		) as $setting => $file ) {
+			$id = $ctx->attachment( 'brand/' . $slug . '-' . $file . '.png', $admin, $this->id(), 'setup' );
+			if ( $id ) {
+				Snapshot::write( $setting, $id );
+			}
+		}
+		if ( 'Reign' === self::theme_family() ) {
+			$dark = $ctx->attachment( 'brand/' . $slug . '-logo-dark.png', $admin, $this->id(), 'setup' );
+			if ( $dark ) {
+				Snapshot::write( 'theme_mod:reign_dark_mode_logo', (string) wp_get_attachment_url( $dark ) );
+			}
 		}
 	}
 
@@ -246,8 +257,10 @@ final class Theme extends Provider {
 				$crowd  = array_merge( $crowd, (array) ( $part['stats'] ?? array() ) );
 				$people = array_merge( $people, (array) ( $part['sections'] ?? array() ) );
 			} else {
-				$stats    = array_merge( $stats, (array) ( $part['stats'] ?? array() ) );
-				$sections = array_merge( $sections, (array) ( $part['sections'] ?? array() ) );
+				$stats = array_merge( $stats, (array) ( $part['stats'] ?? array() ) );
+				// The product the site is about shows more of itself; the others one section each.
+				$more     = $lead >= 0 && $p === $parts[ array_key_first( $parts ) ][0] ? (array) ( $part['more'] ?? array() ) : array();
+				$sections = array_merge( $sections, (array) ( $part['sections'] ?? array() ), $more );
 			}
 		}
 		if ( ! $sections && ! $people ) {
@@ -262,6 +275,7 @@ final class Theme extends Provider {
 		$admin   = (int) get_current_user_id();
 		$numbers = '';
 		$body    = '';
+		$photo   = 0;
 		if ( $hero ) {
 			// The same photo header as About and Join (Pages provider): one look for every page, built here on every path.
 			$inner = Blocks::heading( (string) $hero['title'], 1, true ) . Blocks::paragraph( (string) $hero['text'] ) . ( ! empty( $hero['buttons'] ) ? Blocks::buttons( $hero['buttons'] ) : '' );
@@ -270,16 +284,16 @@ final class Theme extends Provider {
 		}
 		if ( $stats ) {
 			// The four that matter most: products list theirs first, the community's follow.
-			$cols    = array_map( static fn( array $s ): string => Blocks::heading( number_format_i18n( (int) $s[0] ), 2, false, true ) . Blocks::paragraph( (string) $s[1] ), array_slice( $stats, 0, 4 ) );
-			$numbers = Blocks::section( Blocks::columns( $cols ) );
+			$numbers = Blocks::section( Blocks::numbers( array_slice( $stats, 0, 4 ) ) );
 			$body   .= $numbers;
 		}
-		foreach ( array_merge( $sections, $people ) as $section ) {
-			$body .= Blocks::section( (string) $section );
+		foreach ( array_merge( $sections, $people ) as $n => $section ) {
+			$body .= Blocks::section( (string) $section, 0 === $n % 2 ); // Every second one is a band.
 		}
 		if ( $hero && ! empty( $hero['buttons'] ) ) {
 			$cta   = ! empty( $hero['cta'] ) ? $hero['cta'] : $hero['buttons'][0];
-			$body .= Blocks::section( Blocks::heading( (string) ( $hero['closing'] ?? $hero['title'] ) ) . Blocks::buttons( array( $cta ) ) );
+			$last  = Blocks::heading( (string) ( $hero['closing'] ?? $hero['title'] ), 2, (bool) $photo, true ) . Blocks::buttons( array( $cta ) );
+			$body .= $photo ? Blocks::cover( $photo, $last, 280 ) : Blocks::section( $last ); // The photo that opened the page closes it.
 		}
 		$id = wp_insert_post(
 			array(
@@ -303,6 +317,7 @@ final class Theme extends Provider {
 		}
 		$ctx->record( $this->id(), 'page', (int) $id, 'setup' );
 		self::no_sidebar( (int) $id, true );
+		self::hide_title( (int) $id );
 		return (int) $id;
 	}
 
@@ -325,6 +340,19 @@ final class Theme extends Provider {
 		$drop    = static function ( array $blocks ) use ( &$drop ): array {
 			$kept = array();
 			foreach ( $blocks as $b ) {
+				if ( isset( self::PICKED[ $b['blockName'] ] ) ) {
+					// It listed the sample's own courses or people by id: from now on, the site's newest.
+					$b['attrs'] = array_merge(
+						array_diff_key(
+							$b['attrs'],
+							array(
+								'ids'     => 1,
+								'userIds' => 1,
+							)
+						),
+						array( 'source' => self::PICKED[ $b['blockName'] ] )
+					);
+				}
 				if ( ( 'wbcom-essential/stats-counter' === $b['blockName'] && 'wdihomestats' === ( $b['attrs']['uniqueId'] ?? '' ) )
 					|| ( 'core/paragraph' === $b['blockName'] && self::SAMPLE_COUNT === ( $b['attrs']['className'] ?? '' ) ) ) {
 					continue;
@@ -348,6 +376,9 @@ final class Theme extends Provider {
 					$b['innerBlocks']  = $inner;
 					$b['innerContent'] = $content;
 				}
+				if ( str_contains( (string) ( $b['attrs']['className'] ?? '' ), Blocks::SECTION ) && self::is_empty_section( $b ) ) {
+					continue; // A heading over nothing: its products have nothing to show until the owner adds some.
+				}
 				$kept[] = $b;
 			}
 			return $kept;
@@ -364,6 +395,25 @@ final class Theme extends Provider {
 				)
 			);
 		}
+	}
+
+	/**
+	 * Whether every product block of a page section prints nothing. A section of core blocks only is never empty.
+	 *
+	 * @param array<string,mixed> $section Parsed block.
+	 */
+	private static function is_empty_section( array $section ): bool {
+		$own  = array();
+		$find = static function ( array $blocks ) use ( &$find, &$own ): void {
+			foreach ( $blocks as $b ) {
+				if ( $b['blockName'] && ! str_starts_with( $b['blockName'], 'core/' ) ) {
+					$own[] = $b;
+				}
+				$find( $b['innerBlocks'] );
+			}
+		};
+		$find( $section['innerBlocks'] );
+		return $own && ! array_filter( $own, static fn( array $b ): bool => '' !== trim( wp_strip_all_tags( render_block( $b ) ) ) || str_contains( render_block( $b ), '<img' ) );
 	}
 
 	/**
@@ -443,7 +493,7 @@ final class Theme extends Provider {
 	}
 
 	/**
-	 * Hide the page title on Reign: the guide page opens with its own headline, so the title would repeat it.
+	 * Hide the page title on Reign, and the space above the content with it: the page opens with its own headline.
 	 *
 	 * @param int $id Page id.
 	 */
@@ -452,7 +502,7 @@ final class Theme extends Provider {
 			return;
 		}
 		$data                          = (array) get_post_meta( $id, 'reign_wbcom_metabox_data', true );
-		$data['layout']['site_layout'] = 'full_width';
+		$data['layout']['site_layout'] = 'full_width_no_title'; // Reign's plain 'full_width' leaves 40px above the content.
 		$data['layout']['title_style'] = 'hidden'; // Reign 8.1+ hides the page title per page this way.
 		Snapshot::write( 'post_meta:' . $id . ':reign_wbcom_metabox_data', $data );
 	}
@@ -492,13 +542,13 @@ final class Theme extends Provider {
 			Snapshot::write( 'theme_mod:nav_menu_locations', $assigned );
 			return;
 		}
-		$name = __( 'Demo menu', 'wbcom-demo-installer' );
+		$name = __( 'Main menu', 'wbcom-demo-installer' );
 		$i    = 2;
 		while ( wp_get_nav_menu_object( $name ) ) {
 			// The owner's own menu with this name, not one a demo made (that one is found above): wp_create_nav_menu()
 			// refuses a taken name.
 			/* translators: %d: number */
-			$name = sprintf( __( 'Demo menu %d', 'wbcom-demo-installer' ), $i++ );
+			$name = sprintf( __( 'Main menu %d', 'wbcom-demo-installer' ), $i++ );
 		}
 		$menu_id = wp_create_nav_menu( $name );
 		if ( is_wp_error( $menu_id ) ) {
@@ -510,59 +560,118 @@ final class Theme extends Provider {
 		// icons, card 10480406536), which is undefined in a REST request. Loading the screen API makes it return null.
 		require_once ABSPATH . 'wp-admin/includes/class-wp-screen.php';
 		require_once ABSPATH . 'wp-admin/includes/screen.php';
-		$pos   = 1;
-		$guide = array_map( 'intval', Ledger::ids( $this->id(), 'guide' ) );
-		if ( $guide ) {
-			// First, so a visitor sees how to try the demo before anything else.
-			wp_update_nav_menu_item(
-				(int) $menu_id,
-				0,
-				array(
-					'menu-item-title'     => __( 'Try the demo', 'wbcom-demo-installer' ),
-					'menu-item-status'    => 'publish',
-					'menu-item-position'  => $pos++,
-					'menu-item-object'    => 'page',
-					'menu-item-object-id' => max( $guide ),
-					'menu-item-type'      => 'post_type',
-				)
-			);
+		// As a real site has it: Home, the product the demo is about, the community, every other product, the site's own
+		// pages. Past four products the first three stay and the rest go under More, so the row fits beside the logo.
+		$main   = \WbcomDemo\Core\Demos::main( (string) $ctx->state->get( 'demo_id' ) );
+		$groups = $this->grouped( $ctx );
+		$lead   = array();
+		if ( 'explore' === self::group_of( $main ) && Registry::get( $main ) ) {
+			$lead              = array_filter( $groups['explore'], static fn( array $i ): bool => $main === $i['from'] );
+			$groups['explore'] = array_diff_key( $groups['explore'], $lead );
 		}
-		// Each product's links in its group. Past six links the menu reads as a wall, so the groups become
-		// dropdowns (a group with one link stays a plain link); a small demo keeps one flat row.
-		$groups = array_fill_keys( array_keys( self::groups() ), array() );
-		// The product the demo is about (Courses on a course site) sits top-level, before the groups.
-		$main = \WbcomDemo\Core\Demos::main( (string) $ctx->state->get( 'demo_id' ) );
-		$lead = array();
-		foreach ( $this->included( $ctx ) as $p ) {
-			foreach ( $p->menu_items() as $item ) {
-				if ( $p->id() === $main && 'explore' === self::group_of( $main ) ) {
-					$lead[] = $item;
-					continue;
-				}
-				$groups[ self::group_of( $p->id() ) ][] = $item;
-			}
-		}
+		$home = (int) get_option( 'page_on_front' );
+		$pos  = 1;
+		self::menu_link( (int) $menu_id, array( 'title' => __( 'Home', 'wbcom-demo-installer' ) ) + ( $home ? array( 'page_id' => $home ) : array( 'url' => home_url( '/' ) ) ), $pos++ );
 		foreach ( $lead as $item ) {
 			self::menu_link( (int) $menu_id, $item, $pos++ );
 		}
-		$groups = array_filter( $groups );
-		$nested = count( $groups, COUNT_RECURSIVE ) - count( $groups ) > 6;
-		foreach ( $groups as $key => $items ) {
-			$parent = 0;
-			if ( $nested && count( $items ) > 1 ) {
-				// The group opens its first link when clicked, so it is never a dead "#" link.
-				$parent = self::menu_link( (int) $menu_id, array( 'title' => self::groups()[ $key ] ) + array_diff_key( $items[0], array( 'title' => 1 ) ), $pos++ );
+		foreach ( array_filter( $groups ) as $key => $items ) {
+			$items = array_values( $items );
+			$flat  = 'explore' === $key ? ( count( $items ) > 4 ? 3 : 4 ) : ( count( $items ) > 1 ? 0 : 1 );
+			$more  = array_slice( $items, $flat );
+			foreach ( array_slice( $items, 0, $flat ) as $item ) {
+				self::menu_link( (int) $menu_id, $item, $pos++ );
 			}
-			foreach ( $items as $item ) {
-				self::menu_link( (int) $menu_id, $item, $pos++, $parent );
+			if ( $more ) {
+				// The dropdown opens its first link when clicked, so it is never a dead "#" link.
+				$parent = self::menu_link( (int) $menu_id, array( 'title' => 'explore' === $key ? __( 'More', 'wbcom-demo-installer' ) : self::groups()[ $key ] ) + $more[0], $pos++ );
+				foreach ( $more as $item ) {
+					self::menu_link( (int) $menu_id, $item, $pos++, $parent );
+				}
 			}
+		}
+		$guide = Ledger::ids( $this->id(), 'guide' );
+		if ( $guide && Guide::is_public() ) {
+			self::menu_link(
+				(int) $menu_id,
+				array(
+					'title'   => __( 'Try the demo', 'wbcom-demo-installer' ),
+					'page_id' => (int) max( $guide ),
+				),
+				$pos++
+			);
 		}
 		$this->footer( $ctx );
 		$assigned = (array) get_theme_mod( 'nav_menu_locations', array() );
 		foreach ( $locations as $loc ) {
 			$assigned[ $loc ] = (int) $menu_id;
 		}
+		$assigned = array_merge( $assigned, $this->side_panel( $ctx, $groups['community'] ) );
 		Snapshot::write( 'theme_mod:nav_menu_locations', $assigned );
+	}
+
+	/**
+	 * Reign's side panel: the community's pages with an icon each, and for members their messages and notifications.
+	 * Not a copy of the header menu.
+	 *
+	 * @param Context                        $ctx   Context.
+	 * @param array<int,array<string,mixed>> $items The community links.
+	 * @return array<string,int> Menu by theme location.
+	 */
+	private function side_panel( Context $ctx, array $items ): array {
+		$out    = array();
+		$member = array();
+		foreach ( $this->included( $ctx ) as $p ) {
+			$member = array_merge( $member, $p->member_items() );
+		}
+		foreach ( array(
+			'panel-menu'           => array( __( 'Side panel, members', 'wbcom-demo-installer' ), array_merge( $member, $items ) ),
+			'panel-menu-loggedout' => array( __( 'Side panel, visitors', 'wbcom-demo-installer' ), $items ),
+		) as $location => $menu ) {
+			if ( ! $items || ! isset( get_registered_nav_menus()[ $location ] ) ) {
+				continue;
+			}
+			$id = $this->new_menu( $ctx, $menu[0], $menu[1] );
+			if ( $id ) {
+				$out[ $location ] = $id;
+			}
+		}
+		return $out;
+	}
+
+	/**
+	 * Make a menu of plain links. Returns 0 when the name is taken (the owner's own menu) or it could not be made.
+	 *
+	 * @param Context                        $ctx   Context.
+	 * @param string                         $name  Name.
+	 * @param array<int,array<string,mixed>> $items Links.
+	 */
+	private function new_menu( Context $ctx, string $name, array $items ): int {
+		$id = wp_create_nav_menu( $name );
+		if ( is_wp_error( $id ) ) {
+			return 0;
+		}
+		$ctx->record( $this->id(), 'menu', (int) $id, 'setup' );
+		foreach ( array_values( $items ) as $n => $item ) {
+			self::menu_link( (int) $id, $item, $n + 1 );
+		}
+		return (int) $id;
+	}
+
+	/**
+	 * Every included product's links by menu group, each with the provider it is from. The site's own pages come with Join.
+	 *
+	 * @param Context $ctx Context.
+	 * @return array<string,array<int,array<string,mixed>>>
+	 */
+	private function grouped( Context $ctx ): array {
+		$groups = array_fill_keys( array_keys( self::groups() ), array() );
+		foreach ( $this->included( $ctx ) as $p ) {
+			foreach ( $p->menu_items() as $item ) {
+				$groups[ self::group_of( $p->id() ) ][] = $item + array( 'from' => $p->id() );
+			}
+		}
+		return $groups;
 	}
 
 	/**
@@ -670,7 +779,7 @@ final class Theme extends Provider {
 		if ( 'pages' === $provider ) {
 			return 'about';
 		}
-		return in_array( $provider, array( 'buddynext', 'buddypress', 'peepso', 'jetonomy' ), true ) ? 'community' : 'explore';
+		return in_array( $provider, array( 'buddynext', 'buddypress', 'peepso', 'jetonomy', 'mediaverse', 'gamification' ), true ) ? 'community' : 'explore';
 	}
 
 	/**
@@ -706,8 +815,8 @@ final class Theme extends Provider {
 	}
 
 	/**
-	 * The footer: the site logo and tagline, then one footer menu of its own (About, Join, FAQ, Blog, Try the demo),
-	 * not a copy of the main menu. Block and menu widgets in the theme's empty footer areas (Reign has one, BuddyX
+	 * The footer: the site logo and tagline, then a short menu per group of the main menu (Community, Explore, About),
+	 * About with Join, FAQ and Blog. Block and menu widgets in the theme's empty footer areas (Reign has one, BuddyX
 	 * four), written through Snapshot so Remove everything puts the owner's widgets back. The copyright line under
 	 * it is the theme's own.
 	 *
@@ -734,64 +843,38 @@ final class Theme extends Provider {
 
 		// 1. Who this site is: the logo the demo set (or the owner's), and the tagline.
 		$pages                  = Registry::get( 'pages' );
-		$line                   = $pages instanceof Pages && $ctx->includes( 'pages' ) ? $pages->footer_line() : '';
+		$line                   = $pages instanceof Pages && $ctx->includes( 'pages' ) && 'community' === $ctx->state->get( 'lead' ) ? $pages->footer_line() : ''; // Written for a community; another site shows its tagline.
 		$blocks                 = (array) get_option( 'widget_block', array() );
 		$b                      = $next( $blocks );
-		$who                    = get_theme_mod( 'custom_logo' ) ? '<!-- wp:site-logo {"width":140} /-->' : '<!-- wp:site-title {"level":3,"isLink":false} /-->';
+		$who                    = get_theme_mod( 'custom_logo' ) ? '<!-- wp:site-logo {"width":140,"style":{"spacing":{"margin":{"bottom":"16px"}}}} /-->' : '<!-- wp:site-title {"level":3,"isLink":false} /-->';
 		$blocks[ $b ]           = array( 'content' => $who . "\n" . ( '' !== $line ? Blocks::paragraph( $line ) : '<!-- wp:site-tagline /-->' ) );
 		$blocks['_multiwidget'] = 1;
 		$place( 0, 'block-' . $b );
 
-		// 2. Its own short menu: the pages a visitor looks for at the bottom of a page.
-		$links = array();
-		if ( $pages && $ctx->includes( 'pages' ) ) {
-			$links = $pages->menu_items();
-			$join  = Pages::demo_page( 'join' );
-			if ( $join ) {
-				array_splice(
-					$links,
-					1,
-					0,
-					array(
-						array(
-							'title'   => get_the_title( $join ),
-							'page_id' => $join,
-						),
-					)
-				);
+		// 2. The menu's groups as columns.
+		$widgets = (array) get_option( 'widget_nav_menu', array() );
+		$column  = 1;
+		$groups  = array_filter( $this->grouped( $ctx ) );
+		if ( isset( $groups['community'], $groups['explore'] ) && 1 === count( $groups['explore'] ) ) {
+			$groups = array( 'explore' => array_merge( $groups['explore'], $groups['community'] ) ) + $groups; // No column for one link.
+			unset( $groups['community'] );
+		}
+		foreach ( $groups as $key => $items ) {
+			$title = self::groups()[ $key ];
+			/* translators: %s: name of the group of links, such as Community */
+			$menu_id = $this->new_menu( $ctx, sprintf( __( 'Footer: %s', 'wbcom-demo-installer' ), $title ), array_slice( $items, 0, 7 ) );
+			if ( ! $menu_id ) {
+				continue;
 			}
-		}
-		$guide = get_posts(
-			array(
-				'post_type'   => 'page',
-				'post_status' => 'publish',
-				'meta_key'    => '_wbcom_demo_guide', // phpcs:ignore WordPress.DB.SlowDBQuery -- one page, read once per build.
-				'fields'      => 'ids',
-				'numberposts' => 1,
-			)
-		);
-		if ( $guide ) {
-			$links[] = array(
-				'title'   => __( 'Try the demo', 'wbcom-demo-installer' ),
-				'page_id' => (int) $guide[0],
+			$w             = $next( $widgets );
+			$widgets[ $w ] = array(
+				'title'    => $title,
+				'nav_menu' => $menu_id,
 			);
+			$place( $column++, 'nav_menu-' . $w );
 		}
-		$menu_id = $links ? wp_create_nav_menu( __( 'Demo footer', 'wbcom-demo-installer' ) ) : 0;
-		if ( $menu_id && ! is_wp_error( $menu_id ) ) {
-			$ctx->record( $this->id(), 'menu', (int) $menu_id, 'setup' );
-			foreach ( array_values( $links ) as $n => $item ) {
-				self::menu_link( (int) $menu_id, $item, $n + 1 );
-			}
-			$widgets                 = (array) get_option( 'widget_nav_menu', array() );
-			$w                       = $next( $widgets );
-			$widgets[ $w ]           = array(
-				'title'    => __( 'Explore', 'wbcom-demo-installer' ), // The column beside it already names the site.
-				'nav_menu' => (int) $menu_id,
-			);
-			$widgets['_multiwidget'] = 1;
-			Snapshot::write( 'widget_nav_menu', $widgets );
-			$place( 1, 'nav_menu-' . $w );
-		}
+		$widgets['_multiwidget'] = 1;
+		Snapshot::write( 'widget_nav_menu', $widgets );
 		Snapshot::write( 'widget_block', $blocks );
 		Snapshot::write( 'sidebars_widgets', $sidebars );
 	}

@@ -610,6 +610,57 @@ final class Learnomy extends Provider {
 	}
 
 	/**
+	 * Learnomy 2.5.0 marks its sample people and courses in what a visitor reads: "@lrn_demo_maya" on member cards,
+	 * /courses/lrn-demo-.../ and .../lesson/...-lrn-demo/ in addresses, and photos that repeat other sample people's.
+	 * Give them ordinary ones. The students show their initials and stay out of BuddyNext's member list (its own privacy
+	 * setting); the two teachers, who have a card on the home page, keep a photo: Maya one of her own. Learnomy removes
+	 * its demo by the ids it recorded and by login, neither of which changes here.
+	 *
+	 * @param Context $ctx Context.
+	 */
+	public function seeded( Context $ctx ): void {
+		$made = (array) get_option( 'learnomy_demo_data', array() );
+		add_filter( 'send_email_change_email', '__return_false' );
+		foreach ( array_map( 'intval', (array) ( $made['user_ids'] ?? array() ) ) as $id ) {
+			$user = get_userdata( $id );
+			if ( ! $user || ! str_starts_with( $user->user_login, 'lrn_demo_' ) ) {
+				continue;
+			}
+			$data = array(
+				'ID'            => $id,
+				'user_nicename' => sanitize_title( $user->display_name ),
+				'nickname'      => $user->display_name,
+			);
+			if ( ! in_array( $user->user_login, array( 'lrn_demo_maya', 'lrn_demo_arjun' ), true ) ) {
+				$data['user_email'] = preg_replace( '/^([a-z.]+)@/', '$1+member@', $user->user_email ); // Its photo is found by this address.
+			}
+			wp_update_user( $data );
+			$photo = 'lrn_demo_maya' === $user->user_login ? $ctx->attachment( 'avatars/maya.chen.jpg', $id, 'people' ) : 0;
+			if ( $photo ) {
+				\Learnomy\Services\Site_User_Meta::update( $id, \Learnomy\Services\Avatar_Service::META_KEY, $photo );
+			}
+			if ( defined( 'BUDDYNEXT_VERSION' ) ) {
+				update_user_meta( $id, 'bn_privacy_show_in_directory', 0 );
+			}
+		}
+		remove_filter( 'send_email_change_email', '__return_false' );
+		foreach ( array_map( 'intval', (array) ( $made['course_ids'] ?? array() ) ) as $id ) {
+			$course = \Learnomy\Models\Course::find( $id );
+			$slug   = $course && str_starts_with( (string) $course->slug, 'lrn-demo-' ) ? substr( (string) $course->slug, 9 ) : '';
+			if ( '' !== $slug && ! \Learnomy\Models\Course::find_by_slug( $slug ) ) {
+				\Learnomy\Models\Course::update( $id, array( 'slug' => $slug ) );
+			}
+		}
+		foreach ( array_map( 'intval', (array) ( $made['lesson_ids'] ?? array() ) ) as $id ) {
+			$lesson = \Learnomy\Models\Lesson::find( $id );
+			$slug   = $lesson && str_ends_with( (string) $lesson->slug, '-lrn-demo' ) ? substr( (string) $lesson->slug, 0, -9 ) : '';
+			if ( '' !== $slug && ! \Learnomy\Models\Lesson::find_by_slug( $slug ) ) {
+				\Learnomy\Models\Lesson::update( $id, array( 'slug' => $slug ) );
+			}
+		}
+	}
+
+	/**
 	 * {@inheritDoc}
 	 */
 	public function activation_redirects(): array {
@@ -748,13 +799,20 @@ final class Learnomy extends Provider {
 		}
 		$h       = (array) ( $this->content()['home'] ?? array() );
 		$catalog = (string) \Learnomy\route_url( 'catalog' );
-		$courses = array(
-			'count'   => 6,
+		// The three with the most students, by id: the block itself only offers the latest. A course sold elsewhere has no
+		// price to show, so it does not open the page.
+		$popular = array_filter( \Learnomy\Models\Course::list_published( 1, 50 ), static fn( $c ): bool => 'external' !== ( $c->pricing_model ?? '' ) );
+		usort( $popular, static fn( $a, $b ): int => (int) $b->student_count <=> (int) $a->student_count );
+		$courses  = array(
+			'source'  => 'ids',
+			'ids'     => implode( ',', array_map( static fn( $c ): int => (int) $c->id, array_slice( $popular, 0, 3 ) ) ),
+			'count'   => 3,
 			'columns' => 3,
 		);
-		$people  = array(
-			'count'   => 4,
-			'columns' => 4,
+		$teachers = min( 4, count( array_unique( array_map( static fn( $c ): int => (int) $c->author_id, \Learnomy\Models\Course::list_published( 1, 50 ) ) ) ) );
+		$people   = array(
+			'count'   => $teachers,
+			'columns' => $teachers,
 		);
 		return array(
 			'hero'     => array(
@@ -769,12 +827,9 @@ final class Learnomy extends Provider {
 				array( \Learnomy\Models\Enrollment::count_distinct_students(), __( 'students', 'wbcom-demo-installer' ) ),
 			),
 			'sections' => array(
-				Blocks::heading( (string) $h['courses'][0] ) . Blocks::paragraph( (string) $h['courses'][1] )
-					. get_comment_delimited_block_content( 'learnomy/course-grid', $courses, '' )
-					. Blocks::button( (string) $h['all'], $catalog ),
-				Blocks::heading( (string) $h['teachers'][0] ) . Blocks::paragraph( (string) $h['teachers'][1] )
-					. get_comment_delimited_block_content( 'learnomy/instructor-grid', $people, '' ),
+				Blocks::head( (string) $h['courses'][0], (string) $h['courses'][1], (string) $h['all'], $catalog ) . Blocks::dynamic( 'learnomy/course-grid', $courses ),
 			),
+			'more'     => $teachers > 1 ? array( Blocks::head( (string) $h['teachers'][0], (string) $h['teachers'][1] ) . Blocks::dynamic( 'learnomy/instructor-grid', $people ) ) : array(),
 		);
 	}
 

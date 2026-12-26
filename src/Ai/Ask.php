@@ -33,7 +33,7 @@ final class Ask {
 	/**
 	 * The Collection products whose management abilities the Assistant uses; other plugins' abilities are never sent.
 	 */
-	private const PRODUCTS = array( 'eventonomy', 'jetonomy', 'learnomy', 'listora', 'wpmediaverse', 'wb-gamification', 'buddynext', 'mediashield' );
+	private const PRODUCTS = array( 'eventonomy', 'jetonomy', 'learnomy', 'listora', 'wpmediaverse', 'wb-gamification', 'buddynext', 'career-board', 'mediashield' );
 
 	/**
 	 * Keys whose values never go to the AI service (payment keys, API keys, licence keys, passwords).

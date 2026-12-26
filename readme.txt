@@ -77,6 +77,10 @@ Yes. Nothing you kept depends on it. If sample content is still on the site, uni
 * Improve  - Without an AI service, Ask the Assistant is one line with a Connect one link, so the demo steps come first.
 * Improve  - Wbcom Assistant now sits first in the shared Wbcom Designs menu, beside Wbcom Essential, with Home, Set up products, Demo data and Settings inside. Old Appearance and Tools links still work.
 * Improve  - The plugin is now called Wbcom Assistant. The folder, settings and WP-CLI commands are unchanged, so it updates in place.
+* Improve  - Demo pages share one design: full-width sections with a heading, one sentence and one link each, the product's blocks at their best settings, and a footer with a short menu per area.
+* Improve  - Demos of Wbcom products use the product's own logo, dark logo and site icon. Type your own site name to leave them out; Start my real site brings your name and logo back.
+* Improve  - The demo menu reads like a live site: community and other pages in dropdowns, and Reign's side panel gets its own member and visitor menus.
+* Improve  - The Try the demo page is for administrators. The wbcom_demo_guide_public filter opens it to visitors on a public demo site.
 * Improve  - Demo Home, About and Join pages share one page header, and posts, author pages and the store account show without a sidebar while the demo is on.
 * Improve  - Free Wbcom products install from our store. Wbcom Essential falls back to its GitHub release when the store cannot deliver it.
 * Fix      - The AI service list names only the services that have a key, not every one WordPress knows about.
@@ -102,6 +106,8 @@ Yes. Nothing you kept depends on it. If sample content is still on the site, uni
 * Fix      - Learnomy's test payment method is only turned on when no live Stripe or PayPal gateway is taking payments.
 * Fix      - Directory demo reviews are dated over the past weeks instead of all reading "minutes ago".
 * Fix      - The report after Remove everything names the logs that WB Listora Pro and Career Board keep.
+* Fix      - After Start my real site, the report says where to remove the rest later: Wbcom Designs > Assistant > Demo data.
+* Fix      - Ask the Assistant also reads and changes WP Career Board's settings and setup steps.
 * Fix      - The Listora setup guide shows the listing plans step only when WB Listora Pro provides plans.
 * Dev      - wp wbcom-demo finish asks before removing anything; pass --yes to skip the question.
 * Dev      - The wbcom_demo_ai_pre_json filter can return a WP_Error to test a failed AI call.

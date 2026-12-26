@@ -506,13 +506,18 @@ final class Jetonomy extends Provider {
 		$h      = (array) ( $this->content()['home'] ?? array() );
 		$forums = (string) \Jetonomy\base_url();
 		$feed   = array( 'count' => 5 );
-		$lead   = ! array_filter( Registry::all(), static fn( Provider $p ): bool => $p->community() && $ctx->includes( $p->id() ) );
-		$part   = array(
+		// The block in a group of its own: the feed drops the gap a theme puts above it, the leaderboard keeps it.
+		$panel = static fn( string $key, string $block ): string => Blocks::heading( (string) $h[ $key ], 3, false, true )
+			. '<!-- wp:group {"layout":{"type":"default"}} --><div class="wp-block-group">' . $block . '</div><!-- /wp:group -->';
+		$lead  = ! array_filter( Registry::all(), static fn( Provider $p ): bool => $p->community() && $ctx->includes( $p->id() ) );
+		$part  = array(
 			'stats'    => array( array( \Jetonomy\Models\Post::count_by_status( array( 'publish' ) ), __( 'discussions', 'wbcom-demo-installer' ) ) ),
 			'sections' => array(
-				Blocks::heading( (string) $h['latest'][0] ) . Blocks::paragraph( (string) $h['latest'][1] )
-					. get_comment_delimited_block_content( 'jetonomy/forum-feed', $feed, '' )
-					. Blocks::button( (string) $h['all'], $forums ),
+				Blocks::head( (string) $h['latest'][0], (string) $h['latest'][1], (string) $h['all'], $forums )
+					. Blocks::split(
+						$panel( 'recent', Blocks::dynamic( 'jetonomy/forum-feed', $feed ) ),
+						$panel( 'helpers', Blocks::dynamic( 'jetonomy/leaderboard', array( 'count' => 7 ) ) )
+					),
 			),
 		);
 		if ( $lead ) {
