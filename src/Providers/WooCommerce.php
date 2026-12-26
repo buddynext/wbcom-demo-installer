@@ -419,6 +419,31 @@ final class WooCommerce extends Provider {
 	}
 
 	/**
+	 * The product categories as links, for a footer whose only other link would be Shop.
+	 *
+	 * @return array<int,array{title:string,url:string}>
+	 */
+	public static function category_links(): array {
+		$terms = get_terms(
+			array(
+				'taxonomy'   => 'product_cat',
+				'hide_empty' => true,
+				'orderby'    => 'count',
+				'order'      => 'DESC',
+				'number'     => 6,
+				'exclude'    => array( (int) get_option( 'default_product_cat' ) ), // Uncategorized.
+			)
+		);
+		return array_map(
+			static fn( \WP_Term $t ): array => array(
+				'title' => html_entity_decode( $t->name ),
+				'url'   => (string) get_term_link( $t ),
+			),
+			is_array( $terms ) ? $terms : array()
+		);
+	}
+
+	/**
 	 * Marketplaces whose hero leads the home page when they are in the build: they sell these products.
 	 */
 	private const MARKETPLACES = array( 'dokan', 'wcfm', 'wcvendors' );
@@ -496,7 +521,7 @@ final class WooCommerce extends Provider {
 		}
 		if ( $products ) {
 			$sections[] = Blocks::heading( (string) $h['top'][0] ) . Blocks::paragraph( (string) $h['top'][1] ) . self::top_rated( 4 )
-				. ( $shop ? Blocks::button( (string) $h['all'], $shop ) : '' );
+				. ( $shop ? Blocks::buttons( array( array( (string) $h['all'], $shop ) ), 48 ) : '' ); // Clear of the row's own buttons.
 		}
 		return array(
 			'hero'     => $marketplace ? array() : array(

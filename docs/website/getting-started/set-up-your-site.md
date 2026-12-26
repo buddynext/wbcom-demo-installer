@@ -165,7 +165,7 @@ Reign, the Reign add-ons, LearnDash, BuddyBoss Platform, PeepSo and every Pro ad
 - **Installed but switched off:** the card switches it on when you choose **Set up and use this demo**.
 - **An older version:** the card updates free plugins to their latest release. Reign and its add-ons update through your licence, just like **Dashboard > Updates**. Without an active licence, the card asks you to activate it first.
 - **An older BuddyPress, BuddyBoss Platform or BuddyNext:** the demo updates it in place and never adds a second community plugin. BuddyBoss Platform is recognised as BuddyBoss, so the BuddyBoss demos are offered.
-- **A different community plugin is active:** the card says so. For example, BuddyNext is active but you picked a Reign + BuddyPress demo. Pick a demo built for the plugin you run.
+- **Another plugin for the same job is active:** the card names it. For example, BuddyNext is active but you picked a Reign + BuddyPress demo, or Tutor LMS is active but you picked a LifterLMS demo. This covers community, course and marketplace plugins. Pick a demo built for the plugin you run, or deactivate that plugin first. A plugin a demo installed stays active after you remove the demo, so deactivate it before you try the next one.
 
 ### Can AI write the demo for my kind of site?
 

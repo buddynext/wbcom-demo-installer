@@ -16,7 +16,7 @@ return array(
 	'categories' => array(
 		'apparel'     => 'Apparel',
 		'accessories' => 'Accessories',
-		'home'        => 'Home',
+		'home'        => 'Home & Living',
 		'learning'    => 'Books & Learning',
 		'digital'     => 'Digital downloads',
 	),

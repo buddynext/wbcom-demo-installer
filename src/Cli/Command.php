@@ -533,7 +533,7 @@ final class Command {
 	 */
 	private function needs( array $demo, bool $installed = false ): string {
 		if ( $demo['conflict'] ) {
-			return sprintf( 'Demo "%s" is built on a different community plugin: this site runs %s.', $demo['name'], $demo['conflict'] );
+			return sprintf( 'Demo "%1$s" does not run beside %2$s, which is active here. Choose a demo built for %2$s, or deactivate it first.', $demo['name'], $demo['conflict'] );
 		}
 		$by    = static fn( string $action ): array => array_filter( $demo['needs'], static fn( array $n ): bool => $action === $n['action'] );
 		$lines = array( sprintf( 'Demo "%s" is not ready yet.', $demo['name'] ) );

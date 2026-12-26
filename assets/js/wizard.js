@@ -430,7 +430,7 @@
 				? sprintf( /* translators: %d: number of plugins. */ _n( 'Sets up %d plugin for you in one click.', 'Sets up %d plugins for you in one click.', auto.length, 'wbcom-demo-installer' ), auto.length )
 				: ( upload.length ? '' : __( 'Everything it needs is active.', 'wbcom-demo-installer' ) );
 			if ( 'conflict' === d.state ) {
-				summary = ''; // Built on another community plugin: nothing to set up here.
+				summary = ''; // Another plugin does this job here: nothing to set up.
 			} else if ( 'blocked' === d.state ) {
 				// Nothing happens in one click until the paid part is uploaded: say what follows the upload.
 				summary = auto.length ? sprintf( /* translators: %d: number of plugins. */ _n( 'After that, it sets up %d free plugin for you.', 'After that, it sets up %d free plugins for you.', auto.length, 'wbcom-demo-installer' ), auto.length ) : '';
@@ -445,7 +445,7 @@
 			}
 			let action = '';
 			if ( 'conflict' === d.state ) {
-				action = `<span class="wdi-muted wdi-small">${ esc( sprintf( /* translators: %s: community plugin name. */ __( 'This site runs %s: choose a demo built for it.', 'wbcom-demo-installer' ), d.conflict ) ) }</span>`;
+				action = `<span class="wdi-muted wdi-small">${ esc( sprintf( /* translators: %1$s: plugin name. */ __( 'This demo does not run beside %1$s. Choose a demo built for %1$s, or deactivate it under Plugins first.', 'wbcom-demo-installer' ), d.conflict ) ) }</span>`;
 			} else if ( 'ready' === d.state ) {
 				action = `<button type="button" class="wdi-btn wdi-btn--primary" data-demo="${ esc( d.id ) }" ${ busy ? 'disabled' : '' }>${ esc( __( 'Use this demo', 'wbcom-demo-installer' ) ) }</button>`;
 			} else if ( 'fixable' === d.state ) {
@@ -621,7 +621,7 @@
 			focus ? sprintf( /* translators: %s: demo name. */ __( 'Set up %s', 'wbcom-demo-installer' ), focus.name ) : ( locked ? __( 'Your starting point', 'wbcom-demo-installer' ) : ( gallery.top ? __( 'What is your site for?', 'wbcom-demo-installer' ) : __( 'What kind of site are you building?', 'wbcom-demo-installer' ) ) ),
 			focus ? ( {
 				blocked: __( 'The demo you picked needs a paid plugin. Upload it, then check again.', 'wbcom-demo-installer' ),
-				conflict: __( 'The demo you picked is built on a different community plugin than this site runs. Choose a different demo below.', 'wbcom-demo-installer' ),
+				conflict: sprintf( /* translators: %s: plugin name. */ __( 'The demo you picked does not run beside %s, which is active on this site.', 'wbcom-demo-installer' ), focus.conflict ),
 				fixable: __( 'The demo you picked. One click installs the free plugins it needs, then you choose what to include.', 'wbcom-demo-installer' ),
 			}[ focus.state ] || __( 'The demo you picked. Use it to choose what to include.', 'wbcom-demo-installer' ) ) : locked ? __( 'Chosen by your idea. Continue to see the products it uses.', 'wbcom-demo-installer' ) : ( gallery.top ? __( 'Pick one. It installs the free plugins it needs, and you can change every product on the next step.', 'wbcom-demo-installer' ) : __( 'Pick the closest one. You can change every product on the next step.', 'wbcom-demo-installer' ) ),
 			// The AI ideas bar leads when a connector is set up; the tip about setting one up sits below the demos.

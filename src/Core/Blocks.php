@@ -148,15 +148,17 @@ final class Blocks {
 	 * Core buttons block: the first button filled, the others outlined.
 	 *
 	 * @param array<int,array{0:string,1:string}> $links Label and link per button.
+	 * @param int                                 $above Space above in pixels; 0 for the theme's own.
 	 */
-	public static function buttons( array $links ): string {
+	public static function buttons( array $links, int $above = 0 ): string {
 		$out = '';
 		foreach ( array_values( $links ) as $i => $link ) {
 			$outline = $i > 0;
 			$out    .= ( $outline ? '<!-- wp:button {"className":"is-style-outline"} --><div class="wp-block-button is-style-outline">' : '<!-- wp:button --><div class="wp-block-button">' )
 				. '<a class="wp-block-button__link wp-element-button" href="' . esc_url( $link[1] ) . '">' . self::text( $link[0] ) . '</a></div><!-- /wp:button -->';
 		}
-		return '<!-- wp:buttons --><div class="wp-block-buttons">' . $out . '</div><!-- /wp:buttons -->';
+		$open = $above ? sprintf( '<!-- wp:buttons {"style":{"spacing":{"margin":{"top":"%1$dpx"}}}} --><div class="wp-block-buttons" style="margin-top:%1$dpx">', $above ) : '<!-- wp:buttons --><div class="wp-block-buttons">';
+		return $open . $out . '</div><!-- /wp:buttons -->';
 	}
 
 	/**

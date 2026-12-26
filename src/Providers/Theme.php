@@ -843,7 +843,7 @@ final class Theme extends Provider {
 
 		// 1. Who this site is: the logo the demo set (or the owner's), and the tagline.
 		$pages                  = Registry::get( 'pages' );
-		$line                   = $pages instanceof Pages && $ctx->includes( 'pages' ) && 'community' === $ctx->state->get( 'lead' ) ? $pages->footer_line() : ''; // Written for a community; another site shows its tagline.
+		$line                   = $pages instanceof Pages && $ctx->includes( 'pages' ) && ( 'community' === $ctx->state->get( 'lead' ) || '' === get_bloginfo( 'description' ) ) ? $pages->footer_line() : ''; // Another site shows its tagline, when it has one.
 		$blocks                 = (array) get_option( 'widget_block', array() );
 		$b                      = $next( $blocks );
 		$who                    = get_theme_mod( 'custom_logo' ) ? '<!-- wp:site-logo {"width":140,"style":{"spacing":{"margin":{"bottom":"16px"}}}} /-->' : '<!-- wp:site-title {"level":3,"isLink":false} /-->';
@@ -858,6 +858,9 @@ final class Theme extends Provider {
 		if ( isset( $groups['community'], $groups['explore'] ) && 1 === count( $groups['explore'] ) ) {
 			$groups = array( 'explore' => array_merge( $groups['explore'], $groups['community'] ) ) + $groups; // No column for one link.
 			unset( $groups['community'] );
+		}
+		if ( array( 'woocommerce' ) === array_column( $groups['explore'] ?? array(), 'from' ) ) {
+			$groups['explore'] = array_merge( $groups['explore'], WooCommerce::category_links() );
 		}
 		foreach ( $groups as $key => $items ) {
 			$title = self::groups()[ $key ];

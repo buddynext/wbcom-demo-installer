@@ -41,7 +41,7 @@ Returns `demos` and `go_live`. Each demo has `id`, `name`, `desc`, `group` (`our
   run `wp_set_current_user()` first). `ready`: everything is active, "Ready to build". `fixable`: the wizard installs
   or switches on what is missing in one click. `blocked`: something cannot be set up from here, either a paid plugin
   or add-on to upload, or this account or host does not allow installing plugins; the wizard card says which.
-  `conflict`: the site runs another community plugin, so this demo does not fit.
+  `conflict`: the site runs another plugin for the same job (community, courses or marketplace), so this demo does not fit.
 - `needs` lists what is still missing, each as `label`, `kind` (`plugin`, `addon` for a Reign add-on from the owner's
   Wbcom account, or `theme`), `action` and `url`. Show it on the tile so the owner is never
   lost, above all for paid items:

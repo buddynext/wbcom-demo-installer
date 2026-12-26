@@ -66,6 +66,8 @@ Yes. Nothing you kept depends on it. If sample content is still on the site, uni
 = 1.3.1 - December 2026 =
 
 * Fix      - 27 sample photos were replaced with public domain (CC0) photos whose creator and source are listed in media/CREDITS.json. A demo you already loaded keeps its photos until you remove it and load it again.
+* Fix      - A demo built on one course or marketplace plugin says so when another is active, before you build. A LifterLMS demo beside an active Tutor LMS left the Courses page empty.
+* Fix      - Store demo: the footer has a line about the shop and links to every product category, and See all products has room above it.
 * Dev      - The build stops when a shipped sample photo has no credit, or when a demo names a photo that is not shipped.
 
 = 1.3.0 - December 2026 =

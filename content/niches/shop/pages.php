@@ -69,13 +69,14 @@ return array(
 		array(
 			'author'   => 0,
 			'category' => 'guides',
-			'title'    => 'How to make a cotton tee last for years',
-			'image'    => 'products/striped-tee.jpg',
-			'excerpt'  => 'Cold washes, no tumble dryer and a gentle fold: three habits that keep a tee in shape.',
+			'title'    => 'Three small habits for better coffee at home',
+			'image'    => 'photos/coffee-and-friends.jpg',
+			'excerpt'  => 'Fresh beans, a warm mug and a clean brewer: three habits that make a bigger difference than a new machine.',
 			'body'     => array(
-				array( '', 'A good cotton tee can last for years. Most wear comes from the wash, not from wearing it.' ),
-				array( 'Wash it cold, inside out', 'Cold water keeps the colour and the shape. Inside out protects the print.' ),
-				array( 'Skip the dryer', 'Hang it to dry. Heat is what shrinks cotton and loosens the collar.' ),
+				array( '', 'You do not need a new machine for a better cup. Most of the difference comes from what you do before you pour.' ),
+				array( 'Buy less, more often', 'Beans taste best in the first few weeks after roasting. A small bag every fortnight beats a big one that goes stale.' ),
+				array( 'Warm the mug first', 'Fill it with hot water while the coffee brews. An enamel mug warms up in seconds and keeps the first half hot.' ),
+				array( 'Rinse the brewer every time', 'Old coffee oil turns bitter overnight. Hot water and a soft cloth are enough.' ),
 			),
 		),
 		array(

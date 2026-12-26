@@ -20,6 +20,12 @@ final class Demos {
 	/** Community plugins that give any demo its members (catalog ids). */
 	private const COMMUNITY = array( 'buddyboss', 'peepso', 'buddynext', 'buddypress' ); // BuddyBoss first: it also answers to BuddyPress's functions.
 
+	/** Plugins that take the same addresses or the same sale, so only one of each row runs well on a site. */
+	private const RIVALS = array(
+		array( 'learnomy', 'tutorlms', 'lifterlms', 'learndash', 'sensei' ), // All use /courses/.
+		array( 'dokan', 'wcfm', 'wcvendors' ), // Each splits every order between its own sellers.
+	);
+
 	/** The film on taking a demo site live: YouTube id and length. */
 	public const GO_LIVE = array( 'WijuvjG6WiE', '2:39' );
 
@@ -397,19 +403,28 @@ final class Demos {
 	}
 
 	/**
-	 * Another community plugin is active than the one a theme demo is built on (a BuddyPress demo on a BuddyNext
-	 * site): the two do not run side by side, so the card names the conflict instead of offering to install.
+	 * Another plugin is active that does the job of one this demo is built on (BuddyNext for a BuddyPress demo, Tutor
+	 * LMS for a LifterLMS one): the two do not run side by side, so the card names it instead of offering to install.
 	 *
 	 * @param string[] $requires Catalog ids.
-	 * @return string Label of the active community plugin, or ''.
+	 * @return string Label of that active plugin, or ''.
 	 */
 	private static function conflict( array $requires ): string {
-		$wants = array_values( array_intersect( $requires, self::COMMUNITY ) );
-		if ( ! $wants ) {
-			return '';
+		if ( array_intersect( $requires, self::COMMUNITY ) ) {
+			$active = self::active_community();
+			if ( '' !== $active && ! in_array( $active, $requires, true ) ) {
+				return Installer::status( $active )['label'];
+			}
 		}
-		$active = self::active_community();
-		return '' !== $active && ! in_array( $active, $wants, true ) ? Installer::status( $active )['label'] : '';
+		foreach ( self::RIVALS as $rivals ) {
+			foreach ( array_intersect( $requires, $rivals ) ? array_diff( $rivals, $requires ) : array() as $id ) {
+				$status = Installer::status( $id );
+				if ( in_array( $status['state'], array( 'active', 'outdated' ), true ) ) {
+					return $status['label'];
+				}
+			}
+		}
+		return '';
 	}
 
 	/**
