@@ -70,7 +70,7 @@ return array(
 			'author'   => 0,
 			'category' => 'guides',
 			'title'    => 'How to make a cotton tee last for years',
-			'image'    => 'photos/sunlit-forest-trail.jpg',
+			'image'    => 'products/striped-tee.jpg',
 			'excerpt'  => 'Cold washes, no tumble dryer and a gentle fold: three habits that keep a tee in shape.',
 			'body'     => array(
 				array( '', 'A good cotton tee can last for years. Most wear comes from the wash, not from wearing it.' ),

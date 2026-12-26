@@ -245,7 +245,7 @@
   {
    "file": "photos/matcha-latte.jpg",
    "title": "Free vegan matcha latte top",
-   "creator": null,
+   "creator": "rawpixel",
    "license": "cc0",
    "source": "https://www.rawpixel.com/image/5927810/photo-image-public-domain-chocolate-free",
    "provider": "rawpixel"
@@ -277,7 +277,7 @@
   {
    "file": "photos/abstract-light.jpg",
    "title": "Light Bokeh",
-   "creator": "Micha%u0142%20Grosicki",
+   "creator": "Michał Grosicki",
    "license": "cc0",
    "source": "https://stocksnap.io/photo/light-bokeh-KEKODGR7EV",
    "provider": "stocksnap"

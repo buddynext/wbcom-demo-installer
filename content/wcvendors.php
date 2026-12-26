@@ -16,7 +16,7 @@ return array(
 	'home'   => array(
 		'title' => 'Buy straight from the people who make it',
 		'text'  => 'Each vendor runs their own shop here: handmade goods, everyday gear and books, with one cart for every shop.',
-		'image' => 'photos/wireframe-sketches.jpg',
+		'image' => 'photos/creative-studio-portrait.jpg',
 	) + $wbcom_demo_dokan['home'],
 	'stores' => $wbcom_demo_dokan['stores'],
 );

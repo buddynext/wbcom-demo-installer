@@ -240,7 +240,7 @@ return array(
 		array( 9, '', 'Golden hour from last night\'s walk. The light did all the work. #photography', 'photos/sunset-at-beach-in-crystal-cove.jpg' ),
 		array( 3, 'design-critique', 'Colour study: every gradient I need this month was outside the plane window. #illustration #design', 'photos/sunset-from-a-plane.jpg' ),
 		array( 4, 'trail-runners', 'Trail snapshot from the river loop this morning. #running #outdoors', 'photos/sunlit-forest-trail.jpg' ),
-		array( 13, '', 'Moodboard for the packaging project. Warm paper, one accent. #branding', 'photos/abstract-light.jpg' ),
+		array( 13, '', 'Light test for the packaging shoot: warm, soft and a little out of focus. #branding', 'photos/abstract-light.jpg' ),
 	),
 	'albums'     => array(
 		array(
@@ -253,7 +253,7 @@ return array(
 			'space'  => 'design-critique',
 			'title'  => 'Work in progress',
 			'desc'   => 'Screens shared for feedback this month.',
-			'images' => array( 'photos/wireframe-sketches.jpg', 'photos/laptop-on-wood.jpg', 'photos/neon-grid.jpg' ),
+			'images' => array( 'photos/wireframe-sketches.jpg', 'photos/laptop-on-wood.jpg', 'photos/ruler-and-laptop-on-a-desk.jpg' ),
 		),
 	),
 	'threads'    => array(

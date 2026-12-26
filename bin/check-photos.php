@@ -13,7 +13,7 @@ foreach ( new RecursiveIteratorIterator( new RecursiveDirectoryIterator( "$root/
 	$content .= file_get_contents( $file );
 }
 $errors = array();
-foreach ( glob( "$root/media/{photos,products}/*", GLOB_BRACE ) as $file ) {
+foreach ( glob( "$root/media/{photos,products,avatars,covers}/*", GLOB_BRACE ) as $file ) {
 	$name = basename( dirname( $file ) ) . '/' . basename( $file );
 	if ( 'cc0' !== ( $credits[ $name ] ?? '' ) ) {
 		$errors[] = "$name has no cc0 entry in media/CREDITS.json";

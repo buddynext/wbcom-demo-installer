@@ -37,8 +37,8 @@ return array(
 		array(
 			'file'     => 'misty-forest-path.jpg',
 			'title'    => 'Misty Forest Path',
-			'desc'     => 'A winding path through a lush green forest with morning mist clinging to the branches and ferns along the trail.',
-			'tags'     => array( 'nature', 'forest', 'path', 'mist' ),
+			'desc'     => 'A woodland path under a roof of red leaves, with the morning mist still hanging between the trees.',
+			'tags'     => array( 'nature', 'forest', 'autumn', 'mist' ),
 			'category' => 'Nature',
 			'owner'    => 1,
 		),
@@ -85,7 +85,7 @@ return array(
 		array(
 			'file'     => 'tasting-plates.jpg',
 			'title'    => 'Board for the Table',
-			'desc'     => 'A cheese and charcuterie board laid out for friends, with figs, crackers and a little honey.',
+			'desc'     => 'A cheese and charcuterie board laid out for friends, with grapes, bread and a glass of red.',
 			'tags'     => array( 'food', 'cheese', 'friends', 'table' ),
 			'category' => 'Food',
 			'owner'    => 7,
@@ -132,9 +132,9 @@ return array(
 		),
 		array(
 			'file'     => 'vintage-camera.jpg',
-			'title'    => 'Rangefinder at Rest',
-			'desc'     => 'A well-used film rangefinder on a dark table, the leather worn smooth where a thumb rests.',
-			'tags'     => array( 'camera', 'film', 'vintage', 'gear' ),
+			'title'    => 'Well-Travelled Camera',
+			'desc'     => 'Ten years of trips on one camera body: scratched, scuffed and still the first thing in the bag.',
+			'tags'     => array( 'camera', 'gear', 'travel', 'photography' ),
 			'category' => 'Technology',
 			'owner'    => 5,
 		),
@@ -181,7 +181,7 @@ return array(
 		array(
 			'file'     => 'wine-vineyard.jpg',
 			'title'    => 'Vineyard in Late Summer',
-			'desc'     => 'Rows of vines heavy with grapes, a bare brown hill behind and a few weeks left before harvest.',
+			'desc'     => 'Green rows running all the way to a bare brown hill, in the last warm light of the day.',
 			'tags'     => array( 'travel', 'vineyard', 'wine', 'countryside' ),
 			'category' => 'Travel',
 			'owner'    => 3,

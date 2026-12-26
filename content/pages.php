@@ -61,7 +61,7 @@ return array(
 			'author'   => 10,
 			'category' => 'news',
 			'title'    => 'What we decided at the community call',
-			'image'    => 'photos/tasting-plates.jpg',
+			'image'    => 'photos/coffee-and-friends.jpg',
 			'excerpt'  => 'Monthly critique sessions, a mentoring pilot and a quiet hour on Fridays: here is what changes and when.',
 			'body'     => array(
 				array( '', 'Thanks to everyone who joined the call last week. Forty-two of you came, which is a record, and the chat was full of good ideas. Here is what we agreed to try.' ),
@@ -87,7 +87,7 @@ return array(
 			'author'   => 16,
 			'category' => 'stories',
 			'title'    => 'Six months into my first developer job',
-			'image'    => 'photos/neon-grid.jpg',
+			'image'    => 'photos/laptop-on-wood.jpg',
 			'excerpt'  => 'What I wish someone had told me on day one, and the three people here who helped me most.',
 			'body'     => array(
 				array( '', 'Six months ago I started my first developer job and I was sure everyone could tell I did not know what I was doing. Here is what helped.' ),
@@ -126,7 +126,7 @@ return array(
 			'author'   => 12,
 			'category' => 'news',
 			'title'    => 'New spaces for remote workers and founders',
-			'image'    => 'photos/sunlit-forest-trail.jpg',
+			'image'    => 'photos/laptop-in-close-up.jpg',
 			'excerpt'  => 'Two new spaces open this month, chosen by your votes on the roadmap. Here is what each one is for.',
 			'body'     => array(
 				array( '', 'You voted, and two new spaces open this month. Both were among the top ideas on the community roadmap.' ),
