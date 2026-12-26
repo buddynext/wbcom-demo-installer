@@ -3,13 +3,13 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Wbcom Assistant 1.3.0\n"
-"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/wbcom-demo-installer\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/wdi\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-26T10:09:45+00:00\n"
+"POT-Creation-Date: 2026-12-26T10:38:35+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: wbcom-demo-installer\n"
@@ -293,7 +293,7 @@ msgstr ""
 
 #: src/Core/Engine.php:667
 #: src/Providers/GeoDirectory.php:636
-#: src/Providers/Listora.php:539
+#: src/Providers/Listora.php:546
 #: src/Providers/SellServices.php:585
 msgid "categories"
 msgstr ""
@@ -568,7 +568,7 @@ msgid "Employers, jobs and candidate profiles"
 msgstr ""
 
 #: src/Core/Recipes.php:51
-#: src/Providers/Listora.php:562
+#: src/Providers/Listora.php:569
 #: assets/js/wizard.js:373
 msgid "Directory"
 msgstr ""
@@ -594,11 +594,11 @@ msgid "Every active product, linked together"
 msgstr ""
 
 #: src/Providers/BuddyNext.php:79
-#: src/Providers/CareerBoard.php:118
+#: src/Providers/CareerBoard.php:125
 #: src/Providers/Eventonomy.php:153
 #: src/Providers/Jetonomy.php:79
 #: src/Providers/Learnomy.php:129
-#: src/Providers/Listora.php:115
+#: src/Providers/Listora.php:122
 #: src/Providers/MediaShield.php:81
 #: src/Providers/MediaVerse.php:93
 #: src/Providers/Roadmap.php:81
@@ -689,52 +689,56 @@ msgstr ""
 msgid "BuddyBoss Platform keeps its reaction counts for the removed sample posts; the reactions themselves are removed and nothing shows on the site."
 msgstr ""
 
+#: src/Providers/CareerBoard.php:118
+msgid "Career Board keeps its privacy log of the removal, with no names in it."
+msgstr ""
+
 #. translators: 1: companies, 2: jobs
-#: src/Providers/CareerBoard.php:127
+#: src/Providers/CareerBoard.php:134
 #, php-format
 msgid "%1$d companies, %2$d jobs and applications from the sample candidates"
 msgstr ""
 
-#: src/Providers/CareerBoard.php:169
+#: src/Providers/CareerBoard.php:176
 msgid "job categories, types and locations"
 msgstr ""
 
-#: src/Providers/CareerBoard.php:170
+#: src/Providers/CareerBoard.php:177
 msgid "job board pages"
 msgstr ""
 
-#: src/Providers/CareerBoard.php:171
+#: src/Providers/CareerBoard.php:178
 msgid "companies"
 msgstr ""
 
-#: src/Providers/CareerBoard.php:172
+#: src/Providers/CareerBoard.php:179
 msgid "jobs"
 msgstr ""
 
-#: src/Providers/CareerBoard.php:173
+#: src/Providers/CareerBoard.php:180
 msgid "applications"
 msgstr ""
 
-#: src/Providers/CareerBoard.php:174
+#: src/Providers/CareerBoard.php:181
 msgid "resume files"
 msgstr ""
 
-#: src/Providers/CareerBoard.php:175
+#: src/Providers/CareerBoard.php:182
 #: src/Providers/JobManager.php:93
 msgid "company logos"
 msgstr ""
 
-#: src/Providers/CareerBoard.php:513
+#: src/Providers/CareerBoard.php:520
 #: src/Providers/JobManager.php:302
 msgid "open jobs"
 msgstr ""
 
-#: src/Providers/CareerBoard.php:514
+#: src/Providers/CareerBoard.php:521
 #: src/Providers/JobManager.php:303
 msgid "companies hiring"
 msgstr ""
 
-#: src/Providers/CareerBoard.php:535
+#: src/Providers/CareerBoard.php:542
 #: src/Providers/JobManager.php:168
 #: src/Providers/JobManager.php:331
 #: assets/js/wizard.js:372
@@ -837,7 +841,7 @@ msgid "place photos"
 msgstr ""
 
 #: src/Providers/GeoDirectory.php:143
-#: src/Providers/Listora.php:181
+#: src/Providers/Listora.php:188
 #: src/Providers/SellServices.php:135
 #: src/Providers/WooCommerce.php:173
 msgid "reviews"
@@ -1108,22 +1112,26 @@ msgstr ""
 msgid "LifterLMS did not enrol the student."
 msgstr ""
 
+#: src/Providers/Listora.php:115
+msgid "Listora Pro keeps its Audit Log, which still names the sample listings."
+msgstr ""
+
 #. translators: %d: listings
-#: src/Providers/Listora.php:124
+#: src/Providers/Listora.php:131
 #, php-format
 msgid "%d places run by the sample people, with photos, hours, map locations and reviews"
 msgstr ""
 
-#: src/Providers/Listora.php:177
+#: src/Providers/Listora.php:184
 msgid "listing categories, features and locations"
 msgstr ""
 
-#: src/Providers/Listora.php:179
-#: src/Providers/Listora.php:531
+#: src/Providers/Listora.php:186
+#: src/Providers/Listora.php:538
 msgid "listings"
 msgstr ""
 
-#: src/Providers/Listora.php:180
+#: src/Providers/Listora.php:187
 msgid "listing photos"
 msgstr ""
 
@@ -3076,7 +3084,7 @@ msgid "Almost done"
 msgstr ""
 
 #: assets/js/wizard.js:981
-msgid "We checked: nothing from the demo was left behind."
+msgid "We checked: no sample content was left behind."
 msgstr ""
 
 #: assets/js/wizard.js:981

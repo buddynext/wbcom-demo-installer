@@ -106,7 +106,7 @@ You see what will stay and what will go before anything changes.
 
 ![Confirm the removal](docs/website/images/12-finish-confirm.webp)
 
-The report checks the site afterwards and tells you nothing from the demo was left behind.
+The report checks the site afterwards and tells you no sample content was left behind.
 
 ![Your site is ready for real members](docs/website/images/13-finish-report.webp)
 

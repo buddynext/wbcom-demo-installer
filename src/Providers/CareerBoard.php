@@ -114,6 +114,13 @@ final class CareerBoard extends Provider {
 	/**
 	 * {@inheritDoc}
 	 */
+	public function keeps_logs(): string {
+		return __( 'Career Board keeps its privacy log of the removal, with no names in it.', 'wbcom-demo-installer' );
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
 	public function pro_label(): string {
 		return defined( 'WCBP_VERSION' ) ? __( 'Pro add-on active', 'wbcom-demo-installer' ) : '';
 	}

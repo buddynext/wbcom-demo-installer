@@ -104,7 +104,7 @@ final class Command {
 	 * default: 1
 	 * ---
 	 *
-	 * [--style=<colour+type>]
+	 * [--style=<look>]
 	 * : The look on Reign, for example indigo+editorial: one of the looks in content/looks.php. Default: the starting
 	 * point's own look.
 	 *
