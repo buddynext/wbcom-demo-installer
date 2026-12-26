@@ -6,7 +6,7 @@
  * @package WbcomDemo
  */
 
-defined( 'WP_UNINSTALL_PLUGIN' ) || exit;
+( defined( 'ABSPATH' ) && defined( 'WP_UNINSTALL_PLUGIN' ) ) || exit;
 
 // The update SDK's weekly licence check for this plugin (its other options are shared with other Wbcom products).
 wp_clear_scheduled_hook( 'edd_sl_sdk_weekly_license_check_wbcom-demo-installer' );

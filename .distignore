@@ -13,3 +13,5 @@
 .DS_Store
 /.gate-check-allow
 /audit
+/libs/edd-sl-sdk/readme.md
+/libs/package-signatures/README.md
