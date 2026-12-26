@@ -69,7 +69,7 @@ Yes. Nothing you kept depends on it. If sample content is still on the site, uni
 * Fix      - A demo built on one course or marketplace plugin says so when another is active, before you build. A LifterLMS demo beside an active Tutor LMS left the Courses page empty.
 * Fix      - Store demo: the footer has a line about the shop and links to every product category, and See all products has room above it.
 * Fix      - A sample photo's post in the community feed has the photo's own date, so its comments are no longer older than the post.
-* Improve  - Ask the Assistant changes a regular setting at once and shows the old value, the new value and where it is. A sensitive one (payments, keys, who can join or post, email, anything that removes content) waits until you confirm it twice.
+* Improve  - Ask the Assistant changes a display setting (items per page, columns, layout, a color) at once and shows the old value, the new value and where it is. Every other change waits until you confirm it twice.
 * Fix      - Store demos: the finish screen says when no payment method is switched on, and offers Cash on delivery or a link to choose your own; checkout ended in an error.
 * Fix      - Dark mode: buttons and other filled parts of the Assistant are deep blue with white text; they were pale blue with dark text.
 * Dev      - The build stops when a shipped sample photo has no credit, or when a demo names a photo that is not shipped.

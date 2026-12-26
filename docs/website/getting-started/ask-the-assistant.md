@@ -8,7 +8,7 @@ title: Ask the Assistant
 
 ## What this does
 
-Ask a question about your site in your own words. The Assistant looks up your products' real settings and answers in plain language. If you ask for a change, it changes a regular setting at once and tells you what changed. A sensitive one waits until you confirm it.
+Ask a question about your site in your own words. The Assistant looks up your products' real settings and answers in plain language. If you ask for a change, it changes a display setting at once and tells you what changed. Anything else waits until you confirm it.
 
 It is for site administrators who manage the website. Members and visitors never see it.
 
@@ -44,24 +44,28 @@ Ask about one product or one setting at a time. A very wide question can take to
 
 Ask for the change in your own words, for example "Show 12 listings per page".
 
-**A regular setting is changed at once.** Below the answer, **Changed** lists each setting with its old value, its new value and a link to where it is. To undo it, ask for the old value or change it on its own screen.
+**A display setting is changed at once:** items per page, columns, layout, width, a single color, a font, a date format. Below the answer, **Changed** lists each setting with its old value, its new value and a link to where it is. To undo it, ask for the old value or change it on its own screen.
 
-**A sensitive setting waits for you.** Nothing changes until you confirm it twice:
+**Every other setting waits for you.** Nothing changes until you confirm it twice:
 
 1. Read the change. It shows the old value, the new value and the place, and is marked **Needs your confirmation**.
 2. Click **Apply**. The Assistant says what the change means for your site.
 3. Click **Yes, apply**. To leave things as they are, click **Cancel** or do nothing.
 
-Sensitive settings are:
+This covers, for example:
 
-- payments, prices, currency and tax
+- payments, prices, credits, currency and tax
 - keys and passwords
-- who can join, see, post or approve, and roles
+- who can join, see, post or approve, and what visitors see
 - the emails your site sends
 - anything that can remove content or history
-- site addresses, code and outside services
+- the home page, page choices, site addresses, code and outside services
+- switching a feature or module on or off
+- any text you would type, so you can read it first
 
-Your site decides which settings are sensitive, not the AI. Anything you would type as text also waits, so you can read it first. So does a change it does not recognise, such as editing a page or switching the whole color palette. If you only ask a question, nothing is changed.
+Your site decides this, not the AI. A change it does not recognise, such as editing a page or switching the whole color palette, also waits for you.
+
+If you only ask a question, nothing is changed.
 
 ## What it knows about
 

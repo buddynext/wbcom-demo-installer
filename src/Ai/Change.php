@@ -32,16 +32,22 @@ final class Change {
 	);
 
 	/**
-	 * What makes a setting sensitive, looked for in its id, name and place. A word too many only costs a click;
-	 * a word missing is caught by plain(), which lets only simple values of described settings through.
+	 * The only settings changed without asking: how things look and how many show, found in the id and name. A setting
+	 * this does not match waits for the owner, so a new or unknown one is safe by default.
+	 */
+	private const DISPLAY = '/per[_ -]?(page|row|slot)|column|layout|width|height|zoom|colou?r|accent|(date|time)[_ ]format|week[_ ]start|week starts|default[_ ](view|sort)|font|typograph|spacing|padding|margin|radius|border|excerpt|highlight|thumbnail|breadcrumb|sticky|alignment|\bstyle\b|_style(_|\b)|kudos_daily_limit/i';
+
+	/**
+	 * What makes a setting sensitive even when it looks like a display one, and the reason the owner reads. Looked for
+	 * in the id, name and place.
 	 */
 	private const SENSITIVE = array(
-		'money'   => '/pric(e|ing)|currenc|\btax|_tax|\bvat|payment|paypal|stripe|razorpay|gateway|checkout|\bfees?\b|_fees?(_|\b)|commission|payout|refund|billing|invoice|coupon|credits|wallet|business/i',
+		'money'   => '/pric(e|ing)|cost|budget|currenc|\btax|_tax|\bvat|payment|paypal|stripe|razorpay|gateway|checkout|\bfees?\b|_fees?(_|\b)|commission|payout|refund|billing|invoice|coupon|credits|wallet|business/i',
 		'keys'    => '/secret|token|passw|\bapi|_api|_key|\bkey|webhook|licen[cs]e|credential|signature/i',
-		'people'  => '/role|capabilit|permission|who can|who_can|creator|access|visib|privat|privac|guest|regist|reg_|sign.?up|\blog.?in|_login|\bjoin|invit|approv|moderat|publish|allow|verif|block|members.only|\bage_|min_age/i',
+		'people'  => '/role|capabilit|public|visitor|show who|attendee|submission|messag|comment|report|permission|who can|who_can|creator|access|visib|privat|privac|guest|regist|reg_|sign.?up|\blog.?in|_login|\bjoin|invit|approv|moderat|publish|allow|verif|block|members.only|\bage_|min_age/i',
 		'email'   => '/e-?mail|sender|smtp|from_name|from_address/i',
 		'removes' => '/delet|remov|erase|uninstall|retention|keep .*history|expir|purge|anonymi|cleanup|trash|reset/i',
-		'site'    => '/slug|permalink|front_page|storage|bucket|cdn|cloud|provider|tracking|analytics|\bscripts?\b|_scripts?\b|_js\b|css|html|coming.?soon|maintenance/i',
+		'site'    => '/slug|permalink|front_page|on_front|homepage|modules?[._:]|features?[._:]|extensions?:|integrations?[_:]|performance|google_fonts|storage|bucket|cdn|cloud|provider|tracking|analytics|\bscripts?\b|_scripts?\b|_js\b|css|html|coming.?soon|maintenance/i',
 	);
 
 	/**
@@ -88,6 +94,9 @@ final class Change {
 			$kind   = $secret ? 'keys' : self::kind( $words );
 			if ( '' === $kind && $flag ) {
 				$kind = 'marked';
+			}
+			if ( '' === $kind && ! preg_match( self::DISPLAY, $row['id'] . ' ' . $label ) ) {
+				$kind = 'other';
 			}
 			if ( '' === $kind && ! self::plain( $row['new'], $about ) ) {
 				$kind = 'text';
@@ -179,7 +188,7 @@ final class Change {
 	}
 
 	/**
-	 * Which kind of sensitive setting this is; empty for a regular one.
+	 * Which kind of sensitive setting this is; empty when no word says so.
 	 *
 	 * @param string $words Id, name and place.
 	 */
@@ -222,7 +231,8 @@ final class Change {
 			'people'  => __( 'This changes who can join, see or post on your site.', 'wbcom-demo-installer' ),
 			'email'   => __( 'This changes the emails your members get.', 'wbcom-demo-installer' ),
 			'removes' => __( 'This can remove content or history for good.', 'wbcom-demo-installer' ),
-			'site'    => __( 'This changes your site\'s addresses, code or outside services.', 'wbcom-demo-installer' ),
+			'site'    => __( 'This changes your site\'s addresses, pages, features, code or outside services.', 'wbcom-demo-installer' ),
+			'other'   => __( 'This changes how your site works, not only how it looks.', 'wbcom-demo-installer' ),
 			'text'    => __( 'Read the new value: it is saved as it is written here.', 'wbcom-demo-installer' ),
 		)[ $kind ] ?? __( 'The product asks for your confirmation before this change.', 'wbcom-demo-installer' );
 	}
