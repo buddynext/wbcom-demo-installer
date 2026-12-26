@@ -103,6 +103,7 @@ Yes. Nothing you kept depends on it. If sample content is still on the site, uni
 * Fix      - Directory demo reviews are dated over the past weeks instead of all reading "minutes ago".
 * Fix      - The report after Remove everything names the logs that WB Listora Pro and Career Board keep.
 * Fix      - After Start my real site, the report says where to remove the rest later: Wbcom Designs > Assistant > Demo data.
+* Fix      - Ask the Assistant also reads and changes WP Career Board's settings and setup steps.
 * Fix      - The Listora setup guide shows the listing plans step only when WB Listora Pro provides plans.
 * Dev      - wp wbcom-demo finish asks before removing anything; pass --yes to skip the question.
 * Dev      - The wbcom_demo_ai_pre_json filter can return a WP_Error to test a failed AI call.
