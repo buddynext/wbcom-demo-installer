@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-26T10:38:35+00:00\n"
+"POT-Creation-Date: 2026-12-26T10:45:05+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: wbcom-demo-installer\n"
@@ -3144,7 +3144,7 @@ msgid "Keep the installer for now"
 msgstr ""
 
 #: assets/js/wizard.js:994
-msgid "It still tracks what the demo left, so you can remove it later from Appearance > Set up your site. Once only setup is left you can keep it as yours."
+msgid "It still tracks what the demo left, so you can remove it later from Wbcom Designs > Assistant > Demo data. Once only setup is left you can keep it as yours."
 msgstr ""
 
 #: assets/js/wizard.js:995

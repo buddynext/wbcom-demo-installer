@@ -242,7 +242,7 @@ final class Command {
 		// PeepSo switches itself off under WP-CLI (its constructor returns early), so its provider cannot run here.
 		foreach ( (array) get_option( 'active_plugins', array() ) as $plugin ) {
 			if ( str_ends_with( (string) $plugin, '/peepso.php' ) && ! class_exists( 'PeepSoActivity' ) ) {
-				WP_CLI::warning( 'PeepSo does not load under WP-CLI, so its stream posts are left out. Build from Appearance > Set up your site, or the REST API, to include PeepSo.' );
+				WP_CLI::warning( 'PeepSo does not load under WP-CLI, so its stream posts are left out. Build from Wbcom Designs > Assistant, or the REST API, to include PeepSo.' );
 			}
 		}
 		$status = Engine::start_build( $recipe, $include, isset( $assoc['keep-look'] ) ? 'keep' : 'demo', isset( $assoc['yes'] ), (string) ( $assoc['name'] ?? '' ), (string) ( $assoc['tagline'] ?? '' ), array_merge( (array) json_decode( (string) ( $assoc['brief'] ?? '' ), true ), isset( $assoc['style'] ) ? array( 'style' => (string) $assoc['style'] ) : array() ), sanitize_key( (string) ( $assoc['demo'] ?? '' ) ) );
