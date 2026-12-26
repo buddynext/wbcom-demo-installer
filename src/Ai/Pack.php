@@ -156,7 +156,17 @@ final class Pack {
 		self::collect( $content, array_merge( self::SKIP_KEYS, $provider->ai_skip_keys() ), array_flip( $provider->ai_keep() ), '', $found );
 		$todo = array_values( array_filter( $found, static fn( array $t ): bool => ! isset( $known[ $t['text'] ] ) && ! in_array( $t['text'], $known, true ) ) );
 		foreach ( self::split( $todo ) as $part ) {
-			$map = self::ask( $provider, array_map( static fn( array $t ): array => array( 'text' => $t['text'], 'photo' => '' ), $part ), $state );
+			$map = self::ask(
+				$provider,
+				array_map(
+					static fn( array $t ): array => array(
+						'text'  => $t['text'],
+						'photo' => '',
+					),
+					$part
+				),
+				$state
+			);
 			if ( is_string( $map ) ) {
 				$state->set( 'notes', array_values( array_unique( array_merge( (array) $state->get( 'notes' ), array( $provider->label() . ': ' . $map ) ) ) ) );
 				return; // The product's own text is used for the rest.

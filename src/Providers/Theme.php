@@ -259,7 +259,7 @@ final class Theme extends Provider {
 			$sections = array_merge( $people, $sections ); // The members section opens a community demo's page.
 			$people   = array();
 		}
-		$admin = (int) get_current_user_id();
+		$admin   = (int) get_current_user_id();
 		$numbers = '';
 		$body    = '';
 		if ( $hero ) {
@@ -831,6 +831,12 @@ final class Theme extends Provider {
 		return implode( ',', $ids );
 	}
 
+	/**
+	 * Providers this build includes that are available on the site.
+	 *
+	 * @param Context $ctx Build context.
+	 * @return array<string,Provider>
+	 */
 	private function included( Context $ctx ): array {
 		return array_filter( Registry::all(), static fn( Provider $p ) => $ctx->includes( $p->id() ) && $p->available() );
 	}

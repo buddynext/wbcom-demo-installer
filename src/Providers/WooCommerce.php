@@ -509,7 +509,16 @@ final class WooCommerce extends Provider {
 			'stats'    => array(
 				array( $products, __( 'products', 'wbcom-demo-installer' ) ),
 				array( $count, __( 'product categories', 'wbcom-demo-installer' ) ),
-				array( (int) get_comments( array( 'post_type' => 'product', 'status' => 'approve', 'count' => true ) ), __( 'customer reviews', 'wbcom-demo-installer' ) ),
+				array(
+					(int) get_comments(
+						array(
+							'post_type' => 'product',
+							'status'    => 'approve',
+							'count'     => true,
+						)
+					),
+					__( 'customer reviews', 'wbcom-demo-installer' ),
+				),
 			),
 			'sections' => $sections,
 		);

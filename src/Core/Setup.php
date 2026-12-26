@@ -51,7 +51,8 @@ final class Setup {
 			return false;
 		}
 		$tips[ $pid ][ $index ]['done'] = $done;
-		return update_option( self::TIPS, $tips, false ) || true;
+		update_option( self::TIPS, $tips, false );
+		return true;
 	}
 
 	/**

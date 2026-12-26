@@ -9,6 +9,7 @@
 	<exclude-pattern>/media/*</exclude-pattern>
 	<exclude-pattern>/docs/*</exclude-pattern>
 	<exclude-pattern>/dist/*</exclude-pattern>
+	<exclude-pattern>/tests/stubs/*</exclude-pattern>
 	<arg name="extensions" value="php"/>
 	<arg value="sp"/>
 	<config name="minimum_wp_version" value="6.5"/>

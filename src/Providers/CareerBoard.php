@@ -365,6 +365,7 @@ final class CareerBoard extends Provider {
 					wp_update_post(
 						array(
 							'ID'            => $aid,
+							// time-ok: WordPress stores this field in site time beside its _gmt column; the build works in UTC.
 							'post_date'     => get_date_from_gmt( $at ),
 							'post_date_gmt' => $at,
 							'edit_date'     => true,

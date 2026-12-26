@@ -246,9 +246,9 @@ final class MediaVerse extends Provider {
 	/**
 	 * Reactions and a few comments from other sample people.
 	 *
-	 * @param int   $media_id Media.
-	 * @param int   $i        Sequence.
-	 * @param int   $owner    Owner (does not react to their own photo).
+	 * @param int     $media_id Media.
+	 * @param int     $i        Sequence.
+	 * @param int     $owner    Owner (does not react to their own photo).
 	 * @param int[]   $people   Sample people.
 	 * @param string  $date     When the photo went up (UTC).
 	 * @param Context $ctx      Context.
@@ -278,6 +278,7 @@ final class MediaVerse extends Provider {
 					wp_update_comment(
 						array(
 							'comment_ID'       => $cid,
+							// time-ok: WordPress stores this field in site time beside its _gmt column; the build works in UTC.
 							'comment_date'     => get_date_from_gmt( $date ),
 							'comment_date_gmt' => $date,
 						)
@@ -303,7 +304,7 @@ final class MediaVerse extends Provider {
 			'Architecture' => array( __( 'Lines and light', 'wbcom-demo-installer' ), __( 'Buildings, glass and the shapes cities make.', 'wbcom-demo-installer' ) ),
 			'Food'         => array( __( 'Food we loved', 'wbcom-demo-installer' ), __( 'Dishes worth travelling for.', 'wbcom-demo-installer' ) ),
 		);
-		$k = 0;
+		$k      = 0;
 		foreach ( (array) $ctx->get( $this->id(), 'by_category', array() ) as $cat => $items ) {
 			if ( empty( $titles[ $cat ] ) ) {
 				continue;
@@ -446,13 +447,13 @@ final class MediaVerse extends Provider {
 		if ( ! class_exists( '\WPMediaVerse\Core\SettingsHelper' ) || ! class_exists( '\WPMediaVerse\Core\Plugin' ) ) {
 			return array();
 		}
-		$h     = (array) ( $this->content()['home'] ?? array() );
-		$page  = static function ( string $key ): string {
+		$h      = (array) ( $this->content()['home'] ?? array() );
+		$page   = static function ( string $key ): string {
 			$id = (int) \WPMediaVerse\Core\SettingsHelper::get_page_id( $key );
 			return $id && 'publish' === get_post_status( $id ) ? (string) get_permalink( $id ) : '';
 		};
-		$links = array_values( array_filter( array( '' !== $page( 'explore' ) ? array( (string) $h['browse'], $page( 'explore' ) ) : null, '' !== $page( 'upload' ) ? array( (string) $h['upload'], $page( 'upload' ) ) : null ) ) );
-		$grid  = Blocks::has( 'mvs/media-grid' ) ? Blocks::dynamic(
+		$links  = array_values( array_filter( array( '' !== $page( 'explore' ) ? array( (string) $h['browse'], $page( 'explore' ) ) : null, '' !== $page( 'upload' ) ? array( (string) $h['upload'], $page( 'upload' ) ) : null ) ) );
+		$grid   = Blocks::has( 'mvs/media-grid' ) ? Blocks::dynamic(
 			'mvs/media-grid',
 			array(
 				'perPage'        => 8,

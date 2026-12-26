@@ -44,13 +44,13 @@ final class Blocks {
 				'spacing' => $flush ? array( 'margin' => array( 'top' => '0' ) ) : ( 3 === $level ? array( 'margin' => array( 'top' => '3rem' ) ) : null ),
 			)
 		);
-		$json  = array_filter(
+		$json = array_filter(
 			array(
 				'level' => 2 === $level ? null : $level,
 				'style' => $style ? $style : null,
 			)
 		);
-		$css   = trim( ( $white ? 'color:#ffffff;' : '' ) . ( $flush ? 'margin-top:0' : ( 3 === $level ? 'margin-top:3rem' : '' ) ), ';' );
+		$css  = trim( ( $white ? 'color:#ffffff;' : '' ) . ( $flush ? 'margin-top:0' : ( 3 === $level ? 'margin-top:3rem' : '' ) ), ';' );
 		return sprintf(
 			'<!-- wp:heading%1$s --><h%2$d class="wp-block-heading%3$s"%4$s>%5$s</h%2$d><!-- /wp:heading -->',
 			$json ? ' ' . wp_json_encode( $json ) : '',

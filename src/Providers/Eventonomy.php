@@ -102,7 +102,7 @@ final class Eventonomy extends Provider {
 		$items = array();
 		foreach ( self::pick( Ledger::ids( $this->id(), 'event' ) ) as $k => $id ) {
 			$e   = $repo->get( $id );
-			$url = $e ? (string) apply_filters( 'evnm_event_permalink', '', (int) $e['id'], $e ) : '';
+			$url = $e ? (string) apply_filters( 'evnm_event_permalink', '', (int) $e['id'], $e ) : ''; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Eventonomy's own permalink filter.
 			if ( ! $e || 'published' !== $e['status'] || 'public' !== $e['visibility'] || '' === $url ) {
 				continue;
 			}

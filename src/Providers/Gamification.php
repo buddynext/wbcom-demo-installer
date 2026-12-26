@@ -282,6 +282,8 @@ final class Gamification extends Provider {
 
 	/**
 	 * Home page section: the three members with the most points, linked to the full leaderboard.
+	 *
+	 * @param Context $ctx Build context.
 	 */
 	public function home( Context $ctx ): array {
 		if ( ! Blocks::has( 'wb-gamification/top-members' ) ) {
