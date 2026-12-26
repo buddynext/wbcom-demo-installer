@@ -133,6 +133,13 @@ final class Learnomy extends Provider {
 	 * {@inheritDoc}
 	 */
 	public function summary(): string {
+		if ( '' !== \WbcomDemo\Core\AbilityDemo::ns( $this ) ) {
+			return sprintf(
+				/* translators: %d: courses */
+				__( '%d courses with lessons, quizzes, instructors, enrolments, progress and reviews', 'wbcom-demo-installer' ),
+				$this->build_plan()['course'][0] ?? 0
+			);
+		}
 		$c       = $this->content();
 		$lessons = 0;
 		foreach ( $c['courses'] as $course ) {

@@ -80,7 +80,8 @@ Yes. Nothing you kept depends on it. If sample content is still on the site, uni
 * Fix      - Dark mode: buttons and other filled parts of the Assistant are deep blue with white text; they were pale blue with dark text.
 * Improve  - Demos built on BuddyPress, PeepSo, GeoDirectory, LearnDash, LifterLMS, Sensei, Tutor LMS, WP Job Manager and WooCommerce marketplaces have the same home page layout as ours: one link beside each heading, and topics as equal cards.
 * Fix      - WP Job Manager demo: the home page lists jobs with their company, logo, place and salary; each salary shows its own currency and period; and the Post a Job and Job Dashboard pages are made when its setup was skipped.
-* Improve  - With MediaShield and Learnomy in one demo, the free lesson of the most popular courses plays a protected video.
+* Improve  - With MediaShield and Learnomy in one demo, the film in the photography course plays as a protected video (needs Learnomy 2.5.1).
+* Fix      - The Products step shows how many courses and events the demo makes; it counted an older set.
 * Improve  - AI builds: courses, categories and teachers fit your business (needs Learnomy 2.5.1), and when a photo cannot be downloaded the next result is tried.
 * Improve  - BuddyNext demos: sample profiles show an age on About, never the full birth date. Remove everything puts the Birth Date setting back.
 * Improve  - Before a removal, the list names each space, forum, event, page and menu that stays because you or a member uses it, and the number of items is exact (events need Eventonomy 2.2.3).

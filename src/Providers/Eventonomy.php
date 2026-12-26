@@ -157,6 +157,13 @@ final class Eventonomy extends Provider {
 	 * {@inheritDoc}
 	 */
 	public function summary(): string {
+		if ( '' !== \WbcomDemo\Core\AbilityDemo::ns( $this ) ) {
+			return sprintf(
+				/* translators: %d: events */
+				__( '%d events, online and in person, with venues, organizers and RSVPs', 'wbcom-demo-installer' ),
+				$this->build_plan()['event'][0] ?? 0
+			);
+		}
 		$past = count( array_filter( $this->events(), static fn( $e ) => $e[7] < 0 ) );
 		return sprintf(
 			/* translators: 1: upcoming events, 2: past events */

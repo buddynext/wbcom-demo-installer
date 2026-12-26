@@ -193,44 +193,46 @@ final class MediaShield extends Provider {
 	}
 
 	/**
-	 * Play a protected video in the free preview lesson of a few sample courses, so a visitor sees MediaShield at work.
+	 * Protect the film a sample course already plays, so a visitor sees MediaShield at work. A lesson without a film
+	 * stays text: our films fit no other subject.
 	 *
 	 * @param Context $ctx Context.
 	 */
 	private function lessons( Context $ctx ): void {
 		$model = '\\Learnomy\\Models\\Lesson';
-		if ( ! $ctx->includes( 'learnomy' ) || ! is_callable( array( $model, 'where' ) ) || ! is_callable( array( '\\Learnomy\\Models\\Course', 'find_published_in' ) ) ) {
+		if ( ! $ctx->includes( 'learnomy' ) || ! is_callable( array( $model, 'where' ) ) ) {
 			return;
 		}
-		$videos = Ledger::ids( $this->id(), 'video' );
-		sort( $videos );
-		// The courses with the most students first: those are the ones on the home page.
-		$courses = \Learnomy\Models\Course::find_published_in( Ledger::ids( 'learnomy', 'course' ) );
-		usort( $courses, static fn( $a, $b ): int => (int) $b->student_count <=> (int) $a->student_count );
-		foreach ( $courses as $course ) {
-			if ( ! $videos ) {
-				return;
+		$films = array();
+		foreach ( Ledger::ids( $this->id(), 'video' ) as $video ) {
+			$films[ (string) get_post_meta( $video, '_ms_source_url', true ) ] = $video;
+		}
+		foreach ( Ledger::ids( 'learnomy', 'course' ) as $course_id ) {
+			foreach ( $model::where( array( 'course_id' => $course_id ), 'sort_order', 'ASC', 100 ) as $lesson ) {
+				$video = $films[ (string) $lesson->video_url ] ?? 0;
+				if ( ! $video || 'video' !== $lesson->content_type ) {
+					continue;
+				}
+				$model::update(
+					(int) $lesson->id,
+					array(
+						'content_type'     => 'mediashield',
+						'video_url'        => (string) $video,
+						'duration_seconds' => (int) get_post_meta( $video, '_ms_duration', true ),
+					)
+				);
+				$ctx->record(
+					$this->id(),
+					'lesson',
+					(int) $lesson->id,
+					'sample',
+					array(
+						'content_type'     => 'video',
+						'video_url'        => (string) $lesson->video_url,
+						'duration_seconds' => (int) $lesson->duration_seconds,
+					)
+				);
 			}
-			$found  = array_filter( $model::where( array( 'course_id' => (int) $course->id ), 'sort_order', 'ASC', 100 ), static fn( $l ): bool => ! empty( $l->is_preview ) && 'text' === $l->content_type );
-			$lesson = reset( $found );
-			if ( ! $lesson ) {
-				continue;
-			}
-			$was   = array(
-				'content_type'     => (string) $lesson->content_type,
-				'video_url'        => (string) $lesson->video_url,
-				'duration_seconds' => (int) $lesson->duration_seconds,
-			);
-			$video = (int) array_shift( $videos );
-			$model::update(
-				(int) $lesson->id,
-				array(
-					'content_type'     => 'mediashield',
-					'video_url'        => (string) $video,
-					'duration_seconds' => (int) get_post_meta( $video, '_ms_duration', true ),
-				)
-			);
-			$ctx->record( $this->id(), 'lesson', (int) $lesson->id, 'sample', $was );
 		}
 	}
 
