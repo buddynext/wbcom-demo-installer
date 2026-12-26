@@ -10,7 +10,7 @@ Wbcom Assistant lives in one place: **Wbcom Designs > Assistant**, first in the 
 
 Inside, a menu on the left (a row at the top on a phone) has four sections:
 
-- **Home:** the demo gallery, **Describe my site** when an AI service is connected, or your live demo and what to do next.
+- **Home:** the demo gallery, **Ask the Assistant** and **Describe my site** when an AI service is connected, or your live demo and what to do next. See [Ask the Assistant](ask-the-assistant.md).
 - **Set up products:** each product's own setup steps.
 - **Demo data:** what the demo added, and the ways to finish it. See [Finish the demo](finish-demo.md).
 - **Settings:** the AI service and photo choices.
@@ -31,7 +31,7 @@ When you build from an AI idea, the idea's tips for your kind of site sit beside
 
 ## Settings
 
-- **AI service:** shows whether an AI service is connected. The assistant uses the service you connect in **Settings > Connectors** (Anthropic, Google or OpenAI). Your key stays there; the assistant never stores or shows it. Without one, demos and every setup step still work; only **Describe my site** and the AI tips are hidden.
+- **AI service:** shows whether an AI service is connected. The assistant uses the service you connect in **Settings > Connectors** (Anthropic, Google or OpenAI). Your key stays there; the assistant never stores or shows it. Without one, demos and every setup step still work; only **Ask the Assistant**, **Describe my site** and the AI tips need one.
 - **Photos for AI-planned sites:** the photo choice the **Review** step starts with: the installer's own photos, Openverse or Pixabay. You can still change it on **Review** for each build.
 - **Pixabay API key:** Pixabay needs your own free key. Save it here or on **Review**. Once saved it is never shown again; **Remove key** deletes it.
 
