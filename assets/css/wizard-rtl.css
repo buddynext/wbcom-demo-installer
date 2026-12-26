@@ -314,7 +314,9 @@ button.wdi-chip:focus-visible { outline: 2px solid var(--wdi-accent); outline-of
 .wdi-btn--sm { min-height: 32px; padding-inline: 10px; font-size: 13px; }
 .wdi-btn--danger-ghost { background: transparent; border-color: var(--wdi-danger); color: var(--wdi-danger); }
 .wdi-btn[aria-pressed="true"], .wdi-btn[aria-pressed="true"]:hover { background: var(--wdi-accent); border-color: var(--wdi-accent); color: var(--wdi-accent-ink); }
-.wdi-app input[type="checkbox"], .wdi-app input[type="radio"] { accent-color: var(--wdi-accent); background: var(--wdi-surface-2); border-color: var(--wdi-border-strong); }
+.wdi-app input[type="checkbox"], .wdi-app input[type="radio"] { accent-color: var(--wdi-accent); }
+/* A chosen one keeps WordPress's own filled look. */
+.wdi-app input[type="checkbox"]:not(:checked), .wdi-app input[type="radio"]:not(:checked) { background: var(--wdi-surface-2); border-color: var(--wdi-border-strong); }
 .wdi-app input[type="checkbox"]:checked { background: var(--wdi-accent); border-color: var(--wdi-accent); }
 .wdi-setup__filter { display: flex; flex-wrap: wrap; gap: var(--wdi-space-sm); margin-block-end: var(--wdi-space-lg); }
 .wdi-setup__p { border: 1px solid var(--wdi-border); border-radius: var(--wdi-r-md); padding: var(--wdi-space-lg); }
@@ -414,7 +416,6 @@ button.wdi-chip:focus-visible { outline: 2px solid var(--wdi-accent); outline-of
 }
 .wdi-demo__all summary { cursor: pointer; color: var(--wdi-text-2); }
 .wdi-demo__all[open] summary { margin-block-end: 6px; }
-.wdi-demo__all[open] summary { margin-block-end: 6px; }
 /* Ready screen: what to do when done exploring, and the gallery's purpose cards. */
 .wdi-done { border: 1px solid var(--wdi-border); border-radius: var(--wdi-r-md); padding: var(--wdi-space-md); display: grid; gap: var(--wdi-space-sm); }
 .wdi-done h2 { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 15px; }
@@ -448,7 +449,7 @@ button.wdi-chip:focus-visible { outline: 2px solid var(--wdi-accent); outline-of
 @media (prefers-reduced-motion: no-preference) {
 	.wdi-demo__img:not(.wdi-demo__img--none) { animation: wdi-shimmer 1.6s linear infinite; }
 }
-@keyframes wdi-shimmer { to { background-position: 200% 0; } }
+@keyframes wdi-shimmer { to { background-position: -200% 0; } }
 
 /* Build screen: each product ticked off as the build moves through it. */
 .wdi-steps-list { list-style: none; margin: 0 0 var(--wdi-space-md); padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); gap: var(--wdi-space-sm) var(--wdi-space-lg); font-size: 14px; }

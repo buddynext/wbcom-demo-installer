@@ -115,14 +115,14 @@ final class BuddyNext extends Provider {
 	 */
 	public function plan(): array {
 		$c     = $this->content();
-		$media = self::media_ready(); // Without WPMediaVerse the media step skips photo posts, photos and albums.
+		$media = self::media_ready(); // Without MediaVerse the media step skips photo posts, photos and albums.
 		$plan  = array(
 			'space_category' => array( count( array_diff_key( $c['categories'], $this->existing_categories() ) ), 'setup', __( 'space categories', 'wbcom-demo-installer' ) ),
 			// The spaces directory lists top-level spaces until "Include sub-spaces": say both, so the counts add up.
 			'space'          => array( count( $c['spaces'] ) + count( $c['subspaces'] ), 'setup', $c['subspaces'] ? __( 'spaces and sub-spaces', 'wbcom-demo-installer' ) : __( 'spaces', 'wbcom-demo-installer' ) ),
 			// Own posts, links, photo posts, the polls and three shares; other products add their own feed posts.
 			'post'           => array( count( $c['posts'] ) + count( $c['links'] ) + ( $media ? count( $c['photos'] ) : 0 ) + count( $this->polls() ) + 3, 'sample', __( 'feed posts, plus posts other products share to the feed', 'wbcom-demo-installer' ) ),
-			'media'          => array( count( $c['photos'] ) + 6, 'sample', __( 'feed and album photos', 'wbcom-demo-installer' ) ), // Its own label: WPMediaVerse's photos are counted apart.
+			'media'          => array( count( $c['photos'] ) + 6, 'sample', __( 'feed and album photos', 'wbcom-demo-installer' ) ), // Its own label: MediaVerse's photos are counted apart.
 			'album'          => array( count( $c['albums'] ), 'sample', __( 'space albums', 'wbcom-demo-installer' ) ),
 			'profile_images' => array( 20, 'sample', __( 'profile pictures', 'wbcom-demo-installer' ) ),
 			'hashtag'        => array( count( array_filter( $this->hashtag_slugs() ) ), 'sample', __( 'hashtags', 'wbcom-demo-installer' ) ),
@@ -852,7 +852,7 @@ final class BuddyNext extends Provider {
 			case 'media':
 				$repo = \BuddyNext\Media\MediaClient::available() ? \BuddyNext\Media\MediaClient::repo() : null;
 				if ( ! is_object( $repo ) || ! method_exists( $repo, 'delete_cascade' ) ) {
-					return false; // WPMediaVerse is off: the media waits for it.
+					return false; // MediaVerse is off: the media waits for it.
 				}
 				$repo->delete_cascade( $id );
 				return ! method_exists( $repo, 'exists' ) || ! $repo->exists( $id );

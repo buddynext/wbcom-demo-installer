@@ -14,7 +14,7 @@ You see your theme and plugins working before your first real member joins. When
 
 - **It is for site owners** who use a Wbcom theme (Reign, BuddyX, BuddyX Pro) or Wbcom plugins.
 - **No code is needed.** Everything happens on one screen in your dashboard.
-- **It is free.** It is not in your Wbcom account downloads. Get the zip file from [GitHub releases](https://github.com/buddynext/wbcom-demo-installer/releases/latest).
+- **It is free.** Install it in one click from the Add-ons screen of BuddyNext or any other Wbcom plugin, or get the zip file from [our store](https://wbcomdesigns.com/downloads/wbcom-demo-installer/).
 - **It is temporary.** Everything it adds is tracked, so it can all be removed. Your own users, posts and settings are never changed.
 
 ## Before you start

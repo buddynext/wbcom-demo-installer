@@ -108,7 +108,7 @@ final class Setup {
 	 * @param string $ns Ability namespace.
 	 */
 	private static function name( string $ns ): string {
-		$about = wp_get_ability( $ns . '/describe' );
+		$about = wp_has_ability( $ns . '/describe' ) ? wp_get_ability( $ns . '/describe' ) : null;
 		$about = $about ? $about->execute( array() ) : null;
 		$name  = is_array( $about ) ? ( $about['name'] ?? $about['plugin'] ?? '' ) : '';
 		return is_string( $name ) && '' !== $name ? sanitize_text_field( $name ) : ucwords( str_replace( '-', ' ', $ns ) );
@@ -143,7 +143,7 @@ final class Setup {
 	 */
 	private static function step( array $s ): array {
 		$where = is_string( $s['where'] ?? null ) ? $s['where'] : '';
-		$url   = str_starts_with( $where, admin_url() ) ? esc_url_raw( $where ) : ''; // Only links into this admin.
+		$url   = str_starts_with( $where, admin_url() ) || str_starts_with( $where, home_url( '/' ) ) ? esc_url_raw( $where ) : ''; // Only links into this site.
 		return array(
 			'label'    => sanitize_text_field( (string) ( $s['label'] ?? '' ) ),
 			'done'     => ! empty( $s['done'] ),

@@ -111,6 +111,13 @@ final class Listora extends Provider {
 	/**
 	 * {@inheritDoc}
 	 */
+	public function keeps_logs(): string {
+		return defined( 'WB_LISTORA_PRO_VERSION' ) ? __( 'Listora Pro keeps its Audit Log, which still names the sample listings.', 'wbcom-demo-installer' ) : '';
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
 	public function pro_label(): string {
 		return defined( 'WB_LISTORA_PRO_VERSION' ) ? __( 'Pro add-on active', 'wbcom-demo-installer' ) : '';
 	}
