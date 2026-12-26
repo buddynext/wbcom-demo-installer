@@ -340,6 +340,7 @@
 		const other = s.leftovers.length ? `<div class="wdi-callout wdi-callout--warning">${ ic( 'alert' ) }<div>${ esc( sprintf( /* translators: placeholders are counts, product names or theme names. */ __( 'Demo content from %s is still on this site. Remove it from that product first so the two demos do not mix.', 'wbcom-demo-installer' ), s.leftovers.join( ', ' ) ) ) }</div></div>` : '';
 		const live = s.live && s.live.length ? `<div class="wdi-callout wdi-callout--warning">${ ic( 'alert' ) }<div><b>${ esc( sprintf( /* translators: %s: what the site already has, e.g. "3 other members, 12 blog posts". */ __( 'This site already has %s.', 'wbcom-demo-installer' ), s.live.join( ', ' ) ) ) }</b> ${ esc( __( 'The demo is made for a fresh site you use to show or try the products. On a site people use, sample people appear next to your real members until you finish the demo. Use a staging copy or a fresh install.', 'wbcom-demo-installer' ) ) }</div></div>` : '';
 		const mem = s.memory && s.memory.low ? `<div class="wdi-callout wdi-callout--warning">${ ic( 'alert' ) }<div><b>${ esc( sprintf( /* translators: %d: memory limit in MB. */ __( 'PHP memory is limited to %d MB.', 'wbcom-demo-installer' ), Math.round( s.memory.limit / 1048576 ) ) ) }</b> ${ esc( __( 'The installer needs 256 MB: with all products active, WordPress uses most of it before the demo adds anything, so a build step can stop. Ask your host to raise memory_limit to 256 MB, or add define( \'WP_MEMORY_LIMIT\', \'256M\' ); to wp-config.php.', 'wbcom-demo-installer' ) ) }</div></div>` : '';
+		const files = s.uploads ? `<div class="wdi-callout wdi-callout--danger" role="alert">${ ic( 'alert' ) }<div><b>${ esc( __( 'WordPress cannot save pictures on this site.', 'wbcom-demo-installer' ) ) }</b> ${ esc( s.uploads ) }</div></div>` : '';
 		const addonMissing = ( s.catalog || [] ).some( ( c ) => ( c.needed_by || [] ).length && 'active' !== c.state );
 		const panel = installPanel(); // Sets the default ticks (S.pick) the warning reads.
 		const ticked = ( s.catalog || [] ).filter( ( c ) => S.pick && S.pick.has( c.id ) && 'active' !== c.state );
@@ -353,8 +354,8 @@
 		return stepper( SETUP, 0 ) + card(
 			__( "Let's see what you have", 'wbcom-demo-installer' ),
 			__( 'We only read your site on this step. Nothing changes until you click Build.', 'wbcom-demo-installer' ),
-			`<ul class="wdi-checks">${ rows.join( '' ) }</ul>${ mem }${ live }${ other }${ none }${ addonNote }${ want }${ ideaBanner() }${ ! S.brief && ( S.site.ai || {} ).available ? aiBar( 'check' ) : '' }${ panel }`,
-			foot( null, 'start', { skip: __( 'Skip, I will add my own content', 'wbcom-demo-installer' ), disabled: ! Object.keys( s.recipes ).length && ! ( s.demos || [] ).length, quiet: ! Object.keys( s.recipes ).length ? ticked.length > 0 : addonTicked.length > 0 } ) // Continue stays quiet while Install leads.
+			`<ul class="wdi-checks">${ rows.join( '' ) }</ul>${ files }${ mem }${ live }${ other }${ none }${ addonNote }${ want }${ ideaBanner() }${ ! S.brief && ( S.site.ai || {} ).available ? aiBar( 'check' ) : '' }${ panel }`,
+			foot( null, 'start', { skip: __( 'Skip, I will add my own content', 'wbcom-demo-installer' ), disabled: !! s.uploads || ( ! Object.keys( s.recipes ).length && ! ( s.demos || [] ).length ), quiet: ! Object.keys( s.recipes ).length ? ticked.length > 0 : addonTicked.length > 0 } ) // Continue stays quiet while Install leads.
 		);
 	}
 
@@ -818,17 +819,34 @@
 		return html + ( list ? `</${ list }>` : '' );
 	}
 
-	// Setting paths and values in plain lines: settings.currency: EUR.
+	// What a product answered, as name and value in plain words: every value is shown, never JSON.
 	function flat( obj, pre = '' ) {
-		// Every value is shown: nested objects as paths, lists of plain values joined, anything else as JSON.
 		const show = ( v ) => {
-			if ( Array.isArray( v ) && v.every( ( x ) => null === x || 'object' !== typeof x ) ) {
-				return v.length ? v.join( ', ' ) : __( '(empty list)', 'wbcom-demo-installer' );
+			if ( 'boolean' === typeof v ) {
+				return v ? __( 'On', 'wbcom-demo-installer' ) : __( 'Off', 'wbcom-demo-installer' );
 			}
-			return v && 'object' === typeof v ? JSON.stringify( v ) : ( '' === v ? __( '(empty)', 'wbcom-demo-installer' ) : String( v ) );
+			if ( null === v || '' === v || undefined === v || 'object' === typeof v ) { // Lists and objects with values are walked below.
+				return Array.isArray( v ) && v.length ? v.map( show ).join( ', ' ) : __( '(empty)', 'wbcom-demo-installer' );
+			}
+			return String( v );
 		};
-		return Object.entries( obj || {} ).flatMap( ( [ k, v ] ) => ( v && 'object' === typeof v && ! Array.isArray( v ) && Object.keys( v ).length ? flat( v, pre + k + ' › ' ) : [ [ pre + k, show( v ) ] ] ) );
+		const deep = ( v ) => v && 'object' === typeof v && ( Array.isArray( v ) ? v.some( ( x ) => x && 'object' === typeof x ) : Object.keys( v ).length );
+		return Object.entries( obj || {} ).flatMap( ( [ k, v ] ) => {
+			if ( ! deep( v ) ) {
+				return [ [ pre + k, show( v ) ] ];
+			}
+			// A changed setting: its name, old and new value (BuddyNext, Learnomy, MediaVerse name the parts differently).
+			const from = [ 'old', 'previous', 'from' ].find( ( p ) => p in v );
+			const to = [ 'new', 'to' ].find( ( p ) => p in v );
+			const name = v.label || v.title || v.name || v.id || v.key || k;
+			if ( from && to ) {
+				return [ [ String( name ), deep( v[ from ] ) || deep( v[ to ] ) ? __( 'changed', 'wbcom-demo-installer' ) : sprintf( /* translators: 1: old value, 2: new value. */ __( '%1$s to %2$s', 'wbcom-demo-installer' ), show( v[ from ] ), show( v[ to ] ) ) ] ];
+			}
+			return flat( v, Array.isArray( v ) ? pre : ( /^\d+$/.test( k ) ? String( name ) : pre + k ) + ' › ' );
+		} );
 	}
+
+	const pair = ( [ k, v ] ) => `<li><span class="wdi-muted">${ esc( k ) }:</span> <b>${ esc( v ) }</b></li>`;
 
 	// Where a setting is, linked when it has its own screen, then its old and new value.
 	function changeRows( changes ) {
@@ -849,10 +867,11 @@
 		const prop = ( p, t, i ) => {
 			const key = `${ t }:${ i }`;
 			const st = A.state[ key ] || '';
-			const rows = p.changes.length ? changeRows( p.changes ) : flat( p.input ).map( ( [ k, v ] ) => `<li><span class="wdi-muted">${ esc( k ) }</span> <b>${ esc( v ) }</b></li>` ).join( '' );
+			// Once applied, what the product answered (its own names) takes the place of what was asked.
+			const rows = A.out[ key ] || ( p.changes.length ? changeRows( p.changes ) : flat( p.input ).map( pair ).join( '' ) );
 			let foot;
 			if ( 'done' === st ) {
-				foot = `<span class="wdi-badge wdi-badge--success">${ ic( 'check' ) }${ esc( __( 'Applied', 'wbcom-demo-installer' ) ) }</span>${ A.out[ key ] ? `<ul class="wdi-ask__vals wdi-small">${ A.out[ key ] }</ul>` : '' }`;
+				foot = `<span class="wdi-badge wdi-badge--success">${ ic( 'check' ) }${ esc( __( 'Applied', 'wbcom-demo-installer' ) ) }</span>`;
 			} else if ( 'confirm' === st ) {
 				foot = `<span class="wdi-small" role="status">${ esc( ( p.why ? p.why + ' ' : '' ) + __( 'Make this change now?', 'wbcom-demo-installer' ) ) }</span><span class="wdi-spacer"></span><button type="button" class="wdi-btn" data-go="apply-no" data-p="${ key }">${ esc( __( 'Cancel', 'wbcom-demo-installer' ) ) }</button><button type="button" class="wdi-btn wdi-btn--primary" data-go="apply-yes" data-p="${ key }">${ esc( __( 'Yes, apply', 'wbcom-demo-installer' ) ) }</button>`;
 			} else if ( 'busy' === st ) {
@@ -1467,7 +1486,7 @@
 				S.ask.state[ key ] = 'done';
 				const r = res.result;
 				// The setting rows above already say what changed; other changes report what the product answered.
-				S.ask.out[ key ] = ! p.changes.length && r && 'object' === typeof r ? flat( r ).filter( ( [ k, v ] ) => ! /^\(empty/.test( v ) && ! /^dry_run$/.test( k ) ).slice( 0, 8 ).map( ( [ k, v ] ) => `<li><span class="wdi-muted">${ esc( k ) }</span> ${ esc( v ) }</li>` ).join( '' ) : '';
+				S.ask.out[ key ] = ! p.changes.length && r && 'object' === typeof r ? flat( r ).filter( ( [ k, v ] ) => ! /^\(empty/.test( v ) && ! /^dry_run$/.test( k ) ).slice( 0, 8 ).map( pair ).join( '' ) : '';
 			} catch ( err ) {
 				S.ask.state[ key ] = '';
 				S.error = err.message;

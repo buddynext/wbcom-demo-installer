@@ -80,6 +80,10 @@ Yes. Nothing you kept depends on it. If sample content is still on the site, uni
 * Fix      - Dark mode: buttons and other filled parts of the Assistant are deep blue with white text; they were pale blue with dark text.
 * Improve  - Demos built on BuddyPress, PeepSo, GeoDirectory, LearnDash, LifterLMS, Sensei, Tutor LMS, WP Job Manager and WooCommerce marketplaces have the same home page layout as ours: one link beside each heading, and topics as equal cards.
 * Fix      - WP Job Manager demo: the home page lists jobs with their company, logo, place and salary; each salary shows its own currency and period; and the Post a Job and Job Dashboard pages are made when its setup was skipped.
+* Improve  - With MediaShield and Learnomy in one demo, the free lesson of the most popular courses plays a protected video.
+* Improve  - AI builds: courses, categories and teachers fit your business (needs Learnomy 2.5.1), and when a photo cannot be downloaded the next result is tried.
+* Fix      - The site check says when WordPress cannot save pictures on your site, and the build waits until it can. Every picture that could not be added is named in the report.
+* Fix      - Ask the Assistant shows what an applied change did in plain words instead of code.
 * Dev      - `wp wbcom-demo build` says when a product named in --include is left out.
 * Dev      - The build stops when a shipped sample photo has no credit, or when a demo names a photo that is not shipped.
 

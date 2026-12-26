@@ -365,8 +365,9 @@ final class Finisher {
 	 */
 	private static function product_logs(): array {
 		$found = array();
+		$built = (array) ( new State() )->get( 'include' );
 		foreach ( Registry::all() as $p ) {
-			if ( $p->available() && $p->keeps_logs() ) {
+			if ( in_array( $p->id(), $built, true ) && $p->available() && $p->keeps_logs() ) {
 				$found[] = $p->keeps_logs();
 			}
 		}

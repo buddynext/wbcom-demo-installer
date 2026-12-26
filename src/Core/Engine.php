@@ -170,6 +170,7 @@ final class Engine {
 			// The Starting point gallery: demos for the active theme and what each needs.
 			'demos'       => Demos::overview(),
 			'memory'      => self::memory(),
+			'uploads'     => self::uploads_problem(),
 			'ai'          => \WbcomDemo\Ai\Assistant::overview(),
 			'photos'      => \WbcomDemo\Ai\Photos::sources(),
 			'photo_def'   => \WbcomDemo\Ai\Photos::default(),
@@ -214,6 +215,19 @@ final class Engine {
 			'used'  => (int) memory_get_peak_usage(),
 			'low'   => $limit > 0 && $limit < 256 * MB_IN_BYTES,
 		);
+	}
+
+	/**
+	 * Why pictures cannot be saved on this site, with what to do about it; empty when they can. Every demo adds some.
+	 */
+	public static function uploads_problem(): string {
+		$dir = wp_upload_dir();
+		if ( empty( $dir['error'] ) && wp_is_writable( $dir['basedir'] ) && wp_is_writable( $dir['path'] ) ) {
+			return '';
+		}
+		$path = empty( $dir['error'] ) && wp_is_writable( $dir['basedir'] ) ? $dir['path'] : $dir['basedir'];
+		/* translators: %s: folder, e.g. "wp-content/uploads". */
+		return sprintf( __( 'The folder %s is not writable, so the demo would have no pictures. Ask your host to make it writable for WordPress (usually permission 755, owned by the web server), then reload this page.', 'wbcom-demo-installer' ), str_replace( wp_normalize_path( ABSPATH ), '', wp_normalize_path( $path ) ) );
 	}
 
 	/**
@@ -266,6 +280,10 @@ final class Engine {
 				sprintf( __( 'This site already has %s. The demo is made for a fresh site; confirm that you want sample content added here.', 'wbcom-demo-installer' ), implode( ', ', $live ) ),
 				array( 'status' => 409 )
 			);
+		}
+		$uploads = self::uploads_problem();
+		if ( '' !== $uploads ) {
+			return new \WP_Error( 'wbcom_demo_uploads', $uploads, array( 'status' => 409 ) );
 		}
 		if ( ! isset( Recipes::available()[ $recipe ] ) ) {
 			return new \WP_Error( 'wbcom_demo_recipe', __( 'Choose one of the starting points shown on this site.', 'wbcom-demo-installer' ), array( 'status' => 400 ) );

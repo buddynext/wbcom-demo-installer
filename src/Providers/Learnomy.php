@@ -647,6 +647,8 @@ final class Learnomy extends Provider {
 		foreach ( array_map( 'intval', (array) ( $made['course_ids'] ?? array() ) ) as $id ) {
 			$course = \Learnomy\Models\Course::find( $id );
 			$slug   = $course && str_starts_with( (string) $course->slug, 'lrn-demo-' ) ? substr( (string) $course->slug, 9 ) : '';
+			// A course written for the owner's site has a new title; Learnomy's own names (short keys) keep their address.
+			$slug = '' !== $slug && $ctx->state->get( 'brief' ) ? sanitize_title( (string) $course->title ) : $slug;
 			if ( '' !== $slug && ! \Learnomy\Models\Course::find_by_slug( $slug ) ) {
 				\Learnomy\Models\Course::update( $id, array( 'slug' => $slug ) );
 			}
@@ -717,7 +719,10 @@ final class Learnomy extends Provider {
 		// The demo's first course, else the paid course with the most students, so "buy it" has something to buy.
 		$course = null;
 		$built  = Ledger::ids( $this->id(), 'course' );
-		$pool   = $built ? \Learnomy\Models\Course::find_published_in( array( (int) min( $built ) ) ) : \Learnomy\Models\Course::list_published( 1, 100 );
+		// Published only: in an AI build the first courses are drafts (Learnomy 2.5.1).
+		$shown = $built ? array_column( \Learnomy\Models\Course::find_published_in( $built ), null, 'id' ) : array();
+		ksort( $shown );
+		$pool = $built ? array_slice( $shown, 0, 1 ) : \Learnomy\Models\Course::list_published( 1, 100 );
 		foreach ( $pool as $row ) {
 			if ( $built || ( 'paid' === ( $row->access_type ?? '' ) && ( ! $course || (int) $row->student_count > (int) $course->student_count ) ) ) {
 				$course = $row;

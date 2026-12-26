@@ -156,17 +156,7 @@ final class Pack {
 		self::collect( $content, array_merge( self::SKIP_KEYS, $provider->ai_skip_keys() ), array_flip( $provider->ai_keep() ), '', $found );
 		$todo = array_values( array_filter( $found, static fn( array $t ): bool => ! isset( $known[ $t['text'] ] ) && ! in_array( $t['text'], $known, true ) ) );
 		foreach ( self::split( $todo ) as $part ) {
-			$map = self::ask(
-				$provider,
-				array_map(
-					static fn( array $t ): array => array(
-						'text'  => $t['text'],
-						'photo' => '',
-					),
-					$part
-				),
-				$state
-			);
+			$map = self::ask( $provider, $part, $state, false );
 			if ( is_string( $map ) ) {
 				$state->set( 'notes', array_values( array_unique( array_merge( (array) $state->get( 'notes' ), array( $provider->label() . ': ' . $map ) ) ) ) );
 				return; // The product's own text is used for the rest.
@@ -184,10 +174,14 @@ final class Pack {
 	 * @param Provider                                   $provider Provider.
 	 * @param array<int,array{text:string,photo:string}> $part     Texts, by index.
 	 * @param State                                      $state    Build state.
+	 * @param bool                                       $swap     Whether these texts' photos can be replaced; a product's own cannot.
 	 * @return array<string,string>|string
 	 */
-	private static function ask( Provider $provider, array $part, State $state ) {
+	private static function ask( Provider $provider, array $part, State $state, bool $swap = true ) {
 		$brief = (array) $state->get( 'brief' );
+		if ( ! $swap ) {
+			unset( $brief['photos'] ); // No search words, and the text keeps fitting the product's own picture.
+		}
 		$items = array();
 		foreach ( $part as $n => $item ) {
 			$items[] = array_filter(
@@ -434,14 +428,13 @@ final class Pack {
 			. 'text\'s role and length close to the original (a title stays a short title, a reply stays a short reply, a '
 			. 'one-word category stays one or two words). Different texts stay different: never give two ids the same new '
 			. 'text, and give each place, street or neighbourhood its own (a site in one city has many). Keep every token like {@3}, %s or %1$s exactly as it appears, '
-			. 'in the same text. Add hashtags only to texts that already have hashtags. When an item has a photo, the new text must still fit what that photo shows (the file '
-			. 'name describes it). Write as the real members of this site would: specific, warm, believable, varied voices, '
+			. 'in the same text. Add hashtags only to texts that already have hashtags. Write as the real members of this site would: specific, warm, believable, varied voices, '
 			. 'no marketing tone, no emoji, no links, no prices or numbers that were not in the original, no real people\'s '
 			. 'names. Plain text only, no HTML or Markdown. Write in ' . ( (string) ( $brief['language'] ?? 'English' ) ) . '.'
 			. ( '' !== (string) ( $brief['photos'] ?? '' )
-				? ' For every item that has a photo, also give "image": 2 to 5 plain English search words for a stock photo that fits '
+				? ' For every item that has a photo, also give "image": 2 to 5 plain English search words for a stock photo that replaces it and fits '
 					. 'the new text (a place, object, activity or scene; no named people, brands or logos).'
-				: '' );
+				: ' When an item has a photo, the new text must still fit what that photo shows (the file name describes it).' );
 	}
 
 	/**

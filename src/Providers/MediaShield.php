@@ -113,6 +113,7 @@ final class MediaShield extends Provider {
 		return array(
 			'video'    => array( count( $this->content()['videos'] ), 'sample', __( 'videos', 'wbcom-demo-installer' ) ),
 			'playlist' => array( 1, 'sample', __( 'playlist', 'wbcom-demo-installer' ) ),
+			'lesson'   => array( 0, 'sample', __( 'lessons playing a protected video', 'wbcom-demo-installer' ) ), // Its name on Finish; only with Learnomy, so not counted here.
 		);
 	}
 
@@ -188,6 +189,49 @@ final class MediaShield extends Provider {
 				$ctx->warn( $this->id(), 'playlist item', $res->as_error() );
 			}
 		}
+		$this->lessons( $ctx );
+	}
+
+	/**
+	 * Play a protected video in the free preview lesson of a few sample courses, so a visitor sees MediaShield at work.
+	 *
+	 * @param Context $ctx Context.
+	 */
+	private function lessons( Context $ctx ): void {
+		$model = '\\Learnomy\\Models\\Lesson';
+		if ( ! $ctx->includes( 'learnomy' ) || ! is_callable( array( $model, 'where' ) ) || ! is_callable( array( '\\Learnomy\\Models\\Course', 'find_published_in' ) ) ) {
+			return;
+		}
+		$videos = Ledger::ids( $this->id(), 'video' );
+		sort( $videos );
+		// The courses with the most students first: those are the ones on the home page.
+		$courses = \Learnomy\Models\Course::find_published_in( Ledger::ids( 'learnomy', 'course' ) );
+		usort( $courses, static fn( $a, $b ): int => (int) $b->student_count <=> (int) $a->student_count );
+		foreach ( $courses as $course ) {
+			if ( ! $videos ) {
+				return;
+			}
+			$found  = array_filter( $model::where( array( 'course_id' => (int) $course->id ), 'sort_order', 'ASC', 100 ), static fn( $l ): bool => ! empty( $l->is_preview ) && 'text' === $l->content_type );
+			$lesson = reset( $found );
+			if ( ! $lesson ) {
+				continue;
+			}
+			$was   = array(
+				'content_type'     => (string) $lesson->content_type,
+				'video_url'        => (string) $lesson->video_url,
+				'duration_seconds' => (int) $lesson->duration_seconds,
+			);
+			$video = (int) array_shift( $videos );
+			$model::update(
+				(int) $lesson->id,
+				array(
+					'content_type'     => 'mediashield',
+					'video_url'        => (string) $video,
+					'duration_seconds' => (int) get_post_meta( $video, '_ms_duration', true ),
+				)
+			);
+			$ctx->record( $this->id(), 'lesson', (int) $lesson->id, 'sample', $was );
+		}
 	}
 
 	/**
@@ -196,6 +240,15 @@ final class MediaShield extends Provider {
 	 * @param object $row Ledger row.
 	 */
 	public function remove( object $row ): bool {
+		if ( 'lesson' === $row->object_type ) {
+			// The lesson is Learnomy's (gone with its demo, or kept): it only gets back what it was.
+			$model  = '\\Learnomy\\Models\\Lesson';
+			$lesson = is_callable( array( $model, 'find' ) ) ? $model::find( (int) $row->object_id ) : null;
+			if ( $lesson && 'mediashield' === $lesson->content_type ) {
+				$model::update( (int) $lesson->id, (array) $row->meta );
+			}
+			return true;
+		}
 		return self::delete_post( (int) $row->object_id );
 	}
 	/**

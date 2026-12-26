@@ -255,6 +255,9 @@ final class Change {
 		if ( null === $value || '' === $value || array() === $value ) {
 			return __( '(empty)', 'wbcom-demo-installer' );
 		}
+		if ( is_array( $value ) && array_is_list( $value ) && array_filter( $value, 'is_scalar' ) === $value ) {
+			return implode( ', ', array_map( static fn( $v ): string => self::value( $v, $about ), $value ) );
+		}
 		// As it is, code included: the owner confirms what is saved. The screen escapes it.
 		return is_array( $value ) ? (string) wp_json_encode( $value, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE ) : (string) $value;
 	}

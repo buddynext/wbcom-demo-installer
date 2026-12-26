@@ -208,6 +208,7 @@ final class Context {
 	public function attachment( string $rel, int $author, string $provider, string $kind = 'sample', string $type = 'attachment' ): int {
 		$tmp = $this->temp_copy( $rel );
 		if ( ! $tmp ) {
+			$this->warn_photo( $provider, $rel );
 			return 0;
 		}
 		require_once ABSPATH . 'wp-admin/includes/media.php';
@@ -230,6 +231,7 @@ final class Context {
 		);
 		if ( is_wp_error( $id ) ) {
 			wp_delete_file( $tmp );
+			$this->warn_photo( $provider, $rel, $id );
 			return 0;
 		}
 		update_post_meta( $id, '_wbcom_demo', $this->build_id() );
@@ -240,12 +242,24 @@ final class Context {
 	}
 
 	/**
+	 * Say in the build report that a picture could not be added.
+	 *
+	 * @param string $provider Provider id.
+	 * @param string $rel      Path under media/.
+	 * @param mixed  $error    WP_Error, or nothing when the file could not be copied.
+	 */
+	public function warn_photo( string $provider, string $rel, $error = null ): void {
+		/* translators: %s: picture name, e.g. "Sunlit forest trail". */
+		$this->warn( $provider, sprintf( __( 'picture "%s"', 'wbcom-demo-installer' ), self::alt_text( $rel ) ), is_wp_error( $error ) ? $error : __( 'the file could not be copied', 'wbcom-demo-installer' ) );
+	}
+
+	/**
 	 * Alt text for a media file: its file name in words ("photos/sunlit-forest-trail.jpg" becomes "Sunlit forest trail").
 	 *
 	 * @param string $rel Path under media/.
 	 */
 	public static function alt_text( string $rel ): string {
-		return ucfirst( str_replace( array( '-', '_' ), ' ', (string) preg_replace( '/\.[a-z0-9]+$/i', '', basename( $rel ) ) ) );
+		return ucfirst( str_replace( array( '-', '_', '.' ), ' ', (string) preg_replace( '/\.[a-z0-9]+$/i', '', basename( $rel ) ) ) );
 	}
 
 	/**

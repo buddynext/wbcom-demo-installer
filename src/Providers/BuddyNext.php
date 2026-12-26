@@ -294,15 +294,21 @@ final class BuddyNext extends Provider {
 					'social_twitter'  => 0 === $p['index'] % 3 ? '' : 'https://x.com/' . str_replace( '.', '', $p['login'] ),
 				)
 			);
-			$url = $storage->store( $ctx->media( $p['avatar'] ), 'avatar', 'user', $user_id );
-			if ( ! is_wp_error( $url ) ) {
-				$avatars->save_avatar_url( $user_id, esc_url_raw( (string) $url ) );
+			$avatar = $storage->store( $ctx->media( $p['avatar'] ), 'avatar', 'user', $user_id );
+			if ( is_wp_error( $avatar ) ) {
+				$ctx->warn_photo( $this->id(), $p['avatar'], $avatar );
+			} else {
+				$avatars->save_avatar_url( $user_id, esc_url_raw( (string) $avatar ) );
 			}
-			$url = $storage->store( $ctx->media( $p['cover'] ), 'cover', 'user', $user_id );
-			if ( ! is_wp_error( $url ) ) {
-				$avatars->save_cover_url( $user_id, (string) $url );
+			$cover = $storage->store( $ctx->media( $p['cover'] ), 'cover', 'user', $user_id );
+			if ( is_wp_error( $cover ) ) {
+				$ctx->warn_photo( $this->id(), $p['cover'], $cover );
+			} else {
+				$avatars->save_cover_url( $user_id, (string) $cover );
 			}
-			$ctx->record( $this->id(), 'profile_images', $user_id );
+			if ( ! is_wp_error( $avatar ) || ! is_wp_error( $cover ) ) {
+				$ctx->record( $this->id(), 'profile_images', $user_id );
+			}
 		}
 	}
 
@@ -378,6 +384,9 @@ final class BuddyNext extends Provider {
 			$image  = $s['image'] ?? sprintf( 'covers/cover-%02d.jpg', ( ( $i + 3 ) % 8 ) + 1 );
 			$avatar = $storage->store( $ctx->media( $image ), 'avatar', 'space', $id );
 			$cover  = $storage->store( $ctx->media( $image ), 'cover', 'space', $id );
+			if ( is_wp_error( $avatar ) || is_wp_error( $cover ) ) {
+				$ctx->warn_photo( $this->id(), $image, is_wp_error( $avatar ) ? $avatar : $cover );
+			}
 			$spaces->update(
 				$id,
 				$owner,
@@ -679,6 +688,7 @@ final class BuddyNext extends Provider {
 	private function upload( object $uploader, string $img, int $author, Context $ctx ): int {
 		$tmp = $ctx->temp_copy( $img );
 		if ( ! $tmp ) {
+			$ctx->warn_photo( $this->id(), $img );
 			return 0;
 		}
 		$was = get_current_user_id();
@@ -699,6 +709,7 @@ final class BuddyNext extends Provider {
 			wp_delete_file( $tmp );
 		}
 		if ( is_wp_error( $id ) || (int) $id <= 0 ) {
+			$ctx->warn_photo( $this->id(), $img, $id );
 			return 0;
 		}
 		$ctx->record( $this->id(), 'media', (int) $id );

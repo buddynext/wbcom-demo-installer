@@ -29,6 +29,10 @@ PHP memory is the working space your server gives WordPress. The installer needs
 
 If a step does stop, the build skips the rest of that product's part. It tells you so and finishes everything else.
 
+### The site check says WordPress cannot save pictures
+
+The uploads folder is not writable, so a demo would have no pictures. Continue stays off until it is. Ask your host to make the folder named in the message writable for WordPress (usually permission 755, owned by the web server), then reload the page.
+
 ### A product is shown as not supported
 
 Its version is older than the one the demo was tested with. Update the product, then open the wizard again.

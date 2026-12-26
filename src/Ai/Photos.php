@@ -39,6 +39,11 @@ final class Photos {
 	private const BATCH = 4;
 
 	/**
+	 * Search results tried per photo before the library photo is kept.
+	 */
+	private const TRIES = 3;
+
+	/**
 	 * Library folders whose photos may be swapped. Avatars stay: stock faces must not stand in for sample people.
 	 */
 	public const FOLDERS = array( 'photos', 'products', 'covers' );
@@ -216,12 +221,28 @@ final class Photos {
 	 */
 	private static function fetch( string $words, string $source, string $file, string $build_id, array $used ): ?array {
 		$hits = 'pixabay' === $source ? self::pixabay( $words ) : self::openverse( $words );
-		$hit  = current( array_filter( $hits, static fn( $h ) => ! in_array( $h['url'], $used, true ) ) );
-		if ( ! $hit ) {
-			return null;
+		$hits = array_filter( $hits, static fn( $h ) => ! in_array( $h['url'], $used, true ) );
+		// The first result is often gone or slow at its own site: the next ones fit the same words.
+		foreach ( array_slice( $hits, 0, self::TRIES ) as $hit ) {
+			$got = self::stage( $hit, $file, $build_id );
+			if ( $got ) {
+				return $got;
+			}
 		}
+		return null;
+	}
+
+	/**
+	 * Download one search result into the build's staging folder.
+	 *
+	 * @param array{url:string,credit:string} $hit      Result.
+	 * @param string                          $file     Library file name it replaces.
+	 * @param string                          $build_id Build id (staging folder).
+	 * @return array{path:string,credit:string,url:string}|null
+	 */
+	private static function stage( array $hit, string $file, string $build_id ): ?array {
 		require_once ABSPATH . 'wp-admin/includes/file.php';
-		$tmp = download_url( $hit['url'], 30 );
+		$tmp = download_url( $hit['url'], 10 );
 		if ( is_wp_error( $tmp ) ) {
 			return null;
 		}
