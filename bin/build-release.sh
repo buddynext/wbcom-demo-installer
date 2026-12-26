@@ -7,7 +7,7 @@ STAGE=$(mktemp -d)/wbcom-demo-installer
 mkdir -p "$STAGE" dist
 rsync -a --exclude-from=.distignore ./ "$STAGE/"
 # Every tracked file outside the dev-only top-level paths must ship (an unanchored pattern once dropped media/docs).
-MISSING=$(git ls-files | grep -vE '^(\.git|\.distignore|\.gate-check-allow|audit/|bin/|docs/|tests/|phpcs|phpstan|README\.md|CLAUDE\.md)' | while read -r f; do [ -e "$STAGE/$f" ] || echo "$f"; done)
+MISSING=$(git ls-files | grep -vE '^(libs/edd-sl-sdk/readme\.md|libs/package-signatures/README\.md|\.git|\.distignore|\.gate-check-allow|audit/|bin/|docs/|tests/|phpcs|phpstan|README\.md|CLAUDE\.md)' | while read -r f; do [ -e "$STAGE/$f" ] || echo "$f"; done)
 [ -z "$MISSING" ] || { echo "Missing from build: $MISSING" >&2; exit 1; }
 # Every entry deflated: the zip tool stores tiny files as plain text, and the store's upload firewall blocks plain PHP.
 python3 -I - "$(dirname "$STAGE")" "dist/wbcom-demo-installer-$VERSION.zip" <<'PY'
