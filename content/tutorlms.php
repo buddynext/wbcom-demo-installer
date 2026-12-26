@@ -19,7 +19,7 @@ return array(
 	'home'       => array(
 		'title'    => 'Courses taught by people who do the work',
 		'text'     => 'Design, development, community building and wellbeing, taught by working practitioners. Watch, practise, and track your progress on your own dashboard.',
-		'image'    => 'photos/developer-desk.jpg',
+		'image'    => 'photos/laptop-on-wood.jpg',
 		'browse'   => 'Browse courses',
 		'second'   => 'Your dashboard',
 		'closing'  => 'Your next skill starts with one lesson. Pick a course and begin.',

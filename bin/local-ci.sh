@@ -10,6 +10,9 @@ step() { printf '\n== %s\n' "$1"; }
 step "php -l (8.1 syntax floor is checked by phpcs PHPCompatibility)"
 find . -name '*.php' -not -path './vendor/*' -not -path './dist/*' -print0 | xargs -0 -n1 php -l 2>/dev/null | grep -v '^No syntax errors' && fail=1
 
+step "photo credits"
+php bin/check-photos.php || fail=1
+
 step "phpcs"
 phpcs --standard=phpcs.xml.dist -q || fail=1
 

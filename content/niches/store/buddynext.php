@@ -26,7 +26,7 @@ return array(
 	'spaces'     => array(
 		array(
 			'slug'     => 'say-hello',
-			'image'    => 'photos/coffee-cheers.jpg',
+			'image'    => 'photos/coffee-and-friends.jpg',
 			'name'     => 'Say Hello',
 			'type'     => 'open',
 			'category' => 'introductions',
@@ -143,7 +143,7 @@ return array(
 		array(
 			'parent' => 'home-and-living',
 			'slug'   => 'gift-ideas',
-			'image'  => 'photos/chocolate-truffles.jpg',
+			'image'  => 'products/jar-candle.jpg',
 			'name'   => 'Gift Ideas',
 			'type'   => 'open',
 			'desc'   => 'Birthdays, housewarmings and thank-yous: what members picked and how it landed.',
@@ -251,7 +251,7 @@ return array(
 			'space'  => 'customer-photos',
 			'title'  => 'Out in the world, October',
 			'desc'   => 'The best customer photos from October.',
-			'images' => array( 'photos/cafe-friends.jpg', 'photos/matcha-latte.jpg', 'photos/outdoor-portrait.jpg' ),
+			'images' => array( 'photos/cafe-friends.jpg', 'photos/matcha-latte.jpg', 'photos/man-in-front-of-brick-wall.jpg' ),
 		),
 		array(
 			'space'  => 'home-and-living',

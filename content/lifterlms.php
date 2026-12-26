@@ -19,7 +19,7 @@ return array(
 	'home'       => array(
 		'title'    => 'Grow your skills with people learning alongside you',
 		'text'     => 'Short courses with clear plans, reviews from past students and progress you can see. Learn on your own schedule with a community behind you.',
-		'image'    => 'photos/tech-workspace.jpg',
+		'image'    => 'photos/ruler-and-laptop-on-a-desk.jpg',
 		'browse'   => 'Browse courses',
 		'second'   => 'Student dashboard',
 		'closing'  => 'Your next skill starts with one lesson. Pick a course and begin.',

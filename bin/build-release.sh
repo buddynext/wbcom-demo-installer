@@ -2,6 +2,7 @@
 # Build dist/wbcom-demo-installer-<version>.zip with only the files the plugin needs at runtime.
 set -euo pipefail
 cd "$(dirname "$0")/.."
+php bin/check-photos.php >&2
 VERSION=$(sed -n 's/^ \* Version: *//p' wbcom-demo-installer.php | tr -d '\r')
 STAGE=$(mktemp -d)/wbcom-demo-installer
 mkdir -p "$STAGE" dist

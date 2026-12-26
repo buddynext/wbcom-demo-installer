@@ -82,7 +82,7 @@ return array(
 			'author'   => 0,
 			'category' => 'stories',
 			'title'    => 'Where our field guide comes from',
-			'image'    => 'photos/highland-ridge-sunrise.jpg',
+			'image'    => 'photos/misty-coniferous-forest-on-a-slope.jpg',
 			'excerpt'  => 'Two years of weekend walks became a pocket book. The story of how it was written and printed.',
 			'body'     => array(
 				array( '', 'The field guide started as notes on a phone during weekend walks. Two years later it is a book you can carry in a pocket.' ),

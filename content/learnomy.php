@@ -53,7 +53,7 @@ return array(
 		),
 		array(
 			'title'      => 'Accessible Web Pages in a Weekend',
-			'image'      => 'photos/developer-workspace.jpg',
+			'image'      => 'photos/laptop-on-wood.jpg',
 			'category'   => 'development',
 			'instructor' => 1,
 			'difficulty' => 'beginner',
@@ -123,7 +123,7 @@ return array(
 		),
 		array(
 			'title'      => 'Data Visualisation for Busy People',
-			'image'      => 'photos/developer-desk.jpg',
+			'image'      => 'photos/ruler-and-laptop-on-a-desk.jpg',
 			'category'   => 'development',
 			'instructor' => 4,
 			'difficulty' => 'intermediate',

@@ -17,7 +17,7 @@ return array(
 	'home'      => array(
 		'title'          => 'Find work you will look forward to',
 		'text'           => 'Roles from small, friendly teams, many of them remote, with the salary on every listing.',
-		'image'          => 'photos/city-skyline-dusk.jpg',
+		'image'          => 'photos/golden-city-skyline.jpg',
 		'browse'         => 'Browse jobs',
 		'post'           => 'Post a job',
 		'closing'        => 'Hiring? Post your job and meet people who want to work with you.',

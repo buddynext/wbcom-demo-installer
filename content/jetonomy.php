@@ -212,7 +212,7 @@ return array(
 	'home'       => array(
 		'title'   => 'Ask, answer and share what you know',
 		'text'    => 'Questions get answers, ideas get votes and the best replies rise to the top. A forum built for people who help each other.',
-		'image'   => 'photos/developer-workspace.jpg',
+		'image'   => 'photos/cafe-friends.jpg',
 		'browse'  => 'Open the forums',
 		'closing' => 'Got a question? Someone here has the answer.',
 		'latest'  => array( 'Latest discussions', 'Questions, ideas and how-tos from the members, and the people who help the most.' ),

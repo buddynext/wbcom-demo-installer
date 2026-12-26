@@ -25,7 +25,7 @@ return array(
 	'home'     => array(
 		'title'   => 'A community that knows each other',
 		'text'    => 'Members share updates and photos, join groups around what they love and keep up with each other in one feed.',
-		'image'   => 'photos/festival-friends.jpg',
+		'image'   => 'photos/coffee-and-friends.jpg',
 		'join'    => 'Join the conversation',
 		'groups'  => 'All groups',
 		'closing' => 'Come and say hello. The community is waiting.',

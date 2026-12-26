@@ -15,7 +15,7 @@ return array(
 	'home'   => array(
 		'title' => 'Small stores, each with its own shopfront',
 		'text'  => 'Every store here has its own logo, banner and story. Browse by maker, add from as many stores as you like, then check out once.',
-		'image' => 'photos/coffee-cheers.jpg',
+		'image' => 'photos/coffee-and-friends.jpg',
 	) + $wbcom_demo_dokan['home'],
 	'stores' => $wbcom_demo_dokan['stores'],
 );

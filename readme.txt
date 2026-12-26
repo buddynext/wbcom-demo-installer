@@ -4,7 +4,7 @@ Tags: demo content, sample data, community, setup wizard, buddynext
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 1.3.0
+Stable tag: 1.3.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -62,6 +62,11 @@ That product's sample content waits, and the sample people who made it stay, unt
 Yes. Nothing you kept depends on it. If sample content is still on the site, uninstalling keeps the plugin's record of it so reinstalling can still finish the demo.
 
 == Changelog ==
+
+= 1.3.1 - December 2026 =
+
+* Fix      - 27 sample photos were replaced with public domain (CC0) photos whose creator and source are listed in media/CREDITS.json. A demo you already loaded keeps its photos until you remove it and load it again.
+* Dev      - The build stops when a shipped sample photo has no credit, or when a demo names a photo that is not shipped.
 
 = 1.3.0 - December 2026 =
 

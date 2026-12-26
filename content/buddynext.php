@@ -22,7 +22,7 @@ return array(
 	'spaces'     => array(
 		array(
 			'slug'     => 'say-hello',
-			'image'    => 'photos/coffee-cheers.jpg',
+			'image'    => 'photos/coffee-and-friends.jpg',
 			'name'     => 'Say Hello',
 			'type'     => 'open',
 			'category' => 'introductions',
@@ -42,7 +42,7 @@ return array(
 		),
 		array(
 			'slug'     => 'frontend-guild',
-			'image'    => 'photos/developer-desk.jpg',
+			'image'    => 'photos/laptop-on-wood.jpg',
 			'name'     => 'Frontend Guild',
 			'type'     => 'open',
 			'category' => 'web-development',
@@ -92,7 +92,7 @@ return array(
 		),
 		array(
 			'slug'     => 'community-news',
-			'image'    => 'photos/city-skyline-dusk.jpg',
+			'image'    => 'photos/golden-city-skyline.jpg',
 			'name'     => 'Community News',
 			'type'     => 'open',
 			'category' => 'announcements',
@@ -115,7 +115,7 @@ return array(
 		array(
 			'parent' => 'design-critique',
 			'slug'   => 'ui-patterns',
-			'image'  => 'photos/tech-workspace.jpg',
+			'image'  => 'photos/ruler-and-laptop-on-a-desk.jpg',
 			'name'   => 'UI Patterns',
 			'type'   => 'open',
 			'desc'   => 'A shared library of interface patterns and when to reach for each.',
@@ -123,7 +123,7 @@ return array(
 		array(
 			'parent' => 'design-critique',
 			'slug'   => 'accessibility-lab',
-			'image'  => 'photos/developer-workspace.jpg',
+			'image'  => 'photos/laptop-in-close-up.jpg',
 			'name'   => 'Accessibility Lab',
 			'type'   => 'open',
 			'desc'   => 'Audits, fixes and WCAG questions pulled from real project work.',
@@ -131,7 +131,7 @@ return array(
 		array(
 			'parent' => 'frontend-guild',
 			'slug'   => 'css-architecture',
-			'image'  => 'photos/angular-glass-facade.jpg',
+			'image'  => 'photos/glass-building-wall-in-soho.jpg',
 			'name'   => 'CSS Architecture',
 			'type'   => 'open',
 			'desc'   => 'Cascade layers, container queries and CSS that scales.',
@@ -139,7 +139,7 @@ return array(
 		array(
 			'parent' => 'frontend-guild',
 			'slug'   => 'web-performance',
-			'image'  => 'photos/server-room.jpg',
+			'image'  => 'photos/street-lights-on-a-busy-night-in-midtown.jpg',
 			'name'   => 'Web Performance',
 			'type'   => 'open',
 			'desc'   => 'Core Web Vitals, bundle budgets and real-device profiling.',
@@ -237,8 +237,8 @@ return array(
 		array( 4, 'trail-runners', 'Solid overview of trail running for anyone just starting out. #running #outdoors', 'https://en.wikipedia.org/wiki/Trail_running' ),
 	),
 	'photos'     => array(
-		array( 9, '', 'Golden hour from last night\'s walk. The light did all the work. #photography', 'photos/highland-ridge-sunrise.jpg' ),
-		array( 3, 'design-critique', 'New gradient study: soft, rounded, calm. #illustration #design', 'photos/spectrum-gradient.jpg' ),
+		array( 9, '', 'Golden hour from last night\'s walk. The light did all the work. #photography', 'photos/sunset-at-beach-in-crystal-cove.jpg' ),
+		array( 3, 'design-critique', 'Colour study: every gradient I need this month was outside the plane window. #illustration #design', 'photos/sunset-from-a-plane.jpg' ),
 		array( 4, 'trail-runners', 'Trail snapshot from the river loop this morning. #running #outdoors', 'photos/sunlit-forest-trail.jpg' ),
 		array( 13, '', 'Moodboard for the packaging project. Warm paper, one accent. #branding', 'photos/abstract-light.jpg' ),
 	),
@@ -247,13 +247,13 @@ return array(
 			'space'  => 'photo-walks',
 			'title'  => 'City walk, October',
 			'desc'   => 'Best frames from the October photo walk.',
-			'images' => array( 'photos/angular-glass-facade.jpg', 'photos/coffee-cheers.jpg', 'photos/tasting-plates.jpg' ),
+			'images' => array( 'photos/glass-building-wall-in-soho.jpg', 'photos/coffee-and-friends.jpg', 'photos/cafe-friends.jpg' ),
 		),
 		array(
 			'space'  => 'design-critique',
 			'title'  => 'Work in progress',
 			'desc'   => 'Screens shared for feedback this month.',
-			'images' => array( 'photos/developer-workspace.jpg', 'photos/server-room.jpg', 'photos/neon-grid.jpg' ),
+			'images' => array( 'photos/wireframe-sketches.jpg', 'photos/laptop-on-wood.jpg', 'photos/neon-grid.jpg' ),
 		),
 	),
 	'threads'    => array(
@@ -277,7 +277,7 @@ return array(
 	'home'       => array(
 		'title'        => 'Your people, your spaces, one community',
 		'text'         => 'Members share updates, join spaces around what they care about and keep up with each other in one feed.',
-		'image'        => 'photos/coffee-cheers.jpg',
+		'image'        => 'photos/coffee-and-friends.jpg',
 		'join'         => 'Join the conversation',
 		'spaces'       => 'Explore spaces',
 		'enter'        => 'Join this space',

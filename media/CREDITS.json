@@ -1,5 +1,5 @@
 {
- "note": "Photos added in 1.1.0. All CC0 (public domain) from StockSnap via Openverse; credit is courtesy, not required.",
+ "note": "Every sample photo we ship, all CC0 (public domain); credit is courtesy, not required. bin/check-photos.php fails the build when one is missing here.",
  "files": [
   {
    "file": "avatars/alex.rivera.jpg",
@@ -425,6 +425,167 @@
    "license": "cc0",
    "source": "https://stocksnap.io/photo/artist-studio-0SHBIHYBNJ",
    "provider": "stocksnap"
+  },
+  {
+   "file": "photos/fog-shrouded-mountain-peak.jpg",
+   "title": "Fog-shrouded mountain peak",
+   "creator": "Slawek K s1awek",
+   "license": "cc0",
+   "source": "https://commons.wikimedia.org/wiki/File:Fog-shrouded_mountain_peak_(Unsplash).jpg"
+  },
+  {
+   "file": "photos/lake-wenatchee.jpg",
+   "title": "Lake Wenatchee",
+   "creator": "Anubhav Saxena anubhav",
+   "license": "cc0",
+   "source": "https://commons.wikimedia.org/wiki/File:Lake_Wenatchee_(Unsplash).jpg"
+  },
+  {
+   "file": "photos/misty-coniferous-forest-on-a-slope.jpg",
+   "title": "Misty coniferous forest",
+   "creator": "Jon Flobrant jonflobrant",
+   "license": "cc0",
+   "source": "https://commons.wikimedia.org/wiki/File:Misty_coniferous_forest_on_a_slope_(Unsplash).jpg"
+  },
+  {
+   "file": "photos/steamy-waterfall.jpg",
+   "title": "Steamy waterfall",
+   "creator": "Jeff Sheldon ugmonk",
+   "license": "cc0",
+   "source": "https://commons.wikimedia.org/wiki/File:Steamy_waterfall_(Unsplash).jpg"
+  },
+  {
+   "file": "photos/thick-pine-forest.jpg",
+   "title": "Thick pine forest",
+   "creator": "Jude Dias judedias",
+   "license": "cc0",
+   "source": "https://commons.wikimedia.org/wiki/File:Thick_pine_forest_(Unsplash).jpg"
+  },
+  {
+   "file": "photos/glass-building-wall-in-soho.jpg",
+   "title": "Glass building in Soho",
+   "creator": "Alessio Lin lin_alessio",
+   "license": "cc0",
+   "source": "https://commons.wikimedia.org/wiki/File:Glass_building_wall_in_soho_(Unsplash).jpg"
+  },
+  {
+   "file": "photos/beautiful-nyc-skyline.jpg",
+   "title": "New York skyline",
+   "creator": "Anthony DELANOIX anthonydelanoix",
+   "license": "cc0",
+   "source": "https://commons.wikimedia.org/wiki/File:Beautiful_NYC_skyline_(Unsplash).jpg"
+  },
+  {
+   "file": "photos/golden-city-skyline.jpg",
+   "title": "Golden city skyline",
+   "creator": "chuttersnap chuttersnap",
+   "license": "cc0",
+   "source": "https://commons.wikimedia.org/wiki/File:Golden_city_skyline_(Unsplash).jpg"
+  },
+  {
+   "file": "photos/street-lights-on-a-busy-night-in-midtown.jpg",
+   "title": "Midtown street at night",
+   "creator": "JD Weiher jdweiher",
+   "license": "cc0",
+   "source": "https://commons.wikimedia.org/wiki/File:Street_lights_on_a_busy_night_in_Midtown_(Unsplash).jpg"
+  },
+  {
+   "file": "photos/fashionable-woman-and-bokeh.jpg",
+   "title": "Woman with city bokeh",
+   "creator": "chelsea ferenando chelferen",
+   "license": "cc0",
+   "source": "https://commons.wikimedia.org/wiki/File:Fashionable_woman_and_bokeh_(Unsplash).jpg"
+  },
+  {
+   "file": "photos/portrait-of-elderly-woman.jpg",
+   "title": "Portrait of an elderly woman",
+   "creator": "Christian Gertenbach kc_gertenbach",
+   "license": "cc0",
+   "source": "https://commons.wikimedia.org/wiki/File:Portrait_of_elderly_woman_(Unsplash).jpg"
+  },
+  {
+   "file": "photos/man-in-front-of-brick-wall.jpg",
+   "title": "Man in front of a brick wall",
+   "creator": "Brooke Cagle brookecagle",
+   "license": "cc0",
+   "source": "https://commons.wikimedia.org/wiki/File:Man_in_front_of_brick_wall_(Unsplash).jpg"
+  },
+  {
+   "file": "photos/a-well-garnished-pizza.jpg",
+   "title": "A well garnished pizza",
+   "creator": "David Nuescheler uncled",
+   "license": "cc0",
+   "source": "https://commons.wikimedia.org/wiki/File:A_well_garnished_pizza_(Unsplash).jpg"
+  },
+  {
+   "file": "photos/margherita-pizza.jpg",
+   "title": "Margherita pizza",
+   "creator": "Thomas Schweighofer thomasschweighoferdotnet",
+   "license": "cc0",
+   "source": "https://commons.wikimedia.org/wiki/File:Margherita_PIzza_(Unsplash).jpg"
+  },
+  {
+   "file": "photos/brunch.jpg",
+   "title": "Brunch",
+   "creator": "Christine Siracusa christine_siracusa",
+   "license": "cc0",
+   "source": "https://commons.wikimedia.org/wiki/File:Brunch_(Unsplash).jpg"
+  },
+  {
+   "file": "photos/coffee-and-friends.jpg",
+   "title": "Coffee and friends",
+   "creator": "Nathan Dumlao nate_dumlao",
+   "license": "cc0",
+   "source": "https://commons.wikimedia.org/wiki/File:Coffee_and_Friends_(Unsplash).jpg"
+  },
+  {
+   "file": "photos/sunset-from-a-plane.jpg",
+   "title": "Sunset from a plane",
+   "creator": "Paul-Vincent Roll paviro",
+   "license": "cc0",
+   "source": "https://commons.wikimedia.org/wiki/File:Sunset_from_a_plane_(Unsplash).jpg"
+  },
+  {
+   "file": "photos/sunset-at-beach-in-crystal-cove.jpg",
+   "title": "Sunset at Crystal Cove",
+   "creator": "Ian Schneider goian",
+   "license": "cc0",
+   "source": "https://commons.wikimedia.org/wiki/File:Sunset_at_beach_in_Crystal_Cove_(Unsplash).jpg"
+  },
+  {
+   "file": "photos/ol-city-of-korcula.jpg",
+   "title": "Old town of Korcula",
+   "creator": "Hilthart Pedersen h3p",
+   "license": "cc0",
+   "source": "https://commons.wikimedia.org/wiki/File:Ol_City_of_Korcula_(Unsplash).jpg"
+  },
+  {
+   "file": "photos/colorful-asian-street-market.jpg",
+   "title": "Colorful Asian street market",
+   "creator": "Steven Wei stevenwei",
+   "license": "cc0",
+   "source": "https://commons.wikimedia.org/wiki/File:Colorful_Asian_street_market_(Unsplash).jpg"
+  },
+  {
+   "file": "photos/laptop-on-wood.jpg",
+   "title": "Laptop on wood",
+   "creator": "Markus Spiske markusspiske",
+   "license": "cc0",
+   "source": "https://commons.wikimedia.org/wiki/File:Laptop_on_wood_(Unsplash).jpg"
+  },
+  {
+   "file": "photos/laptop-in-close-up.jpg",
+   "title": "Laptop in close-up",
+   "creator": "seth schwiet schwiet",
+   "license": "cc0",
+   "source": "https://commons.wikimedia.org/wiki/File:Laptop_in_close-up_(Unsplash).jpg"
+  },
+  {
+   "file": "photos/ruler-and-laptop-on-a-desk.jpg",
+   "title": "Ruler and laptop on a desk",
+   "creator": "Oli Dale olidale",
+   "license": "cc0",
+   "source": "https://commons.wikimedia.org/wiki/File:Ruler_and_laptop_on_a_desk_(Unsplash).jpg"
   }
  ]
 }
