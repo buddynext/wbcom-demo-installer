@@ -414,7 +414,11 @@ final class Theme extends Provider {
 			}
 		};
 		$find( $section['innerBlocks'] );
-		return $own && ! array_filter( $own, static fn( array $b ): bool => '' !== trim( wp_strip_all_tags( render_block( $b ) ) ) || str_contains( render_block( $b ), '<img' ) );
+		// This runs in a REST request, which Learnomy takes for the editor's preview: an empty block returned its hint.
+		add_filter( 'learnomy_is_editor_preview', '__return_false', 999 );
+		$shown = array_filter( $own, static fn( array $b ): bool => '' !== trim( wp_strip_all_tags( render_block( $b ) ) ) || str_contains( render_block( $b ), '<img' ) );
+		remove_filter( 'learnomy_is_editor_preview', '__return_false', 999 );
+		return $own && ! $shown;
 	}
 
 	/**

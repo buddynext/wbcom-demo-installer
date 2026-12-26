@@ -113,6 +113,9 @@ final class AbilityDemo {
 		foreach ( self::kinds( $ns ) as $id => $kind ) {
 			$out[ $id ] = mb_strtolower( $kind['label'] );
 		}
+		if ( 'listora' === $ns && isset( $out['general'] ) ) {
+			$out['general'] = __( 'directory listings', 'wbcom-demo-installer' ); // Listora names the pack; "20 mixed local directory" is no count.
+		}
 		return $out;
 	}
 

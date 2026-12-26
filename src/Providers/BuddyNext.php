@@ -328,6 +328,19 @@ final class BuddyNext extends Provider {
 		}
 	}
 
+	/** BuddyNext icon of each sample Space category; without one they all show the same house. */
+	private const CATEGORY_ICONS = array(
+		'design'          => 'palette',
+		'web-development' => 'code',
+		'books'           => 'book-open',
+		'running'         => 'activity',
+		'startups'        => 'rocket',
+		'photography'     => 'camera',
+		'introductions'   => 'users',
+		'announcements'   => 'megaphone',
+		'general'         => 'message-circle',
+	);
+
 	/**
 	 * Space categories, spaces, sub-spaces and memberships.
 	 *
@@ -347,8 +360,9 @@ final class BuddyNext extends Provider {
 			}
 			$id = $cats->create(
 				array(
-					'name' => $name,
-					'slug' => $slug,
+					'name'     => $name,
+					'slug'     => $slug,
+					'icon_svg' => isset( self::CATEGORY_ICONS[ $slug ] ) ? \BuddyNext\Core\IconService::render( self::CATEGORY_ICONS[ $slug ] ) : '',
 				)
 			);
 			if ( ! is_wp_error( $id ) ) {

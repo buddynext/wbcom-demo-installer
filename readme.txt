@@ -91,6 +91,10 @@ Yes. Nothing you kept depends on it. If sample content is still on the site, uni
 * Improve  - Before a removal, the list names each space, forum, event, page and menu that stays because you or a member uses it, and the number of items is exact (events need Eventonomy 2.2.3).
 * Fix      - After Start my real site every forum was locked and nobody could start a topic. Kept forums now belong to you and stay open.
 * Fix      - The site check says when WordPress cannot save pictures on your site, and the build waits until it can. Every picture that could not be added is named in the report.
+* Fix      - Each sample Space category has its own icon; all showed a house.
+* Fix      - Building a demo gives you no points, so the sample people lead the leaderboard.
+* Fix      - After Start my real site the home page keeps no "Learn from people who do the work" heading with nothing under it.
+* Fix      - The Products and Review steps say "20 directory listings".
 * Fix      - Ask the Assistant shows what an applied change did in plain words instead of code.
 * Dev      - `wp wbcom-demo build` says when a product named in --include is left out.
 * Dev      - The build stops when a shipped sample photo has no credit, or when a demo names a photo that is not shipped.

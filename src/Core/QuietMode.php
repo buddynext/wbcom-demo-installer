@@ -51,6 +51,18 @@ final class QuietMode {
 		// nothing reaches a real user, and mail stays held by filter_mail().
 		add_filter( 'buddynext_notification_should_send', array( self::class, 'only_sample_recipients' ), 999, 2 );
 		add_filter( 'learnomy_suppress_notifications', array( self::class, 'suppress_unless_sample' ), 999, 3 );
+		add_filter( 'wb_gam_before_evaluate', array( self::class, 'points_for_sample_only' ), 999, 2 );
+	}
+
+	/**
+	 * WB Gamification: the build runs as the site's owner, who would earn points for what it makes and lead the
+	 * sample people on the leaderboard.
+	 *
+	 * @param mixed $proceed Whether to award.
+	 * @param mixed $event   WBGam\Engine\Event.
+	 */
+	public static function points_for_sample_only( $proceed, $event ): bool {
+		return (bool) $proceed && (bool) get_user_meta( (int) ( $event->user_id ?? 0 ), \WbcomDemo\Providers\People::FLAG, true );
 	}
 
 	/**
