@@ -208,6 +208,7 @@ final class WCFM extends Provider {
 			}
 			$ctx->record( $this->id(), 'store', (int) $user->ID );
 			$cover   = $ctx->attachment( $banner, (int) $user->ID, $this->id() );
+			$photo   = People::photo( $ctx, (int) $user->ID, $this->id() );
 			$address = array(
 				'street_1' => $street,
 				'street_2' => '',
@@ -224,7 +225,7 @@ final class WCFM extends Provider {
 					'store_email'      => $user->user_email,
 					'phone'            => $phone,
 					'address'          => $address,
-					'gravatar'         => (int) get_user_meta( $user->ID, People::AVATAR, true ),
+					'gravatar'         => $photo,
 					'banner_type'      => 'single_img',
 					'banner'           => $cover,
 					'list_banner_type' => 'single_img',
@@ -237,7 +238,7 @@ final class WCFM extends Provider {
 			);
 			// WCFM's own profile photo (its dashboard header and welcome box read it): the person's photo.
 			global $wpdb;
-			update_user_meta( $user->ID, $wpdb->get_blog_prefix() . 'user_avatar', (int) get_user_meta( $user->ID, People::AVATAR, true ) );
+			update_user_meta( $user->ID, $wpdb->get_blog_prefix() . 'user_avatar', $photo );
 			update_user_meta( $user->ID, 'store_name', $name );
 			update_user_meta( $user->ID, 'wcfmmp_store_name', $name );
 			update_user_meta( $user->ID, '_store_description', wpautop( $about ) );

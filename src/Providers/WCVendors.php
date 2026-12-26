@@ -183,7 +183,7 @@ final class WCVendors extends Provider {
 			if ( $cover ) {
 				$shop->store_banner = array( 'id' => $cover ); // WC Vendors' media fields take an array with the id.
 			}
-			$photo = (int) get_user_meta( $user->ID, People::AVATAR, true );
+			$photo = is_wcv_pro_active() ? People::photo( $ctx, (int) $user->ID, $this->id() ) : 0; // Only WC Vendors Pro has a store icon.
 			if ( $photo ) {
 				$shop->store_icon = array( 'id' => $photo );
 			}

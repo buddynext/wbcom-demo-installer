@@ -283,6 +283,20 @@ final class People extends Provider {
 	}
 
 	/**
+	 * A sample person's photo as a Media Library image, for a store page. BuddyNext keeps its own copy of
+	 * the photos outside the Media Library, so one is added when there is none.
+	 *
+	 * @param Context $ctx      Context.
+	 * @param int     $user_id  Sample person.
+	 * @param string  $provider Provider that owns the image.
+	 * @return int Attachment id, 0 when there is none.
+	 */
+	public static function photo( Context $ctx, int $user_id, string $provider ): int {
+		$photo = (int) get_user_meta( $user_id, self::AVATAR, true );
+		return $photo ? $photo : $ctx->attachment( 'avatars/' . substr( (string) get_userdata( $user_id )->user_login, 5 ) . '.jpg', $user_id, $provider );
+	}
+
+	/**
 	 * Whether BuddyNext will store the photos (it has its own avatar service).
 	 */
 	private static function buddynext_active(): bool {

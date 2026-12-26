@@ -166,7 +166,7 @@ final class Dokan extends Provider {
 				continue;
 			}
 			$ctx->record( $this->id(), 'store', (int) $user->ID );
-			$photo = (int) get_user_meta( $user->ID, People::AVATAR, true );
+			$photo = People::photo( $ctx, (int) $user->ID, $this->id() );
 			if ( $photo ) {
 				$vendor->set_gravatar_id( $photo );
 			}

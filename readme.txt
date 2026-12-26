@@ -73,6 +73,7 @@ Yes. Nothing you kept depends on it. If sample content is still on the site, uni
 * Fix      - The demo names the points page Leaderboard, and sample course categories have clean web addresses.
 * Fix      - 27 sample photos were replaced with public domain (CC0) photos whose creator and source are listed in media/CREDITS.json. A demo you already loaded keeps its photos until you remove it and load it again.
 * Fix      - A demo built on one course or marketplace plugin says so when another is active, before you build. A LifterLMS demo beside an active Tutor LMS left the Courses page empty.
+* Fix      - Store demos with BuddyNext: each WCFM and Dokan store shows its owner's photo; it was a placeholder icon.
 * Fix      - Store demo: the footer has a line about the shop and links to every product category, and See all products has room above it.
 * Fix      - A sample photo's post in the community feed has the photo's own date, so its comments are no longer older than the post.
 * Improve  - Ask the Assistant changes a display setting (items per page, columns, layout, a color) at once and shows the old value, the new value and where it is. Every other change waits until you confirm it twice.
