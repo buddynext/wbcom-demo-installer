@@ -72,6 +72,9 @@ Yes. Nothing you kept depends on it. If sample content is still on the site, uni
 * Improve  - Ask the Assistant changes a display setting (items per page, columns, layout, a color) at once and shows the old value, the new value and where it is. Every other change waits until you confirm it twice.
 * Fix      - Store demos: the finish screen says when no payment method is switched on, and offers Cash on delivery or a link to choose your own; checkout ended in an error.
 * Fix      - Dark mode: buttons and other filled parts of the Assistant are deep blue with white text; they were pale blue with dark text.
+* Improve  - Demos built on BuddyPress, PeepSo, GeoDirectory, LearnDash, LifterLMS, Sensei, Tutor LMS, WP Job Manager and WooCommerce marketplaces have the same home page layout as ours: one link beside each heading, and topics as equal cards.
+* Fix      - WP Job Manager demo: the home page lists jobs with their company, logo, place and salary; each salary shows its own currency and period; and the Post a Job and Job Dashboard pages are made when its setup was skipped.
+* Dev      - `wp wbcom-demo build` says when a product named in --include is left out.
 * Dev      - The build stops when a shipped sample photo has no credit, or when a demo names a photo that is not shipped.
 
 = 1.3.0 - December 2026 =

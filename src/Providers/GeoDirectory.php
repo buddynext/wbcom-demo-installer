@@ -636,8 +636,8 @@ final class GeoDirectory extends Provider {
 				array( $cats, __( 'categories', 'wbcom-demo-installer' ) ),
 			),
 			'sections' => array(
-				self::gd_block( 'search', array(), "[gd_search mb='3']" ),
-				Blocks::heading( (string) $h['cats'][0] ) . Blocks::paragraph( (string) $h['cats'][1] )
+				Blocks::head( (string) $h['cats'][0], (string) $h['cats'][1] )
+					. self::gd_block( 'search', array(), "[gd_search mb='3']" )
 					. self::gd_block(
 						'categories',
 						array(
@@ -647,10 +647,9 @@ final class GeoDirectory extends Provider {
 						),
 						"[gd_categories post_type='0' hide_empty='true' sort_by='count' design_type='icon-top' icon_size='box-medium' mb='3']"
 					),
-				Blocks::heading( (string) $h['featured'][0] ) . Blocks::paragraph( (string) $h['featured'][1] )
-					. self::gd_block( 'listings', array( 'post_limit' => 6 ), "[gd_listings post_type='gd_place' post_limit='6' layout='3' title_tag='h3' mb='3']" )
-					. ( $archive ? Blocks::button( (string) $h['all'], $archive ) : '' ),
-				Blocks::heading( (string) $h['map'][0] ) . Blocks::paragraph( (string) $h['map'][1] )
+				Blocks::head( (string) $h['featured'][0], (string) $h['featured'][1], $archive ? (string) $h['all'] : '', $archive )
+					. self::gd_block( 'listings', array( 'post_limit' => 6 ), "[gd_listings post_type='gd_place' post_limit='6' layout='3' title_tag='h3' mb='3']" ),
+				Blocks::head( (string) $h['map'][0], (string) $h['map'][1] )
 					. self::gd_block(
 						'map',
 						array(

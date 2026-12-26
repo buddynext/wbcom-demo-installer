@@ -495,11 +495,10 @@ final class TutorLMS extends Provider {
 
 		$sections = array();
 		if ( $courses ) {
-			$sections[] = Blocks::heading( (string) $h['featured'][0] ) . Blocks::paragraph( (string) $h['featured'][1] ) . Blocks::query( $type, 3 )
-				. ( $catalog ? Blocks::button( (string) $h['all'], $catalog ) : '' );
+			$sections[] = Blocks::head( (string) $h['featured'][0], (string) $h['featured'][1], $catalog ? (string) $h['all'] : '', $catalog ) . Blocks::query( $type, 3 );
 		}
 		if ( $topics ) {
-			$sections[] = Blocks::heading( (string) $h['cats'][0] ) . Blocks::paragraph( (string) $h['cats'][1] ) . Blocks::columns( $topics );
+			$sections[] = Blocks::head( (string) $h['cats'][0], (string) $h['cats'][1] ) . Blocks::cards( $topics );
 		}
 		return array(
 			'hero'     => array(

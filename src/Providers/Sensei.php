@@ -546,11 +546,10 @@ final class Sensei extends Provider {
 		$topics   = taxonomy_exists( 'course-category' ) ? LearnDash::course_topics( 'course-category' ) : array();
 
 		$sections = array(
-			Blocks::heading( (string) $h['featured'][0] ) . Blocks::paragraph( (string) $h['featured'][1] ) . Blocks::query( 'course', 3 )
-				. ( $catalog ? Blocks::button( (string) $h['all'], $catalog ) : '' ),
+			Blocks::head( (string) $h['featured'][0], (string) $h['featured'][1], $catalog ? (string) $h['all'] : '', $catalog ) . Blocks::query( 'course', 3 ),
 		);
 		if ( $topics ) {
-			$sections[] = Blocks::heading( (string) $h['cats'][0] ) . Blocks::paragraph( (string) $h['cats'][1] ) . Blocks::columns( $topics );
+			$sections[] = Blocks::head( (string) $h['cats'][0], (string) $h['cats'][1] ) . Blocks::cards( $topics );
 		}
 		return array(
 			'hero'     => array(

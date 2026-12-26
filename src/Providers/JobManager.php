@@ -96,8 +96,9 @@ final class JobManager extends Provider {
 		if ( $types ) {
 			$plan['term'] = array( $types, 'setup', __( 'job types', 'wbcom-demo-installer' ) );
 		}
-		if ( ! $this->jobs_page() ) {
-			$plan['page'] = array( 1, 'setup', __( 'Jobs page', 'wbcom-demo-installer' ) );
+		$pages = count( array_filter( array_keys( self::pages() ), static fn( string $o ): bool => ! self::page( $o ) ) );
+		if ( $pages ) {
+			$plan['page'] = array( $pages, 'setup', __( 'job board pages', 'wbcom-demo-installer' ) );
 		}
 		return $plan;
 	}
@@ -117,11 +118,35 @@ final class JobManager extends Provider {
 	}
 
 	/**
-	 * The page WP Job Manager lists jobs on, if it has one.
+	 * The pages WP Job Manager's own setup wizard makes, by the option that holds each: title and shortcode.
+	 *
+	 * @return array<string,array{0:string,1:string}>
 	 */
-	private function jobs_page(): int {
-		$id = (int) get_option( 'job_manager_jobs_page_id' );
+	private static function pages(): array {
+		return array(
+			'job_manager_jobs_page_id'            => array( __( 'Jobs', 'wbcom-demo-installer' ), '[jobs]' ),
+			'job_manager_submit_job_form_page_id' => array( __( 'Post a Job', 'wbcom-demo-installer' ), '[submit_job_form]' ),
+			'job_manager_job_dashboard_page_id'   => array( __( 'Job Dashboard', 'wbcom-demo-installer' ), '[job_dashboard]' ),
+		);
+	}
+
+	/**
+	 * One of those pages, if the site has it.
+	 *
+	 * @param string $option Option holding the page id.
+	 */
+	private static function page( string $option ): int {
+		$id = (int) get_option( $option );
 		return $id && 'publish' === get_post_status( $id ) ? $id : 0;
+	}
+
+	/**
+	 * {@inheritDoc}
+	 *
+	 * Without these WP Job Manager shows every salary in one currency per year, whatever the job says.
+	 */
+	public function settings(): array {
+		return array_fill_keys( array( 'job_manager_enable_salary', 'job_manager_enable_salary_currency', 'job_manager_enable_salary_unit' ), '1' );
 	}
 
 	/**
@@ -148,7 +173,7 @@ final class JobManager extends Provider {
 	}
 
 	/**
-	 * Job types and, when the setup wizard was skipped, the Jobs page WP Job Manager lists jobs on.
+	 * Job types and, when the setup wizard was skipped, the pages it would have made.
 	 *
 	 * @param Context $ctx Context.
 	 */
@@ -158,21 +183,23 @@ final class JobManager extends Provider {
 			$map[ $type ] = $this->ensure_term( $type, 'job_listing_type', $ctx );
 		}
 		$ctx->set( $this->id(), 'types', $map );
-		if ( $this->jobs_page() ) {
-			return;
-		}
-		$page = wp_insert_post(
-			array(
-				'post_type'    => 'page',
-				'post_status'  => 'publish',
-				'post_title'   => __( 'Jobs', 'wbcom-demo-installer' ),
-				'post_content' => '<!-- wp:shortcode -->[jobs]<!-- /wp:shortcode -->',
-			),
-			true
-		);
-		if ( ! is_wp_error( $page ) ) {
-			update_option( 'job_manager_jobs_page_id', (int) $page );
-			$ctx->record( $this->id(), 'page', (int) $page, 'setup' );
+		foreach ( self::pages() as $option => $page ) {
+			if ( self::page( $option ) ) {
+				continue;
+			}
+			$id = wp_insert_post(
+				array(
+					'post_type'    => 'page',
+					'post_status'  => 'publish',
+					'post_title'   => $page[0],
+					'post_content' => '<!-- wp:shortcode -->' . $page[1] . '<!-- /wp:shortcode -->',
+				),
+				true
+			);
+			if ( ! is_wp_error( $id ) ) {
+				update_option( $option, (int) $id );
+				$ctx->record( $this->id(), 'page', (int) $id, 'setup', array( 'option' => $option ) );
+			}
 		}
 	}
 
@@ -188,7 +215,7 @@ final class JobManager extends Provider {
 		$logos = array();
 		$first = array();
 		foreach ( $c['jobs'] as $i => $job ) {
-			list( $company_i, $title, , , $location, , $min, $max, $remote, $desc ) = $job;
+			list( $company_i, $title, , $kind, $location, , $min, $max, $remote, $desc, $cur ) = array_pad( $job, 11, '' );
 			$company = $c['companies'][ $company_i ] ?? null;
 			if ( ! $company ) {
 				continue;
@@ -226,9 +253,9 @@ final class JobManager extends Provider {
 				'_job_location'        => 'Remote' === $location ? '' : $location,
 				'_remote_position'     => $remote ? 1 : 0,
 				'_application'         => $user ? $user->user_email : '',
-				'_job_salary'          => $min . ' - ' . $max,
-				'_job_salary_currency' => $currency,
-				'_job_salary_unit'     => $max < 1000 ? 'DAY' : 'YEAR',
+				'_job_salary'          => number_format( (float) $min ) . ' - ' . number_format( (float) $max ),
+				'_job_salary_currency' => '' !== $cur ? $cur : $currency, // Each job's own, else the company's.
+				'_job_salary_unit'     => 'Contract' === $kind && $max < 1000 ? 'HOUR' : 'YEAR', // As WP Career Board's copy of these jobs.
 				'_featured'            => isset( $first[ $company_i ] ) ? 0 : 1, // Each company's first job is featured.
 				'_filled'              => 0,
 				'_job_expires'         => gmdate( 'Y-m-d', strtotime( $date . ' UTC' ) + 45 * DAY_IN_SECONDS ),
@@ -265,8 +292,9 @@ final class JobManager extends Provider {
 			case 'term':
 				return self::remove_unused_term( $id, (string) ( $meta['taxonomy'] ?? 'job_listing_type' ) );
 			case 'page':
-				if ( (int) get_option( 'job_manager_jobs_page_id' ) === $id ) {
-					delete_option( 'job_manager_jobs_page_id' );
+				$option = (string) ( $meta['option'] ?? 'job_manager_jobs_page_id' ); // Rows from before 1.3.1 are the Jobs page.
+				if ( (int) get_option( $option ) === $id ) {
+					delete_option( $option );
 				}
 				return self::delete_post( $id );
 		}
@@ -283,17 +311,18 @@ final class JobManager extends Provider {
 	/**
 	 * {@inheritDoc}
 	 *
-	 * The job board's part of the designed home page. WP Job Manager has no job list block (only its [jobs]
-	 * shortcode), so the newest jobs are cards in core blocks (title, company, place, type) the owner can edit.
+	 * The job board's part of the designed home page. WP Job Manager has no job list block, so the jobs
+	 * are its own [jobs] list: logo, company, place, type and salary, styled by the theme.
 	 *
 	 * @param Context $ctx See parent.
 	 */
 	public function home( Context $ctx ): array {
 		global $wpdb;
 		$h         = (array) ( $this->content()['home'] ?? array() );
-		$board     = $this->jobs_page() ? (string) get_permalink( $this->jobs_page() ) : '';
-		$submit    = (int) get_option( 'job_manager_submit_job_form_page_id' );
-		$submit    = $submit && 'publish' === get_post_status( $submit ) ? (string) get_permalink( $submit ) : '';
+		$board     = self::page( 'job_manager_jobs_page_id' );
+		$board     = $board ? (string) get_permalink( $board ) : '';
+		$submit    = self::page( 'job_manager_submit_job_form_page_id' );
+		$submit    = $submit ? (string) get_permalink( $submit ) : '';
 		$buttons   = array_values( array_filter( array( $board ? array( (string) $h['browse'], $board ) : null, $submit ? array( (string) $h['post'], $submit ) : null ) ) );
 		$companies = (int) $wpdb->get_var( // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- one count per build; WP Job Manager has no company count.
 			"SELECT COUNT(DISTINCT pm.meta_value) FROM {$wpdb->postmeta} pm JOIN {$wpdb->posts} p ON p.ID = pm.post_id WHERE pm.meta_key = '_company_name' AND pm.meta_value <> '' AND p.post_type = 'job_listing' AND p.post_status = 'publish'"
@@ -305,7 +334,6 @@ final class JobManager extends Provider {
 		if ( ! $stats[0][0] ) {
 			return array();
 		}
-		$section = Blocks::heading( (string) $h['latest'][0] ) . Blocks::paragraph( (string) $h['latest'][1] ) . Blocks::query( 'job_listing', 6, false );
 		return array(
 			'hero'     => array(
 				'title'   => (string) $h['title'],
@@ -316,7 +344,10 @@ final class JobManager extends Provider {
 				'cta'     => $submit ? array( (string) $h['post'], $submit ) : ( $buttons[0] ?? array() ),
 			),
 			'stats'    => $stats,
-			'sections' => array( $section . ( $board ? Blocks::button( (string) $h['all'], $board ) : '' ) ),
+			'sections' => array(
+				Blocks::head( (string) $h['latest'][0], (string) $h['latest'][1], $board ? (string) $h['all'] : '', $board )
+					. Blocks::shortcode( '[jobs per_page="4" show_filters="false" show_pagination="false" show_more="false"]' ),
+			),
 		);
 	}
 
@@ -324,7 +355,7 @@ final class JobManager extends Provider {
 	 * {@inheritDoc}
 	 */
 	public function menu_items(): array {
-		$page = $this->jobs_page();
+		$page = self::page( 'job_manager_jobs_page_id' );
 		return $page
 			? array(
 				array(

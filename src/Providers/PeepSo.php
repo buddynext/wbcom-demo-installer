@@ -383,8 +383,7 @@ final class PeepSo extends Provider {
 			);
 		}
 
-		$section = Blocks::heading( (string) $h['people'][0] ) . Blocks::paragraph( (string) $h['people'][1] ) . Blocks::people( $people )
-			. ( $buttons ? Blocks::buttons( $buttons ) : '' );
+		$section = Blocks::head( (string) $h['people'][0], (string) $h['people'][1], $stream ? (string) $h['join'] : '', $stream ) . Blocks::people( $people );
 		return array(
 			'hero'     => array(
 				'title'   => (string) $h['title'],

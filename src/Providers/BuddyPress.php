@@ -914,7 +914,8 @@ final class BuddyPress extends Provider {
 			'cardBg'      => 'transparent',
 			'accentColor' => 'var(--reign-colors-theme, var(--wp--preset--color--primary, #2563eb))',
 		);
-		$section   = Blocks::heading( (string) $h['people'][0] ) . Blocks::paragraph( (string) $h['people'][1] )
+		$popular   = '';
+		$section   = Blocks::head( (string) $h['people'][0], (string) $h['people'][1], $activity ? (string) $h['join'] : '', $activity )
 			. ( $essential
 				? Blocks::dynamic(
 					'wbcom-essential/members-grid',
@@ -955,7 +956,7 @@ final class BuddyPress extends Provider {
 			$cards  = array();
 			if ( $essential && Blocks::has( 'wbcom-essential/groups-grid' ) ) {
 				$groups['groups'] = array(); // Essential lists them itself.
-				$section         .= Blocks::heading( (string) $h['popular'], 3 ) . Blocks::dynamic(
+				$popular          = Blocks::dynamic(
 					'wbcom-essential/groups-grid',
 					array(
 						'uniqueId'      => 'wdihomegroups',
@@ -972,16 +973,16 @@ final class BuddyPress extends Provider {
 				$cards[] = Blocks::link_heading( (string) $g->name, $link, 3 ) . Blocks::paragraph( wp_strip_all_tags( (string) $g->description ) );
 			}
 			if ( $cards ) {
-				$section .= Blocks::heading( (string) $h['popular'], 3 ) . Blocks::columns( $cards );
+				$popular = Blocks::cards( $cards );
 			}
 			$dir = function_exists( 'bp_get_groups_directory_url' ) ? (string) bp_get_groups_directory_url() : ( function_exists( 'bp_get_groups_directory_permalink' ) ? (string) bp_get_groups_directory_permalink() : '' );
 			if ( $dir ) {
 				$buttons[] = array( (string) $h['groups'], $dir );
 			}
+			if ( $popular ) {
+				$popular = Blocks::head( (string) $h['popular'], (string) $h['popular_text'], $dir ? (string) $h['groups'] : '', $dir ) . $popular;
+			}
 			$stats[] = array( (int) ( $groups['total'] ?? 0 ), __( 'groups', 'wbcom-demo-installer' ) );
-		}
-		if ( $buttons ) {
-			$section .= Blocks::buttons( $buttons );
 		}
 		return array(
 			'hero'     => array(
@@ -992,7 +993,7 @@ final class BuddyPress extends Provider {
 				'closing' => (string) $h['closing'],
 			),
 			'stats'    => $stats,
-			'sections' => array( $section ),
+			'sections' => array_values( array_filter( array( $section, $popular ) ) ),
 		);
 	}
 }

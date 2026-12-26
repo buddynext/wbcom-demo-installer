@@ -562,12 +562,11 @@ final class LifterLMS extends Provider {
 		$topics    = taxonomy_exists( 'course_cat' ) ? LearnDash::course_topics( 'course_cat' ) : array();
 
 		$sections = array(
-			Blocks::heading( (string) $h['featured'][0] ) . Blocks::paragraph( (string) $h['featured'][1] )
-				. '<!-- wp:llms/courses {"orderby":"date","order":"DESC","posts_per_page":6} /-->'
-				. ( $catalog ? Blocks::button( (string) $h['all'], $catalog ) : '' ),
+			Blocks::head( (string) $h['featured'][0], (string) $h['featured'][1], $catalog ? (string) $h['all'] : '', $catalog )
+				. '<!-- wp:llms/courses {"orderby":"date","order":"DESC","posts_per_page":3} /-->',
 		);
 		if ( $topics ) {
-			$sections[] = Blocks::heading( (string) $h['cats'][0] ) . Blocks::paragraph( (string) $h['cats'][1] ) . Blocks::columns( $topics );
+			$sections[] = Blocks::head( (string) $h['cats'][0], (string) $h['cats'][1] ) . Blocks::cards( $topics );
 		}
 		return array(
 			'hero'     => array(

@@ -437,12 +437,11 @@ final class LearnDash extends Provider {
 		$topics  = taxonomy_exists( 'ld_course_category' ) ? self::course_topics( 'ld_course_category' ) : array();
 
 		$sections = array(
-			Blocks::heading( (string) $h['featured'][0] ) . Blocks::paragraph( (string) $h['featured'][1] )
-				. '<!-- wp:learndash/ld-course-list {"per_page":"6","col":3} /-->'
-				. ( $archive ? Blocks::button( (string) $h['all'], $archive ) : '' ),
+			Blocks::head( (string) $h['featured'][0], (string) $h['featured'][1], $archive ? (string) $h['all'] : '', $archive )
+				. '<!-- wp:learndash/ld-course-list {"per_page":"3","col":3} /-->',
 		);
 		if ( $topics ) {
-			$sections[] = Blocks::heading( (string) $h['cats'][0] ) . Blocks::paragraph( (string) $h['cats'][1] ) . Blocks::columns( $topics );
+			$sections[] = Blocks::head( (string) $h['cats'][0], (string) $h['cats'][1] ) . Blocks::cards( $topics );
 		}
 		return array(
 			'hero'     => array(

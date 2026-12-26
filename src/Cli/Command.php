@@ -225,6 +225,10 @@ final class Command {
 			$recipe  = 'everything';
 			$include = $demo['products'];
 		}
+		$left_out = array_diff( $include, array_column( Engine::site()['products'], 'id' ) );
+		if ( $left_out && isset( $assoc['include'] ) ) {
+			WP_CLI::warning( sprintf( 'Left out, not active or not set up yet: %s. A plugin activated from WP-CLI can need one wp-admin visit first.', implode( ', ', $left_out ) ) );
+		}
 		if ( isset( $assoc['dry-run'] ) ) {
 			foreach ( Engine::site()['products'] as $p ) {
 				if ( in_array( $p['id'], $include, true ) ) {

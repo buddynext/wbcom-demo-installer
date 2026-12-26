@@ -551,11 +551,10 @@ final class WooCommerce extends Provider {
 		);
 		$sections = array();
 		if ( $cards ) {
-			$sections[] = Blocks::heading( (string) $h['cats'][0] ) . Blocks::paragraph( (string) $h['cats'][1] ) . Blocks::columns( $cards );
+			$sections[] = Blocks::head( (string) $h['cats'][0], (string) $h['cats'][1] ) . Blocks::columns( $cards );
 		}
 		if ( $products ) {
-			$sections[] = Blocks::heading( (string) $h['top'][0] ) . Blocks::paragraph( (string) $h['top'][1] ) . self::top_rated( 4 )
-				. ( $shop ? Blocks::buttons( array( array( (string) $h['all'], $shop ) ), 48 ) : '' ); // Clear of the row's own buttons.
+			$sections[] = Blocks::head( (string) $h['top'][0], (string) $h['top'][1], $shop ? (string) $h['all'] : '', $shop ) . self::top_rated( 4 );
 		}
 		return array(
 			'hero'     => $marketplace ? array() : array(
@@ -720,8 +719,7 @@ final class WooCommerce extends Provider {
 			),
 			'stats'    => array( array( count( $stores ), __( 'stores', 'wbcom-demo-installer' ) ) ),
 			'sections' => array(
-				Blocks::heading( (string) $h['meet'][0] ) . Blocks::paragraph( (string) $h['meet'][1] ) . $cards
-					. ( $stores_url ? Blocks::button( (string) $h['all'], $stores_url ) : '' ),
+				Blocks::head( (string) $h['meet'][0], (string) $h['meet'][1], $stores_url ? (string) $h['all'] : '', $stores_url ) . $cards,
 			),
 		);
 	}
