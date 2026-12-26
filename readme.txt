@@ -76,6 +76,8 @@ Yes. Nothing you kept depends on it. If sample content is still on the site, uni
 * Improve  - The Assistant opens inside the normal admin screen with your site already loaded, in the same layout and colours as the Wbcom Essential panel, light and dark.
 * Improve  - Without an AI service, Ask the Assistant is one line with a Connect one link, so the demo steps come first.
 * Improve  - Wbcom Assistant now sits first in the shared Wbcom Designs menu, beside Wbcom Essential, with Home, Set up products, Demo data and Settings inside. Old Appearance and Tools links still work.
+* Improve  - The plugin is now called Wbcom Assistant. The folder, settings and WP-CLI commands are unchanged, so it updates in place.
+* Improve  - Demo Home, About and Join pages share one page header, and posts, author pages and the store account show without a sidebar while the demo is on.
 * Fix      - The AI service list names only the services that have a key, not every one WordPress knows about.
 * Fix      - Describe my site and Ask the Assistant refuse text over their length limit before anything is sent to the AI service.
 * Fix      - Ask the Assistant can answer how many events, courses, videos, media items, members and spaces the site has.
@@ -85,9 +87,6 @@ Yes. Nothing you kept depends on it. If sample content is still on the site, uni
 * Fix      - With Wbcom Essential off, the Wbcom Designs menu no longer lists itself as a second item.
 * Fix      - The Applied note after an Ask change lists only what changed.
 * Fix      - BuddyNext 1.3.1 and later: demo hashtags are read without a deprecation notice.
-* Dev      - wp wbcom-demo finish asks before removing anything; pass --yes to skip the question.
-* Dev      - The wbcom_demo_ai_pre_json filter can return a WP_Error to test a failed AI call.
-* Improve  - The plugin is now called Wbcom Assistant. The folder, settings and WP-CLI commands are unchanged, so it updates in place.
 * Fix      - The Try the demo page no longer fails on sites running Learnomy 2.4 or later with MediaShield.
 * Fix      - WP Sell Services sample orders are marked as test orders, so the demo keeps its Test payment method on WP Sell Services 2.0 and later.
 * Fix      - After Start my real site, the kept home page no longer shows sample product counts on its category tiles.
@@ -99,6 +98,8 @@ Yes. Nothing you kept depends on it. If sample content is still on the site, uni
 * Fix      - Learnomy's test payment method is only turned on when no live Stripe or PayPal gateway is taking payments.
 * Fix      - Directory demo reviews are dated over the past weeks instead of all reading "minutes ago".
 * Fix      - The Listora setup guide shows the listing plans step only when WB Listora Pro provides plans.
+* Dev      - wp wbcom-demo finish asks before removing anything; pass --yes to skip the question.
+* Dev      - The wbcom_demo_ai_pre_json filter can return a WP_Error to test a failed AI call.
 * Dev      - The release zip compresses every file, so store uploads are not blocked by the firewall.
 
 = 1.2.0 - November 2026 =
