@@ -54,7 +54,7 @@ applied through `Snapshot` before its content so Remove everything restores them
 `wbcom_demo_register` action. Each step must finish well inside one request. Content lives in
 `content/<id>.php` and is read with `$this->content()` (filter `wbcom_demo_content`), never kept in the class.
 Third-party plugins are added the same way. Full guide: `docs/website/developer-guide/providers.md`; plan for
-Wave 2 and Wave 3: `docs/roadmap.md`. Release 1.3.0 in progress: start at `docs/plans/1.3.0-release-handoff.md`.
+Wave 2 and Wave 3: `docs/roadmap.md`. 1.3.0 is released; next steps: `docs/plans/1.3.0-release-handoff.md`.
 
 ## Checks before a release
 
