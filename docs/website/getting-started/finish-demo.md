@@ -74,7 +74,12 @@ What you keep stays tracked, so you can remove it later from the same screen. Wh
 
 ### Why do some products keep a record after removal?
 
-WPMediaVerse keeps its usage ledger, which is an accounting record. Learnomy keeps an audit log of the removal, which is a security record. Both have the sample people removed. The report names them, and they are not shown on the site.
+Some products keep their own log of what happened. The report names each one, and none of them show on the site.
+
+- **WPMediaVerse** keeps its usage ledger, an accounting record, with the sample people removed from it.
+- **Learnomy** keeps an audit log of the removal, a security record, with the sample people removed from it.
+- **WB Listora Pro** keeps its Audit Log, which still names the sample listings. You find it under **Listora > Tools > Audit Log**.
+- **WP Career Board** keeps its privacy log of the removal. It holds no names.
 
 ## For developers
 
