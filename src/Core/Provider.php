@@ -428,7 +428,7 @@ abstract class Provider {
 	/**
 	 * Settings that present this product at its best in a demo, applied before its content.
 	 * Option name => value; an array value is merged into an array option; "transient:<name>" => null
-	 * clears a one-time activation redirect. "Keep my setup" keeps
+	 * clears a one-time activation redirect. "Start my real site" keeps
 	 * them, "Remove everything" restores the values the owner has not changed since.
 	 *
 	 * @return array<string,mixed>
@@ -524,6 +524,54 @@ abstract class Provider {
 		}
 		// Gone already, or in use by the owner's content since the build: either way not ours to delete.
 		return true;
+	}
+
+	/**
+	 * The name of a demo item the site's own people use now, or '' to remove it. Asked before each removal, after
+	 * everything the demo put in it is gone: a space with a member's post, a menu with the owner's link, a page the
+	 * owner edited. Such an item stays as the owner's own and is named in the report. An override may take the demo's
+	 * own parts out of it.
+	 *
+	 * @param object $row Ledger row.
+	 */
+	public function kept_for_owner( object $row ): string { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.Found -- overrides use it.
+		return '';
+	}
+
+	/**
+	 * Title of a page or post somebody saved after the demo was built, '' when it is as the demo made it.
+	 *
+	 * @param int $id Post id.
+	 */
+	protected static function edited_title( int $id ): string {
+		$built = (string) ( new State() )->get( 'built_at' );
+		$post  = get_post( $id );
+		return $post && '' !== $built && $post->post_modified_gmt > $built ? $post->post_title : '';
+	}
+
+	/**
+	 * Whether a demo photo is on a page or post written or edited since the build.
+	 *
+	 * @param int $id Attachment id.
+	 */
+	protected static function photo_in_use( int $id ): bool {
+		global $wpdb;
+		$built = (string) ( new State() )->get( 'built_at' );
+		$file  = pathinfo( (string) get_attached_file( $id ), PATHINFO_FILENAME );
+		if ( '' === $built || '' === $file ) {
+			return false;
+		}
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		return (bool) $wpdb->get_var(
+			$wpdb->prepare(
+				"SELECT 1 FROM %i p LEFT JOIN %i m ON m.post_id = p.ID AND m.meta_key = '_thumbnail_id' WHERE p.post_type IN ( 'page', 'post' ) AND p.post_status <> 'trash' AND p.post_modified_gmt > %s AND ( p.post_content LIKE %s OR m.meta_value = %s ) LIMIT 1",
+				$wpdb->posts,
+				$wpdb->postmeta,
+				$built,
+				'%/' . $wpdb->esc_like( $file ) . '%',
+				(string) $id
+			)
+		);
 	}
 
 	/**

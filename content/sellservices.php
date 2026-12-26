@@ -9,6 +9,15 @@
 defined( 'ABSPATH' ) || exit;
 
 return array(
+	// Category name => Lucide icon.
+	'icons'    => array(
+		'Design'       => 'pen-tool',
+		'Illustration' => 'brush',
+		'Writing'      => 'pencil-line',
+		'Branding'     => 'palette',
+		'Development'  => 'code',
+		'Events'       => 'mic',
+	),
 	'services' => array(
 		array( 0, 'I will design a clear, friendly onboarding flow for your app', 'Design', 300, 'Research-led onboarding design. I review your current flow, interview two of your users and deliver Figma screens your developers can build straight away, with notes on every decision.', 'photos/wireframe-sketches.jpg' ),
 		array( 3, 'I will draw a custom illustration set for your brand', 'Illustration', 220, 'A set of six illustrations in one consistent style, delivered as SVG and PNG, ready for your site, app and social posts. We start with a short call about your brand and audience.', 'photos/creative-studio-portrait.jpg' ),

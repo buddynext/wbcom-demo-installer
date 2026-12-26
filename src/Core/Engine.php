@@ -573,6 +573,7 @@ final class Engine {
 	 * @return array<string,mixed>
 	 */
 	public static function status(): array {
+		Finisher::settle();
 		$state = new State();
 		$queue = (array) $state->get( 'queue' );
 		$next  = $queue[0] ?? null;

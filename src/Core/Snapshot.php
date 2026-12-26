@@ -19,7 +19,7 @@ final class Snapshot {
 	/**
 	 * Remember an option's current value and the value we are about to write, then write it.
 	 *
-	 * @param string $name    Option name, "theme_mod:<name>" or "post_meta:<post id>:<key>".
+	 * @param string $name    Option name, "theme_mod:<name>" or "post_meta:<post id>:<key>", "post_title:<post id>".
 	 * @param mixed  $value   New value.
 	 * @param bool   $setting A product setting (a provider's settings()), restored only after the sample content
 	 *                        is gone: content can need it on to be deleted (BuddyPress groups need Groups active).
@@ -74,7 +74,7 @@ final class Snapshot {
 				continue;
 			}
 			// A page setting whose page is gone (a demo page removed earlier): nothing to restore, and not the owner's change.
-			if ( preg_match( '/^post_(meta|status):/', (string) $name ) && ! get_post( (int) explode( ':', (string) $name )[1] ) ) {
+			if ( preg_match( '/^post_(meta|status|title):/', (string) $name ) && ! get_post( (int) explode( ':', (string) $name )[1] ) ) {
 				continue;
 			}
 			$current = self::read( (string) $name );
@@ -194,6 +194,9 @@ final class Snapshot {
 			$status = get_post_status( (int) substr( $name, 12 ) );
 			return false === $status ? null : $status;
 		}
+		if ( str_starts_with( $name, 'post_title:' ) ) {
+			return get_post( (int) substr( $name, 11 ) )->post_title ?? null;
+		}
 		return get_option( $name, null );
 	}
 
@@ -209,12 +212,12 @@ final class Snapshot {
 			null === $value ? delete_post_meta( (int) $id, $key ) : update_post_meta( (int) $id, $key, $value );
 			return;
 		}
-		if ( str_starts_with( $name, 'post_status:' ) ) {
-			if ( null !== $value && get_post( (int) substr( $name, 12 ) ) ) {
+		if ( preg_match( '/^post_(status|title):(\d+)$/', $name, $m ) ) {
+			if ( null !== $value && get_post( (int) $m[2] ) ) {
 				wp_update_post(
 					array(
-						'ID'          => (int) substr( $name, 12 ),
-						'post_status' => (string) $value,
+						'ID'            => (int) $m[2],
+						'post_' . $m[1] => wp_slash( (string) $value ),
 					)
 				);
 			}

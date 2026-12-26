@@ -938,6 +938,39 @@ final class BuddyNext extends Provider {
 	}
 
 	/**
+	 * A space one of the site's own members posted in or made an album in, or a category a kept space uses.
+	 *
+	 * @param object $row Ledger row.
+	 */
+	public function kept_for_owner( object $row ): string {
+		$id = (int) $row->object_id;
+		if ( 'space_category' === $row->object_type ) {
+			$svc = new \BuddyNext\Spaces\SpaceCategoryService();
+			return $svc->count_spaces_using( $id ) > 0 ? (string) ( $svc->get_by_id( $id )['name'] ?? '' ) : '';
+		}
+		$space = 'space' === $row->object_type ? ( new \BuddyNext\Spaces\SpaceService() )->get( $id ) : null;
+		if ( ! $space ) {
+			return '';
+		}
+		global $wpdb;
+		// BuddyNext has no count of a space's posts by author; the sample people's own posts are gone by now or go with them.
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		$used = $wpdb->get_var( $wpdb->prepare( 'SELECT 1 FROM %i p LEFT JOIN %i m ON m.user_id = p.user_id AND m.meta_key = %s WHERE p.space_id = %d AND m.umeta_id IS NULL LIMIT 1', $wpdb->prefix . 'bn_posts', $wpdb->usermeta, People::FLAG, $id ) );
+		foreach ( $used ? array() : get_posts(
+			array(
+				'post_type'      => 'mvs_album',
+				'post_status'    => 'any',
+				'posts_per_page' => 100,
+				'meta_key'       => \BuddyNext\Media\Galleries::SPACE_META, // phpcs:ignore WordPress.DB.SlowDBQuery
+				'meta_value'     => (string) $id, // phpcs:ignore WordPress.DB.SlowDBQuery
+			)
+		) as $album ) {
+			$used = $used || ! get_user_meta( (int) $album->post_author, People::FLAG, true );
+		}
+		return $used ? (string) $space['name'] : '';
+	}
+
+	/**
 	 * Kept spaces get the site owner as owner before their sample owners are removed.
 	 *
 	 * @param string[] $kept     Kept keys.

@@ -458,7 +458,11 @@ button.wdi-chip:focus-visible { outline: 2px solid var(--wdi-accent); outline-of
 .wdi-steps-list li.is-done { color: var(--wdi-success); }
 .wdi-steps-list li.is-now { color: var(--wdi-text); font-weight: 600; }
 /* The film dialog names the film. */
-.wdi-film__title { margin: 0; align-self: flex-start; font-size: 16px; }
+.wdi-sure { box-sizing: border-box; inline-size: min(440px, calc(100vw - 2 * var(--wdi-space-lg))); padding: var(--wdi-space-lg); }
+.wdi-sure[open] { align-items: stretch; }
+.wdi-sure p { margin: 0; color: var(--wdi-text-2); font-size: 14px; line-height: 1.5; }
+.wdi-sure__foot { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--wdi-space-sm); }
+h2.wdi-film__title { color: var(--wdi-text); margin: 0; align-self: flex-start; font-size: 16px; }
 /* Footer buttons keep their label on one line ("Build my demo" wrapped at 390). */
 .wdi-card__foot .wdi-btn { white-space: nowrap; }
 /* While the wizard starts: a card-shaped placeholder, not a bare line of text. */

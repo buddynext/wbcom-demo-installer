@@ -352,6 +352,19 @@ final class Pages extends Provider {
 	}
 
 	/**
+	 * A page or blog post the owner edited since the build, and the photos on it.
+	 *
+	 * @param object $row Ledger row.
+	 */
+	public function kept_for_owner( object $row ): string {
+		$id = (int) $row->object_id;
+		if ( in_array( $row->object_type, array( 'attachment', 'image' ), true ) ) {
+			return self::photo_in_use( $id ) ? __( 'photos on your pages', 'wbcom-demo-installer' ) : '';
+		}
+		return 'category' === $row->object_type ? '' : self::edited_title( $id );
+	}
+
+	/**
 	 * {@inheritDoc}
 	 *
 	 * @param object $row Ledger row.

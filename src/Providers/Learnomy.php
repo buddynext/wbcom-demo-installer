@@ -611,7 +611,7 @@ final class Learnomy extends Provider {
 
 	/**
 	 * Learnomy 2.5.0 marks its sample people and courses in what a visitor reads: "@lrn_demo_maya" on member cards,
-	 * /courses/lrn-demo-.../ and .../lesson/...-lrn-demo/ in addresses, and photos that repeat other sample people's.
+	 * /courses/lrn-demo-.../, ?cat=lrn-demo-... and .../lesson/...-lrn-demo/ in addresses, and photos that repeat other sample people's.
 	 * Give them ordinary ones. The students show their initials and stay out of BuddyNext's member list (its own privacy
 	 * setting); the two teachers, who have a card on the home page, keep a photo: Maya one of her own. Learnomy removes
 	 * its demo by the ids it recorded and by login, neither of which changes here.
@@ -649,6 +649,13 @@ final class Learnomy extends Provider {
 			$slug   = $course && str_starts_with( (string) $course->slug, 'lrn-demo-' ) ? substr( (string) $course->slug, 9 ) : '';
 			if ( '' !== $slug && ! \Learnomy\Models\Course::find_by_slug( $slug ) ) {
 				\Learnomy\Models\Course::update( $id, array( 'slug' => $slug ) );
+			}
+		}
+		foreach ( array_map( 'intval', (array) ( $made['category_ids'] ?? array() ) ) as $id ) {
+			$cat  = \Learnomy\Models\Category::find( $id );
+			$slug = $cat && str_starts_with( (string) $cat->slug, 'lrn-demo-' ) ? substr( (string) $cat->slug, 9 ) : '';
+			if ( '' !== $slug && ! \Learnomy\Models\Category::find_by_slug( $slug ) ) {
+				\Learnomy\Models\Category::update( $id, array( 'slug' => $slug ) );
 			}
 		}
 		foreach ( array_map( 'intval', (array) ( $made['lesson_ids'] ?? array() ) ) as $id ) {

@@ -125,10 +125,15 @@ final class Gamification extends Provider {
 	public function settings(): array {
 		// The wizard's own Skip sets only the first flag. From 1.7.0 a fresh install starts Not live, which hides the
 		// rewards pages from members until the owner launches: a demo is launched, and Remove everything restores it.
-		return array(
+		$settings = array(
 			'wb_gam_wizard_complete' => true,
 			'wb_gam_live'            => '1',
 		);
+		$page     = (int) get_option( 'wb_gam_hub_page_id' );
+		if ( $page && get_post( $page ) ) {
+			$settings[ 'post_title:' . $page ] = __( 'Leaderboard', 'wbcom-demo-installer' ); // The demo links here; members know this word.
+		}
+		return $settings;
 	}
 
 	/**

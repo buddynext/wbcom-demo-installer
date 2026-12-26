@@ -15,6 +15,7 @@ use WbcomDemo\Core\Ledger;
 use WbcomDemo\Core\Provider;
 use WbcomDemo\Core\Registry;
 use WbcomDemo\Core\Snapshot;
+use WbcomDemo\Core\State;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -925,6 +926,42 @@ final class Theme extends Provider {
 	 */
 	private function included( Context $ctx ): array {
 		return array_filter( Registry::all(), static fn( Provider $p ) => $ctx->includes( $p->id() ) && $p->available() );
+	}
+
+	/**
+	 * A menu the owner added links to (without the demo's own links), a page the owner edited, and the photos on it.
+	 *
+	 * @param object $row Ledger row.
+	 */
+	public function kept_for_owner( object $row ): string {
+		$id = (int) $row->object_id;
+		if ( 'attachment' === $row->object_type ) {
+			return self::photo_in_use( $id ) ? __( 'photos on your pages', 'wbcom-demo-installer' ) : '';
+		}
+		if ( 'page' === $row->object_type ) {
+			return self::edited_title( $id );
+		}
+		$menu  = 'menu' === $row->object_type ? wp_get_nav_menu_object( $id ) : false;
+		$built = (string) ( new State() )->get( 'built_at' );
+		if ( ! $menu || '' === $built ) {
+			return '';
+		}
+		$own = array();
+		foreach ( (array) wp_get_nav_menu_items( $id, array( 'post_status' => 'any' ) ) as $item ) {
+			$own[ (int) $item->ID ] = $item->post_date_gmt > $built;
+		}
+		if ( ! array_filter( $own ) ) {
+			return '';
+		}
+		foreach ( $own as $item_id => $keep ) {
+			if ( ! $keep ) {
+				wp_delete_post( $item_id, true );
+			} elseif ( false === ( $own[ (int) get_post_meta( $item_id, '_menu_item_menu_item_parent', true ) ] ?? null ) ) {
+				update_post_meta( $item_id, '_menu_item_menu_item_parent', '0' ); // It sat under a demo link that goes.
+			}
+		}
+		delete_term_meta( $id, self::MENU_META ); // No longer a demo menu: a later demo makes its own.
+		return $menu->name;
 	}
 
 	/**

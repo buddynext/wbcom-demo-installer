@@ -251,6 +251,10 @@ final class SellServices extends Provider {
 				$done[ $vendor ] = true;
 			}
 			$term = $this->ensure_term( $cat, 'wpss_service_category', $ctx );
+			$icon = (string) ( $this->content()['icons'][ $cat ] ?? '' );
+			if ( $term && '' !== $icon && ! get_term_meta( $term, '_wpss_icon', true ) ) {
+				update_term_meta( $term, '_wpss_icon', $icon ); // Without one every category shows the same folder.
+			}
 			// Sell Services publishes only marketplace-ready services, and that includes an image.
 			$thumb = $ctx->attachment( $image, $vendor, $this->id() );
 			\WbcomDemo\Core\Clock::set( $ctx->date( $i, count( $this->content()['services'] ), 70 ) );
@@ -435,6 +439,23 @@ final class SellServices extends Provider {
 	}
 
 	/**
+	 * The sample people's orders, reviews and wallet rows go with them: Sell Services keeps a deleted member's shared
+	 * records by default, for the other party's accounts.
+	 *
+	 * @param Context $ctx Context.
+	 */
+	public function boot( Context $ctx ): void { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.Found -- the shared signature.
+		add_filter( 'wpss_cascade_preserve_shared_records', static fn( $keep, $user_id ) => $keep && ! get_user_meta( (int) $user_id, People::FLAG, true ), 10, 2 );
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
+	public function keeps_logs(): string {
+		return __( 'WP Sell Services keeps its audit log as a record of what the marketplace did, with no names in it.', 'wbcom-demo-installer' );
+	}
+
+	/**
 	 * Remove one object.
 	 *
 	 * @param object $row Ledger row.
@@ -590,8 +611,10 @@ final class SellServices extends Provider {
 					. get_comment_delimited_block_content( 'wpss/service-grid', $grid, '' ),
 			),
 			'more'     => array(
-				Blocks::head( (string) $h['cats'][0], (string) $h['cats'][1] )
-					. get_comment_delimited_block_content( 'wpss/service-search', array(), '' )
+				Blocks::split(
+					Blocks::head( (string) $h['cats'][0], (string) $h['cats'][1] ),
+					get_comment_delimited_block_content( 'wpss/service-search', array(), '' )
+				)
 					. get_comment_delimited_block_content( 'wpss/service-categories', $cats, '' ),
 			),
 		);

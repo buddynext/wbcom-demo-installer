@@ -180,7 +180,7 @@
 				: ( c.community
 					? sprintf( /* translators: %s: Reign add-on names. */ __( 'Free from WordPress.org. Gives %s its members: profiles, groups and an activity feed.', 'wbcom-demo-installer' ), needs )
 					: sprintf( /* translators: %s: Reign add-on names. */ __( 'Free from WordPress.org. Needed by %s.', 'wbcom-demo-installer' ), needs ) ) );
-			const note = [ 'theme' === c.type && 'active' !== c.state && ! c.update ? __( 'Free theme. Switches your theme; Finish demo does not switch it back.', 'wbcom-demo-installer' ) : '', 'pages' === c.id && 'active' !== c.state ? __( 'Free. Its blocks build your home page and the About, Blog and FAQ pages, and you edit them like any block.', 'wbcom-demo-installer' ) : '', 'outdated' === c.state && ! c.update ? sprintf( /* translators: %s: installed version. */ __( 'Version %s is older than the demo needs. Updates it to the latest release; your settings stay.', 'wbcom-demo-installer' ), c.version ) : '', c.update ? ( c.licence ? sprintf( /* translators: 1: installed version, 2: latest version. */ __( 'Version %1$s installed, %2$s is the latest. Updates with your licence, as Dashboard > Updates does; your settings stay.', 'wbcom-demo-installer' ), c.version, c.latest ) : sprintf( /* translators: %s: latest version. */ __( '%s is available. Activate your licence so WordPress can download it, then update under Dashboard > Updates.', 'wbcom-demo-installer' ), c.latest ) ) : '', pro[ c.pro ] && 'not_installed' !== c.state ? pro[ c.pro ] : '', source, ! c.can && ! c.url && 'active' !== c.state && ! ( c.update && ! c.licence ) ? __( 'Your account or this site does not allow installing here.', 'wbcom-demo-installer' ) : '', st && ! [ 'busy', 'done' ].includes( st ) ? st : '' ].filter( Boolean );
+			const note = [ 'theme' === c.type && 'active' !== c.state && ! c.update ? __( 'Free theme. Switches your theme; removing the demo does not switch it back.', 'wbcom-demo-installer' ) : '', 'pages' === c.id && 'active' !== c.state ? __( 'Free. Its blocks build your home page and the About, Blog and FAQ pages, and you edit them like any block.', 'wbcom-demo-installer' ) : '', 'outdated' === c.state && ! c.update ? sprintf( /* translators: %s: installed version. */ __( 'Version %s is older than the demo needs. Updates it to the latest release; your settings stay.', 'wbcom-demo-installer' ), c.version ) : '', c.update ? ( c.licence ? sprintf( /* translators: 1: installed version, 2: latest version. */ __( 'Version %1$s installed, %2$s is the latest. Updates with your licence, as Dashboard > Updates does; your settings stay.', 'wbcom-demo-installer' ), c.version, c.latest ) : sprintf( /* translators: %s: latest version. */ __( '%s is available. Activate your licence so WordPress can download it, then update under Dashboard > Updates.', 'wbcom-demo-installer' ), c.latest ) ) : '', pro[ c.pro ] && 'not_installed' !== c.state ? pro[ c.pro ] : '', source, ! c.can && ! c.url && 'active' !== c.state && ! ( c.update && ! c.licence ) ? __( 'Your account or this site does not allow installing here.', 'wbcom-demo-installer' ) : '', st && ! [ 'busy', 'done' ].includes( st ) ? st : '' ].filter( Boolean );
 			return `<li>${ box }<div>${ esc( c.label ) }${ note.map( ( n ) => `<small${ n === st ? ' class="wdi-install__error" role="alert"' : '' }>${ esc( n ) }</small>` ).join( '' ) }</div>${ badge }</li>`;
 		};
 		const group = ( title, rows ) => rows.length ? `${ title ? `<h2 class="wdi-install__title">${ esc( title ) }</h2>` : '' }<ul class="wdi-checks">${ rows.map( row ).join( '' ) }</ul>` : '';
@@ -760,15 +760,6 @@
 		const errors = st.errors || [];
 		const warn = errors.concat( st.warnings || [] );
 		const problems = warn.length ? `<details class="wdi-details" ${ errors.length ? 'open' : '' }><summary>${ esc( sprintf( /* translators: placeholders are counts, product names or theme names. */ _n( '%d item could not be created', '%d items could not be created', warn.length, 'wbcom-demo-installer' ), warn.length ) ) }</summary><ul>${ warn.map( ( w ) => `<li>${ esc( w ) }</li>` ).join( '' ) }</ul></details>` : '';
-		if ( ! sum( 'sample' ) ) {
-			// Only setup is left (settings, pages, menus, categories): still removable until the owner keeps it.
-			return card(
-				__( 'The sample content is gone', 'wbcom-demo-installer' ),
-				sprintf( /* translators: %s: number of items. */ _n( '%s setup item from the demo is still tracked: a setting, page, menu or category. Remove it too, or keep it as yours.', '%s setup items from the demo are still tracked: settings, pages, menus and categories. Remove them too, or keep them as yours.', total, 'wbcom-demo-installer' ), fmt( total ) ),
-				`${ waitingCallout( st.report ) }<details class="wdi-details" open><summary>${ esc( __( 'What is still tracked', 'wbcom-demo-installer' ) ) }</summary><ul>${ ledgerTiles() }</ul></details>`,
-				`<div class="wdi-card__foot"><button type="button" class="wdi-btn" data-go="finish">${ esc( __( 'Remove them too', 'wbcom-demo-installer' ) ) }</button><span class="wdi-spacer"></span><button type="button" class="wdi-btn wdi-btn--primary" data-go="adopt">${ esc( __( 'Keep them as mine', 'wbcom-demo-installer' ) ) }</button></div>`
-			);
-		}
 		const pages = [ [ __( 'Home page', 'wbcom-demo-installer' ), cfg.home ] ].concat( ( S.site.links || [] ).map( ( l ) => [ l.title, l.url ] ) );
 		const edit = st.front_page ? `${ cfg.dashboard }post.php?post=${ st.front_page }&action=edit` : '';
 		const done = ( id, title, text, badge = '' ) => `<li class="wdi-done__opt"><span class="wdi-small">${ badge ? `<span class="wdi-badge wdi-badge--accent">${ esc( badge ) }</span> ` : '' }${ esc( text ) }</span><button type="button" class="wdi-btn" data-go="${ id }">${ esc( title ) }</button></li>`;
@@ -781,10 +772,10 @@
 				<div class="wdi-tile"><h2>${ ic( 'palette' ) }${ esc( __( 'Make it yours', 'wbcom-demo-installer' ) ) }</h2><ul>${ edit ? `<li><a class="wdi-link" href="${ esc( edit ) }">${ esc( __( 'Edit the home page', 'wbcom-demo-installer' ) ) }</a></li>` : '' }<li><a class="wdi-link" href="${ esc( cfg.customize ) }">${ esc( __( 'Logo, colours and site name', 'wbcom-demo-installer' ) ) }</a></li>${ ( S.site.manage || [] ).map( ( m ) => `<li><a class="wdi-link" href="${ esc( m.url ) }">${ esc( sprintf( /* translators: %s: product name. */ __( 'Manage %s', 'wbcom-demo-installer' ), m.title ) ) }</a></li>` ).join( '' ) }<li><a class="wdi-link" href="${ esc( cfg.plugins ) }">${ esc( __( 'All plugins', 'wbcom-demo-installer' ) ) }</a></li></ul></div>
 			</div>
 			<section class="wdi-done" aria-labelledby="wdi-done-h"><h2 id="wdi-done-h">${ ic( 'undo' ) }${ esc( __( 'Done exploring?', 'wbcom-demo-installer' ) ) }</h2><ul>
-				${ done( 'finish-keep', __( 'Start my real site', 'wbcom-demo-installer' ), __( 'Removes the sample people, their content and the Try the demo page. Your own name and logo come back. Keeps the pages, menu, categories and settings; the home page sections fill as you add your own.', 'wbcom-demo-installer' ), __( 'Recommended', 'wbcom-demo-installer' ) ) }
+				${ done( 'finish-keep', __( 'Start my real site', 'wbcom-demo-installer' ), __( 'Removes the sample people, their content and the Try the demo page. Your own name and logo come back. The pages, menu, categories and settings become yours, and the demo is over.', 'wbcom-demo-installer' ), __( 'Recommended', 'wbcom-demo-installer' ) ) }
 				${ done( 'finish-all', __( 'Remove everything', 'wbcom-demo-installer' ), __( 'Puts the site back as it was before the demo: your home page, menu and settings return.', 'wbcom-demo-installer' ) ) }
 				${ done( 'finish-again', __( 'Try a different demo', 'wbcom-demo-installer' ), __( 'Removes everything, then takes you back to pick another demo.', 'wbcom-demo-installer' ) ) }
-			</ul><p class="wdi-muted wdi-small">${ esc( __( 'You see what will be removed and confirm before anything changes. Your own users and posts are never touched.', 'wbcom-demo-installer' ) ) }</p><p class="wdi-small">${ filmLink( cfg.goLive, __( 'Take your demo site live', 'wbcom-demo-installer' ), sprintf( /* translators: %s: film length (m:ss). */ __( 'Watch how to take it live (%s)', 'wbcom-demo-installer' ), ( cfg.goLive || [] )[ 1 ] ) ) }</p></section>
+			</ul><p class="wdi-muted wdi-small">${ esc( __( 'You see what will be removed and confirm twice before anything changes.', 'wbcom-demo-installer' ) ) }</p><p class="wdi-small">${ filmLink( cfg.goLive, __( 'Take your demo site live', 'wbcom-demo-installer' ), sprintf( /* translators: %s: film length (m:ss). */ __( 'Watch how to take it live (%s)', 'wbcom-demo-installer' ), ( cfg.goLive || [] )[ 1 ] ) ) }</p></section>
 			${ ( st.setup || [] ).length ? `<details class="wdi-details" open><summary>${ esc( __( 'Set it up for your site', 'wbcom-demo-installer' ) ) }</summary><ul>${ st.setup.flatMap( ( p ) => p.tips.map( ( t ) => `<li><b>${ esc( p.product ) }, ${ esc( t.label ) }:</b> ${ esc( t.tip ) }</li>` ) ).join( '' ) }</ul></details>` : '' }
 			<details class="wdi-details"><summary>${ esc( __( 'What the demo added', 'wbcom-demo-installer' ) ) }</summary><ul>${ ledgerTiles() }</ul></details>
 			${ ( st.notes || [] ).map( ( n ) => `<p class="wdi-muted wdi-small">${ esc( n ) }</p>` ).join( '' ) }
@@ -798,7 +789,7 @@
 		return card(
 			__( 'No demo data on this site', 'wbcom-demo-installer' ),
 			__( 'The installer is not tracking any sample content or setup here. Your own users and content are never listed.', 'wbcom-demo-installer' ),
-			`<p class="wdi-muted">${ esc( __( 'When you build a demo, this screen lets you remove all of it or choose what to remove, at any time.', 'wbcom-demo-installer' ) ) }</p>`,
+			`<p class="wdi-muted">${ esc( __( 'When you build a demo, this screen lets you remove all of it or choose what to remove, until you start your real site.', 'wbcom-demo-installer' ) ) }</p>`,
 			`<div class="wdi-card__foot"><a class="wdi-link wdi-small" href="${ esc( cfg.back ) }">${ esc( cfg.backLabel ) }</a><span class="wdi-spacer"></span><button type="button" class="wdi-btn wdi-btn--primary" data-go="check">${ esc( __( 'Set up a demo', 'wbcom-demo-installer' ) ) }${ ic( 'right' ) }</button></div>`
 		);
 	}
@@ -966,11 +957,11 @@
 		const custom = 'custom' === S.mode && p ? `<div class="wdi-table-wrap"><table class="wdi-table"><thead><tr><th>${ esc( __( 'Product', 'wbcom-demo-installer' ) ) }</th><th>${ esc( __( 'Remove', 'wbcom-demo-installer' ) ) }</th></tr></thead><tbody>${ Object.entries( all.reduce( ( g, r ) => ( ( g[ r.product ] = g[ r.product ] || [] ).push( r ), g ), {} ) ).map( ( [ prod, rows ] ) => `<tr><td>${ esc( prod ) }</td><td>${ rows.map( ( r ) => `<label class="wdi-ck"><input type="checkbox" data-custom="${ esc( r.key ) }" ${ S.custom[ r.key ] ? 'checked' : '' }> <span class="wdi-num">${ fmt( r.count ) }</span> ${ esc( r.label ) } ${ 'setup' === r.kind ? `<span class="wdi-badge">${ esc( __( 'setup', 'wbcom-demo-installer' ) ) }</span>` : '' }</label>` ).join( '' ) }</td></tr>` ).join( '' ) }</tbody></table></div>` : '';
 		return stepper( FINISH, 0 ) + card(
 			__( 'What should stay?', 'wbcom-demo-installer' ),
-			__( 'Your own users and content are never touched.', 'wbcom-demo-installer' ),
+			staysText(),
 			`<div class="wdi-choices" role="radiogroup">
-				<label class="wdi-choice"><input type="radio" name="mode" value="keep" ${ 'keep' === S.mode ? 'checked' : '' }><span class="wdi-choice__ic">${ ic( 'shield' ) }</span><span><b>${ esc( __( 'Keep my setup, remove sample content', 'wbcom-demo-installer' ) ) }</b><span class="wdi-muted">${ esc( __( 'Removes the sample people, everything they made and the Try the demo page. Keeps settings, pages, menus and categories; the home page sections fill as you add your own.', 'wbcom-demo-installer' ) ) }</span> <span class="wdi-badge wdi-badge--accent">${ esc( __( 'Recommended', 'wbcom-demo-installer' ) ) }</span></span></label>
+				<label class="wdi-choice"><input type="radio" name="mode" value="keep" ${ 'keep' === S.mode ? 'checked' : '' }><span class="wdi-choice__ic">${ ic( 'shield' ) }</span><span><b>${ esc( __( 'Start my real site', 'wbcom-demo-installer' ) ) }</b><span class="wdi-muted">${ esc( __( 'Removes the sample people, everything they made and the Try the demo page. Settings, pages, menus and categories become yours, and the demo can no longer be removed; the home page sections fill as you add your own.', 'wbcom-demo-installer' ) ) }</span> <span class="wdi-badge wdi-badge--accent">${ esc( __( 'Recommended', 'wbcom-demo-installer' ) ) }</span></span></label>
 				<label class="wdi-choice"><input type="radio" name="mode" value="custom" ${ 'custom' === S.mode ? 'checked' : '' }><span class="wdi-choice__ic">${ ic( 'check' ) }</span><span><b>${ esc( __( 'Let me choose', 'wbcom-demo-installer' ) ) }</b><span class="wdi-muted">${ esc( __( 'Pick per product what goes and what stays.', 'wbcom-demo-installer' ) ) }</span></span></label>
-				<label class="wdi-choice"><input type="radio" name="mode" value="all" ${ 'all' === S.mode ? 'checked' : '' }><span class="wdi-choice__ic">${ ic( 'undo' ) }</span><span><b>${ esc( __( 'Remove everything the demo added', 'wbcom-demo-installer' ) ) }</b><span class="wdi-muted">${ esc( __( 'Also removes the sample categories, pages and setup, and puts back your previous home page, menu and logo.', 'wbcom-demo-installer' ) ) }</span></span></label>
+				<label class="wdi-choice"><input type="radio" name="mode" value="all" ${ 'all' === S.mode ? 'checked' : '' }><span class="wdi-choice__ic">${ ic( 'undo' ) }</span><span><b>${ esc( __( 'Remove everything', 'wbcom-demo-installer' ) ) }</b><span class="wdi-muted">${ esc( __( 'Removes all the demo added, its categories, pages and setup too, and puts back your previous home page, menu and logo.', 'wbcom-demo-installer' ) ) }</span></span></label>
 			</div>${ custom }
 			${ p && ! p.people ? `<div class="wdi-callout wdi-callout--info">${ ic( 'users' ) }<div>${ esc( __( 'Some sample content stays, so the sample people who made it stay too.', 'wbcom-demo-installer' ) ) }</div></div>` : '' }
 			${ p ? `<div class="wdi-split"><div class="wdi-split__col"><h2>${ ic( 'trash' ) }${ esc( __( 'Will remove', 'wbcom-demo-installer' ) ) }</h2><ul>${ list( p.remove ) }</ul></div><div class="wdi-split__col"><h2>${ ic( 'shield' ) }${ esc( __( 'Will keep', 'wbcom-demo-installer' ) ) }</h2><ul>${ list( p.keep ) }</ul></div></div>` : `<p class="wdi-muted">${ esc( __( 'Counting…', 'wbcom-demo-installer' ) ) }</p>` }`,
@@ -978,21 +969,65 @@
 		);
 	}
 
+	// The promise both removal screens make.
+	const staysText = () => __( 'What you and your members made stays: posts, pages, accounts and uploads. So does a sample space, forum, event, page or menu one of you added to. Comments, replies, enrollments and orders on sample items go with them.', 'wbcom-demo-installer' );
+
+	// What the two confirmations delete, in the same words and number.
+	const removeCount = () => S.preview.remove.reduce( ( a, r ) => a + r.count, 0 );
+	const removeLabel = () => sprintf( /* translators: %s: number of items. */ _n( 'Remove %s item', 'Remove %s items', removeCount(), 'wbcom-demo-installer' ), fmt( removeCount() ) );
+
+	// The second confirmation: a permanent bulk delete is never one click. Cancel has the focus.
+	function askFinish() {
+		const dlg = document.createElement( 'dialog' );
+		dlg.className = 'wdi-film wdi-sure';
+		dlg.setAttribute( 'aria-labelledby', 'wdi-sure-h' );
+		dlg.innerHTML = `<h2 class="wdi-film__title" id="wdi-sure-h">${ esc( __( 'Remove for good?', 'wbcom-demo-installer' ) ) }</h2><p>${ esc( sprintf( /* translators: %s: number of items. */ _n( '%s demo item will be deleted. This cannot be undone.', '%s demo items will be deleted. This cannot be undone.', removeCount(), 'wbcom-demo-installer' ), fmt( removeCount() ) ) ) } ${ 'keep' === S.mode ? esc( __( 'What stays becomes yours.', 'wbcom-demo-installer' ) ) : '' }</p><div class="wdi-sure__foot"><button type="button" class="wdi-btn" data-sure="no" autofocus>${ esc( __( 'Cancel', 'wbcom-demo-installer' ) ) }</button><button type="button" class="wdi-btn wdi-btn--danger" data-sure="yes">${ esc( removeLabel() ) }</button></div>`;
+		dlg.addEventListener( 'click', ( e ) => {
+			const sure = e.target.closest( '[data-sure]' );
+			if ( sure ) {
+				dlg.close( sure.dataset.sure );
+			}
+		} );
+		dlg.addEventListener( 'close', () => {
+			dlg.remove();
+			if ( 'yes' === dlg.returnValue ) {
+				runFinish();
+			} else {
+				app.querySelector( '[data-go="ask-finish"]' )?.focus();
+			}
+		} );
+		document.body.appendChild( dlg );
+		dlg.showModal();
+	}
+
+	async function runFinish() {
+		try {
+			S.status = await api( '/finish', { mode: S.mode, custom: S.custom } );
+			S.view = 'finishing';
+			render();
+			loop( [ 'finishing' ] );
+		} catch ( err ) {
+			S.error = err.message;
+			render();
+		}
+	}
+
 	function viewConfirm() {
 		const p = S.preview;
-		const n = p.remove.reduce( ( a, r ) => a + r.count, 0 );
+		const n = removeCount();
 		const waiting = p.remove.filter( ( r ) => ! r.available );
 		return stepper( FINISH, 1 ) + card(
-			sprintf( /* translators: placeholders are counts, product names or theme names. */ _n( 'Remove %s sample item?', 'Remove %s sample items?', n, 'wbcom-demo-installer' ), fmt( n ) ),
+			sprintf( /* translators: placeholders are counts, product names or theme names. */ _n( 'Remove %s demo item?', 'Remove %s demo items?', n, 'wbcom-demo-installer' ), fmt( n ) ),
 			__( 'This cannot be undone.', 'wbcom-demo-installer' ),
 			// The acknowledgement first: on a long list it stayed below the fold while Finish sat greyed out.
-			`<label class="wdi-ack"><input type="checkbox" id="wdi-ack" ${ S.ack ? 'checked' : '' }><span>${ esc( __( 'I understand the sample content is deleted permanently.', 'wbcom-demo-installer' ) ) }</span></label>
+			`<label class="wdi-ack"><input type="checkbox" id="wdi-ack" ${ S.ack ? 'checked' : '' }><span>${ esc( __( 'I understand these items are deleted permanently.', 'wbcom-demo-installer' ) ) }</span></label>
 			<div class="wdi-table-wrap"><table class="wdi-table"><tbody>${ p.remove.map( ( r ) => `<tr><td>${ esc( r.product ) }</td><td>${ esc( r.label ) }</td><td class="wdi-num">${ fmt( r.count ) }</td></tr>` ).join( '' ) }</tbody></table></div>
+			<div class="wdi-callout wdi-callout--info">${ ic( 'shield' ) }<div>${ esc( staysText() ) }</div></div>
 			${ p.keep.length ? `<p class="wdi-muted wdi-small">${ esc( sprintf( /* translators: %s: comma-separated list of what is kept. */ __( 'Stays: %s.', 'wbcom-demo-installer' ), p.keep.map( ( r ) => r.product + ' ' + r.label ).join( ', ' ) ) ) }</p>` : '' }
 			${ p.restore ? `<div class="wdi-callout wdi-callout--info">${ ic( 'undo' ) }<div>${ esc( __( 'Your previous home page, menu and logo will be put back. If you changed them after the build, your changes are kept.', 'wbcom-demo-installer' ) ) }</div></div>` : '' }
 			${ waiting.length ? `<div class="wdi-callout wdi-callout--warning">${ ic( 'alert' ) }<div>${ esc( sprintf( /* translators: placeholders are counts, product names or theme names. */ __( '%s is not active, so its sample content waits until you activate it again. Everything else is removed now.', 'wbcom-demo-installer' ), [ ...new Set( waiting.map( ( r ) => r.product ) ) ].join( ', ' ) ) ) }</div></div>` : '' }
 `,
-			foot( 'finish', 'run-finish', { danger: true, disabled: ! S.ack, label: __( 'Finish demo', 'wbcom-demo-installer' ) } )
+			foot( 'finish', 'ask-finish', { danger: true, disabled: ! S.ack, label: removeLabel() } )
 		);
 	}
 
@@ -1000,26 +1035,27 @@
 		const r = ( S.status && S.status.report ) || {};
 		const kept = ( r.kept_sample || 0 ) + ( r.kept_setup || 0 );
 		const clean = ! r.left && ! r.failed && ! ( r.issues || [] ).length;
-		const empty = clean && ! kept;
+		const live = clean && 'all' !== r.mode && ! r.kept_sample; // Start my real site: what stays is the owner's.
+		const empty = clean && ( live || ! kept );
+		const yours = Object.entries( r.yours || {} );
 		const ok = ( n ) => n ? `<span class="wdi-badge wdi-badge--warning">${ fmt( n ) }</span>` : `<span class="wdi-badge wdi-badge--success">${ ic( 'check' ) }0</span>`;
 		const keptText = [ r.kept_sample ? sprintf( /* translators: %s: number. */ _n( '%s sample item', '%s sample items', r.kept_sample, 'wbcom-demo-installer' ), fmt( r.kept_sample ) ) : '', r.kept_setup ? sprintf( /* translators: %s: number. */ _n( '%s setup item', '%s setup items', r.kept_setup, 'wbcom-demo-installer' ), fmt( r.kept_setup ) ) : '' ].filter( Boolean ).join( ', ' );
 		return stepper( FINISH, 2 ) + card(
 			empty ? __( 'Your site is ready for real members', 'wbcom-demo-installer' ) : ( clean ? __( 'Done: everything you chose was removed', 'wbcom-demo-installer' ) : __( 'Almost done', 'wbcom-demo-installer' ) ),
-			empty ? __( 'We checked: no sample content was left behind.', 'wbcom-demo-installer' ) : __( 'Here is what is still on the site from the demo.', 'wbcom-demo-installer' ),
+			empty ? ( live && kept ? sprintf( /* translators: %s: number of items. */ _n( 'The sample people and their content are gone. %s page, menu, category or setting from the demo is yours now.', 'The sample people and their content are gone. %s pages, menus, categories and settings from the demo are yours now.', kept, 'wbcom-demo-installer' ), fmt( kept ) ) : yours.length ? __( 'The rest of the demo is gone.', 'wbcom-demo-installer' ) : __( 'We checked: no sample content was left behind.', 'wbcom-demo-installer' ) ) : __( 'Here is what is still on the site from the demo.', 'wbcom-demo-installer' ),
 			`<ul class="wdi-checks">
 				<li><span class="wdi-checks__ic">${ ic( 'trash' ) }</span><div>${ esc( __( 'Items removed', 'wbcom-demo-installer' ) ) }</div><span class="wdi-badge wdi-badge--success wdi-num">${ fmt( r.removed || 0 ) }</span></li>
-				${ kept ? `<li><span class="wdi-checks__ic">${ ic( 'shield' ) }</span><div>${ esc( __( 'Kept by your choice', 'wbcom-demo-installer' ) ) }<small>${ esc( keptText ) }</small></div><span class="wdi-badge wdi-badge--info wdi-num">${ fmt( kept ) }</span></li>` : '' }
+				${ kept && ! live ? `<li><span class="wdi-checks__ic">${ ic( 'shield' ) }</span><div>${ esc( __( 'Kept by your choice', 'wbcom-demo-installer' ) ) }<small>${ esc( keptText ) }</small></div><span class="wdi-badge wdi-badge--info wdi-num">${ fmt( kept ) }</span></li>` : '' }
 				<li><span class="wdi-checks__ic">${ ic( 'users' ) }</span><div>${ esc( __( 'Sample people left', 'wbcom-demo-installer' ) ) }${ r.people_left && kept ? `<small>${ esc( __( 'They stay while content they made is kept.', 'wbcom-demo-installer' ) ) }</small>` : '' }</div>${ kept && r.people_left ? `<span class="wdi-badge wdi-badge--info wdi-num">${ fmt( r.people_left ) }</span>` : ok( r.people_left || 0 ) }</li>
 				<li><span class="wdi-checks__ic">${ ic( 'alert' ) }</span><div>${ esc( __( 'Chosen items not removed yet', 'wbcom-demo-installer' ) ) }</div>${ ok( r.left || 0 ) }</li>
 			</ul>
 			${ waitingCallout( r ) }
+			${ yours.length ? `<div class="wdi-callout wdi-callout--info">${ ic( 'shield' ) }<div><b>${ esc( __( 'Kept, because you or your members use it now', 'wbcom-demo-installer' ) ) }</b><br>${ yours.map( ( [ product, names ] ) => esc( `${ product }: ${ names.join( ', ' ) }` ) ).join( '<br>' ) }</div></div>` : '' }
 			${ ( r.kept_options || [] ).length ? `<div class="wdi-callout wdi-callout--info">${ ic( 'palette' ) }<div>${ esc( __( 'You changed your home page, menu or logo after the build, so we kept your version.', 'wbcom-demo-installer' ) ) }</div></div>` : '' }
 			${ ( r.issues || [] ).map( ( i ) => `<div class="wdi-callout wdi-callout--warning">${ ic( 'alert' ) }<div>${ esc( i ) }</div></div>` ).join( '' ) }
 			${ ( r.leftovers || [] ).length ? `<details class="wdi-details"><summary>${ esc( __( 'Records the products keep on purpose', 'wbcom-demo-installer' ) ) }</summary><p class="wdi-muted wdi-small">${ ( r.leftovers || [] ).map( esc ).join( ' ' ) } ${ esc( __( 'They are not sample content and are not shown on the site.', 'wbcom-demo-installer' ) ) }</p></details>` : '' }
-			<div class="wdi-tiles"><div class="wdi-tile"><h2>${ ic( 'users' ) }${ esc( __( 'Next', 'wbcom-demo-installer' ) ) }</h2><ul><li><a class="wdi-link" href="${ esc( cfg.users ) }">${ esc( __( 'Invite your first members', 'wbcom-demo-installer' ) ) }</a></li><li><a class="wdi-link" href="${ esc( cfg.home ) }">${ esc( __( 'Visit your site', 'wbcom-demo-installer' ) ) }</a></li></ul></div>${ empty
-				? `<div class="wdi-tile"><h2>${ ic( 'trash' ) }${ esc( __( 'Installer no longer needed', 'wbcom-demo-installer' ) ) }</h2><span class="wdi-muted">${ esc( __( 'You can deactivate and delete it. Nothing you kept depends on it.', 'wbcom-demo-installer' ) ) }</span></div>`
-				: `<div class="wdi-tile"><h2>${ ic( 'shield' ) }${ esc( __( 'Keep the installer for now', 'wbcom-demo-installer' ) ) }</h2><span class="wdi-muted">${ esc( __( 'It still tracks what the demo left, so you can remove it later from Wbcom Designs > Assistant > Demo data. Once only setup is left you can keep it as yours.', 'wbcom-demo-installer' ) ) }</span></div>` }</div>`,
-			`<div class="wdi-card__foot">${ kept || r.left ? `<button type="button" class="wdi-btn" data-go="finish">${ esc( __( 'Remove more', 'wbcom-demo-installer' ) ) }</button>` : '' }${ empty && ! S.again ? `<button type="button" class="wdi-btn" data-go="again">${ esc( __( 'Try a different demo', 'wbcom-demo-installer' ) ) }</button>` : '' }<span class="wdi-spacer"></span>${ empty && S.again ? `<a class="wdi-link wdi-small" href="${ esc( cfg.back ) }">${ esc( cfg.backLabel ) }</a><button type="button" class="wdi-btn wdi-btn--primary" data-go="again">${ esc( __( 'Pick another demo', 'wbcom-demo-installer' ) ) }${ ic( 'right' ) }</button>` : `<a class="wdi-btn wdi-btn--primary" href="${ esc( cfg.back ) }">${ esc( cfg.backLabel ) }</a>` }</div>`
+			<div class="wdi-tiles"><div class="wdi-tile"><h2>${ ic( 'users' ) }${ esc( __( 'Next', 'wbcom-demo-installer' ) ) }</h2><ul><li><a class="wdi-link" href="${ esc( cfg.users ) }">${ esc( __( 'Invite your first members', 'wbcom-demo-installer' ) ) }</a></li><li><a class="wdi-link" href="${ esc( cfg.home ) }">${ esc( __( 'Visit your site', 'wbcom-demo-installer' ) ) }</a></li></ul></div></div>`,
+			`<div class="wdi-card__foot">${ ! live && ( kept || r.left ) ? `<button type="button" class="wdi-btn" data-go="finish">${ esc( __( 'Remove more', 'wbcom-demo-installer' ) ) }</button>` : '' }${ empty && ! live && ! S.again ? `<button type="button" class="wdi-btn" data-go="again">${ esc( __( 'Try a different demo', 'wbcom-demo-installer' ) ) }</button>` : '' }<span class="wdi-spacer"></span>${ empty && S.again ? `<a class="wdi-link wdi-small" href="${ esc( cfg.back ) }">${ esc( cfg.backLabel ) }</a><button type="button" class="wdi-btn wdi-btn--primary" data-go="again">${ esc( __( 'Pick another demo', 'wbcom-demo-installer' ) ) }${ ic( 'right' ) }</button>` : `<a class="wdi-btn wdi-btn--primary" href="${ esc( cfg.back ) }">${ esc( cfg.backLabel ) }</a>` }</div>`
 		);
 	}
 
@@ -1036,7 +1072,7 @@
 			ready: viewReady,
 			finish: viewFinish,
 			confirm: viewConfirm,
-			finishing: () => progressCard( __( 'Finish demo', 'wbcom-demo-installer' ), FINISH, 2, __( 'Removing sample content', 'wbcom-demo-installer' ) ),
+			finishing: () => progressCard( __( 'Removing demo items', 'wbcom-demo-installer' ), FINISH, 2, __( 'Removing sample content', 'wbcom-demo-installer' ) ),
 			report: viewReport,
 			nodata: viewNoData,
 			ideas: viewIdeas,
@@ -1209,9 +1245,6 @@
 	async function openFinish( direct = false ) {
 		S.preview = null;
 		S.ack = false;
-		if ( ! ( S.status.ledger || [] ).some( ( r ) => 'sample' === r.kind ) ) {
-			S.mode = 'all'; // Only setup is left: "keep setup" would remove nothing.
-		}
 		go( 'finish' );
 		await loadPreview();
 		if ( direct && S.preview && 'finish' === S.view ) {
@@ -1512,18 +1545,13 @@
 			S.stalled = false;
 			S.error = '';
 			refresh().catch( stalled );
-		} else if ( 'resume' === to || 'adopt' === to ) {
+		} else if ( 'resume' === to ) {
 			btn.disabled = true;
 			try {
-				S.status = await api( 'resume' === to ? '/finish/resume' : '/adopt', {} );
-				if ( 'resume' === to ) {
-					S.view = 'finishing';
-					render();
-					loop( [ 'finishing' ] );
-				} else {
-					S.view = 'check';
-					await refresh();
-				}
+				S.status = await api( '/finish/resume', {} );
+				S.view = 'finishing';
+				render();
+				loop( [ 'finishing' ] );
 			} catch ( err ) {
 				S.error = err.message;
 				render();
@@ -1551,17 +1579,8 @@
 			S.mode = 'finish-keep' === to ? 'keep' : 'all';
 			S.again = 'finish-again' === to;
 			openFinish( true );
-		} else if ( 'run-finish' === to ) {
-			btn.disabled = true;
-			try {
-				S.status = await api( '/finish', { mode: S.mode, custom: S.custom } );
-				S.view = 'finishing';
-				render();
-				loop( [ 'finishing' ] );
-			} catch ( err ) {
-				S.error = err.message;
-				render();
-			}
+		} else if ( 'ask-finish' === to ) {
+			askFinish();
 		} else {
 			go( to );
 		}

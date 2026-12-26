@@ -13,6 +13,7 @@ use WbcomDemo\Core\Guide;
 use WbcomDemo\Core\Installer;
 use WbcomDemo\Core\Ledger;
 use WbcomDemo\Core\Recipes;
+use WbcomDemo\Core\State;
 use WbcomDemo\Providers\People;
 use WbcomDemo\Providers\Theme;
 use WP_CLI;
@@ -313,6 +314,10 @@ final class Command {
 				$custom[ $row['key'] ] = ! in_array( $row['key'], $keep, true );
 			}
 		}
+		$refused = Finisher::refusal( $mode );
+		if ( $refused ) {
+			WP_CLI::error( $refused->get_error_message() );
+		}
 		$preview = Finisher::preview( $mode, $custom );
 		if ( isset( $assoc['dry-run'] ) ) {
 			foreach ( array( 'remove', 'keep' ) as $side ) {
@@ -377,8 +382,14 @@ final class Command {
 			WP_CLI::line( 'Waiting for: ' . implode( ', ', (array) $report['waiting_for'] ) . ' (activate, then run: wp wbcom-demo resume)' );
 		}
 		$kept = (int) ( $report['kept_sample'] ?? 0 ) + (int) ( $report['kept_setup'] ?? 0 );
-		if ( $kept ) {
-			WP_CLI::line( sprintf( 'Kept by your choice: %d sample items, %d setup items. Remove them later with wp wbcom-demo finish, or keep them as yours with wp wbcom-demo adopt.', $report['kept_sample'] ?? 0, $report['kept_setup'] ?? 0 ) );
+		$live = 'finished' === State::summary()['status'];
+		if ( $live && $kept ) {
+			WP_CLI::line( sprintf( 'Yours now: %d setup items (settings, pages, menus and categories). The demo is over and cannot be removed from here.', $kept ) );
+		} elseif ( $kept && 'keep' !== $report['mode'] ) {
+			WP_CLI::line( sprintf( 'Kept by your choice: %d sample items, %d setup items. Remove them later with wp wbcom-demo finish.', $report['kept_sample'] ?? 0, $report['kept_setup'] ?? 0 ) );
+		}
+		foreach ( (array) ( $report['yours'] ?? array() ) as $product => $names ) {
+			WP_CLI::line( "Kept, because you or your members use it now: $product: " . implode( ', ', (array) $names ) );
 		}
 		foreach ( (array) $report['issues'] as $issue ) {
 			WP_CLI::warning( $issue );
@@ -393,8 +404,12 @@ final class Command {
 			WP_CLI::error( 'Not everything you chose was removed.', false );
 			WP_CLI::halt( 1 );
 		}
-		if ( $kept ) {
-			WP_CLI::success( 'Everything you chose was removed. The items you kept are still tracked.' );
+		if ( $live ) {
+			WP_CLI::success( 'The sample people and their content are gone. This is your real site now.' );
+			return;
+		}
+		if ( $kept || ! empty( $report['yours'] ) ) {
+			WP_CLI::success( 'Everything you chose was removed.' );
 			return;
 		}
 		WP_CLI::success( 'Nothing from the demo was left behind.' );
@@ -657,25 +672,6 @@ final class Command {
 		if ( ! $ok ) {
 			WP_CLI::warning( 'Could not open wp-admin from here, so some new plugins may not have finished their setup. Open any wp-admin page once in the browser, then run the build again.' );
 		}
-	}
-
-
-	/**
-	 * Keep what the demo left (settings, pages, menus, categories) as your own and end the demo.
-	 *
-	 * Only after the sample content is removed. The installer stops tracking these items, so it can be
-	 * deleted afterwards.
-	 *
-	 * @param array<int,string>    $args  Args.
-	 * @param array<string,string> $assoc Assoc args.
-	 */
-	public function adopt( $args, $assoc ): void { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed -- WP-CLI command signature.
-		$this->as_admin();
-		$status = Finisher::adopt();
-		if ( is_wp_error( $status ) ) {
-			WP_CLI::error( $status->get_error_message() );
-		}
-		WP_CLI::success( 'The demo is finished. What it set up is yours now.' );
 	}
 
 	/**

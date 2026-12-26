@@ -76,7 +76,7 @@ final class MediaVerse extends Provider {
 	 * {@inheritDoc}
 	 */
 	public function keeps_logs(): string {
-		return __( 'MediaVerse keeps its usage ledger as an accounting record, with the sample people removed from it.', 'wbcom-demo-installer' );
+		return __( 'MediaVerse keeps its usage ledger as an accounting record, with the sample people removed from it. The sample photo files are deleted in the background over the next minutes.', 'wbcom-demo-installer' );
 	}
 
 	/**

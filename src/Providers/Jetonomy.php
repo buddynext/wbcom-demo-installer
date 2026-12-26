@@ -163,7 +163,7 @@ final class Jetonomy extends Provider {
 		$mods   = $ctx->people( 'moderator' );
 		$spaces = array();
 		foreach ( $c['categories'] as $cat ) {
-			// A category or space kept from an earlier demo (Finish: keep my setup) is reused as the
+			// A category or space kept from an earlier demo (Start my real site) is reused as the
 			// container. It is not recorded, so a later Finish removes only this demo's content in it.
 			$found  = \Jetonomy\Models\Category::find_by_slug( $cat['slug'] );
 			$cat_id = $found ? (int) $found->id : \Jetonomy\Models\Category::create(
@@ -373,6 +373,30 @@ final class Jetonomy extends Provider {
 			\Jetonomy\Models\Space::update( (int) $sid, array( 'last_activity_at' => $when ) );
 		}
 		delete_transient( 'jetonomy_community_pulse' );
+	}
+
+	/**
+	 * A forum with a topic by one of the site's own members, or a category a kept forum is in. The sample topics are
+	 * removed first, so any topic left is a real one.
+	 *
+	 * @param object $row Ledger row.
+	 */
+	public function kept_for_owner( object $row ): string {
+		$id = (int) $row->object_id;
+		if ( 'space' === $row->object_type ) {
+			$space = \Jetonomy\Models\Space::find( $id );
+			if ( ! $space ) {
+				return '';
+			}
+			// Before Jetonomy 2.2.2 there is only the forum's own counter.
+			$left = version_compare( $this->version(), '2.2.2', '>=' ) ? \Jetonomy\Models\Post::count_in_spaces_excluding( array( $id ), Ledger::ids( $this->id(), 'post' ), array() ) : (int) $space->post_count;
+			return $left > 0 ? (string) $space->title : '';
+		}
+		if ( 'category' === $row->object_type ) {
+			$category = \Jetonomy\Models\Category::find( $id );
+			return $category && \Jetonomy\Models\Space::count_by_category( $id, get_current_user_id() ) > 0 ? (string) $category->name : '';
+		}
+		return '';
 	}
 
 	/**

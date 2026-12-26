@@ -43,7 +43,7 @@ Open **Wbcom Designs > Assistant** again. The build carries on from the step whe
 
 ### A product was switched off before I removed the demo
 
-Its sample content waits until you activate the product again. Everything else is removed. Activate the product and run **Finish demo** again.
+Its sample content waits until you activate the product again. Everything else is removed. Activate the product and choose **Continue removing**.
 
 ### The Finish report lists items that could not be removed
 

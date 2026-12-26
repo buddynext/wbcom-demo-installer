@@ -188,7 +188,7 @@ Without a connector, administrators see one short tip on the Starting point step
 
 ### What pages and blog posts does the demo add?
 
-With Wbcom Essential active, the demo adds About, Join, FAQ and Blog pages. It also adds four blog posts by the sample people, linked from the menu. The site check can install Wbcom Essential for you. **Keep my setup** keeps the pages, but the blog posts count as sample content.
+With Wbcom Essential active, the demo adds About, Join, FAQ and Blog pages. It also adds four blog posts by the sample people, linked from the menu. The site check can install Wbcom Essential for you. **Start my real site** keeps the pages, but the blog posts count as sample content.
 
 The pages fit your theme without any setup.
 

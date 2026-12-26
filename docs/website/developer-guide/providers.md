@@ -61,7 +61,7 @@ public function settings(): array {
 ```
 
 Set a setup-complete flag only when the demo already does what the wizard would (pages, categories); never to hide a
-step the product still needs. "Keep my setup" keeps these values; "Remove everything" restores every value the owner
+step the product still needs. "Start my real site" keeps these values; "Remove everything" restores every value the owner
 has not changed since.
 
 An array value is merged into the current option only when that option is already an array; a never-saved option

@@ -22,7 +22,7 @@ Wbcom Assistant sets up a believable demo of every Wbcom product you have active
 * Works with any mix of free products and Pro add-ons.
 * Your own users and content are never changed. On a site that already has other members, blog posts or comments, the build waits for your explicit confirmation.
 
-When you are ready, Finish demo removes the sample people and everything they made and keeps your settings, pages, menus, spaces, categories and plans. You can also choose per product what stays, or remove everything and put back your previous home page, menu and logo. A short report shows what was removed and what is still on the site.
+When you are ready, Start my real site removes the sample people and everything they made and keeps the settings, pages, menus, spaces, categories and plans as yours. You can also choose per product what stays, or remove everything and put back your previous home page, menu and logo. A short report shows what was removed and what is still on the site.
 
 Supported products: BuddyNext, WPMediaVerse, Jetonomy, Learnomy, Eventonomy, WP Career Board, WB Listora, WP Sell Services, MediaShield, Product Roadmap, WB Gamification and Wbcom Essential (with their Pro add-ons active); BuddyPress, BuddyBoss Platform and PeepSo; WooCommerce, Dokan, WCFM Marketplace, WC Vendors, LearnDash, Tutor LMS, LifterLMS, Sensei LMS, GeoDirectory and WP Job Manager, with the Reign add-on for each. Themes: Reign, BuddyX, BuddyX Pro or any theme. Paid plugins (Reign add-ons, LearnDash, BuddyBoss Platform, PeepSo, Pro add-ons) are bought, installed and licensed by you; the installer sets up the free ones.
 
@@ -47,7 +47,7 @@ It is made for a fresh site. On a site people already use, the sample people wou
 
 = Will it change my existing users or posts? =
 
-No. It only creates its own sample people and content, and Finish demo removes only what it created.
+No. It only creates its own sample people and content, and removing the demo removes only what it created. A sample space, forum, event, page or menu that you or your members added to stays.
 
 = Does it send email? =
 
@@ -55,7 +55,7 @@ No. All mail is held while it builds or finishes, and mail to sample people is n
 
 = What happens if I deactivate a product before finishing the demo? =
 
-That product's sample content waits, and the sample people who made it stay, until you activate the product again and run Finish demo once more.
+That product's sample content waits, and the sample people who made it stay, until you activate the product again and choose Continue removing.
 
 = Can I delete the plugin after finishing the demo? =
 
@@ -65,6 +65,12 @@ Yes. Nothing you kept depends on it. If sample content is still on the site, uni
 
 = 1.3.1 - December 2026 =
 
+* Improve  - Start my real site ends the demo: what stays is yours, and nothing can reset the site afterwards. The separate "Keep them as mine" step and the `wp wbcom-demo adopt` command are gone.
+* Improve  - Removing demo content asks a second time and says how many items go. Each choice has one name on every screen.
+* Fix      - Removing a demo keeps a space, forum or event that your members posted in, started a topic in or signed up for (events need Eventonomy 2.2.3), and names it in the report. Those posts were deleted with it.
+* Fix      - Removing a demo keeps a menu you added links to, and a page or post you edited. They were deleted.
+* Fix      - WP Sell Services: the sample people's wallet rows go with them, and each service category has its own icon.
+* Fix      - The demo names the points page Leaderboard, and sample course categories have clean web addresses.
 * Fix      - 27 sample photos were replaced with public domain (CC0) photos whose creator and source are listed in media/CREDITS.json. A demo you already loaded keeps its photos until you remove it and load it again.
 * Fix      - A demo built on one course or marketplace plugin says so when another is active, before you build. A LifterLMS demo beside an active Tutor LMS left the Courses page empty.
 * Fix      - Store demo: the footer has a line about the shop and links to every product category, and See all products has room above it.

@@ -116,6 +116,38 @@ final class Finisher {
 	}
 
 	/**
+	 * Why a removal may not start, or null. The one gate for the screen, REST and WP-CLI: once the owner chose Start
+	 * my real site, the demo cannot be reset any more (owner, 25 December 2026). Only sample content that was still
+	 * waiting then can be removed.
+	 *
+	 * @param string $mode Mode.
+	 */
+	public static function refusal( string $mode ): ?\WP_Error {
+		self::settle();
+		$now  = State::summary();
+		$live = 'finished' === $now['status'] || ( 'keep' !== $mode && '' !== $now['finished_at'] && 'keep' === ( (array) ( new State() )->get( 'report' ) )['mode'] );
+		if ( $live ) {
+			return new \WP_Error( 'wbcom_demo_live', __( 'This is your real site now. What the demo set up is yours, so there is no demo to remove.', 'wbcom-demo-installer' ), array( 'status' => 409 ) );
+		}
+		if ( ! in_array( $now['status'], array( State::BUILT, State::BUILDING ), true ) ) {
+			return new \WP_Error( 'wbcom_demo_none', __( 'There is no demo to finish.', 'wbcom-demo-installer' ), array( 'status' => 409 ) );
+		}
+		return null;
+	}
+
+	/**
+	 * End a demo the owner took live: no sample content is left, so what the demo set up is theirs. Also ends the ones
+	 * finished before 1.3.1, which stayed removable.
+	 */
+	public static function settle(): void {
+		$state  = new State();
+		$report = (array) $state->get( 'report' );
+		if ( State::BUILT === $state->get( 'status' ) && '' !== State::summary()['finished_at'] && empty( $report['left'] ) && ! Ledger::total( 'sample' ) ) {
+			self::adopt( $state );
+		}
+	}
+
+	/**
 	 * Start a finish.
 	 *
 	 * @param string             $mode   Mode.
@@ -123,12 +155,13 @@ final class Finisher {
 	 * @return array<string,mixed>|\WP_Error
 	 */
 	public static function start( string $mode, array $custom = array() ) {
-		$state = new State();
-		if ( ! in_array( $state->get( 'status' ), array( State::BUILT, State::BUILDING ), true ) ) {
-			return new \WP_Error( 'wbcom_demo_none', __( 'There is no demo to finish.', 'wbcom-demo-installer' ), array( 'status' => 409 ) );
+		$mode  = in_array( $mode, array( 'keep', 'custom', 'all' ), true ) ? $mode : 'keep';
+		$error = self::refusal( $mode );
+		if ( $error ) {
+			return $error;
 		}
-		$mode = in_array( $mode, array( 'keep', 'custom', 'all' ), true ) ? $mode : 'keep';
-		$sel  = self::selection( $mode, $custom );
+		$state = new State();
+		$sel   = self::selection( $mode, $custom );
 		// Put the previous look back first, while the demo menu and logo still exist,
 		// so deleting them cannot be mistaken for an owner change. Product settings wait until complete():
 		// removing content can need them (BuddyPress deletes groups only while Groups is active).
@@ -148,6 +181,8 @@ final class Finisher {
 					'keep'         => $sel['keep'],
 					'people'       => $sel['people'],
 					'skip'         => array(),
+					'mine'         => array(),
+					'yours'        => array(),
 					'waiting'      => array(),
 					'removed'      => 0,
 					'kept_options' => $kept_options,
@@ -166,11 +201,25 @@ final class Finisher {
 	private static function count_keys( array $keys ): int {
 		$n = 0;
 		foreach ( Ledger::counts() as $row ) {
-			if ( in_array( $row->provider . ':' . $row->object_type, $keys, true ) ) {
+			if ( AbilityDemo::BUILD !== $row->object_type && in_array( $row->provider . ':' . $row->object_type, $keys, true ) ) {
 				$n += $row->n;
 			}
 		}
 		return $n;
+	}
+
+	/**
+	 * Give what stays a real owner in place of the sample people.
+	 *
+	 * @param array<string,mixed> $f Finish data.
+	 */
+	private static function hand_over( array $f ): void {
+		$owner = (int) get_current_user_id();
+		foreach ( Registry::all() as $p ) {
+			if ( $owner && $p->available() ) {
+				$p->handover( array_merge( $f['keep'], array_values( $f['mine'] ) ), $owner );
+			}
+		}
 	}
 
 	/**
@@ -197,7 +246,7 @@ final class Finisher {
 				$late[] = $id . ':' . $type;
 			}
 		}
-		$skip   = array_merge( $f['skip'], $f['waiting'] );
+		$skip   = array_merge( $f['skip'], $f['waiting'], array_keys( $f['mine'] ) );
 		$normal = array_values( array_diff( $f['remove'], $late, array( 'people:user' ) ) );
 		$rows   = Ledger::next_batch( $normal, $skip, self::BATCH );
 		if ( ! $rows ) {
@@ -217,12 +266,7 @@ final class Finisher {
 		}
 		if ( $rows && empty( $f['handed'] ) && 'people' === $rows[0]->provider ) {
 			// Everything but the people is gone: give kept items a real owner first.
-			$owner = (int) get_current_user_id();
-			foreach ( Registry::all() as $p ) {
-				if ( $owner && $p->available() ) {
-					$p->handover( $f['keep'], $owner );
-				}
-			}
+			self::hand_over( $f );
 			$f['handed'] = true;
 			$state->set( 'finish', $f )->save();
 			return;
@@ -237,20 +281,30 @@ final class Finisher {
 				}
 				$f['trying'] = (int) $row->id;
 				$state->set( 'finish', $f )->save();
+				$name              = '';
+				AbilityDemo::$kept = array();
 				try {
-					$ok = $p->build_remove( $row );
+					// A product that seeded itself decides this itself, in its remove-demo.
+					$name = AbilityDemo::BUILD === $row->object_type || 'ability' === ( $row->meta['via'] ?? '' ) ? '' : $p->kept_for_owner( $row );
+					$ok   = '' !== $name || $p->build_remove( $row );
 				} catch ( \Throwable $e ) {
 					$ok = false;
 				}
 				unset( $f['trying'] );
-				if ( $ok ) {
-					$done[] = (int) $row->id;
+				foreach ( '' !== $name ? array( $name ) : AbilityDemo::$kept as $kept ) {
+					$f['yours'][ $p->label() ][] = $kept;
+				}
+				$f['removed'] -= count( AbilityDemo::$kept );
+				if ( '' !== $name && $ok ) {
+					$f['mine'][ (int) $row->id ] = $row->provider . ':' . $row->object_type; // Tracked until it has a real owner.
+				} elseif ( $ok ) {
+					$done[]        = (int) $row->id;
+					$f['removed'] += AbilityDemo::BUILD === $row->object_type ? 0 : 1; // Internal row: the owner never saw it counted.
 				} else {
 					$f['skip'][] = (int) $row->id;
 				}
 			}
 			Ledger::forget( $done );
-			$f['removed'] += count( $done );
 			$state->set( 'finish', $f )->save();
 			return;
 		}
@@ -269,6 +323,9 @@ final class Finisher {
 		if ( ! $keys || ! self::count_keys( $keys ) ) {
 			return new \WP_Error( 'wbcom_demo_nothing_waiting', __( 'Nothing is waiting to be removed.', 'wbcom-demo-installer' ), array( 'status' => 409 ) );
 		}
+		if ( 'keep' === ( $report['mode'] ?? '' ) ) {
+			return self::start( 'keep' );
+		}
 		if ( 'all' !== ( $report['mode'] ?? '' ) ) {
 			return self::start( 'custom', array_fill_keys( $keys, true ) );
 		}
@@ -285,27 +342,19 @@ final class Finisher {
 	}
 
 	/**
-	 * The owner keeps what the demo left as their own: the installer stops tracking it and the demo ends.
-	 * Only once no sample content is left, so sample people and their content can never be orphaned.
+	 * What the demo left becomes the owner's: the Assistant stops tracking it and the demo ends.
 	 *
-	 * @return array<string,mixed>|\WP_Error
+	 * @param State $state State.
 	 */
-	public static function adopt() {
-		$state = new State();
-		if ( State::BUILT !== $state->get( 'status' ) ) {
-			return new \WP_Error( 'wbcom_demo_none', __( 'There is no demo to finish.', 'wbcom-demo-installer' ), array( 'status' => 409 ) );
-		}
-		if ( Ledger::total( 'sample' ) ) {
-			return new \WP_Error( 'wbcom_demo_sample_left', __( 'Remove the sample content first. Only settings, pages, menus and categories can be kept as yours.', 'wbcom-demo-installer' ), array( 'status' => 409 ) );
-		}
+	private static function adopt( State $state ): void {
 		$keys = array();
 		foreach ( Ledger::counts() as $row ) {
 			$keys[] = $row->provider . ':' . $row->object_type;
 		}
 		Ledger::handover( $keys );
 		Snapshot::forget();
+		self::remove_switching( $state ); // It let the owner step into sample people, who are gone.
 		$state->reset();
-		return Engine::status();
 	}
 
 	/**
@@ -382,6 +431,12 @@ final class Finisher {
 	 */
 	private static function complete( State $state, array $f ): void {
 		\WbcomDemo\Ai\Photos::clean_up(); // A build that never finished may have left staged photos.
+		if ( $f['mine'] ) {
+			if ( empty( $f['handed'] ) ) {
+				self::hand_over( $f );
+			}
+			Ledger::forget( array_keys( $f['mine'] ) ); // The owner's from now on.
+		}
 		$kept_options = (array) ( $f['kept_options'] ?? array() );
 		if ( 'all' === $f['mode'] ) {
 			// Product settings go back only once nothing chosen is left: a retry may still need them on.
@@ -394,9 +449,6 @@ final class Finisher {
 		} elseif ( $f['remove'] ) {
 			\WbcomDemo\Providers\Theme::drop_home_numbers(); // The kept home page no longer claims the sample's 20 members.
 		}
-		// Kept items stay in the ledger (owner, 10 November 2026): they can still be removed later, until the
-		// owner says they are theirs (adopt()).
-
 		$issues = array();
 		foreach ( Registry::all() as $id => $p ) {
 			if ( 'people' === $id && ! $f['people'] ) {
@@ -438,6 +490,7 @@ final class Finisher {
 			'waiting'      => count( $f['waiting'] ),
 			'failed'       => count( $f['skip'] ),
 			'kept'         => $f['keep'],
+			'yours'        => array_map( static fn( array $names ): array => array_values( array_unique( $names ) ), $f['yours'] ),
 			'kept_options' => $kept_options,
 			'issues'       => $issues,
 			'people_left'  => (int) ( new \WP_User_Query(
@@ -459,6 +512,7 @@ final class Finisher {
 		if ( Ledger::total() > 0 ) {
 			// Something stays: kept by choice, waiting for a product, or failed. It is still removable.
 			$state->set( 'status', State::BUILT )->set( 'finish', array() )->save();
+			self::settle(); // Start my real site ends the demo: no later reset can reach what stays.
 		} else {
 			$state->reset();
 		}

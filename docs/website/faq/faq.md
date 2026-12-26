@@ -36,12 +36,12 @@ email sending. Some products show a reminder for these, on purpose.
 
 ## How do I get my site back?
 
-Use **Finish demo**. "Keep my setup" removes the sample people and their content and keeps pages, menus, spaces,
-categories and settings. "Remove everything" also puts back your previous home page, menu and logo.
+Go to **Wbcom Designs > Assistant > Demo data**. **Start my real site** removes the sample people and their content. The pages, menus, spaces,
+categories and settings become yours. **Remove everything** also removes those and puts back your previous home page, menu and logo. After **Start my real site** the demo is over and can't be removed.
 
 ## Can I run it again?
 
-Yes, once the current demo is finished. After "Keep my setup", choose **Keep them as mine** first. A new build then reuses the spaces and categories you kept. It adds its own Demo menu without changing yours.
+Yes, once the current demo is finished. A new build then reuses the spaces and categories you kept. It adds its own Demo menu without changing yours.
 
 ## Does it work with my theme?
 

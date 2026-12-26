@@ -267,6 +267,13 @@ final class AbilityDemo {
 	}
 
 	/**
+	 * Names of demo items products kept in this request because a real member uses them (remove-demo's `kept`).
+	 *
+	 * @var string[]
+	 */
+	public static array $kept = array();
+
+	/**
 	 * Remove an ability-built product's whole demo (called for each of its ledger rows).
 	 *
 	 * @param string $ns Namespace.
@@ -291,6 +298,10 @@ final class AbilityDemo {
 				)
 			);
 		}
-		return ! is_wp_error( $result );
+		if ( is_wp_error( $result ) ) {
+			return false;
+		}
+		self::$kept = array_merge( self::$kept, array_filter( (array) ( $result['kept'] ?? array() ), 'is_string' ) );
+		return true;
 	}
 }

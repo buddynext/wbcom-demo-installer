@@ -371,15 +371,6 @@ final class Controller {
 				},
 			)
 		);
-		register_rest_route(
-			self::NS,
-			'/adopt',
-			array(
-				'methods'             => 'POST',
-				'permission_callback' => $auth,
-				'callback'            => static fn() => rest_ensure_response( Finisher::adopt() ),
-			)
-		);
 	}
 
 	/**

@@ -1,16 +1,16 @@
 ---
-title: Remove the demo content (Finish demo)
+title: Remove the demo content
 ---
 
-# Remove the demo content (Finish demo)
+# Remove the demo content
 
-**Also called:** delete demo data, remove sample content, uninstall demo, reset demo, clean up demo, remove dummy content.
+**Also called:** finish demo, start my real site, delete demo data, remove sample content, uninstall demo, reset demo, clean up demo, remove dummy content.
 
 ## What this does
 
 When you are ready for real members, this removes the sample content the demo added. You choose what stays. The usual choice keeps everything you set up, such as pages, menus and settings. It removes only the sample people and what they made.
 
-Your own users and content are never removed.
+What you and your members made stays: posts, pages, accounts and uploads. So does a sample space, forum, event, page or menu that one of you added to. Comments, replies, enrollments and orders on sample items go with them.
 
 ## Before you start
 
@@ -24,21 +24,21 @@ You need a demo built with **Wbcom Designs > Assistant**. See [Import a demo sit
 
 2. Choose what should stay:
 
-   - **Keep my setup, remove sample content** is the usual choice. It removes the sample people, everything they made and the Try the demo page (its menu links go with it). It keeps settings, pages, menus, spaces, categories and plans. The home page keeps its layout; its sections show your own courses, events or products as you add them.
+   - **Start my real site** is the usual choice. It removes the sample people, everything they made and the Try the demo page (its menu links go with it). It keeps settings, pages, menus, spaces, categories and plans. The home page keeps its layout; its sections show your own courses, events or products as you add them. What stays becomes yours, and the demo is over: it can't be removed any more after this.
    - **Let me choose** lets you tick what to remove for each product.
-   - **Remove everything the demo added** also removes sample spaces, categories and plans. It puts back your previous home page, menu and logo.
+   - **Remove everything** also removes sample spaces, categories and plans. It puts back your previous home page, menu and logo.
 
    ![Choose what should stay](../images/11-finish-choose.webp)
 
 3. Check the **Will remove** and **Will keep** lists, then choose **Continue**.
 
-4. Tick the confirmation and choose **Finish demo**.
+4. Tick the confirmation and choose **Remove items** (the button shows how many). A second box asks once more, because this can't be undone.
 
    ![Confirm before anything is removed](../images/12-finish-confirm.webp)
 
 ## You'll know it worked when
 
-The report shows what was removed, what you kept and anything still waiting. It says nothing was left behind only when the demo left nothing on the site.
+The report shows what was removed, what you kept and anything still waiting. It names each sample item that stayed because you or your members use it.
 
 ![The report after removing everything](../images/13-finish-report.webp)
 
@@ -48,7 +48,17 @@ If you chose **Try a different demo**, the main button is **Pick another demo**.
 
 ### Will my own posts or members be deleted?
 
-No. Your own users and content are never removed.
+No. They stay, and so does the place they are in:
+
+| Sample item | It stays when |
+|---|---|
+| BuddyNext space | A member who is not a sample person posted in it or made an album in it |
+| Jetonomy forum | A member who is not a sample person started a topic in it |
+| Eventonomy event (2.2.3 or later) | A real person signed up for it |
+| Page or blog post | You edited it after the demo was built. Its photos stay too |
+| Menu | You added your own link. Only the demo's links go |
+
+Each one becomes yours, and the report names it. What a member did on any other sample item goes with that item, such as a reply to a sample topic, an enrollment in a sample course or an order for a sample service.
 
 Sometimes you credit one of the sample people with your own post. That post is never deleted. It is given to you when the sample people are removed.
 
@@ -68,16 +78,19 @@ The report says what could not be removed. Choose **Continue removing** to try i
 
 Yes. If you changed your menu or logo after building the demo, your version is kept.
 
-### How do I end the demo completely?
+### How do I end the demo?
 
-What you keep stays tracked, so you can remove it later from the same screen. When only settings, pages, menus and categories are left, choose **Keep them as mine**. That ends the demo. After that you can deactivate and delete the plugin.
+Choose **Start my real site**. The settings, pages, menus, spaces and categories the demo made become yours, and there is no demo left to remove. The same goes for WP-CLI. After that you can deactivate and delete the plugin.
+
+With **Let me choose**, sample content you keep stays tracked. You can remove it later from the same screen.
 
 ### Why do some products keep a record after removal?
 
 Some products keep their own log of what happened. The report names each one, and none of them show on the site.
 
-- **WPMediaVerse** keeps its usage ledger, an accounting record, with the sample people removed from it.
+- **WPMediaVerse** keeps its usage ledger, an accounting record, with the sample people removed from it. The sample photo files are deleted in the background over the next minutes.
 - **Learnomy** keeps an audit log of the removal, a security record, with the sample people removed from it.
+- **WP Sell Services** keeps its audit log of what the marketplace did. It holds no names.
 - **WB Listora Pro** keeps its Audit Log, which still names the sample listings. You find it under **Listora > Tools > Audit Log**.
 - **WP Career Board** keeps its privacy log of the removal. It holds no names.
 
