@@ -28,6 +28,7 @@
 		recipe: '',
 		include: new Set(),
 		look: 'demo',
+		style: '', // The look on Reign ("colour+type"); '' is the starting point's default.
 		mode: 'keep',
 		custom: {},
 		preview: null,
@@ -133,6 +134,7 @@
 		S.brief = Object.assign( { description: S.describe }, idea );
 		S.name = idea.name;
 		S.tagline = idea.tagline;
+		S.style = idea.style || S.style;
 		const active = products().map( ( p ) => p.id );
 		S.include = new Set( idea.products.filter( ( id ) => active.includes( id ) ) );
 		S.recipe = S.site.recipes[ idea.recipe ] ? idea.recipe : S.recipe;
@@ -274,14 +276,14 @@
 		return `<div class="wdi-ideanote">${ SPARK }<div><b>${ esc( sprintf( /* translators: %s: site name. */ __( 'From your idea: %s', 'wbcom-demo-installer' ), b.name ) ) }</b> ${ esc( text ) } <button type="button" class="wdi-link wdi-small" data-go="forget-idea">${ esc( __( 'Use no idea', 'wbcom-demo-installer' ) ) }</button></div></div>`;
 	}
 
-	// The set-up part of an idea: colour palette, how much of each kind, where to set each product up.
+	// The set-up part of an idea: look, how much of each kind, where to set each product up.
 	function planBits( idea ) {
 		const label = ( id ) => ( ( S.site.products || [] ).find( ( p ) => p.id === id ) || {} ).label || id;
-		const pal = ( S.site.palettes || {} )[ idea.palette ];
+		const pal = ( ( S.site.looks || {} ).all || {} )[ idea.style ];
 		const kind = ( id, k ) => ( ( S.site.kinds || {} )[ id ] || {} )[ k ] || k.replace( /[_-]/g, ' ' );
 		const amounts = Object.entries( idea.amounts || {} ).map( ( [ id, kinds ] ) => `${ label( id ) }: ${ Object.entries( kinds ).map( ( [ k, n ] ) => `${ n } ${ kind( id, k ).toLowerCase() }` ).join( ', ' ) }` );
 		const tips = Object.entries( idea.setup || {} ).flatMap( ( [ id, list ] ) => list.map( ( t ) => `<li><b>${ esc( label( id ) ) }, ${ esc( t.label ) }:</b> ${ esc( t.tip ) }</li>` ) );
-		return `${ pal ? `<p class="wdi-plan__pal"><span class="wdi-plan__sw" style="--sw:${ esc( pal[ 1 ] ) };--bg:${ esc( pal[ 2 ] ) }" aria-hidden="true"></span>${ esc( sprintf( /* translators: %s: colour palette name. */ __( 'Colours: the %s palette', 'wbcom-demo-installer' ), pal[ 0 ] ) ) }</p>` : '' }
+		return `${ pal ? `<p class="wdi-plan__pal"><span class="wdi-plan__sw" style="--sw:${ esc( pal[ 1 ] ) };--bg:${ esc( pal[ 2 ] ) }" aria-hidden="true"></span>${ esc( sprintf( /* translators: %s: look name, e.g. "Sky, Clean sans". */ __( 'Look: %s', 'wbcom-demo-installer' ), pal[ 0 ] ) ) }</p>` : '' }
 			${ amounts.length ? `<p class="wdi-small">${ esc( __( 'Sample content:', 'wbcom-demo-installer' ) ) } ${ esc( amounts.join( '; ' ) ) }</p>` : '' }
 			${ tips.length ? `<details class="wdi-details"><summary>${ esc( __( 'Set it up for your site', 'wbcom-demo-installer' ) ) }</summary><ul>${ tips.join( '' ) }</ul></details>` : '' }`;
 	}
@@ -637,6 +639,22 @@
 		);
 	}
 
+	// The looks the starting point offers on Reign, its default first.
+	function lookChoices() {
+		const looks = S.site.looks || {};
+		const sets = looks.sets || {};
+		const ids = [ ...( sets[ S.demo ] || sets[ S.recipe ] || sets.community || [] ) ];
+		if ( 'demo' !== S.look || ! ids.length ) {
+			return '';
+		}
+		if ( ( looks.all || {} )[ S.style ] && ! ids.includes( S.style ) ) {
+			ids.push( S.style ); // The look an AI idea picked from the whole list.
+		}
+		const pick = ids.includes( S.style ) ? S.style : ids[ 0 ];
+		S.style = pick;
+		return `<fieldset class="wdi-looks"><legend><b>${ esc( __( 'Colours and fonts', 'wbcom-demo-installer' ) ) }</b> <span class="wdi-muted">${ esc( __( 'Change them any time in Customize.', 'wbcom-demo-installer' ) ) }</span></legend><div class="wdi-choices">${ ids.map( ( id, n ) => `<label class="wdi-choice"><input type="radio" name="style" value="${ esc( id ) }" ${ pick === id ? 'checked' : '' }><span class="wdi-plan__sw" style="--sw:${ esc( looks.all[ id ][ 1 ] ) };--bg:${ esc( looks.all[ id ][ 2 ] ) }" aria-hidden="true"></span><span><b>${ esc( looks.all[ id ][ 0 ] ) }</b>${ n ? '' : ` <span class="wdi-badge wdi-badge--accent">${ esc( __( 'Made for this site', 'wbcom-demo-installer' ) ) }</span>` }</span></label>` ).join( '' ) }</div></fieldset>`;
+	}
+
 	function viewLook() {
 		return stepper( SETUP, 3 ) + card(
 			__( 'Home page and menu', 'wbcom-demo-installer' ),
@@ -645,6 +663,7 @@
 				<label class="wdi-choice"><input type="radio" name="look" value="demo" ${ 'demo' === S.look ? 'checked' : '' }><span class="wdi-choice__ic">${ ic( 'home' ) }</span><span><b>${ esc( hasLogo() ? __( 'Use the community home page, menu and logo', 'wbcom-demo-installer' ) : __( 'Use the demo home page and menu', 'wbcom-demo-installer' ) ) }</b><span class="wdi-muted">${ esc( __( 'The home page opens on the main product you chose, and the menu links every product.', 'wbcom-demo-installer' ) ) }</span> <span class="wdi-badge wdi-badge--accent">${ esc( __( 'Recommended for a new site', 'wbcom-demo-installer' ) ) }</span></span></label>
 				<label class="wdi-choice"><input type="radio" name="look" value="keep" ${ 'keep' === S.look ? 'checked' : '' }><span class="wdi-choice__ic">${ ic( 'palette' ) }</span><span><b>${ esc( __( 'Keep my home page, menu and logo', 'wbcom-demo-installer' ) ) }</b><span class="wdi-muted">${ esc( __( 'Sample content is added. Your home page, menu and theme settings stay exactly as they are.', 'wbcom-demo-installer' ) ) }</span></span></label>
 			</div>
+			${ lookChoices() }
 			<div class="wdi-callout wdi-callout--info">${ ic( 'undo' ) }<div>${ esc( __( 'We save your current home page, menu and logo first, so you can put them back when you finish the demo. A menu you already have is never edited: the demo adds its own Demo menu.', 'wbcom-demo-installer' ) ) }</div></div>`,
 			foot( 'products', 'review' )
 		);
@@ -1018,7 +1037,7 @@
 		// A reload on a setup step comes back to it with the same choices (this tab only).
 		if ( [ 'start', 'products', 'look', 'review' ].includes( view ) ) {
 			// The picked AI idea comes back too: without it a reload on Review would build without the plan.
-			store( 'wdi-flow', JSON.stringify( { view, recipe: S.recipe, include: [ ...S.include ], look: S.look, demo: S.demo, focus: S.focus || '', brief: S.brief, name: S.name, tagline: S.tagline, photos: S.photos } ) );
+			store( 'wdi-flow', JSON.stringify( { view, recipe: S.recipe, include: [ ...S.include ], look: S.look, style: S.style, demo: S.demo, focus: S.focus || '', brief: S.brief, name: S.name, tagline: S.tagline, photos: S.photos } ) );
 		} else if ( [ 'check', 'building', 'ready', 'report' ].includes( view ) ) {
 			store( 'wdi-flow', null );
 		}
@@ -1146,7 +1165,7 @@
 			}
 			const back = ! want && 'check' === S.view && JSON.parse( store( 'wdi-flow' ) || 'null' );
 			if ( back && ( S.site.recipes || {} )[ back.recipe ] ) {
-				Object.assign( S, { recipe: back.recipe, include: new Set( back.include ), look: back.look, demo: back.demo, focus: back.focus, brief: back.brief || null, name: back.name, tagline: back.tagline, photos: back.photos || '' } );
+				Object.assign( S, { recipe: back.recipe, include: new Set( back.include ), look: back.look, style: back.style || '', demo: back.demo, focus: back.focus, brief: back.brief || null, name: back.name, tagline: back.tagline, photos: back.photos || '' } );
 				go( back.view );
 				return;
 			}
@@ -1300,7 +1319,7 @@
 					// Only what the owner changed; the current name and tagline stay untouched.
 					name: undefined !== S.name && S.name.trim() !== id.name ? S.name.trim() : '',
 					tagline: undefined !== S.tagline && S.tagline.trim() !== id.tagline ? S.tagline.trim() : '',
-					brief: S.brief ? Object.assign( {}, S.brief, { photos: S.photos } ) : {},
+					brief: Object.assign( {}, S.brief || {}, S.brief ? { photos: S.photos } : {}, S.style ? { style: S.style } : {} ),
 					demo: S.demo || '',
 				} );
 				S.view = 'building';
@@ -1511,6 +1530,10 @@
 			render();
 		} else if ( 'look' === t.name ) {
 			S.look = t.value;
+			render(); // The looks show only for the demo home page.
+			app.querySelector( `[name="look"][value="${ t.value }"]` )?.focus();
+		} else if ( 'style' === t.name ) {
+			S.style = t.value;
 		} else if ( 'photos' === t.name ) {
 			S.photos = t.value;
 			render();

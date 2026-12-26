@@ -117,8 +117,7 @@ final class Theme extends Provider {
 	 * @param Context $ctx See parent.
 	 */
 	public function steps( Context $ctx ): array {
-		$palette = '' !== (string) ( ( (array) $ctx->state->get( 'brief' ) )['palette'] ?? '' ) ? array( 'palette' ) : array();
-		return array_merge( $palette, array( 'logo', 'home', 'guide', 'menu' ) );
+		return array_merge( '' !== (string) $ctx->state->get( 'style' ) ? array( 'look' ) : array(), array( 'logo', 'home', 'guide', 'menu' ) );
 	}
 
 	/**
@@ -134,30 +133,9 @@ final class Theme extends Provider {
 			'guide'   => $this->guide_step( $ctx ),
 			'menu'    => $this->menu( $ctx ),
 			'pages'   => $this->pages( $ctx ),
-			'palette' => $this->palette( $ctx ),
+			'look'    => \WbcomDemo\Core\Looks::apply( (string) $ctx->state->get( 'style' ) ),
 			default   => null,
 		};
-	}
-
-	/**
-	 * The Reign colour palette from the owner's confirmed plan, written as Reign's own palette picker does
-	 * (reign/apply-color-scheme), through the snapshot so Remove everything puts the old palette back.
-	 *
-	 * @param Context $ctx Context.
-	 */
-	private function palette( Context $ctx ): void {
-		$slug = (string) ( ( (array) $ctx->state->get( 'brief' ) )['palette'] ?? '' );
-		if ( ! isset( \WbcomDemo\Ai\Plan::palettes()[ $slug ] ) ) {
-			return; // Not Reign, or not one of its palettes.
-		}
-		Snapshot::write( 'theme_mod:reign_color_scheme', $slug );
-		// A palette replaces a Site Skin, and a saved picker value follows the palette, as in the Customizer.
-		if ( '' !== (string) get_theme_mod( 'site_style_variation', '' ) ) {
-			Snapshot::write( 'theme_mod:site_style_variation', '' );
-		}
-		if ( false !== get_theme_mod( 'reign_color_preset', false ) ) {
-			Snapshot::write( 'theme_mod:reign_color_preset', 'scheme-' . $slug );
-		}
 	}
 
 	/**

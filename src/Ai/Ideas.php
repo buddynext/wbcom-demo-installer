@@ -77,7 +77,7 @@ final class Ideas {
 			. 'community or business (no "demo", "sample" or "test"), and highlights naming the actual spaces, courses, '
 			. 'events, listings, jobs or services it would have. BuddyNext, WPMediaVerse and Jetonomy are always part of '
 			. 'every idea, and Wbcom Essential adds its About, Join, FAQ and Blog pages and blog posts to every idea. Make the three ideas clearly different from each other. No links, no prices unless asked, no '
-			. 'emoji. Write every text value in the language given. When set up choices are listed, pick a palette, '
+			. 'emoji. Write every text value in the language given. When set up choices are listed, pick a style, '
 			. 'amounts and setup tips for each idea from those lists only.';
 	}
 

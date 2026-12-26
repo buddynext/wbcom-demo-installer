@@ -1,6 +1,6 @@
 <?php
 /**
- * The parts of an AI idea that set up the site beyond its text: colour palette, how much demo content of each kind,
+ * The parts of an AI idea that set up the site beyond its text: look (colours and fonts), how much demo content of each kind,
  * and where to set each product up. The AI only picks from lists this class builds from the products and the theme
  * themselves; clean() checks every answer again, on the idea and again when the build starts.
  *
@@ -10,6 +10,7 @@
 namespace WbcomDemo\Ai;
 
 use WbcomDemo\Core\AbilityDemo;
+use WbcomDemo\Core\Looks;
 use WbcomDemo\Core\Registry;
 
 defined( 'ABSPATH' ) || exit;
@@ -23,26 +24,6 @@ final class Plan {
 	 * Setup tips per product.
 	 */
 	private const TIPS = 3;
-
-	/**
-	 * Reign colour palettes: slug => [label, main colour, page background]. Empty on any other theme.
-	 *
-	 * @return array<string,array{0:string,1:string,2:string}>
-	 */
-	public static function palettes(): array {
-		if ( ! function_exists( 'reign_color_scheme_set' ) ) {
-			return array();
-		}
-		$out = array();
-		foreach ( (array) reign_color_scheme_set() as $slug => $colors ) {
-			$out[ (string) $slug ] = array(
-				ucwords( str_replace( array( 'reign_', '_' ), array( '', ' ' ), (string) $slug ) ),
-				(string) ( $colors['reign_colors_theme'] ?? '' ),
-				(string) ( $colors['reign_site_body_bg_color'] ?? '' ),
-			);
-		}
-		return $out;
-	}
 
 	/**
 	 * Products that build their own demo here, with the kinds and settings sections they describe.
@@ -69,8 +50,8 @@ final class Plan {
 	 */
 	public static function prompt(): string {
 		$lines = array();
-		foreach ( self::palettes() as $slug => $p ) {
-			$lines[] = sprintf( '- palette %s: %s, main colour %s on %s', $slug, $p[0], $p[1], $p[2] );
+		foreach ( Looks::all() as $id => $l ) {
+			$lines[] = sprintf( '- style %s: %s, main colour %s on %s', $id, $l[0], $l[1], $l[2] );
 		}
 		foreach ( self::products() as $id => $p ) {
 			foreach ( $p['kinds'] as $kind => $k ) {
@@ -81,7 +62,7 @@ final class Plan {
 			}
 		}
 		return $lines
-			? 'Set up choices (use only these; choose a palette that suits the audience, amounts that suit the site, and for each chosen product up to '
+			? 'Set up choices (use only these; choose a style that suits the audience, amounts that suit the site, and for each chosen product up to '
 				. self::TIPS . " setup tips naming the settings the owner should review for this kind of site):\n" . implode( "\n", $lines )
 			: '';
 	}
@@ -92,12 +73,12 @@ final class Plan {
 	 * @return array<string,mixed>
 	 */
 	public static function schema(): array {
-		$props    = array();
-		$palettes = array_keys( self::palettes() );
-		if ( $palettes ) {
-			$props['palette'] = array(
+		$props  = array();
+		$styles = array_keys( Looks::all() );
+		if ( $styles ) {
+			$props['style'] = array(
 				'type' => 'string',
-				'enum' => $palettes,
+				'enum' => $styles,
 			);
 		}
 		if ( self::products() ) {
@@ -137,14 +118,14 @@ final class Plan {
 	/**
 	 * Keep only what exists, within each product's limits. Used on the AI answer and on what the wizard sends back.
 	 *
-	 * @param array<string,mixed> $raw Idea or brief: palette, amounts, setup (list form from the AI, keyed form from the wizard).
-	 * @return array{palette:string,amounts:array<string,array<string,int>>,setup:array<string,array<int,array{section:string,label:string,tip:string}>>}
+	 * @param array<string,mixed> $raw Idea or brief: style, amounts, setup (list form from the AI, keyed form from the wizard).
+	 * @return array{style:string,amounts:array<string,array<string,int>>,setup:array<string,array<int,array{section:string,label:string,tip:string}>>}
 	 */
 	public static function clean( array $raw ): array {
 		$products = self::products();
-		$palette  = (string) ( $raw['palette'] ?? '' );
+		$style    = (string) ( $raw['style'] ?? '' );
 		$out      = array(
-			'palette' => isset( self::palettes()[ $palette ] ) ? $palette : '',
+			'style'   => isset( Looks::all()[ $style ] ) ? $style : '',
 			'amounts' => array(),
 			'setup'   => array(),
 		);

@@ -67,7 +67,8 @@ Yes. Nothing you kept depends on it. If sample content is still on the site, uni
 
 * New      - Automatic updates from Wbcom Designs, with no licence key to enter.
 * New      - Listora, Eventonomy, WB Gamification and Learnomy set themselves up and add their own demo content, and Remove everything asks each one to take its content back.
-* New      - AI site ideas now include a colour palette, how much sample content of each kind, and where to set each product up for that kind of site. You see all of it before you build.
+* New      - On Reign, every demo comes with its own colours and fonts, and you can pick one of three looks before you build, with or without AI.
+* New      - AI site ideas now include a look, how much sample content of each kind, and where to set each product up for that kind of site. You see all of it before you build.
 * New      - Photos that match your site, from Openverse (no account) or Pixabay (your own free API key), with each photographer's credit in the caption. They go with Remove everything.
 * New      - Set up products lists each product's own setup steps, with the AI plan's tips beside them to tick off.
 * New      - Settings shows the connected AI service and saves your photo choice and Pixabay key.

@@ -186,6 +186,9 @@ body.wdi-screen #wpfooter { color: var(--wdi-text-2); }
 
 .wdi-choices { display: grid; gap: var(--wdi-space-sm); }
 .wdi-choice { display: grid; grid-template-columns: 22px 32px minmax(0, 1fr); gap: 10px; align-items: start; padding: var(--wdi-space-md); border: 1px solid var(--wdi-border); border-radius: var(--wdi-r-md); cursor: pointer; font-size: 13.5px; }
+.wdi-looks { margin: var(--wdi-space-md) 0 0; padding: 0; border: 0; min-inline-size: 0; }
+.wdi-looks legend { padding: 0; margin-block-end: var(--wdi-space-sm); }
+.wdi-looks .wdi-choice { grid-template-columns: 22px 32px minmax(0, 1fr); align-items: center; } /* The swatch stays beside the name on phones too. */
 .wdi-choice:has(input:checked) { border-color: var(--wdi-accent); box-shadow: inset 0 0 0 1px var(--wdi-accent); }
 .wdi-choice input { width: 18px; height: 18px; margin: 2px 0 0; accent-color: var(--wdi-accent); }
 .wdi-choice__ic { width: 32px; height: 32px; border-radius: var(--wdi-r-md); display: grid; place-items: center; background: var(--wdi-surface-2); color: var(--wdi-text-2); }

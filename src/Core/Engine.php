@@ -175,7 +175,11 @@ final class Engine {
 			'ai'          => \WbcomDemo\Ai\Assistant::overview(),
 			'photos'      => \WbcomDemo\Ai\Photos::sources(),
 			'photo_def'   => \WbcomDemo\Ai\Photos::default(),
-			'palettes'    => \WbcomDemo\Ai\Plan::palettes(),
+			// Looks by starting point (default first) and each look's name and swatch colours.
+			'looks'       => array(
+				'all'  => Looks::all(),
+				'sets' => array_map( array( Looks::class, 'offered' ), array_combine( array_keys( Looks::data()['sets'] ), array_keys( Looks::data()['sets'] ) ) ),
+			),
 			// What each amount in an AI idea counts, by product and kind ("Earned points"), for its plan card.
 			'kinds'       => array_map( static fn( array $p ): array => array_map( static fn( array $k ): string => $k['label'], $p['kinds'] ), \WbcomDemo\Ai\Plan::products() ),
 			// Names of every starting point, also those whose product is not installed yet (AI ideas name them).
@@ -309,6 +313,9 @@ final class Engine {
 		if ( '' !== $tagline && get_option( 'blogdescription' ) !== $tagline ) {
 			Snapshot::write( 'blogdescription', $tagline );
 		}
+		// The look comes with or without AI: the one the owner or the idea picked, else the starting point's default.
+		$state->set( 'style', 'demo' === $look ? Looks::pick( (string) ( $brief['style'] ?? '' ), '' !== $demo ? $demo : $recipe ) : '' );
+		unset( $brief['style'] );
 		$brief = $brief && \WbcomDemo\Ai\Assistant::available() ? self::brief( $brief ) : array();
 		$state->set( 'brief', $brief )->set( 'ai_maps', array() );
 		$ctx   = new Context( $state );

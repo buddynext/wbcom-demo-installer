@@ -15,7 +15,7 @@ Wbcom Assistant builds a complete sample site either way. Both ways give you the
 | **What you choose** | One of the ready demos and its variations (Community, Learning, Events, Jobs, Directory, Services, Shop, theme and add-on demos) | You describe your site in one or two sentences and pick one of three ideas. Each idea is still built from the same demos |
 | **What you get** | A finished sample site: home page, menu, footer, pages, 20 sample people and every product's sample content | The same finished site, with the text written for your kind of site |
 | **The words** | Our own sample text, the same on every site that picks this demo | Names, titles, descriptions, posts, discussions, courses, events, places, jobs and services written for your site, in your site's language |
-| **The look** | The demo's palette and fonts | On Reign, a colour palette the idea picked for your site; other themes keep their own colours |
+| **The look** | On Reign, each demo comes with its own colours and fonts, and you can pick one of three looks on the **Home page and menu** step | The same three looks, with the one the idea picked for your site selected. Other themes keep their own colours and fonts |
 | **Photos** | The Assistant's own photo library | Our photo library by default. On **Review** you can switch to Openverse (free, no account) or Pixabay (your own free key) to get photos that match your site |
 | **What it needs** | Nothing extra | WordPress 7.0 or later and an AI connector under **Settings > Connectors** (Anthropic, Google or OpenAI) with your own key |
 | **Cost** | Free | Free from us. The AI requests are billed to your own AI account |
