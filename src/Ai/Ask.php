@@ -47,6 +47,9 @@ final class Ask {
 	 */
 	public static function abilities(): array {
 		$out = array();
+		if ( ! function_exists( 'wp_get_abilities' ) ) { // Abilities API: WordPress 6.9.
+			return $out;
+		}
 		foreach ( wp_get_abilities() as $ability ) {
 			$name = $ability->get_name();
 			$ns   = strtok( $name, '/' );
@@ -205,7 +208,10 @@ final class Ask {
 	private static function declarations( array $all ): array {
 		$out = array();
 		foreach ( $all as $ability ) {
-			$schema = wp_prepare_json_schema_for_client( $ability->get_input_schema() );
+			$schema = $ability->get_input_schema();
+			if ( function_exists( 'wp_prepare_json_schema_for_client' ) ) { // WordPress 7.1; 7.0 sends the schema as registered.
+				$schema = wp_prepare_json_schema_for_client( $schema );
+			}
 			if ( isset( $schema['properties'] ) && array() === $schema['properties'] ) {
 				$schema['properties'] = new \stdClass();
 			}
