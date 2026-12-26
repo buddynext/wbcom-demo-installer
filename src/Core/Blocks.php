@@ -318,7 +318,7 @@ final class Blocks {
 	/**
 	 * Core cover block: a photo with a dark overlay and the hero text over it, the full width of the page
 	 * (BuddyX, BuddyX Pro and Reign support wide alignments; other themes keep it in their content column). The text
-	 * keeps to a 1140px content width. No margin: the section after it brings its own space.
+	 * keeps to a 1140px content width. Wide and low, it shows the upper part of the photo, where faces are. No margin: the section after it brings its own space.
 	 *
 	 * @param int    $id    Attachment id.
 	 * @param string $inner Inner blocks.
@@ -327,7 +327,7 @@ final class Blocks {
 	public static function cover( int $id, string $inner, int $height = 420 ): string {
 		$url = (string) wp_get_attachment_image_url( $id, 'full' );
 		return sprintf(
-			'<!-- wp:cover {"url":"%1$s","id":%2$d,"dimRatio":60,"minHeight":%4$d,"isDark":true,"align":"full","style":{"color":{"text":"#ffffff"},"spacing":{"margin":{"top":"0","bottom":"0"},"padding":{"right":"20px","left":"20px"}}},"layout":{"type":"constrained","contentSize":"1140px"}} --><div class="wp-block-cover alignfull is-dark has-text-color" style="color:#ffffff;margin-top:0;margin-bottom:0;padding-right:20px;padding-left:20px;min-height:%4$dpx"><img class="wp-block-cover__image-background wp-image-%2$d" alt="" src="%1$s" data-object-fit="cover"/><span aria-hidden="true" class="wp-block-cover__background has-background-dim-60 has-background-dim"></span><div class="wp-block-cover__inner-container">%3$s</div></div><!-- /wp:cover -->',
+			'<!-- wp:cover {"url":"%1$s","id":%2$d,"dimRatio":60,"focalPoint":{"x":0.5,"y":0.25},"minHeight":%4$d,"isDark":true,"align":"full","style":{"color":{"text":"#ffffff"},"spacing":{"margin":{"top":"0","bottom":"0"},"padding":{"right":"20px","left":"20px"}}},"layout":{"type":"constrained","contentSize":"1140px"}} --><div class="wp-block-cover alignfull is-dark has-text-color" style="color:#ffffff;margin-top:0;margin-bottom:0;padding-right:20px;padding-left:20px;min-height:%4$dpx"><img class="wp-block-cover__image-background wp-image-%2$d" alt="" src="%1$s" style="object-position:50%% 25%%" data-object-fit="cover" data-object-position="50%% 25%%"/><span aria-hidden="true" class="wp-block-cover__background has-background-dim-60 has-background-dim"></span><div class="wp-block-cover__inner-container">%3$s</div></div><!-- /wp:cover -->',
 			esc_url( $url ),
 			$id,
 			// In a group of its own: BuddyX caps a cover's direct children at its own --content-width, which overrides

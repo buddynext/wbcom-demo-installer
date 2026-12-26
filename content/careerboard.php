@@ -28,7 +28,7 @@ return array(
 	'home'      => array(
 		'title'    => 'The smarter way to hire and get hired',
 		'text'     => 'Search open roles from companies that invest in their people. One profile, quick applications and a clear view of every step.',
-		'image'    => 'photos/tech-workspace.jpg',
+		'image'    => 'photos/cafe-friends.jpg',
 		'browse'   => 'Browse jobs',
 		'post'     => 'Post a job',
 		'closing'  => 'Hiring? Post your first job in two minutes.',

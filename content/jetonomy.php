@@ -216,6 +216,8 @@ return array(
 		'browse'  => 'Open the forums',
 		'closing' => 'Got a question? Someone here has the answer.',
 		'latest'  => array( 'Latest discussions', 'Questions, ideas and how-tos from the members, and the people who help the most.' ),
+		'recent'  => 'New topics',
+		'helpers' => 'Most helpful members',
 		'all'     => 'See all discussions',
 	),
 	// "Try the demo" page: text only; the provider adds people and links (Provider::guide()).

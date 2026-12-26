@@ -843,7 +843,7 @@ final class Theme extends Provider {
 
 		// 1. Who this site is: the logo the demo set (or the owner's), and the tagline.
 		$pages                  = Registry::get( 'pages' );
-		$line                   = $pages instanceof Pages && $ctx->includes( 'pages' ) ? $pages->footer_line() : '';
+		$line                   = $pages instanceof Pages && $ctx->includes( 'pages' ) && 'community' === $ctx->state->get( 'lead' ) ? $pages->footer_line() : ''; // Written for a community; another site shows its tagline.
 		$blocks                 = (array) get_option( 'widget_block', array() );
 		$b                      = $next( $blocks );
 		$who                    = get_theme_mod( 'custom_logo' ) ? '<!-- wp:site-logo {"width":140,"style":{"spacing":{"margin":{"bottom":"16px"}}}} /-->' : '<!-- wp:site-title {"level":3,"isLink":false} /-->';
@@ -854,10 +854,15 @@ final class Theme extends Provider {
 		// 2. The menu's groups as columns.
 		$widgets = (array) get_option( 'widget_nav_menu', array() );
 		$column  = 1;
-		foreach ( array_filter( $this->grouped( $ctx ) ) as $key => $items ) {
+		$groups  = array_filter( $this->grouped( $ctx ) );
+		if ( isset( $groups['community'], $groups['explore'] ) && 1 === count( $groups['explore'] ) ) {
+			$groups = array( 'explore' => array_merge( $groups['explore'], $groups['community'] ) ) + $groups; // No column for one link.
+			unset( $groups['community'] );
+		}
+		foreach ( $groups as $key => $items ) {
 			$title = self::groups()[ $key ];
 			/* translators: %s: name of the group of links, such as Community */
-			$menu_id = $this->new_menu( $ctx, sprintf( __( 'Footer: %s', 'wbcom-demo-installer' ), $title ), array_slice( $items, 0, 6 ) );
+			$menu_id = $this->new_menu( $ctx, sprintf( __( 'Footer: %s', 'wbcom-demo-installer' ), $title ), array_slice( $items, 0, 7 ) );
 			if ( ! $menu_id ) {
 				continue;
 			}

@@ -448,6 +448,7 @@ final class MediaVerse extends Provider {
 			return array();
 		}
 		$h      = (array) ( $this->content()['home'] ?? array() );
+		$side   = $ctx->state->get( 'demo_id' ) && 'community' !== $ctx->state->get( 'lead' ); // A demo about another product: one row of photos.
 		$page   = static function ( string $key ): string {
 			$id = (int) \WPMediaVerse\Core\SettingsHelper::get_page_id( $key );
 			return $id && 'publish' === get_post_status( $id ) ? (string) get_permalink( $id ) : '';
@@ -456,8 +457,8 @@ final class MediaVerse extends Provider {
 		$grid   = Blocks::has( 'mvs/media-grid' ) ? Blocks::dynamic(
 			'mvs/media-grid',
 			array(
-				'perPage'        => 12, // Fills its rows at four across and at three on a phone.
-				'columns'        => 4,
+				'perPage'        => $side ? 3 : 12, // Fills its rows at four across and at three on a phone.
+				'columns'        => $side ? 3 : 4,
 				'layout'         => 'grid',
 				'showPagination' => false,
 				'padding'        => array(

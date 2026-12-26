@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-26T11:32:57+00:00\n"
+"POT-Creation-Date: 2026-12-26T11:56:51+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: wbcom-demo-installer\n"
@@ -293,7 +293,7 @@ msgstr ""
 
 #: src/Core/Engine.php:670
 #: src/Providers/GeoDirectory.php:636
-#: src/Providers/Listora.php:546
+#: src/Providers/Listora.php:547
 #: src/Providers/SellServices.php:585
 msgid "categories"
 msgstr ""
@@ -303,8 +303,8 @@ msgid "images"
 msgstr ""
 
 #: src/Core/Engine.php:672
-#: src/Providers/Pages.php:96
-#: src/Providers/Pages.php:110
+#: src/Providers/Pages.php:97
+#: src/Providers/Pages.php:111
 msgid "pages"
 msgstr ""
 
@@ -335,118 +335,118 @@ msgstr ""
 msgid "Remove the sample content first. Only settings, pages, menus and categories can be kept as yours."
 msgstr ""
 
-#: src/Core/Guide.php:120
+#: src/Core/Guide.php:122
 #: assets/js/tour-block.js:8
 msgid "Demo tour"
 msgstr ""
 
-#: src/Core/Guide.php:345
+#: src/Core/Guide.php:350
 msgid "Site owner"
 msgstr ""
 
-#: src/Core/Guide.php:346
+#: src/Core/Guide.php:351
 msgid "Runs the site"
 msgstr ""
 
-#: src/Core/Guide.php:372
+#: src/Core/Guide.php:377
 msgid "Pick who you want to be"
 msgstr ""
 
-#: src/Core/Guide.php:378
+#: src/Core/Guide.php:383
 msgid "One click puts you in that person's account, with their content, activity and messages already in place."
 msgstr ""
 
-#: src/Core/Guide.php:378
+#: src/Core/Guide.php:383
 msgid "Each person already has their own content, activity and messages. The buttons open the page that shows them; add the free User Switching plugin to sign in as any of them in one click."
 msgstr ""
 
-#: src/Core/Guide.php:388
+#: src/Core/Guide.php:393
 msgid "Start the tour"
 msgstr ""
 
-#: src/Core/Guide.php:391
+#: src/Core/Guide.php:396
 msgid "Open the dashboard"
 msgstr ""
 
 #. translators: %s: person's first name
-#: src/Core/Guide.php:395
+#: src/Core/Guide.php:400
 #, php-format
 msgid "Explore as %s"
 msgstr ""
 
 #. translators: %s: page title, e.g. Courses
-#: src/Core/Guide.php:401
+#: src/Core/Guide.php:406
 #, php-format
 msgid "Open %s"
 msgstr ""
 
-#: src/Core/Guide.php:402
+#: src/Core/Guide.php:407
 msgid "Open their page"
 msgstr ""
 
-#: src/Core/Guide.php:414
+#: src/Core/Guide.php:419
 msgid "You are here"
 msgstr ""
 
-#: src/Core/Guide.php:433
+#: src/Core/Guide.php:438
 msgid "Every one of these accounts is ready in your own copy"
 msgstr ""
 
-#: src/Core/Guide.php:434
+#: src/Core/Guide.php:439
 msgid "Your private demo opens in about a minute, signed in as the site owner. Nothing is charged."
 msgstr ""
 
-#: src/Core/Guide.php:436
+#: src/Core/Guide.php:441
 msgid "Launch your free demo"
 msgstr ""
 
-#: src/Core/Guide.php:454
-#: src/Core/Guide.php:456
+#: src/Core/Guide.php:459
+#: src/Core/Guide.php:461
 msgid "Guided tour"
 msgstr ""
 
-#: src/Core/Guide.php:455
+#: src/Core/Guide.php:460
 msgid "Each step opens the right screen as the right person, so you can follow the whole story in a few minutes."
 msgstr ""
 
-#: src/Core/Guide.php:455
+#: src/Core/Guide.php:460
 msgid "Each step opens the screen it is about, so you can follow the whole story in a few minutes."
 msgstr ""
 
-#: src/Core/Guide.php:500
+#: src/Core/Guide.php:505
 msgid "As a member"
 msgstr ""
 
-#: src/Core/Guide.php:514
+#: src/Core/Guide.php:519
 msgid "As the owner"
 msgstr ""
 
 #. translators: %d: step number
-#: src/Core/Guide.php:546
+#: src/Core/Guide.php:551
 #, php-format
 msgid "Step %d"
 msgstr ""
 
-#: src/Core/Guide.php:551
+#: src/Core/Guide.php:556
 #: assets/js/wizard.js:886
 msgid "Open"
 msgstr ""
 
-#: src/Core/Guide.php:576
+#: src/Core/Guide.php:581
 msgid "Everything in this demo"
 msgstr ""
 
-#: src/Core/Guide.php:577
+#: src/Core/Guide.php:582
 msgid "Each part is its own plugin, and they work together on one site."
 msgstr ""
 
 #. translators: %s: product name
-#: src/Core/Guide.php:580
+#: src/Core/Guide.php:585
 #, php-format
 msgid "What comes with %s"
 msgstr ""
 
-#: src/Core/Guide.php:581
+#: src/Core/Guide.php:586
 msgid "Everything you clicked through above ships in the plugin."
 msgstr ""
 
@@ -568,7 +568,7 @@ msgid "Employers, jobs and candidate profiles"
 msgstr ""
 
 #: src/Core/Recipes.php:51
-#: src/Providers/Listora.php:575
+#: src/Providers/Listora.php:576
 #: assets/js/wizard.js:373
 msgid "Directory"
 msgstr ""
@@ -793,7 +793,7 @@ msgid "event categories"
 msgstr ""
 
 #: src/Providers/Eventonomy.php:202
-#: src/Providers/Eventonomy.php:500
+#: src/Providers/Eventonomy.php:508
 msgid "venues"
 msgstr ""
 
@@ -809,11 +809,11 @@ msgstr ""
 msgid "event images"
 msgstr ""
 
-#: src/Providers/Eventonomy.php:499
+#: src/Providers/Eventonomy.php:507
 msgid "upcoming events"
 msgstr ""
 
-#: src/Providers/Eventonomy.php:515
+#: src/Providers/Eventonomy.php:523
 #: assets/js/wizard.js:371
 msgid "Events"
 msgstr ""
@@ -912,11 +912,11 @@ msgid "forum tags"
 msgstr ""
 
 #: src/Providers/Jetonomy.php:121
-#: src/Providers/Jetonomy.php:511
+#: src/Providers/Jetonomy.php:514
 msgid "discussions"
 msgstr ""
 
-#: src/Providers/Jetonomy.php:536
+#: src/Providers/Jetonomy.php:542
 msgid "Forums"
 msgstr ""
 
@@ -947,7 +947,7 @@ msgstr ""
 #: src/Providers/LearnDash.php:100
 #: src/Providers/LearnDash.php:433
 #: src/Providers/Learnomy.php:158
-#: src/Providers/Learnomy.php:817
+#: src/Providers/Learnomy.php:826
 #: src/Providers/LifterLMS.php:185
 #: src/Providers/LifterLMS.php:558
 #: src/Providers/Sensei.php:162
@@ -1013,7 +1013,7 @@ msgid "Part of %s."
 msgstr ""
 
 #: src/Providers/LearnDash.php:405
-#: src/Providers/Learnomy.php:834
+#: src/Providers/Learnomy.php:843
 #: src/Providers/LifterLMS.php:593
 #: src/Providers/Sensei.php:580
 #: src/Providers/Sensei.php:584
@@ -1022,7 +1022,7 @@ msgid "Courses"
 msgstr ""
 
 #: src/Providers/LearnDash.php:435
-#: src/Providers/Learnomy.php:818
+#: src/Providers/Learnomy.php:827
 #: src/Providers/LifterLMS.php:560
 #: src/Providers/Sensei.php:544
 #: src/Providers/TutorLMS.php:484
@@ -1135,7 +1135,7 @@ msgid "listing categories, features and locations"
 msgstr ""
 
 #: src/Providers/Listora.php:186
-#: src/Providers/Listora.php:538
+#: src/Providers/Listora.php:539
 msgid "listings"
 msgstr ""
 
@@ -1211,45 +1211,45 @@ msgstr ""
 msgid "Dishes worth travelling for."
 msgstr ""
 
-#: src/Providers/MediaVerse.php:471
+#: src/Providers/MediaVerse.php:472
 msgid "photos shared"
 msgstr ""
 
-#: src/Providers/MediaVerse.php:505
+#: src/Providers/MediaVerse.php:506
 msgid "Media"
 msgstr ""
 
 #. translators: %d: number of blog posts
-#: src/Providers/Pages.php:84
+#: src/Providers/Pages.php:85
 #, php-format
 msgid "About, Join, FAQ and Blog pages and %d blog posts by the sample people, so the demo is a complete website"
 msgstr ""
 
-#: src/Providers/Pages.php:97
-#: src/Providers/Pages.php:111
+#: src/Providers/Pages.php:98
+#: src/Providers/Pages.php:112
 msgid "blog categories"
 msgstr ""
 
-#: src/Providers/Pages.php:98
-#: src/Providers/Pages.php:112
-msgid "blog posts"
-msgstr ""
-
-#: src/Providers/Pages.php:100
+#: src/Providers/Pages.php:99
 #: src/Providers/Pages.php:113
-msgid "page and category images"
+msgid "blog posts"
 msgstr ""
 
 #: src/Providers/Pages.php:101
 #: src/Providers/Pages.php:114
+msgid "page and category images"
+msgstr ""
+
+#: src/Providers/Pages.php:102
+#: src/Providers/Pages.php:115
 msgid "blog post images"
 msgstr ""
 
-#: src/Providers/Pages.php:259
+#: src/Providers/Pages.php:260
 msgid "From the blog"
 msgstr ""
 
-#: src/Providers/Pages.php:286
+#: src/Providers/Pages.php:287
 msgid "Latest posts"
 msgstr ""
 
@@ -1439,7 +1439,7 @@ msgid "About"
 msgstr ""
 
 #. translators: %s: name of the group of links, such as Community
-#: src/Providers/Theme.php:860
+#: src/Providers/Theme.php:865
 #, php-format
 msgid "Footer: %s"
 msgstr ""

@@ -10,6 +10,7 @@ namespace WbcomDemo\Providers;
 use WbcomDemo\Core\Blocks;
 use WbcomDemo\Core\Clock;
 use WbcomDemo\Core\Context;
+use WbcomDemo\Core\Demos;
 use WbcomDemo\Core\Ledger;
 use WbcomDemo\Core\Provider;
 
@@ -253,7 +254,7 @@ final class Pages extends Provider {
 		$quoted = get_userdata( $ctx->person( (int) $about['quote'][1] ) );
 		$blocks = array(
 			'about' => array(
-				$hero( (int) $image, (string) $about['title'], (string) $about['intro'] ),
+				$hero( (int) $image, (string) $about['title'], (string) ( Demos::all()[ (string) $ctx->state->get( 'demo_id' ) ]['about'] ?? $about['intro'] ) ),
 				Blocks::section( Blocks::cards( $cols ) . Blocks::quote( $about['quote'][0], $quoted ? $quoted->display_name : '' ) ),
 				// One row of three: no carousel arrows over the cards.
 				Blocks::section( Blocks::head( __( 'From the blog', 'wbcom-demo-installer' ), (string) $c['blog']['intro'] ) . self::posts_block( $cats, 'grid', 3 ), true ),

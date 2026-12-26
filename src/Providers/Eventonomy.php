@@ -484,7 +484,15 @@ final class Eventonomy extends Provider {
 		// Upcoming only, the number the events page lists.
 		$repo     = new \Eventonomy\Repository\EventRepository();
 		$now      = gmdate( 'Y-m-d H:i:s' );
-		$upcoming = count( array_filter( Ledger::ids( $this->id(), 'event' ), static fn( $id ) => (string) ( $repo->get( $id )['next_occurrence_utc'] ?? '' ) >= $now ) );
+		$upcoming = count(
+			array_filter(
+				Ledger::ids( $this->id(), 'event' ),
+				static function ( $id ) use ( $repo, $now ): bool {
+					$e = (array) $repo->get( $id );
+					return (string) ( $e['next_occurrence_utc'] ?? '' ) >= $now && 'published' === ( $e['status'] ?? '' ) && 'public' === ( $e['visibility'] ?? '' );
+				}
+			)
+		);
 		$counts   = array( $upcoming, count( Ledger::ids( $this->id(), 'venue' ) ) );
 		return array(
 			'hero'     => array(

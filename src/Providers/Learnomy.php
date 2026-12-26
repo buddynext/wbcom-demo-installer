@@ -611,27 +611,36 @@ final class Learnomy extends Provider {
 
 	/**
 	 * Learnomy 2.5.0 marks its sample people and courses in what a visitor reads: "@lrn_demo_maya" on member cards,
-	 * /courses/lrn-demo-.../ and .../lesson/...-lrn-demo/ in the address, and photos that repeat other sample people's. Give them ordinary ones; without
-	 * the shared photo they show their initials, and stay out of BuddyNext's member list (its own privacy setting). Learnomy removes its demo by the ids it recorded and by login, neither
-	 * of which changes here.
+	 * /courses/lrn-demo-.../ and .../lesson/...-lrn-demo/ in addresses, and photos that repeat other sample people's.
+	 * Give them ordinary ones. The students show their initials and stay out of BuddyNext's member list (its own privacy
+	 * setting); the two teachers, who have a card on the home page, keep a photo: Maya one of her own. Learnomy removes
+	 * its demo by the ids it recorded and by login, neither of which changes here.
+	 *
+	 * @param Context $ctx Context.
 	 */
-	public function seeded(): void {
+	public function seeded( Context $ctx ): void {
 		$made = (array) get_option( 'learnomy_demo_data', array() );
 		add_filter( 'send_email_change_email', '__return_false' );
 		foreach ( array_map( 'intval', (array) ( $made['user_ids'] ?? array() ) ) as $id ) {
 			$user = get_userdata( $id );
-			if ( $user && str_starts_with( $user->user_login, 'lrn_demo_' ) ) {
-				wp_update_user(
-					array(
-						'ID'            => $id,
-						'user_nicename' => sanitize_title( $user->display_name ),
-						'nickname'      => $user->display_name,
-						'user_email'    => preg_replace( '/^([a-z.]+)@/', '$1+member@', $user->user_email ), // Its photo is found by this address.
-					)
-				);
-				if ( defined( 'BUDDYNEXT_VERSION' ) ) {
-					update_user_meta( $id, 'bn_privacy_show_in_directory', 0 );
-				}
+			if ( ! $user || ! str_starts_with( $user->user_login, 'lrn_demo_' ) ) {
+				continue;
+			}
+			$data = array(
+				'ID'            => $id,
+				'user_nicename' => sanitize_title( $user->display_name ),
+				'nickname'      => $user->display_name,
+			);
+			if ( ! in_array( $user->user_login, array( 'lrn_demo_maya', 'lrn_demo_arjun' ), true ) ) {
+				$data['user_email'] = preg_replace( '/^([a-z.]+)@/', '$1+member@', $user->user_email ); // Its photo is found by this address.
+			}
+			wp_update_user( $data );
+			$photo = 'lrn_demo_maya' === $user->user_login ? $ctx->attachment( 'avatars/maya.chen.jpg', $id, 'people' ) : 0;
+			if ( $photo ) {
+				\Learnomy\Services\Site_User_Meta::update( $id, \Learnomy\Services\Avatar_Service::META_KEY, $photo );
+			}
+			if ( defined( 'BUDDYNEXT_VERSION' ) ) {
+				update_user_meta( $id, 'bn_privacy_show_in_directory', 0 );
 			}
 		}
 		remove_filter( 'send_email_change_email', '__return_false' );

@@ -39,7 +39,9 @@ final class Guide {
 		add_action( 'init', array( self::class, 'go' ), 20 );
 		add_action( 'template_redirect', array( self::class, 'guard' ) );
 		add_action( 'pre_get_posts', array( self::class, 'unlist' ) );
-		add_filter( 'wp_sitemaps_posts_query_args', array( self::class, 'unlist_args' ) );
+		foreach ( array( 'wp_sitemaps_posts_query_args', 'rest_page_query', 'rest_post_search_query' ) as $list ) {
+			add_filter( $list, array( self::class, 'unlist_args' ) );
+		}
 	}
 
 	/**
@@ -80,13 +82,13 @@ final class Guide {
 	}
 
 	/**
-	 * Query arguments without the page (sitemap and search).
+	 * Query arguments without the page (sitemap, search and the REST lists; the administrator still finds it).
 	 *
 	 * @param array<string,mixed> $args WP_Query arguments.
 	 * @return array<string,mixed>
 	 */
 	public static function unlist_args( array $args ): array {
-		$ids                  = self::is_public() ? array() : \WbcomDemo\Core\Ledger::ids( 'theme', 'guide' );
+		$ids                  = self::is_public() || self::owner() ? array() : \WbcomDemo\Core\Ledger::ids( 'theme', 'guide' );
 		$args['post__not_in'] = array_merge( (array) ( $args['post__not_in'] ?? array() ), array_map( 'intval', $ids ) ); // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_post__not_in -- one page.
 		return $args;
 	}
@@ -280,9 +282,12 @@ final class Guide {
 	}
 
 	/**
-	 * Block and shortcode output.
+	 * Block and shortcode output. The same rule as guard(), here too: REST and feeds print content without the template.
 	 */
 	public static function render(): string {
+		if ( ! self::is_public() && ! self::owner() ) {
+			return '';
+		}
 		$products = self::products();
 		if ( ! $products ) {
 			return '';

@@ -520,7 +520,8 @@ final class Listora extends Provider {
 			'limit'   => 8,
 		);
 		$featured = array(
-			'count'   => 3, // One row; the block prints its own See all.
+			'title'   => (string) $h['featured'], // The block puts its See all in the same row.
+			'count'   => 3,
 			'columns' => 3,
 			'sort'    => 'rating',
 		);
@@ -547,7 +548,7 @@ final class Listora extends Provider {
 				),
 			),
 			'sections' => array(
-				Blocks::head( (string) $h['featured'][0], (string) $h['featured'][1] ) . Blocks::dynamic( 'listora/listing-featured', $featured ),
+				Blocks::dynamic( 'listora/listing-featured', $featured ),
 			),
 			// Search over the categories: one clean bar, its filters are on the directory page.
 			'more'     => array(

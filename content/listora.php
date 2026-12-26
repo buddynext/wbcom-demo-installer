@@ -31,7 +31,7 @@ return array(
 		'add'      => 'Add your listing',
 		'closing'  => 'Run a place people should know about? Add it to the directory.',
 		'cats'     => array( 'Find a place', 'Search by name or area, or pick a category to see every listing in it.' ),
-		'featured' => array( 'Places people love', 'The best-rated listings, each with photos, hours, reviews and its spot on the map.' ),
+		'featured' => 'Places people love',
 		'all'      => 'See all listings',
 	),
 	// "Try the demo" page: text only; the provider adds people and links (Provider::guide()).

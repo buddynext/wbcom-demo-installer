@@ -6,7 +6,7 @@
  * - colours: id => label and the Reign palette it applies (Customize > Color Options > Color Palette).
  * - type: id => label and the theme.json font family slugs for body and headings; the fonts ship with Reign,
  *   so no outside font service is asked for them.
- * - sets: starting point (gallery demo id, else recipe id) => looks offered, "colour+type", the first is the default.
+ * - sets: starting point (gallery demo id, else recipe id) => looks offered, "colour+type", the first is the default: the one that sits with the product's logo.
  *
  * Not offered: Reign's ectoplasm (three hues, button 2.2:1), sunrise (main colour 1.9:1) and coffee
  * (button 1.3 to 1.7:1) palettes.
@@ -67,10 +67,10 @@ return array(
 	'sets'    => array(
 		'community' => array( 'sky+sans', 'emerald+sans', 'night+sans' ),
 		'learning'  => array( 'indigo+editorial', 'sky+sans', 'ink+editorial' ),
-		'events'    => array( 'rose+sans', 'indigo+sans', 'night+sans' ),
+		'events'    => array( 'emerald+sans', 'rose+sans', 'night+sans' ),
 		'jobs'      => array( 'sky+sans', 'indigo+sans', 'ink+system' ),
-		'directory' => array( 'emerald+sans', 'sky+sans', 'night+sans' ),
-		'services'  => array( 'indigo+sans', 'sky+sans', 'ink+editorial' ),
+		'directory' => array( 'rose+sans', 'emerald+sans', 'night+sans' ),
+		'services'  => array( 'emerald+sans', 'indigo+sans', 'ink+editorial' ),
 		'shop'      => array( 'ink+editorial', 'emerald+sans', 'graphite+sans' ),
 	),
 );
