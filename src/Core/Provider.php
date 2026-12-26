@@ -290,6 +290,20 @@ abstract class Provider {
 	}
 
 	/**
+	 * After the product seeded its own demo (AbilityDemo): what still has to change for it to read as a real site.
+	 */
+	public function seeded(): void {}
+
+	/**
+	 * Links only a signed-in member can use (messages, notifications), for the theme's member menu.
+	 *
+	 * @return array<int,array{title:string,url?:string,page_id?:int}>
+	 */
+	public function member_items(): array {
+		return array();
+	}
+
+	/**
 	 * Pages and menu items this product offers to the theme adapter.
 	 *
 	 * @return array<int,array{title:string,url?:string,page_id?:int}>

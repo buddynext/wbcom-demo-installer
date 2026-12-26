@@ -1151,12 +1151,36 @@ final class BuddyNext extends Provider {
 	 * Pages for the menu.
 	 */
 	public function menu_items(): array {
+		return self::page_links(
+			array(
+				'buddynext_page_activity' => __( 'Activity', 'wbcom-demo-installer' ),
+				'buddynext_page_people'   => __( 'Members', 'wbcom-demo-installer' ),
+				'buddynext_page_spaces'   => __( 'Spaces', 'wbcom-demo-installer' ),
+			)
+		);
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
+	public function member_items(): array {
+		return self::page_links(
+			array(
+				'buddynext_page_messages'      => __( 'Messages', 'wbcom-demo-installer' ),
+				'buddynext_page_notifications' => __( 'Notifications', 'wbcom-demo-installer' ),
+			)
+		);
+	}
+
+	/**
+	 * Menu links to BuddyNext's published pages.
+	 *
+	 * @param array<string,string> $pages Page option => link text.
+	 * @return array<int,array{title:string,page_id:int}>
+	 */
+	private static function page_links( array $pages ): array {
 		$items = array();
-		foreach ( array(
-			'buddynext_page_activity' => __( 'Activity', 'wbcom-demo-installer' ),
-			'buddynext_page_people'   => __( 'Members', 'wbcom-demo-installer' ),
-			'buddynext_page_spaces'   => __( 'Spaces', 'wbcom-demo-installer' ),
-		) as $option => $title ) {
+		foreach ( $pages as $option => $title ) {
 			$page = (int) get_option( $option );
 			if ( $page && 'publish' === get_post_status( $page ) ) {
 				$items[] = array(

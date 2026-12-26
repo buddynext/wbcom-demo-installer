@@ -57,7 +57,7 @@ You see your theme and plugins working before your first real member joins. When
 
    ![The Home page and menu step](../images/06-home-page.webp)
 
-7. On **Review**, check the list. You can type your own site name and tagline here. A new name shows in the header instead of the sample logo. Then choose **Build my demo**.
+7. On **Review**, check the list. The demo's own name and tagline are filled in, and its logo shows in the header. Type your own name to use that instead. When you choose **Start my real site**, the name, tagline, logo and site icon you had before come back. Then choose **Build my demo**.
 
    ![The Review step with the site name and tagline fields](../images/07-review.webp)
 

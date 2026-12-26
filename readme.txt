@@ -77,6 +77,10 @@ Yes. Nothing you kept depends on it. If sample content is still on the site, uni
 * Improve  - Without an AI service, Ask the Assistant is one line with a Connect one link, so the demo steps come first.
 * Improve  - Wbcom Assistant now sits first in the shared Wbcom Designs menu, beside Wbcom Essential, with Home, Set up products, Demo data and Settings inside. Old Appearance and Tools links still work.
 * Improve  - The plugin is now called Wbcom Assistant. The folder, settings and WP-CLI commands are unchanged, so it updates in place.
+* Improve  - Demo pages share one design: full-width sections with a heading, one sentence and one link each, the product's blocks at their best settings, and a footer with a short menu per area.
+* Improve  - Demos of Wbcom products use the product's own logo, dark logo and site icon. Type your own site name to leave them out; Start my real site brings your name and logo back.
+* Improve  - The demo menu reads like a live site: community and other pages in dropdowns, and Reign's side panel gets its own member and visitor menus.
+* Improve  - The Try the demo page is for administrators. The wbcom_demo_guide_public filter opens it to visitors on a public demo site.
 * Improve  - Demo Home, About and Join pages share one page header, and posts, author pages and the store account show without a sidebar while the demo is on.
 * Improve  - Free Wbcom products install from our store. Wbcom Essential falls back to its GitHub release when the store cannot deliver it.
 * Fix      - The AI service list names only the services that have a key, not every one WordPress knows about.

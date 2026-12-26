@@ -58,6 +58,17 @@ final class Demos {
 	}
 
 	/**
+	 * The brand a demo opens with: logo files (media/brand/<slug>-*.png), site name and tagline. Empty when it has none.
+	 *
+	 * @param string $demo Gallery demo id.
+	 * @return array{slug:string,name:string,tagline:string}|array{}
+	 */
+	public static function brand( string $demo ): array {
+		$b = (array) ( self::all()[ $demo ]['brand'] ?? array() );
+		return 3 === count( $b ) ? array_combine( array( 'slug', 'name', 'tagline' ), array_map( 'strval', $b ) ) : array();
+	}
+
+	/**
 	 * The product a demo is about (provider id): its community plugin for a community demo, else its first product
 	 * beyond the community set and pages, which come with most demos. Empty for an unknown demo.
 	 *
@@ -184,7 +195,7 @@ final class Demos {
 					)
 				),
 				'purpose'  => (string) ( $demo['purpose'] ?? '' ),
-				'lead'     => self::lead( (string) $id ), // 'community' when the BuddyNext logo and community hero go with it.
+				'brand'    => self::brand( (string) $id ),
 				'ours'     => 'ours' === ( $demo['group'] ?? '' ),
 				'yours'    => self::triggered( $demo ),
 				'featured' => false,

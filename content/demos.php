@@ -8,7 +8,7 @@
  * Core\Installer::catalog(); "community" means any community plugin, else BuddyPress), the Reign add-on it presents
  * (addon demos) or the add-ons that improve it (theme demos, optional), the products it builds (provider ids) and
  * its live sandbox, its niche (content/niches/<niche>/<provider>.php replaces those keys of the provider's sample
- * content), and its setup film per theme family ('*': any; YouTube id and length). The card image is that sandbox's image on wbcomdesigns.com/demos, or media/demos/<id>.webp for a demo with no sandbox of its own.
+ * content), the brand it opens with (logo files media/brand/<slug>-*.png, site name, tagline), and its setup film per theme family ('*': any; YouTube id and length). The card image is that sandbox's image on wbcomdesigns.com/demos, or media/demos/<id>.webp for a demo with no sandbox of its own.
  *
  * Filter: wbcom_demo_demos.
  *
@@ -30,6 +30,7 @@ return array(
 		'theme'    => '*',
 		'name'     => 'BuddyNext community',
 		'desc'     => 'Members, spaces, a feed with photos and video, forums, a roadmap and points.',
+		'brand'    => array( 'buddynext', 'BuddyNext', 'Where makers meet and help each other' ),
 		'requires' => array( 'buddynext', 'mediaverse', 'jetonomy', 'roadmap', 'gamification', 'pages' ),
 		'preview'  => 'https://buddynext.instawp.link/',
 		'film'     => array( 'Reign' => array( 'vxM1m22RxJ8', '3:11' ) ),
@@ -40,6 +41,7 @@ return array(
 		'theme'    => '*',
 		'name'     => 'Learnomy courses',
 		'desc'     => 'Courses with lessons, instructors and students making progress, inside a member community.',
+		'brand'    => array( 'learnomy', 'Learnomy', 'Learn something new, with people beside you' ),
 		'requires' => array( 'members', 'learnomy', 'mediashield', 'pages' ),
 		'preview'  => 'https://learnomy.instawp.co/',
 		'film'     => array( 'Reign' => array( 'csWX1FwJ3XY', '3:01' ) ),
@@ -50,6 +52,7 @@ return array(
 		'theme'    => '*',
 		'name'     => 'Eventonomy events',
 		'desc'     => 'Meetups with tickets, RSVPs and venues, and the members who come.',
+		'brand'    => array( 'eventonomy', 'Eventonomy', 'Find something good to do this week' ),
 		'requires' => array( 'members', 'eventonomy', 'pages' ),
 		'preview'  => 'https://eventonomy.instawp.co/',
 		'film'     => array( 'Reign' => array( 'IQkm4nDu4IM', '2:50' ) ),
@@ -60,6 +63,7 @@ return array(
 		'theme'    => '*',
 		'name'     => 'WP Career Board jobs',
 		'desc'     => 'Employers, job listings and candidate profiles, with members around them.',
+		'brand'    => array( 'wp-career-board', 'WP Career Board', 'Good jobs at friendly companies' ),
 		'requires' => array( 'members', 'careerboard', 'pages' ),
 		'preview'  => 'https://wpcareerboard.instawp.co/',
 		'film'     => array( 'Reign' => array( 'I_lc8uBm8Q8', '2:56' ) ),
@@ -70,6 +74,7 @@ return array(
 		'theme'    => '*',
 		'name'     => 'WB Listora directory',
 		'desc'     => 'Listings with photos, reviews, maps and favorites, and the members who use them.',
+		'brand'    => array( 'wb-listora', 'Listora', 'The best places near you, picked by members' ),
 		'requires' => array( 'members', 'listora', 'pages' ),
 		'preview'  => 'https://wblistora.instawp.co/',
 		'film'     => array( 'Reign' => array( '6vXdtmoZ-uc', '3:03' ) ),
@@ -80,6 +85,7 @@ return array(
 		'theme'    => '*',
 		'name'     => 'WP Sell Services marketplace',
 		'desc'     => 'Freelancers selling services, with orders, messages and reviews.',
+		'brand'    => array( 'wp-sell-services', 'WP Sell Services', 'Hire someone good for the job' ),
 		'requires' => array( 'members', 'sellservices', 'pages' ),
 		'preview'  => 'https://wpsellservices.instawp.co/',
 		'film'     => array( 'Reign' => array( 'WmfIJOV8Tgc', '2:57' ) ),
@@ -135,6 +141,7 @@ return array(
 		'theme'    => 'Reign',
 		'name'     => 'Reign + BuddyNext',
 		'desc'     => 'The full Wbcom suite: BuddyNext community, media, forums, courses, events, jobs, a directory and services.',
+		'brand'    => array( 'reign', 'Reign', 'One place to meet, learn and share' ),
 		'requires' => array( 'buddynext', 'mediaverse', 'jetonomy', 'learnomy', 'eventonomy', 'careerboard', 'listora', 'sellservices', 'gamification', 'pages' ),
 		'preview'  => 'https://buddynext.instawp.link/',
 		'film'     => array( '*' => array( 'jLANmm3uAGI', '3:10' ) ),

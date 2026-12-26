@@ -82,7 +82,7 @@ final class Installer {
 		);
 		// The store first, like every product here; Wbcom Essential's public release is its fallback.
 		$catalog['pages']['github'] = 'vapvarun/wbcom-essential';
-		$catalog += array(
+		$catalog                   += array(
 			// The member side of a Reign add-on (places, courses, orders in profiles and activity). Offered only while
 			// the site has no community plugin; see overview().
 			'buddypress'     => $addon(

@@ -23,10 +23,10 @@ return array(
 		'quote'  => array( 'I joined to get feedback on one prototype. Two years later this is where I learn, hire and find my people.', 2 ),
 	),
 	'join'       => array(
-		'title'  => 'Join the community',
-		'image'  => 'photos/cafe-friends.jpg',
-		'intro'  => 'Membership is free. Create an account, say hello, and find the spaces that match what you are working on.',
-		'steps'  => array(
+		'title'   => 'Join the community',
+		'image'   => 'photos/cafe-friends.jpg',
+		'intro'   => 'Membership is free. Create an account, say hello, and find the spaces that match what you are working on.',
+		'steps'   => array(
 			array( 'Create your account', 'Pick a username and add a photo, so people know who they are talking to.' ),
 			array( 'Introduce yourself', 'Tell us what you are working on and one thing you want to learn.' ),
 			array( 'Join three spaces', 'Follow the topics you care about. The feed fills up with them from day one.' ),

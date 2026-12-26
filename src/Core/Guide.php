@@ -37,6 +37,58 @@ final class Guide {
 		add_shortcode( self::SHORTCODE, array( self::class, 'render' ) );
 		add_action( 'init', array( self::class, 'register_block' ) );
 		add_action( 'init', array( self::class, 'go' ), 20 );
+		add_action( 'template_redirect', array( self::class, 'guard' ) );
+		add_action( 'pre_get_posts', array( self::class, 'unlist' ) );
+		add_filter( 'wp_sitemaps_posts_query_args', array( self::class, 'unlist_args' ) );
+	}
+
+	/**
+	 * Whether visitors see the page and its menu link: only on our public sandboxes. On a customer's site it is for
+	 * the administrator, who opens it from the theme's setup screen.
+	 */
+	public static function is_public(): bool {
+		/**
+		 * Show "Try the demo" to every visitor, with a link in the main menu.
+		 *
+		 * @param bool $public Default: only on a site whose guide was set up with `wp wbcom-demo guide --products`.
+		 */
+		return (bool) apply_filters( 'wbcom_demo_guide_public', (bool) get_option( self::OPTION ) );
+	}
+
+	/**
+	 * Not found for anyone but the administrator (also while switched into a sample person).
+	 */
+	public static function guard(): void {
+		if ( ! is_page() || ! get_post_meta( (int) get_queried_object_id(), '_wbcom_demo_guide', true ) || self::is_public() || self::owner() ) {
+			return;
+		}
+		global $wp_query;
+		$wp_query->set_404();
+		status_header( 404 );
+		nocache_headers();
+	}
+
+	/**
+	 * Keep the page out of the site's search results.
+	 *
+	 * @param \WP_Query $query Query.
+	 */
+	public static function unlist( \WP_Query $query ): void {
+		if ( ! is_admin() && $query->is_main_query() && $query->is_search() ) {
+			$query->set( 'post__not_in', self::unlist_args( array( 'post__not_in' => (array) $query->get( 'post__not_in' ) ) )['post__not_in'] );
+		}
+	}
+
+	/**
+	 * Query arguments without the page (sitemap and search).
+	 *
+	 * @param array<string,mixed> $args WP_Query arguments.
+	 * @return array<string,mixed>
+	 */
+	public static function unlist_args( array $args ): array {
+		$ids                  = self::is_public() ? array() : \WbcomDemo\Core\Ledger::ids( 'theme', 'guide' );
+		$args['post__not_in'] = array_merge( (array) ( $args['post__not_in'] ?? array() ), array_map( 'intval', $ids ) ); // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_post__not_in -- one page.
+		return $args;
 	}
 
 	/**

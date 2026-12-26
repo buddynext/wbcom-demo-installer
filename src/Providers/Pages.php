@@ -140,7 +140,7 @@ final class Pages extends Provider {
 	public function menu_items(): array {
 		$items = array();
 		$short = array( 'faq' => (string) ( $this->content()['faq']['menu'] ?? '' ) );
-		foreach ( array( 'about', 'blog', 'faq' ) as $key ) {
+		foreach ( array( 'about', 'join', 'blog', 'faq' ) as $key ) {
 			// This demo's page, or the one the owner kept from an earlier demo and this build reused.
 			$id = self::demo_page( $key );
 			if ( $id ) {
@@ -241,8 +241,8 @@ final class Pages extends Provider {
 		}
 		// A photo hero opens About and Join. On Reign the page title moves into it (hide_title() below); BuddyX always
 		// prints the title above the content, so there the hero carries only the opening line.
-		$reign  = 'Reign' === Theme::theme_family();
-		$hero   = static fn( int $photo, string $title, string $intro ): string => $photo
+		$reign = 'Reign' === Theme::theme_family();
+		$hero  = static fn( int $photo, string $title, string $intro ): string => $photo
 			? Blocks::cover( $photo, ( $reign ? Blocks::heading( $title, 1, true ) : '' ) . Blocks::paragraph( $intro ) )
 			: Blocks::section( Blocks::paragraph( $intro ) );
 		// The same way out at the bottom of both: the other page's photo, one line and the sign-up button.

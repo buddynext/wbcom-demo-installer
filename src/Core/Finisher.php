@@ -133,6 +133,11 @@ final class Finisher {
 		// so deleting them cannot be mistaken for an owner change. Product settings wait until complete():
 		// removing content can need them (BuddyPress deletes groups only while Groups is active).
 		$kept_options = 'all' === $mode ? Snapshot::restore( false ) : array();
+		if ( 'keep' === $mode && '' !== (string) $state->get( 'brand' ) ) {
+			// Their real site carries their own name and logo, not the demo's.
+			Snapshot::restore( false, \WbcomDemo\Providers\Theme::BRAND );
+			$state->set( 'brand', '' );
+		}
 		$state->set( 'status', State::FINISHING )
 			->set( 'queue', array() )
 			->set(

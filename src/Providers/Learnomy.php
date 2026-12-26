@@ -610,6 +610,48 @@ final class Learnomy extends Provider {
 	}
 
 	/**
+	 * Learnomy 2.5.0 marks its sample people and courses in what a visitor reads: "@lrn_demo_maya" on member cards,
+	 * /courses/lrn-demo-.../ and .../lesson/...-lrn-demo/ in the address, and photos that repeat other sample people's. Give them ordinary ones; without
+	 * the shared photo they show their initials, and stay out of BuddyNext's member list (its own privacy setting). Learnomy removes its demo by the ids it recorded and by login, neither
+	 * of which changes here.
+	 */
+	public function seeded(): void {
+		$made = (array) get_option( 'learnomy_demo_data', array() );
+		add_filter( 'send_email_change_email', '__return_false' );
+		foreach ( array_map( 'intval', (array) ( $made['user_ids'] ?? array() ) ) as $id ) {
+			$user = get_userdata( $id );
+			if ( $user && str_starts_with( $user->user_login, 'lrn_demo_' ) ) {
+				wp_update_user(
+					array(
+						'ID'            => $id,
+						'user_nicename' => sanitize_title( $user->display_name ),
+						'nickname'      => $user->display_name,
+						'user_email'    => preg_replace( '/^([a-z.]+)@/', '$1+member@', $user->user_email ), // Its photo is found by this address.
+					)
+				);
+				if ( defined( 'BUDDYNEXT_VERSION' ) ) {
+					update_user_meta( $id, 'bn_privacy_show_in_directory', 0 );
+				}
+			}
+		}
+		remove_filter( 'send_email_change_email', '__return_false' );
+		foreach ( array_map( 'intval', (array) ( $made['course_ids'] ?? array() ) ) as $id ) {
+			$course = \Learnomy\Models\Course::find( $id );
+			$slug   = $course && str_starts_with( (string) $course->slug, 'lrn-demo-' ) ? substr( (string) $course->slug, 9 ) : '';
+			if ( '' !== $slug && ! \Learnomy\Models\Course::find_by_slug( $slug ) ) {
+				\Learnomy\Models\Course::update( $id, array( 'slug' => $slug ) );
+			}
+		}
+		foreach ( array_map( 'intval', (array) ( $made['lesson_ids'] ?? array() ) ) as $id ) {
+			$lesson = \Learnomy\Models\Lesson::find( $id );
+			$slug   = $lesson && str_ends_with( (string) $lesson->slug, '-lrn-demo' ) ? substr( (string) $lesson->slug, 0, -9 ) : '';
+			if ( '' !== $slug && ! \Learnomy\Models\Lesson::find_by_slug( $slug ) ) {
+				\Learnomy\Models\Lesson::update( $id, array( 'slug' => $slug ) );
+			}
+		}
+	}
+
+	/**
 	 * {@inheritDoc}
 	 */
 	public function activation_redirects(): array {

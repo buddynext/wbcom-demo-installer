@@ -167,8 +167,6 @@ final class Engine {
 			'live'        => State::IDLE === $state->get( 'status' ) ? self::live_signals() : array(),
 			'people'      => count( People::roster() ),
 			'catalog'     => Installer::overview(),
-			// The sample logo is the BuddyNext brand pack, set only when BuddyNext is active.
-			'brand'       => \WbcomDemo\Providers\Theme::branded(),
 			// The Starting point gallery: demos for the active theme and what each needs.
 			'demos'       => Demos::overview(),
 			'memory'      => self::memory(),
@@ -248,8 +246,8 @@ final class Engine {
 	 * @param string[]            $products Provider ids.
 	 * @param string              $look    'demo' to set home page, menu and logo; 'keep' to leave them.
 	 * @param bool                $consent The admin confirmed a build on a site that already has members or content.
-	 * @param string              $name    Site name typed on Review; empty keeps the current one.
-	 * @param string              $tagline Tagline typed on Review; empty keeps the current one.
+	 * @param string              $name    Site name typed on Review; empty takes the demo's brand, or keeps the current one.
+	 * @param string              $tagline Tagline typed on Review; empty the same.
 	 * @param array<string,mixed> $brief The AI idea the owner picked (description, name, tagline, audience,
 	 *                          tone, highlights); empty builds with the curated text.
 	 * @param string              $demo    Gallery demo id it was chosen from; empty when none.
@@ -303,9 +301,14 @@ final class Engine {
 			$p->forget_content();
 		}
 
-		// The owner's own name and tagline, through the snapshot so Remove everything puts the old ones back.
+		// The name and tagline, through the snapshot so Remove everything puts the old ones back: the owner's own, or
+		// those of the demo's brand. The brand's logo goes only with the brand's name.
 		$name    = trim( sanitize_text_field( $name ) );
 		$tagline = trim( sanitize_text_field( $tagline ) );
+		$brand   = 'keep' === $look ? array() : Demos::brand( (string) $state->get( 'demo_id' ) );
+		$name    = '' === $name ? ( $brand['name'] ?? '' ) : $name;
+		$tagline = '' === $tagline ? ( $brand['tagline'] ?? '' ) : $tagline;
+		$state->set( 'brand', $brand && $brand['name'] === $name ? $brand['slug'] : '' );
 		if ( '' !== $name && get_option( 'blogname' ) !== $name ) {
 			Snapshot::write( 'blogname', $name );
 			$state->set( 'own_name', true ); // Other products' copies of the site title follow it (Sell Services).

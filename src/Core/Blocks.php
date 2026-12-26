@@ -327,7 +327,7 @@ final class Blocks {
 	public static function cover( int $id, string $inner, int $height = 420 ): string {
 		$url = (string) wp_get_attachment_image_url( $id, 'full' );
 		return sprintf(
-			'<!-- wp:cover {"url":"%1$s","id":%2$d,"dimRatio":60,"minHeight":%4$d,"isDark":true,"align":"full","style":{"color":{"text":"#ffffff"},"spacing":{"margin":{"top":"0","bottom":"0"}}},"layout":{"type":"constrained","contentSize":"1140px"}} --><div class="wp-block-cover alignfull is-dark has-text-color" style="color:#ffffff;margin-top:0;margin-bottom:0;min-height:%4$dpx"><img class="wp-block-cover__image-background wp-image-%2$d" alt="" src="%1$s" data-object-fit="cover"/><span aria-hidden="true" class="wp-block-cover__background has-background-dim-60 has-background-dim"></span><div class="wp-block-cover__inner-container">%3$s</div></div><!-- /wp:cover -->',
+			'<!-- wp:cover {"url":"%1$s","id":%2$d,"dimRatio":60,"minHeight":%4$d,"isDark":true,"align":"full","style":{"color":{"text":"#ffffff"},"spacing":{"margin":{"top":"0","bottom":"0"},"padding":{"right":"20px","left":"20px"}}},"layout":{"type":"constrained","contentSize":"1140px"}} --><div class="wp-block-cover alignfull is-dark has-text-color" style="color:#ffffff;margin-top:0;margin-bottom:0;padding-right:20px;padding-left:20px;min-height:%4$dpx"><img class="wp-block-cover__image-background wp-image-%2$d" alt="" src="%1$s" data-object-fit="cover"/><span aria-hidden="true" class="wp-block-cover__background has-background-dim-60 has-background-dim"></span><div class="wp-block-cover__inner-container">%3$s</div></div><!-- /wp:cover -->',
 			esc_url( $url ),
 			$id,
 			// In a group of its own: BuddyX caps a cover's direct children at its own --content-width, which overrides

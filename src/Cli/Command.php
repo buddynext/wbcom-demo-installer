@@ -89,7 +89,7 @@ final class Command {
 	 * : Build even though the site already has members or content (the demo is made for a fresh site).
 	 *
 	 * [--name=<name>]
-	 * : Site name to use (restored by Remove everything). The header shows it instead of the sample logo.
+	 * : Site name to use (restored by Remove everything). The header shows it instead of the demo's logo. Default: the demo's own name and logo.
 	 *
 	 * [--tagline=<tagline>]
 	 * : Tagline to use (restored by Remove everything).
