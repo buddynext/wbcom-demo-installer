@@ -10,7 +10,7 @@ title: Remove the demo content
 
 When you are ready for real members, this removes the sample content the demo added. You choose what stays. The usual choice keeps everything you set up, such as pages, menus and settings. It removes only the sample people and what they made.
 
-What you and your members made stays: posts, pages, accounts and uploads. So does a sample space, forum, event, page or menu that one of you added to. Comments, replies, enrollments and orders on sample items go with them.
+What you and your members made stays: posts, pages, accounts and uploads. So does a sample space, forum, event, page or menu that one of you added to; **Will keep** names each one before you confirm. Kept spaces and forums belong to you. Comments, replies, enrollments and orders on sample items go with them.
 
 ## Before you start
 

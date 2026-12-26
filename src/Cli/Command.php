@@ -324,6 +324,9 @@ final class Command {
 				WP_CLI::line( strtoupper( $side ) . ':' );
 				WP_CLI\Utils\format_items( 'table', $preview[ $side ], array( 'product', 'label', 'kind', 'count' ) );
 			}
+			foreach ( $preview['yours'] as $product => $names ) {
+				WP_CLI::line( "Stays, because you or your members use it now: $product: " . implode( ', ', $names ) );
+			}
 			return;
 		}
 		WP_CLI::confirm( sprintf( 'Permanently remove %d demo items?', array_sum( array_column( $preview['remove'], 'count' ) ) ), $assoc );

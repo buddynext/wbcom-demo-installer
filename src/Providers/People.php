@@ -214,6 +214,7 @@ final class People extends Provider {
 				'login'    => $person['login'],
 				'name'     => $person['name'],
 				'headline' => $person['headline'],
+				'born'     => $person['born'] ?? '',
 				'job'      => $person['job'],
 				'location' => $person['location'],
 				'note'     => $person['note'],

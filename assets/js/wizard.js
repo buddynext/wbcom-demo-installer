@@ -972,6 +972,7 @@
 	function viewFinish() {
 		const p = S.preview;
 		const list = ( rows ) => rows.length ? rows.map( ( r ) => `<li><span>${ esc( r.product + ': ' + r.label ) }</span><b class="wdi-num">${ fmt( r.count ) }</b></li>` ).join( '' ) : `<li class="wdi-muted">${ esc( __( 'Nothing', 'wbcom-demo-installer' ) ) }</li>`;
+		const yours = p ? Object.entries( p.yours || {} ) : []; // Used by the owner or a member, so it stays.
 		const all = p ? p.remove.concat( p.keep ).filter( ( r ) => 'people:user' !== r.key ) : [];
 		const custom = 'custom' === S.mode && p ? `<div class="wdi-table-wrap"><table class="wdi-table"><thead><tr><th>${ esc( __( 'Product', 'wbcom-demo-installer' ) ) }</th><th>${ esc( __( 'Remove', 'wbcom-demo-installer' ) ) }</th></tr></thead><tbody>${ Object.entries( all.reduce( ( g, r ) => ( ( g[ r.product ] = g[ r.product ] || [] ).push( r ), g ), {} ) ).map( ( [ prod, rows ] ) => `<tr><td>${ esc( prod ) }</td><td>${ rows.map( ( r ) => `<label class="wdi-ck"><input type="checkbox" data-custom="${ esc( r.key ) }" ${ S.custom[ r.key ] ? 'checked' : '' }> <span class="wdi-num">${ fmt( r.count ) }</span> ${ esc( r.label ) } ${ 'setup' === r.kind ? `<span class="wdi-badge">${ esc( __( 'setup', 'wbcom-demo-installer' ) ) }</span>` : '' }</label>` ).join( '' ) }</td></tr>` ).join( '' ) }</tbody></table></div>` : '';
 		return stepper( FINISH, 0 ) + card(
@@ -983,7 +984,7 @@
 				<label class="wdi-choice"><input type="radio" name="mode" value="all" ${ 'all' === S.mode ? 'checked' : '' }><span class="wdi-choice__ic">${ ic( 'undo' ) }</span><span><b>${ esc( __( 'Remove everything', 'wbcom-demo-installer' ) ) }</b><span class="wdi-muted">${ esc( __( 'Removes all the demo added, its categories, pages and setup too, and puts back your previous home page, menu and logo.', 'wbcom-demo-installer' ) ) }</span></span></label>
 			</div>${ custom }
 			${ p && ! p.people ? `<div class="wdi-callout wdi-callout--info">${ ic( 'users' ) }<div>${ esc( __( 'Some sample content stays, so the sample people who made it stay too.', 'wbcom-demo-installer' ) ) }</div></div>` : '' }
-			${ p ? `<div class="wdi-split"><div class="wdi-split__col"><h2>${ ic( 'trash' ) }${ esc( __( 'Will remove', 'wbcom-demo-installer' ) ) }</h2><ul>${ list( p.remove ) }</ul></div><div class="wdi-split__col"><h2>${ ic( 'shield' ) }${ esc( __( 'Will keep', 'wbcom-demo-installer' ) ) }</h2><ul>${ list( p.keep ) }</ul></div></div>` : `<p class="wdi-muted">${ esc( __( 'Counting…', 'wbcom-demo-installer' ) ) }</p>` }`,
+			${ p ? `<div class="wdi-split"><div class="wdi-split__col"><h2>${ ic( 'trash' ) }${ esc( __( 'Will remove', 'wbcom-demo-installer' ) ) }</h2><ul>${ list( p.remove ) }</ul></div><div class="wdi-split__col"><h2>${ ic( 'shield' ) }${ esc( __( 'Will keep', 'wbcom-demo-installer' ) ) }</h2><ul>${ p.keep.length || ! yours.length ? list( p.keep ) : '' }${ yours.map( ( [ product, names ] ) => `<li><span>${ esc( product + ': ' + names.join( ', ' ) ) }</span><b class="wdi-num">${ fmt( names.length ) }</b></li>` ).join( '' ) }</ul></div></div>` : `<p class="wdi-muted">${ esc( __( 'Counting…', 'wbcom-demo-installer' ) ) }</p>` }`,
 			`<div class="wdi-card__foot"><a class="wdi-link wdi-small" href="${ esc( location.pathname + '?page=wbcom-demo' ) }">${ esc( __( 'Cancel', 'wbcom-demo-installer' ) ) }</a><span class="wdi-spacer"></span><button type="button" class="wdi-btn wdi-btn--primary" data-go="confirm" ${ p ? '' : 'disabled' }>${ esc( __( 'Continue', 'wbcom-demo-installer' ) ) }${ ic( 'right' ) }</button></div>`
 		);
 	}
@@ -1034,6 +1035,7 @@
 	function viewConfirm() {
 		const p = S.preview;
 		const n = removeCount();
+		const stays = p.keep.map( ( r ) => r.product + ' ' + r.label ).concat( Object.entries( p.yours || {} ).map( ( [ product, names ] ) => product + ' ' + names.join( ', ' ) ) );
 		const waiting = p.remove.filter( ( r ) => ! r.available );
 		return stepper( FINISH, 1 ) + card(
 			sprintf( /* translators: placeholders are counts, product names or theme names. */ _n( 'Remove %s demo item?', 'Remove %s demo items?', n, 'wbcom-demo-installer' ), fmt( n ) ),
@@ -1042,7 +1044,7 @@
 			`<label class="wdi-ack"><input type="checkbox" id="wdi-ack" ${ S.ack ? 'checked' : '' }><span>${ esc( __( 'I understand these items are deleted permanently.', 'wbcom-demo-installer' ) ) }</span></label>
 			<div class="wdi-table-wrap"><table class="wdi-table"><tbody>${ p.remove.map( ( r ) => `<tr><td>${ esc( r.product ) }</td><td>${ esc( r.label ) }</td><td class="wdi-num">${ fmt( r.count ) }</td></tr>` ).join( '' ) }</tbody></table></div>
 			<div class="wdi-callout wdi-callout--info">${ ic( 'shield' ) }<div>${ esc( staysText() ) }</div></div>
-			${ p.keep.length ? `<p class="wdi-muted wdi-small">${ esc( sprintf( /* translators: %s: comma-separated list of what is kept. */ __( 'Stays: %s.', 'wbcom-demo-installer' ), p.keep.map( ( r ) => r.product + ' ' + r.label ).join( ', ' ) ) ) }</p>` : '' }
+			${ stays.length ? `<p class="wdi-muted wdi-small">${ esc( sprintf( /* translators: %s: comma-separated list of what is kept. */ __( 'Stays: %s.', 'wbcom-demo-installer' ), stays.join( ', ' ) ) ) }</p>` : '' }
 			${ p.restore ? `<div class="wdi-callout wdi-callout--info">${ ic( 'undo' ) }<div>${ esc( __( 'Your previous home page, menu and logo will be put back. If you changed them after the build, your changes are kept.', 'wbcom-demo-installer' ) ) }</div></div>` : '' }
 			${ waiting.length ? `<div class="wdi-callout wdi-callout--warning">${ ic( 'alert' ) }<div>${ esc( sprintf( /* translators: placeholders are counts, product names or theme names. */ __( '%s is not active, so its sample content waits until you activate it again. Everything else is removed now.', 'wbcom-demo-installer' ), [ ...new Set( waiting.map( ( r ) => r.product ) ) ].join( ', ' ) ) ) }</div></div>` : '' }
 `,

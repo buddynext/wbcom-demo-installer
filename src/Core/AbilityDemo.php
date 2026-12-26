@@ -274,6 +274,17 @@ final class AbilityDemo {
 	public static array $kept = array();
 
 	/**
+	 * Names of demo items a product would keep, because a real member uses them (get-demo-state's `kept`).
+	 *
+	 * @param string $ns Namespace.
+	 * @return string[]
+	 */
+	public static function stays( string $ns ): array {
+		$state = self::call( $ns . '/get-demo-state', array() );
+		return is_wp_error( $state ) ? array() : array_values( array_filter( (array) ( $state['kept'] ?? array() ), 'is_string' ) );
+	}
+
+	/**
 	 * Remove an ability-built product's whole demo (called for each of its ledger rows).
 	 *
 	 * @param string $ns Namespace.

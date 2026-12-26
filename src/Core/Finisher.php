@@ -88,31 +88,62 @@ final class Finisher {
 	 * @return array<string,mixed>
 	 */
 	public static function preview( string $mode, array $custom = array() ): array {
-		$sel  = self::selection( $mode, $custom );
-		$rows = array(
+		$sel   = self::selection( $mode, $custom );
+		$rows  = array(
 			'remove' => array(),
 			'keep'   => array(),
 		);
+		$yours = array();
 		foreach ( Ledger::counts() as $row ) {
 			if ( AbilityDemo::BUILD === $row->object_type ) {
 				continue; // Internal: stands for the product's whole demo.
 			}
-			$key             = $row->provider . ':' . $row->object_type;
-			$side            = in_array( $key, $sel['remove'], true ) ? 'remove' : 'keep';
-			$p               = Registry::get( $row->provider );
+			$key   = $row->provider . ':' . $row->object_type;
+			$side  = in_array( $key, $sel['remove'], true ) ? 'remove' : 'keep';
+			$p     = Registry::get( $row->provider );
+			$stays = 'remove' === $side && $p && $p->available() ? self::stays( $p, $row->object_type ) : array();
+			$count = $row->n - count( $stays );
+			if ( $stays ) {
+				$yours[ $p->label() ] = array_merge( $yours[ $p->label() ] ?? array(), array_values( array_unique( $stays ) ) );
+			}
+			if ( $count <= 0 ) {
+				continue;
+			}
 			$rows[ $side ][] = array(
 				'key'       => $key,
 				'product'   => $p ? $p->label() : $row->provider,
 				'label'     => Engine::type_label( $row->provider, $row->object_type ),
 				'kind'      => $row->kind,
-				'count'     => $row->n,
+				'count'     => $count,
 				'available' => $p ? $p->available() : false,
 			);
 		}
 		return $rows + array(
 			'people'  => $sel['people'],
+			'yours'   => $yours,
 			'restore' => 'all' === $mode,
 		);
+	}
+
+	/**
+	 * Names of a product's items of one type that a removal leaves, because the owner or a member uses them.
+	 *
+	 * @param Provider $p    Provider.
+	 * @param string   $type Object type.
+	 * @return string[]
+	 */
+	private static function stays( Provider $p, string $type ): array {
+		if ( 'event' === $type && 'eventonomy' === $p->id() ) {
+			return AbilityDemo::stays( $p->id() );
+		}
+		if ( ! in_array( $type, array( 'space', 'space_category', 'category', 'page', 'menu', 'attachment', 'image' ), true ) ) {
+			return array();
+		}
+		$names = array();
+		foreach ( Ledger::rows_of( $p->id(), $type ) as $row ) {
+			$names[] = $p->kept_for_owner( $row, true );
+		}
+		return array_values( array_filter( $names ) );
 	}
 
 	/**

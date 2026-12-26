@@ -304,6 +304,25 @@ final class Ledger {
 	}
 
 	/**
+	 * Rows of one provider:type, oldest first.
+	 *
+	 * @param string $provider Provider id.
+	 * @param string $type     Object type.
+	 * @return object[]
+	 */
+	public static function rows_of( string $provider, string $type ): array {
+		return array_map(
+			static fn( int $id ): object => (object) array(
+				'provider'    => $provider,
+				'object_type' => $type,
+				'object_id'   => $id,
+				'meta'        => array(),
+			),
+			self::ids( $provider, $type )
+		);
+	}
+
+	/**
 	 * Drop the table (uninstall only, and only when empty).
 	 */
 	public static function drop(): void {

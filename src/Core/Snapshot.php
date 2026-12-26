@@ -19,7 +19,7 @@ final class Snapshot {
 	/**
 	 * Remember an option's current value and the value we are about to write, then write it.
 	 *
-	 * @param string $name    Option name, "theme_mod:<name>" or "post_meta:<post id>:<key>", "post_title:<post id>".
+	 * @param string $name    Option name, "theme_mod:<name>" or "post_meta:<post id>:<key>", "post_title:<post id>", "bn_field_options:<field id>".
 	 * @param mixed  $value   New value.
 	 * @param bool   $setting A product setting (a provider's settings()), restored only after the sample content
 	 *                        is gone: content can need it on to be deleted (BuddyPress groups need Groups active).
@@ -75,6 +75,10 @@ final class Snapshot {
 			}
 			// A page setting whose page is gone (a demo page removed earlier): nothing to restore, and not the owner's change.
 			if ( preg_match( '/^post_(meta|status|title):/', (string) $name ) && ! get_post( (int) explode( ':', (string) $name )[1] ) ) {
+				continue;
+			}
+			// The same for a profile field the owner deleted, or BuddyNext switched off.
+			if ( preg_match( '/^bn_field_options:(\d+)$/', (string) $name, $m ) && ! self::field( (int) $m[1] ) ) {
 				continue;
 			}
 			$current = self::read( (string) $name );
@@ -197,7 +201,20 @@ final class Snapshot {
 		if ( str_starts_with( $name, 'post_title:' ) ) {
 			return get_post( (int) substr( $name, 11 ) )->post_title ?? null;
 		}
+		if ( str_starts_with( $name, 'bn_field_options:' ) ) {
+			return self::field( (int) substr( $name, 17 ) )['options'] ?? null;
+		}
 		return get_option( $name, null );
+	}
+
+	/**
+	 * A BuddyNext profile field's stored row, or null when it or BuddyNext is not there.
+	 *
+	 * @param int $id Field id.
+	 * @return array<string,mixed>|null
+	 */
+	private static function field( int $id ): ?array {
+		return class_exists( '\BuddyNext\Profile\ProfileService' ) ? ( new \BuddyNext\Profile\ProfileService() )->get_field( $id ) : null;
 	}
 
 	/**
@@ -220,6 +237,12 @@ final class Snapshot {
 						'post_' . $m[1] => wp_slash( (string) $value ),
 					)
 				);
+			}
+			return;
+		}
+		if ( str_starts_with( $name, 'bn_field_options:' ) ) {
+			if ( class_exists( '\BuddyNext\Profile\ProfileService' ) ) {
+				( new \BuddyNext\Profile\ProfileService() )->update_field( (int) substr( $name, 17 ), array( 'options' => $value ) );
 			}
 			return;
 		}

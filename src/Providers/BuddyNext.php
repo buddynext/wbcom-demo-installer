@@ -12,6 +12,7 @@ use WbcomDemo\Core\Clock;
 use WbcomDemo\Core\Context;
 use WbcomDemo\Core\Ledger;
 use WbcomDemo\Core\Provider;
+use WbcomDemo\Core\Snapshot;
 use WbcomDemo\Core\State;
 
 defined( 'ABSPATH' ) || exit;
@@ -259,6 +260,19 @@ final class BuddyNext extends Provider {
 	}
 
 	/**
+	 * Show the Birth Date field as an age, unless the owner already chose another short form. Remove everything puts it back.
+	 */
+	private static function show_age(): void {
+		foreach ( ( new \BuddyNext\Profile\ProfileService() )->get_fields( true ) as $group ) {
+			foreach ( $group['fields'] as $field ) {
+				if ( 'birth_date' === $field['field_key'] && 'date' === \BuddyNext\Profile\FieldType::date_display_mode( $field ) ) {
+					Snapshot::write( 'bn_field_options:' . $field['id'], wp_json_encode( array( 'display' => 'age' ) + (array) $field['options'] ), true );
+				}
+			}
+		}
+	}
+
+	/**
 	 * Profiles, avatars and covers for ten people.
 	 *
 	 * @param int     $offset Offset.
@@ -268,6 +282,7 @@ final class BuddyNext extends Provider {
 		$profiles = new \BuddyNext\Profile\ProfileService();
 		$storage  = new \BuddyNext\Media\ImageStorageService();
 		$avatars  = new \BuddyNext\Profile\AvatarService();
+		self::show_age(); // Before any birth date is saved, so the full date is never shown.
 		foreach ( array_slice( $ctx->people(), $offset, 10 ) as $user_id ) {
 			$p = $ctx->profile( $user_id );
 			update_user_meta( $user_id, 'bn_headline', $p['headline'] );
@@ -279,6 +294,7 @@ final class BuddyNext extends Provider {
 					'headline'        => $p['headline'],
 					'bio'             => sprintf( '%s based in %s. Into %s.', $p['job'], $p['location'], $p['note'] ),
 					'location'        => $p['location'],
+					'birth_date'      => $p['born'] ?? '',
 					'work_title'      => $p['job'],
 					'work_company'    => $this->content()['companies'][ $p['index'] % count( $this->content()['companies'] ) ],
 					'work_location'   => $p['location'],
@@ -952,12 +968,20 @@ final class BuddyNext extends Provider {
 	 * A space one of the site's own members posted in or made an album in, or a category a kept space uses.
 	 *
 	 * @param object $row Ledger row.
+	 * @param bool   $ask Only asking, for the list before a removal: change nothing.
 	 */
-	public function kept_for_owner( object $row ): string {
+	public function kept_for_owner( object $row, bool $ask = false ): string {
 		$id = (int) $row->object_id;
 		if ( 'space_category' === $row->object_type ) {
-			$svc = new \BuddyNext\Spaces\SpaceCategoryService();
-			return $svc->count_spaces_using( $id ) > 0 ? (string) ( $svc->get_by_id( $id )['name'] ?? '' ) : '';
+			$svc    = new \BuddyNext\Spaces\SpaceCategoryService();
+			$spaces = new \BuddyNext\Spaces\SpaceService();
+			$going  = 0;
+			foreach ( $ask ? Ledger::rows_of( $this->id(), 'space' ) : array() as $space ) {
+				if ( (int) ( $spaces->get( (int) $space->object_id )['category_id'] ?? 0 ) === $id && '' === $this->kept_for_owner( $space, true ) ) {
+					++$going;
+				}
+			}
+			return $svc->count_spaces_using( $id ) > $going ? (string) ( $svc->get_by_id( $id )['name'] ?? '' ) : '';
 		}
 		$space = 'space' === $row->object_type ? ( new \BuddyNext\Spaces\SpaceService() )->get( $id ) : null;
 		if ( ! $space ) {

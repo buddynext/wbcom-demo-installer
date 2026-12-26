@@ -932,8 +932,9 @@ final class Theme extends Provider {
 	 * A menu the owner added links to (without the demo's own links), a page the owner edited, and the photos on it.
 	 *
 	 * @param object $row Ledger row.
+	 * @param bool   $ask Only asking, for the list before a removal: change nothing.
 	 */
-	public function kept_for_owner( object $row ): string {
+	public function kept_for_owner( object $row, bool $ask = false ): string {
 		$id = (int) $row->object_id;
 		if ( 'attachment' === $row->object_type ) {
 			return self::photo_in_use( $id ) ? __( 'photos on your pages', 'wbcom-demo-installer' ) : '';
@@ -952,6 +953,9 @@ final class Theme extends Provider {
 		}
 		if ( ! array_filter( $own ) ) {
 			return '';
+		}
+		if ( $ask ) {
+			return $menu->name;
 		}
 		foreach ( $own as $item_id => $keep ) {
 			if ( ! $keep ) {

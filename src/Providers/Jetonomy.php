@@ -380,13 +380,20 @@ final class Jetonomy extends Provider {
 	 * removed first, so any topic left is a real one.
 	 *
 	 * @param object $row Ledger row.
+	 * @param bool   $ask Only asking, for the list before a removal: change nothing.
 	 */
-	public function kept_for_owner( object $row ): string {
+	public function kept_for_owner( object $row, bool $ask = false ): string {
 		$id = (int) $row->object_id;
 		if ( 'space' === $row->object_type ) {
 			$space = \Jetonomy\Models\Space::find( $id );
 			if ( ! $space ) {
 				return '';
+			}
+			if ( $ask ) {
+				global $wpdb;
+				// The sample topics and replies are still there: is any topic by somebody who is not a sample person?
+				// phpcs:ignore WordPress.DB.DirectDatabaseQuery
+				return $wpdb->get_var( $wpdb->prepare( 'SELECT 1 FROM %i p LEFT JOIN %i m ON m.user_id = p.author_id AND m.meta_key = %s WHERE p.space_id = %d AND m.umeta_id IS NULL LIMIT 1', $wpdb->prefix . 'jt_posts', $wpdb->usermeta, People::FLAG, $id ) ) ? (string) $space->title : '';
 			}
 			// Before Jetonomy 2.2.2 there is only the forum's own counter.
 			$left = version_compare( $this->version(), '2.2.2', '>=' ) ? \Jetonomy\Models\Post::count_in_spaces_excluding( array( $id ), Ledger::ids( $this->id(), 'post' ), array() ) : (int) $space->post_count;
@@ -394,9 +401,33 @@ final class Jetonomy extends Provider {
 		}
 		if ( 'category' === $row->object_type ) {
 			$category = \Jetonomy\Models\Category::find( $id );
-			return $category && \Jetonomy\Models\Space::count_by_category( $id, get_current_user_id() ) > 0 ? (string) $category->name : '';
+			$going    = 0;
+			foreach ( $ask ? Ledger::rows_of( $this->id(), 'space' ) : array() as $space ) {
+				if ( (int) ( \Jetonomy\Models\Space::find( (int) $space->object_id )->category_id ?? 0 ) === $id && '' === $this->kept_for_owner( $space, true ) ) {
+					++$going;
+				}
+			}
+			return $category && \Jetonomy\Models\Space::count_by_category( $id, get_current_user_id() ) > $going ? (string) $category->name : '';
 		}
 		return '';
+	}
+
+	/**
+	 * Kept forums get the site owner before their sample owners are removed: Jetonomy archives a forum nobody runs.
+	 *
+	 * @param string[] $kept     Kept keys.
+	 * @param int      $owner_id Site owner.
+	 */
+	public function handover( array $kept, int $owner_id ): void {
+		if ( ! in_array( 'jetonomy:space', $kept, true ) ) {
+			return;
+		}
+		foreach ( Ledger::ids( $this->id(), 'space' ) as $space_id ) {
+			$space = \Jetonomy\Models\Space::find( $space_id );
+			if ( $space && get_user_meta( (int) $space->author_id, People::FLAG, true ) ) {
+				\Jetonomy\Models\Space::hand_over( $space_id, $owner_id );
+			}
+		}
 	}
 
 	/**

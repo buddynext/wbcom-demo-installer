@@ -355,8 +355,9 @@ final class Pages extends Provider {
 	 * A page or blog post the owner edited since the build, and the photos on it.
 	 *
 	 * @param object $row Ledger row.
+	 * @param bool   $ask See parent.
 	 */
-	public function kept_for_owner( object $row ): string {
+	public function kept_for_owner( object $row, bool $ask = false ): string { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.Found, Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed -- same signature as the parent.
 		$id = (int) $row->object_id;
 		if ( in_array( $row->object_type, array( 'attachment', 'image' ), true ) ) {
 			return self::photo_in_use( $id ) ? __( 'photos on your pages', 'wbcom-demo-installer' ) : '';

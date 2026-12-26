@@ -530,11 +530,12 @@ abstract class Provider {
 	 * The name of a demo item the site's own people use now, or '' to remove it. Asked before each removal, after
 	 * everything the demo put in it is gone: a space with a member's post, a menu with the owner's link, a page the
 	 * owner edited. Such an item stays as the owner's own and is named in the report. An override may take the demo's
-	 * own parts out of it.
+	 * own parts out of it, unless it is only asked. Before a removal the sample content is still there: do not count it.
 	 *
 	 * @param object $row Ledger row.
+	 * @param bool   $ask Only asking, for the list before a removal: change nothing.
 	 */
-	public function kept_for_owner( object $row ): string { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.Found -- overrides use it.
+	public function kept_for_owner( object $row, bool $ask = false ): string { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.Found, Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed -- overrides use it.
 		return '';
 	}
 

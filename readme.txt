@@ -82,6 +82,9 @@ Yes. Nothing you kept depends on it. If sample content is still on the site, uni
 * Fix      - WP Job Manager demo: the home page lists jobs with their company, logo, place and salary; each salary shows its own currency and period; and the Post a Job and Job Dashboard pages are made when its setup was skipped.
 * Improve  - With MediaShield and Learnomy in one demo, the free lesson of the most popular courses plays a protected video.
 * Improve  - AI builds: courses, categories and teachers fit your business (needs Learnomy 2.5.1), and when a photo cannot be downloaded the next result is tried.
+* Improve  - BuddyNext demos: sample profiles show an age on About, never the full birth date. Remove everything puts the Birth Date setting back.
+* Improve  - Before a removal, the list names each space, forum, event, page and menu that stays because you or a member uses it, and the number of items is exact (events need Eventonomy 2.2.3).
+* Fix      - After Start my real site every forum was locked and nobody could start a topic. Kept forums now belong to you and stay open.
 * Fix      - The site check says when WordPress cannot save pictures on your site, and the build waits until it can. Every picture that could not be added is named in the report.
 * Fix      - Ask the Assistant shows what an applied change did in plain words instead of code.
 * Dev      - `wp wbcom-demo build` says when a product named in --include is left out.
