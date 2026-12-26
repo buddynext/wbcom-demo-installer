@@ -145,6 +145,24 @@ final class BuddyNext extends Provider {
 	}
 
 	/**
+	 * A sample photo's own feed post carries the photo's date, or its comments would be older than the post.
+	 *
+	 * @param mixed $data Post data about to be saved.
+	 * @return mixed
+	 */
+	public static function date_photo_post( $data ) {
+		if ( ! is_array( $data ) || 'photo' !== ( $data['type'] ?? '' ) || ! empty( $data['created_at'] ) ) {
+			return $data;
+		}
+		$id = (int) current( (array) ( $data['media_ids'] ?? array() ) );
+		if ( $id && Ledger::has( 'mediaverse', 'media', $id ) ) {
+			$repo               = \BuddyNext\Media\MediaClient::repo();
+			$data['created_at'] = $repo ? (string) $repo->get( $id, 'created_at' ) : '';
+		}
+		return $data;
+	}
+
+	/**
 	 * Capture every feed post created during a build (ours and the ones other products' bridges make),
 	 * and give bridged posts the date of the item that caused them.
 	 *
