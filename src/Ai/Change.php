@@ -18,7 +18,7 @@ final class Change {
 	/**
 	 * Keys whose values never go to the AI service or the screen (payment keys, API keys, licence keys, passwords).
 	 */
-	public const SECRET = '/secret|token|password|passwd|api_?key|apikey|private_?key|webhook|licen[cs]e|salt|signature|credential/i';
+	public const SECRET = '/secret|token|password|passwd|api[_-]?key|private|webhook|licen[cs]e|salt|signature|credential/i';
 
 	/**
 	 * Settings screens of the products that name the place in words only.
@@ -32,7 +32,8 @@ final class Change {
 	);
 
 	/**
-	 * What makes a setting sensitive, looked for in its id, name and place. A word too many only costs a click.
+	 * What makes a setting sensitive, looked for in its id, name and place. A word too many only costs a click;
+	 * a word missing is caught by plain(), which lets only simple values of described settings through.
 	 */
 	private const SENSITIVE = array(
 		'money'   => '/pric(e|ing)|currenc|\btax|_tax|\bvat|payment|paypal|stripe|razorpay|gateway|checkout|\bfees?\b|_fees?(_|\b)|commission|payout|refund|billing|invoice|coupon|credits|wallet|business/i',
@@ -81,12 +82,15 @@ final class Change {
 			$label  = (string) ( $row['label'] ?? $about['label'] ?? '' );
 			$where  = (string) ( $row['where'] ?? $about['where'] ?? $about['group'] ?? '' );
 			$url    = (string) ( $about['link'] ?? $where );
-			$secret = ! empty( $about['secret'] ) || preg_match( self::SECRET, $row['id'] );
+			$secret = ! empty( $about['secret'] ) || ( preg_match( self::SECRET, $row['id'] ) && ! ( is_bool( $row['old'] ) && is_bool( $row['new'] ) ) ); // An on/off switch holds no key.
 			$words  = $row['id'] . ' ' . $label . ' ' . $where . ' ' . ( $about['section'] ?? '' );
 			$flag   = ! empty( $row['confirm'] ) || ! empty( $row['needs_confirm'] ) || ! empty( $about['confirm'] ) || ! empty( $about['needs_confirm'] ) || in_array( $row['id'], $marks, true );
 			$kind   = $secret ? 'keys' : self::kind( $words );
 			if ( '' === $kind && $flag ) {
 				$kind = 'marked';
+			}
+			if ( '' === $kind && ! self::plain( $row['new'], $about ) ) {
+				$kind = 'text';
 			}
 			if ( '' !== $kind ) {
 				$why[ $kind ] = self::why( $kind );
@@ -189,6 +193,24 @@ final class Change {
 	}
 
 	/**
+	 * Whether a new value is safe to save without asking: the product describes the setting, and the value is on or
+	 * off, a number, a colour or one of its choices. Free text could carry a link or code the owner never wrote.
+	 *
+	 * @param mixed               $value New value.
+	 * @param array<string,mixed> $about The product's description of the setting.
+	 */
+	private static function plain( $value, array $about ): bool {
+		if ( ! $about ) {
+			return false;
+		}
+		if ( is_bool( $value ) || is_int( $value ) || is_float( $value ) || ( is_string( $value ) && ( is_numeric( $value ) || sanitize_hex_color( $value ) ) ) ) {
+			return true;
+		}
+		$choices = array_map( static fn( $c ) => is_array( $c ) ? ( $c['value'] ?? null ) : $c, (array) ( $about['choices'] ?? array() ) );
+		return is_string( $value ) && in_array( $value, array_map( static fn( $c ) => is_scalar( $c ) ? (string) $c : null, $choices ), true );
+	}
+
+	/**
 	 * What a sensitive change means for the site.
 	 *
 	 * @param string $kind Kind.
@@ -201,6 +223,7 @@ final class Change {
 			'email'   => __( 'This changes the emails your members get.', 'wbcom-demo-installer' ),
 			'removes' => __( 'This can remove content or history for good.', 'wbcom-demo-installer' ),
 			'site'    => __( 'This changes your site\'s addresses, code or outside services.', 'wbcom-demo-installer' ),
+			'text'    => __( 'Read the new value: it is saved as it is written here.', 'wbcom-demo-installer' ),
 		)[ $kind ] ?? __( 'The product asks for your confirmation before this change.', 'wbcom-demo-installer' );
 	}
 
@@ -222,6 +245,7 @@ final class Change {
 		if ( null === $value || '' === $value || array() === $value ) {
 			return __( '(empty)', 'wbcom-demo-installer' );
 		}
-		return wp_html_excerpt( is_array( $value ) ? (string) wp_json_encode( $value, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE ) : (string) $value, 300, '…' );
+		// As it is, code included: the owner confirms what is saved. The screen escapes it.
+		return is_array( $value ) ? (string) wp_json_encode( $value, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE ) : (string) $value;
 	}
 }

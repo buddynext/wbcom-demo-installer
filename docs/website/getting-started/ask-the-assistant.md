@@ -61,7 +61,7 @@ Sensitive settings are:
 - anything that can remove content or history
 - site addresses, code and outside services
 
-Your site decides which settings are sensitive, not the AI. A change it does not recognise, such as editing a page or switching the whole color palette, also waits for you. If you only ask a question, nothing is changed.
+Your site decides which settings are sensitive, not the AI. Anything you would type as text also waits, so you can read it first. So does a change it does not recognise, such as editing a page or switching the whole color palette. If you only ask a question, nothing is changed.
 
 ## What it knows about
 
