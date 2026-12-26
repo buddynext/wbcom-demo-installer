@@ -213,6 +213,7 @@ final class AbilityDemo {
 		if ( 1 === $calls ) {
 			// Recorded before the first seed, so a build that stops part way is still removed whole on Finish.
 			$ctx->record( $id, self::BUILD, 1, 'sample', array( 'ns' => $ns ) );
+			$p->seeding( $ctx );
 		}
 		$input = array(
 			'people'  => $ctx->people(),

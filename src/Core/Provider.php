@@ -290,6 +290,13 @@ abstract class Provider {
 	}
 
 	/**
+	 * Before the product seeds its own demo (AbilityDemo): what the sample people need for it, such as a role.
+	 *
+	 * @param Context $ctx Context.
+	 */
+	public function seeding( Context $ctx ): void {} // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.Found -- for the products that need it.
+
+	/**
 	 * After the product seeded its own demo (AbilityDemo): what still has to change for it to read as a real site.
 	 *
 	 * @param Context $ctx Context.

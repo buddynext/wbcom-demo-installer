@@ -129,7 +129,7 @@ final class Listora extends Provider {
 		return sprintf(
 			/* translators: %d: listings */
 			__( '%d places run by the sample people, with photos, hours, map locations and reviews', 'wbcom-demo-installer' ),
-			count( $this->content()['listings'] )
+			'' !== \WbcomDemo\Core\AbilityDemo::ns( $this ) ? (int) array_sum( array_column( $this->build_plan(), 0 ) ) : count( $this->content()['listings'] )
 		);
 	}
 

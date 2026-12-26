@@ -19,6 +19,9 @@ defined( 'ABSPATH' ) || exit;
  */
 final class Learnomy extends Provider {
 
+	/** Who teaches, by place in content/people.php: Priya, a frontend engineer (React), and Hannah, a learning designer. */
+	private const TEACHERS = array( 1, 14 );
+
 	/**
 	 * {@inheritDoc}
 	 */
@@ -617,6 +620,26 @@ final class Learnomy extends Provider {
 	}
 
 	/**
+	 * Two sample people teach: Learnomy 2.5.1 gives its demo's parts to the people it is handed, and the teachers' to
+	 * those who hold its instructor role. An older version makes its own nine accounts.
+	 *
+	 * @param Context $ctx Context.
+	 */
+	public function seeding( Context $ctx ): void {
+		$casts = array( '\\Learnomy\\Admin\\Ajax\\Demo_Seeder', 'teachers' ); // New in 2.5.1.
+		if ( ! is_callable( $casts ) || ! get_role( 'lrn_instructor' ) ) {
+			return;
+		}
+		foreach ( (array) $ctx->state->get( 'people' ) as $person ) {
+			$user = in_array( (int) $person['index'], self::TEACHERS, true ) ? get_userdata( (int) $person['id'] ) : false;
+			if ( $user ) {
+				$user->add_role( 'lrn_instructor' );
+				update_user_meta( $user->ID, 'learnomy_expertise', $person['skills'] );
+			}
+		}
+	}
+
+	/**
 	 * Learnomy 2.5.0 marks its sample people and courses in what a visitor reads: "@lrn_demo_maya" on member cards,
 	 * /courses/lrn-demo-.../, ?cat=lrn-demo-... and .../lesson/...-lrn-demo/ in addresses, and photos that repeat other sample people's.
 	 * Give them ordinary ones. The students show their initials and stay out of BuddyNext's member list (its own privacy
@@ -737,7 +760,7 @@ final class Learnomy extends Provider {
 		}
 		$course_url = $course ? $route( 'course', array( 'slug' => (string) $course->slug ) ) : $route( 'catalog' );
 		$student    = People::user_id( 'student' );
-		$instructor = People::user_id( 'instructor' );
+		$instructor = People::user_id( 'instructor', self::TEACHERS[0] );
 		$admin      = static fn( string $page ): string => admin_url( 'admin.php?page=' . $page );
 		return array(
 			'name'         => $t['name'],
