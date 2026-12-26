@@ -230,7 +230,7 @@ final class MediaVerse extends Provider {
 				$repo->set( $id, 'category', wp_json_encode( array( $p['category'] ) ) );
 			}
 			$by_cat[ $p['category'] ][] = array( $id, $owner );
-			$this->engage( $id, $i, $owner, $people );
+			$this->engage( $id, $i, $owner, $people, $date, $ctx );
 			if ( $favs && method_exists( $favs, 'toggle' ) ) {
 				for ( $f = 0; $f < 1 + $i % 5; $f++ ) {
 					$fan = $people[ ( $i + $f * 4 + 1 ) % count( $people ) ];
@@ -246,12 +246,14 @@ final class MediaVerse extends Provider {
 	/**
 	 * Reactions and a few comments from other sample people.
 	 *
-	 * @param int   $media_id Media.
-	 * @param int   $i        Sequence.
-	 * @param int   $owner    Owner (does not react to their own photo).
-	 * @param int[] $people   Sample people.
+	 * @param int     $media_id Media.
+	 * @param int     $i        Sequence.
+	 * @param int     $owner    Owner (does not react to their own photo).
+	 * @param int[]   $people   Sample people.
+	 * @param string  $date     When the photo went up (UTC).
+	 * @param Context $ctx      Context.
 	 */
-	private function engage( int $media_id, int $i, int $owner, array $people ): void {
+	private function engage( int $media_id, int $i, int $owner, array $people, string $date, Context $ctx ): void {
 		$reactions = $this->service( 'reactions' );
 		$comments  = $this->service( 'comments' );
 		$types     = array( 'like', 'love', 'wow', 'like', 'love', 'haha' );
@@ -269,7 +271,19 @@ final class MediaVerse extends Provider {
 			$uid = $people[ ( $i + $c * 5 + 3 ) % $n ];
 			if ( $uid !== $owner && $comments && method_exists( $comments, 'add' ) ) {
 				wp_set_current_user( $uid );
-				$comments->add( $media_id, $uid, $lines[ ( $i + $c ) % count( $lines ) ] );
+				$cid = $comments->add( $media_id, $uid, $lines[ ( $i + $c ) % count( $lines ) ] );
+				if ( is_int( $cid ) && $cid ) {
+					// Left a little after the photo went up, not at build time.
+					$date = $ctx->after( $date, $i * 3 + $c );
+					wp_update_comment(
+						array(
+							'comment_ID'       => $cid,
+							// time-ok: WordPress stores this field in site time beside its _gmt column; the build works in UTC.
+							'comment_date'     => get_date_from_gmt( $date ),
+							'comment_date_gmt' => $date,
+						)
+					);
+				}
 			}
 		}
 		wp_set_current_user( $was );
@@ -290,6 +304,7 @@ final class MediaVerse extends Provider {
 			'Architecture' => array( __( 'Lines and light', 'wbcom-demo-installer' ), __( 'Buildings, glass and the shapes cities make.', 'wbcom-demo-installer' ) ),
 			'Food'         => array( __( 'Food we loved', 'wbcom-demo-installer' ), __( 'Dishes worth travelling for.', 'wbcom-demo-installer' ) ),
 		);
+		$k      = 0;
 		foreach ( (array) $ctx->get( $this->id(), 'by_category', array() ) as $cat => $items ) {
 			if ( empty( $titles[ $cat ] ) ) {
 				continue;
@@ -311,7 +326,7 @@ final class MediaVerse extends Provider {
 					'title'       => $titles[ $cat ][0],
 					'description' => $titles[ $cat ][1],
 					'privacy'     => 'public',
-					'created_at'  => $ctx->date( 40, 60, 60 ),
+					'created_at'  => $ctx->date( 30 + 10 * $k++, 60, 60 ), // A different day for each album.
 				)
 			);
 			if ( ! is_wp_error( $album ) && (int) $album > 0 ) {
@@ -429,19 +444,38 @@ final class MediaVerse extends Provider {
 	 * @param Context $ctx See parent.
 	 */
 	public function home( Context $ctx ): array {
-		// With a community platform in the demo, media is one of its features: the community leads the page.
-		if ( ! class_exists( '\WPMediaVerse\Core\SettingsHelper' ) || ! class_exists( '\WPMediaVerse\Core\Plugin' )
-			|| array_filter( Registry::all(), static fn( Provider $p ): bool => $p->community() && $ctx->includes( $p->id() ) ) ) {
+		if ( ! class_exists( '\WPMediaVerse\Core\SettingsHelper' ) || ! class_exists( '\WPMediaVerse\Core\Plugin' ) ) {
 			return array();
 		}
-		$h     = (array) ( $this->content()['home'] ?? array() );
-		$page  = static function ( string $key ): string {
+		$h      = (array) ( $this->content()['home'] ?? array() );
+		$page   = static function ( string $key ): string {
 			$id = (int) \WPMediaVerse\Core\SettingsHelper::get_page_id( $key );
 			return $id && 'publish' === get_post_status( $id ) ? (string) get_permalink( $id ) : '';
 		};
-		$links = array_values( array_filter( array( '' !== $page( 'explore' ) ? array( (string) $h['browse'], $page( 'explore' ) ) : null, '' !== $page( 'upload' ) ? array( (string) $h['upload'], $page( 'upload' ) ) : null ) ) );
-		// No photo grid: the mvs/media-grid block is unstyled outside WPMediaVerse's own pages (its grid CSS loads only
-		// there), so the section links to the gallery instead. Add the block here once WPMediaVerse styles it anywhere.
+		$links  = array_values( array_filter( array( '' !== $page( 'explore' ) ? array( (string) $h['browse'], $page( 'explore' ) ) : null, '' !== $page( 'upload' ) ? array( (string) $h['upload'], $page( 'upload' ) ) : null ) ) );
+		$grid   = Blocks::has( 'mvs/media-grid' ) ? Blocks::dynamic(
+			'mvs/media-grid',
+			array(
+				'perPage'        => 8,
+				'showPagination' => false,
+				'padding'        => array(
+					'top'    => 0,
+					'right'  => 0,
+					'bottom' => 0,
+					'left'   => 0,
+				),
+			)
+		) : '';
+		$stats  = array( array( (int) \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->count_published(), __( 'photos shared', 'wbcom-demo-installer' ) ) );
+		$photos = Blocks::heading( (string) $h['latest'][0] ) . Blocks::paragraph( (string) $h['latest'][1] ) . $grid . ( $links ? Blocks::buttons( array_slice( $links, 0, 1 ) ) : '' );
+		// With a community platform in the demo, media is one of its features: the community leads the page and
+		// the photos are one of its sections.
+		if ( array_filter( Registry::all(), static fn( Provider $p ): bool => $p->community() && $ctx->includes( $p->id() ) ) ) {
+			return array(
+				'stats'    => $stats,
+				'sections' => array( $photos ),
+			);
+		}
 		return array(
 			'hero'     => array(
 				'title'   => (string) $h['title'],
@@ -450,8 +484,8 @@ final class MediaVerse extends Provider {
 				'buttons' => $links,
 				'closing' => (string) $h['closing'],
 			),
-			'stats'    => array( array( (int) \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->count_published(), __( 'photos shared', 'wbcom-demo-installer' ) ) ),
-			'sections' => array( Blocks::heading( (string) $h['latest'][0] ) . Blocks::paragraph( (string) $h['latest'][1] ) . ( $links ? Blocks::buttons( $links ) : '' ) ),
+			'stats'    => $stats,
+			'sections' => array( $photos ),
 		);
 	}
 

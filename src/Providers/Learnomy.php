@@ -29,6 +29,20 @@ final class Learnomy extends Provider {
 	/**
 	 * {@inheritDoc}
 	 */
+	public function ability_ns(): string {
+		return 'learnomy';
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
+	public function ability_types(): array {
+		return array( 'courses' => 'course' );
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
 	public function label(): string {
 		return 'Learnomy';
 	}
@@ -59,6 +73,39 @@ final class Learnomy extends Provider {
 	 */
 	public function icon(): string {
 		return 'cap';
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
+	public function share_type(): string {
+		return 'course';
+	}
+
+	/**
+	 * {@inheritDoc}
+	 *
+	 * @param Context $ctx See parent.
+	 */
+	public function shareables( Context $ctx ): array {
+		if ( ! function_exists( '\\Learnomy\\route_url' ) || ! class_exists( '\\Learnomy\\Models\\Course' ) ) {
+			return array();
+		}
+		$ids   = self::pick( Ledger::ids( $this->id(), 'course' ) );
+		$items = array();
+		foreach ( \Learnomy\Models\Course::find_published_in( $ids ) as $c ) {
+			$at      = (int) array_search( (int) $c->id, $ids, true );
+			$items[] = array(
+				'url'     => (string) \Learnomy\route_url( 'course', array( 'slug' => (string) $c->slug ) ),
+				'title'   => (string) $c->title,
+				'excerpt' => (string) ( $c->short_description ? $c->short_description : $c->description_plain ),
+				'image'   => (string) ( $c->thumbnail_id ? wp_get_attachment_image_url( (int) $c->thumbnail_id, 'large' ) : $c->thumbnail_url ),
+				'author'  => (int) $c->author_id,
+				// Shared within the last weeks, spread by position.
+				'date'    => $ctx->date( 40 + $at * 6, 60, 30 ),
+			);
+		}
+		return $items;
 	}
 
 	/**
@@ -581,11 +628,12 @@ final class Learnomy extends Provider {
 			'learnomy_settings'             => array(),
 		);
 		// The test payment method, so a visitor can buy a paid sample course without a real gateway. Never on a
-		// site already taking live payments: that would let real buyers check out for free.
-		$current = (array) get_option( 'learnomy_settings', array() );
-		if ( 'live' !== ( $current['payment_mode'] ?? '' ) ) {
+		// site already taking live payments (Learnomy's own rule, which also withdraws it at checkout).
+		// Fails closed: if Learnomy cannot answer, the site is treated as live and the test gateway stays off.
+		$check = array( '\\Learnomy\\Services\\Payment_Settings', 'live_gateway_active' );
+		$live  = ! is_callable( $check ) || (bool) call_user_func( $check );
+		if ( ! $live ) {
 			$settings['learnomy_settings']['enable_test_gateway'] = true;
-			$settings['learnomy_settings']['payment_mode']        = 'sandbox';
 		}
 		if ( in_array( Theme::theme_family(), array( 'BuddyX', 'BuddyX Pro', 'Reign' ), true ) ) {
 			$settings['learnomy_settings']['container_width'] = 'none';

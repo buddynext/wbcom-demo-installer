@@ -24,7 +24,7 @@ return array(
 		'browse'  => 'Browse services',
 		'sell'    => 'Start selling',
 		'closing' => 'Good at something? Turn it into a service people can buy.',
-		'cats'    => array( 'Browse by category', 'Every service sorted by what you need done.' ),
+		'cats'    => array( 'Find a service', 'Search for what you need, or browse the services sorted by what they get done.' ),
 		'popular' => array( 'Fresh services', 'The newest offers, each with a fixed price, a delivery date and the seller behind it.' ),
 		'all'     => 'See all services',
 	),

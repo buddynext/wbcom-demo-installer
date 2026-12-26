@@ -1,5 +1,5 @@
 /**
- * Wbcom Demo Installer wizard.
+ * Wbcom Assistant wizard.
  *
  * Set up: site check, starting point, products, home page, review, build, ready.
  * Finish: choose, confirm, run, report. Every write goes through /wbcom-demo/v1 and the same
@@ -11,6 +11,8 @@
 	const { __, _n, sprintf } = wp.i18n;
 	const api = ( path, data ) => wp.apiFetch( { path: '/wbcom-demo/v1' + path, method: data ? 'POST' : 'GET', data } );
 	const cfg = window.wbcomDemo || {};
+	// A product's brand mark (decorative: its name is always written next to it), or '' when it has none.
+	const mark = ( id, cls = 'wdi-mark' ) => ( cfg.marks || {} )[ id ] ? `<img class="${ cls }" src="${ esc( cfg.marks[ id ] ) }" alt="" width="20" height="20">` : '';
 	const app = document.getElementById( 'wdi-app' );
 
 	const esc = ( s ) => String( s ?? '' ).replace( /[&<>"']/g, ( c ) => ( { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ c ] ) );
@@ -19,12 +21,14 @@
 	const fmt = ( n ) => Number( n ).toLocaleString();
 
 	const S = {
+		ask: { text: '', turns: [], busy: false, state: {}, out: {} },
 		site: null,
 		status: null,
 		view: 'check',
 		recipe: '',
 		include: new Set(),
 		look: 'demo',
+		style: '', // The look on Reign ("colour+type"); '' is the starting point's default.
 		mode: 'keep',
 		custom: {},
 		preview: null,
@@ -36,6 +40,7 @@
 		ideas: null, // Ideas the AI suggested.
 		brief: null, // The idea the owner picked; the build writes its text from it.
 		thinking: false,
+		photos: '', // Photo source for an AI build: '' (installer photos), 'openverse' or 'pixabay'.
 		installing: {}, // id => 'busy' | 'done' | error message.
 	};
 
@@ -45,10 +50,6 @@
 	function stepper( flow, i ) {
 		return `<ol class="wdi-stepper">${ flow.map( ( s, k ) => `<li class="${ k < i ? 'is-done' : k === i ? 'is-now' : '' }"><span class="wdi-stepper__dot">${ k < i ? ic( 'check' ) : k + 1 }</span>${ esc( s ) }</li>` ).join( '' ) }</ol>
 			<p class="wdi-stepper-mini">${ esc( sprintf( /* translators: placeholders are counts, product names or theme names. */ __( 'Step %1$d of %2$d: %3$s', 'wbcom-demo-installer' ), i + 1, flow.length, flow[ i ] ) ) }</p>`;
-	}
-
-	function brand( sub ) {
-		return `<header class="wdi-brand"><span class="wdi-brand__logo">${ ic( 'spark', 'wdi-i--lg' ) }</span><div><span class="wdi-brand__title">${ esc( __( 'Wbcom Demo Installer', 'wbcom-demo-installer' ) ) }</span><span class="wdi-brand__sub">${ esc( sub ) }</span></div><a class="wdi-link wdi-brand__exit" href="${ esc( cfg.dashboard ) }">${ esc( __( 'Exit to dashboard', 'wbcom-demo-installer' ) ) }</a></header>`;
 	}
 
 	function card( title, lede, body, foot ) {
@@ -114,11 +115,12 @@
 		const label = ( id ) => names[ id ] || ( S.site.products.find( ( p ) => p.id === id ) || {} ).label || id;
 		const cards = ( S.ideas || [] ).map( ( idea, i ) => `<article class="wdi-idea">
 			<div class="wdi-idea__head"><div><h2>${ esc( idea.name ) }</h2><p class="wdi-muted">${ esc( idea.tagline ) }</p></div><span class="wdi-badge wdi-badge--accent">${ esc( ( recipes[ idea.recipe ] || {} ).name || idea.recipe ) }</span></div>
-			<div class="wdi-idea__prods">${ idea.products.map( ( id ) => `<span class="wdi-idea__p">${ esc( label( id ) ) }${ idea.missing.includes( id ) ? ` <i>${ esc( __( 'will install', 'wbcom-demo-installer' ) ) }</i>` : '' }</span>` ).join( '' ) }</div>
+			<div class="wdi-idea__prods">${ idea.products.map( ( id ) => `<span class="wdi-idea__p">${ mark( id ) }${ esc( label( id ) ) }${ idea.missing.includes( id ) ? ` <i>${ esc( __( 'will install', 'wbcom-demo-installer' ) ) }</i>` : '' }</span>` ).join( '' ) }</div>
 			<div class="wdi-idea__cols"><div><h3>${ esc( __( 'Your site will have', 'wbcom-demo-installer' ) ) }</h3><ul>${ idea.highlights.map( ( h ) => `<li>${ esc( h ) }</li>` ).join( '' ) }</ul></div><div><h3>${ esc( __( 'Why these products', 'wbcom-demo-installer' ) ) }</h3><ul>${ Object.entries( idea.why ).map( ( [ id, w ] ) => `<li><b>${ esc( label( id ) ) }:</b> ${ esc( w ) }</li>` ).join( '' ) }</ul></div></div>
+			${ planBits( idea ) }
 			<div class="wdi-idea__foot"><span class="wdi-muted wdi-small">${ esc( idea.audience ) }</span><span class="wdi-spacer"></span><button type="button" class="wdi-btn ${ 0 === i ? 'wdi-btn--primary' : '' }" data-idea="${ i }">${ esc( __( 'Use this idea', 'wbcom-demo-installer' ) ) }</button></div>
 		</article>` ).join( '' );
-		return brand( __( 'Set up your site', 'wbcom-demo-installer' ) ) + stepper( SETUP, 0 ) + card(
+		return stepper( SETUP, 0 ) + card(
 			__( 'Three sites you could launch', 'wbcom-demo-installer' ),
 			sprintf( /* translators: %s: the owner's description. */ __( 'For "%s"', 'wbcom-demo-installer' ), S.describe ),
 			`<div class="wdi-ideas">${ cards }</div>`,
@@ -132,6 +134,7 @@
 		S.brief = Object.assign( { description: S.describe }, idea );
 		S.name = idea.name;
 		S.tagline = idea.tagline;
+		S.style = idea.style || S.style;
 		const active = products().map( ( p ) => p.id );
 		S.include = new Set( idea.products.filter( ( id ) => active.includes( id ) ) );
 		S.recipe = S.site.recipes[ idea.recipe ] ? idea.recipe : S.recipe;
@@ -273,6 +276,34 @@
 		return `<div class="wdi-ideanote">${ SPARK }<div><b>${ esc( sprintf( /* translators: %s: site name. */ __( 'From your idea: %s', 'wbcom-demo-installer' ), b.name ) ) }</b> ${ esc( text ) } <button type="button" class="wdi-link wdi-small" data-go="forget-idea">${ esc( __( 'Use no idea', 'wbcom-demo-installer' ) ) }</button></div></div>`;
 	}
 
+	// The set-up part of an idea: look, how much of each kind, where to set each product up.
+	function planBits( idea ) {
+		const label = ( id ) => ( ( S.site.products || [] ).find( ( p ) => p.id === id ) || {} ).label || id;
+		const pal = ( ( S.site.looks || {} ).all || {} )[ idea.style ];
+		const kind = ( id, k ) => ( ( S.site.kinds || {} )[ id ] || {} )[ k ] || k.replace( /[_-]/g, ' ' );
+		const amounts = Object.entries( idea.amounts || {} ).map( ( [ id, kinds ] ) => `${ label( id ) }: ${ Object.entries( kinds ).map( ( [ k, n ] ) => `${ n } ${ kind( id, k ).toLowerCase() }` ).join( ', ' ) }` );
+		const tips = Object.entries( idea.setup || {} ).flatMap( ( [ id, list ] ) => list.map( ( t ) => `<li><b>${ esc( label( id ) ) }, ${ esc( t.label ) }:</b> ${ esc( t.tip ) }</li>` ) );
+		return `${ pal ? `<p class="wdi-plan__pal"><span class="wdi-plan__sw" style="--sw:${ esc( pal[ 1 ] ) };--bg:${ esc( pal[ 2 ] ) }" aria-hidden="true"></span>${ esc( sprintf( /* translators: %s: look name, e.g. "Sky, Clean sans". */ __( 'Look: %s', 'wbcom-demo-installer' ), pal[ 0 ] ) ) }</p>` : '' }
+			${ amounts.length ? `<p class="wdi-small">${ esc( __( 'Sample content:', 'wbcom-demo-installer' ) ) } ${ esc( amounts.join( '; ' ) ) }</p>` : '' }
+			${ tips.length ? `<details class="wdi-details"><summary>${ esc( __( 'Set it up for your site', 'wbcom-demo-installer' ) ) }</summary><ul>${ tips.join( '' ) }</ul></details>` : '' }`;
+	}
+
+	// The Pixabay key field: saved once, never shown again.
+	function keyField( pix ) {
+		return `<div class="wdi-photos__key"><label for="wdi-pixabay">${ esc( __( 'Pixabay API key', 'wbcom-demo-installer' ) ) }</label><input id="wdi-pixabay" type="password" autocomplete="off" spellcheck="false"><button type="button" class="wdi-btn" data-go="photo-key">${ esc( __( 'Save key', 'wbcom-demo-installer' ) ) }</button><span class="wdi-small wdi-muted">${ esc( __( 'No key yet?', 'wbcom-demo-installer' ) ) } <a class="wdi-link" href="${ esc( pix.signup ) }" target="_blank" rel="noopener">${ esc( __( 'Create a free Pixabay account', 'wbcom-demo-installer' ) ) }</a>, ${ esc( __( 'then copy your key from', 'wbcom-demo-installer' ) ) } <a class="wdi-link" href="${ esc( pix.url ) }" target="_blank" rel="noopener">${ esc( __( 'the API documentation page', 'wbcom-demo-installer' ) ) }</a>.</span></div>`;
+	}
+
+	// Where the photos come from; Pixabay needs the owner's own free key, saved here and never shown again.
+	function photoChoice() {
+		const src = S.site.photos || [];
+		const pix = src.find( ( p ) => 'pixabay' === p.id ) || {};
+		return `<fieldset class="wdi-photos"><legend>${ esc( __( 'Photos', 'wbcom-demo-installer' ) ) }</legend>
+			${ src.map( ( p ) => `<label class="wdi-choice-row"><input type="radio" name="photos" value="${ esc( p.id ) }" ${ S.photos === p.id ? 'checked' : '' } ${ p.ready ? '' : 'disabled' }><span><b>${ esc( p.label ) }</b><span class="wdi-muted wdi-small">${ esc( p.about ) }</span></span></label>` ).join( '' ) }
+			${ pix.id && ! pix.ready ? keyField( pix ) : '' }
+			${ S.photos ? `<p class="wdi-small wdi-muted">${ esc( __( 'The AI picks search words for each photo; up to 30 photos are downloaded into your Media Library with the photographer\'s credit in the caption, and go with Remove everything. A photo not found keeps the installer photo. Member portraits always stay the installer\'s own.', 'wbcom-demo-installer' ) ) }</p>` : '' }
+		</fieldset>`;
+	}
+
 	// Review: what the idea becomes when Build runs.
 	function ideaPlan() {
 		const b = S.brief;
@@ -281,8 +312,10 @@
 		}
 		return `<div class="wdi-ideaplan"><div class="wdi-ideaplan__head">${ SPARK }<div><b>${ esc( S.name ?? b.name ) }</b><span class="wdi-muted">${ esc( S.tagline ?? b.tagline ) }</span></div></div>
 			${ b.highlights.length ? `<h3>${ esc( __( 'Your site will have', 'wbcom-demo-installer' ) ) }</h3><ul>${ b.highlights.map( ( h ) => `<li>${ esc( h ) }</li>` ).join( '' ) }</ul>` : '' }
+			${ planBits( b ) }
+			${ photoChoice() }
 			<h3>${ esc( __( 'When you choose Build', 'wbcom-demo-installer' ) ) }</h3>
-			<ol><li>${ esc( sprintf( /* translators: %s: AI connector names. */ __( 'Your AI connector (%s) writes the text for this site, product by product: people\'s bios, spaces, posts, discussions, courses, events, pages and blog posts. Each product shows on the progress screen as it is written.', 'wbcom-demo-installer' ), ( S.site.ai.connectors || [] ).join( ', ' ) ) ) }</li><li>${ esc( __( 'The demo is built with that text and photos from the installer\'s library, in the counts below.', 'wbcom-demo-installer' ) ) }</li><li>${ esc( __( 'A product whose text does not pass our check uses the sample text, and the build carries on. Finish demo removes everything, as with any demo.', 'wbcom-demo-installer' ) ) }</li></ol>
+			<ol><li>${ esc( sprintf( /* translators: %s: AI connector names. */ __( 'Your AI connector (%s) writes the text for this site, product by product: people\'s bios, spaces, posts, discussions, courses, events, pages and blog posts. Each product shows on the progress screen as it is written.', 'wbcom-demo-installer' ), ( S.site.ai.connectors || [] ).join( ', ' ) ) ) }</li><li>${ esc( S.photos ? __( 'Matching photos are found and downloaded, then the demo is built with that text and those photos, in the counts below.', 'wbcom-demo-installer' ) : __( 'The demo is built with that text and photos from the installer\'s library, in the counts below.', 'wbcom-demo-installer' ) ) }</li><li>${ esc( __( 'A product whose text does not pass our check uses the sample text, and the build carries on. Finish demo removes everything, as with any demo.', 'wbcom-demo-installer' ) ) }</li></ol>
 		</div>`;
 	}
 
@@ -317,7 +350,7 @@
 		const addonNote = Object.keys( s.recipes ).length && addonMissing && addonTicked.length ? `<div class="wdi-callout wdi-callout--warning">${ ic( 'plug' ) }<div>${ esc( sprintf( /* translators: %s: Reign add-on names. */ __( '%s needs its plugin before the demo can show it. It is ticked below.', 'wbcom-demo-installer' ), [ ...new Set( addonTicked.flatMap( ( c ) => c.needed_by ) ) ].join( ', ' ) ) ) }</div></div>` : '';
 		const wanted = S.wantRecipe && ( S.site.all_recipes || {} )[ S.wantRecipe ];
 		const want = wanted ? `<div class="wdi-callout">${ ic( 'plug' ) }<div>${ esc( sprintf( /* translators: %s: starting point name. */ __( 'The products the %s starting point needs are ticked below. Install them, then the wizard returns to Starting point with it chosen.', 'wbcom-demo-installer' ), wanted.name ) ) }</div></div>` : '';
-		return brand( __( 'Set up your site', 'wbcom-demo-installer' ) ) + stepper( SETUP, 0 ) + card(
+		return stepper( SETUP, 0 ) + card(
 			__( "Let's see what you have", 'wbcom-demo-installer' ),
 			__( 'We only read your site on this step. Nothing changes until you click Build.', 'wbcom-demo-installer' ),
 			`<ul class="wdi-checks">${ rows.join( '' ) }</ul>${ mem }${ live }${ other }${ none }${ addonNote }${ want }${ ideaBanner() }${ ! S.brief && ( S.site.ai || {} ).available ? aiBar( 'check' ) : '' }${ panel }`,
@@ -577,7 +610,7 @@
 		const body = gallery.top
 			? `${ themeNote }${ gallery.top }${ more ? `<details class="wdi-more"${ S.showMore ? ' open' : '' }><summary>${ esc( focus ? __( 'Choose a different demo', 'wbcom-demo-installer' ) : __( 'See every combination', 'wbcom-demo-installer' ) ) }</summary>${ more }</details>` : '' }`
 			: list;
-		return brand( __( 'Set up your site', 'wbcom-demo-installer' ) ) + stepper( SETUP, 1 ) + card(
+		return stepper( SETUP, 1 ) + card(
 			focus ? sprintf( /* translators: %s: demo name. */ __( 'Set up %s', 'wbcom-demo-installer' ), focus.name ) : ( locked ? __( 'Your starting point', 'wbcom-demo-installer' ) : ( gallery.top ? __( 'What is your site for?', 'wbcom-demo-installer' ) : __( 'What kind of site are you building?', 'wbcom-demo-installer' ) ) ),
 			focus ? ( {
 				blocked: __( 'The demo you picked needs a paid plugin. Upload it, then check again.', 'wbcom-demo-installer' ),
@@ -596,9 +629,9 @@
 		const rows = products().filter( ( p ) => p.supported ).map( ( p ) => {
 			const on = S.include.has( p.id );
 			const dep = 'buddynext' === p.id && on && product( 'mediaverse' ) && ! S.include.has( 'mediaverse' );
-			return `<div class="wdi-prod ${ on ? '' : 'is-off' }"><span class="wdi-prod__pic">${ ic( p.icon || 'plug', 'wdi-i--lg' ) }</span><div><div class="wdi-prod__title">${ esc( p.label ) }${ p.pro ? `<span class="wdi-badge wdi-badge--info">${ esc( p.pro ) }</span>` : '' }</div><div class="wdi-prod__adds">${ esc( p.summary ) }</div>${ S.brief && S.brief.why && S.brief.why[ p.id ] ? `<div class="wdi-prod__why">${ SPARK }${ esc( S.brief.why[ p.id ] ) }</div>` : '' }${ dep ? `<div class="wdi-prod__dep">${ ic( 'alert' ) }${ esc( __( 'Without WPMediaVerse: no photo posts, albums or messages', 'wbcom-demo-installer' ) ) }</div>` : '' }</div><label class="wdi-switch"><input type="checkbox" data-prod="${ esc( p.id ) }" ${ on ? 'checked' : '' } aria-label="${ esc( sprintf( /* translators: placeholders are counts, product names or theme names. */ __( 'Include %s', 'wbcom-demo-installer' ), p.label ) ) }"><span></span></label></div>`;
+			return `<div class="wdi-prod ${ on ? '' : 'is-off' }"><span class="wdi-prod__pic">${ mark( p.id, 'wdi-mark wdi-mark--lg' ) || ic( p.icon || 'plug', 'wdi-i--lg' ) }</span><div><div class="wdi-prod__title">${ esc( p.label ) }${ p.pro ? `<span class="wdi-badge wdi-badge--info">${ esc( p.pro ) }</span>` : '' }</div><div class="wdi-prod__adds">${ esc( p.summary ) }</div>${ S.brief && S.brief.why && S.brief.why[ p.id ] ? `<div class="wdi-prod__why">${ SPARK }${ esc( S.brief.why[ p.id ] ) }</div>` : '' }${ dep ? `<div class="wdi-prod__dep">${ ic( 'alert' ) }${ esc( __( 'Without WPMediaVerse: no photo posts, albums or messages', 'wbcom-demo-installer' ) ) }</div>` : '' }</div><label class="wdi-switch"><input type="checkbox" data-prod="${ esc( p.id ) }" ${ on ? 'checked' : '' } aria-label="${ esc( sprintf( /* translators: placeholders are counts, product names or theme names. */ __( 'Include %s', 'wbcom-demo-installer' ), p.label ) ) }"><span></span></label></div>`;
 		} ).join( '' );
-		return brand( __( 'Set up your site', 'wbcom-demo-installer' ) ) + stepper( SETUP, 2 ) + card(
+		return stepper( SETUP, 2 ) + card(
 			__( 'Choose what to include', 'wbcom-demo-installer' ),
 			sprintf( /* translators: placeholders are counts, product names or theme names. */ __( 'The same %d sample people appear across every product you include, so the site feels like one place.', 'wbcom-demo-installer' ), S.site.people ),
 			`${ ideaNote( 'products' ) }<div class="wdi-products">${ rows }</div><div class="wdi-sumbar" aria-live="polite"><b>${ esc( __( 'Will create', 'wbcom-demo-installer' ) ) }</b>${ Object.entries( t ).map( ( [ k, n ] ) => `<span class="wdi-chip">${ fmt( n ) } ${ esc( k ) }</span>` ).join( '' ) }</div>`,
@@ -606,14 +639,31 @@
 		);
 	}
 
+	// The looks the starting point offers on Reign, its default first.
+	function lookChoices() {
+		const looks = S.site.looks || {};
+		const sets = looks.sets || {};
+		const ids = [ ...( sets[ S.demo ] || sets[ S.recipe ] || sets.community || [] ) ];
+		if ( 'demo' !== S.look || ! ids.length ) {
+			return '';
+		}
+		if ( ( looks.all || {} )[ S.style ] && ! ids.includes( S.style ) ) {
+			ids.push( S.style ); // The look an AI idea picked from the whole list.
+		}
+		const pick = ids.includes( S.style ) ? S.style : ids[ 0 ];
+		S.style = pick;
+		return `<fieldset class="wdi-looks"><legend><b>${ esc( __( 'Colours and fonts', 'wbcom-demo-installer' ) ) }</b> <span class="wdi-muted">${ esc( __( 'Change them any time in Customize.', 'wbcom-demo-installer' ) ) }</span></legend><div class="wdi-choices">${ ids.map( ( id, n ) => `<label class="wdi-choice"><input type="radio" name="style" value="${ esc( id ) }" ${ pick === id ? 'checked' : '' }><span class="wdi-plan__sw" style="--sw:${ esc( looks.all[ id ][ 1 ] ) };--bg:${ esc( looks.all[ id ][ 2 ] ) }" aria-hidden="true"></span><span><b>${ esc( looks.all[ id ][ 0 ] ) }</b>${ n ? '' : ` <span class="wdi-badge wdi-badge--accent">${ esc( __( 'Made for this site', 'wbcom-demo-installer' ) ) }</span>` }</span></label>` ).join( '' ) }</div></fieldset>`;
+	}
+
 	function viewLook() {
-		return brand( __( 'Set up your site', 'wbcom-demo-installer' ) ) + stepper( SETUP, 3 ) + card(
+		return stepper( SETUP, 3 ) + card(
 			__( 'Home page and menu', 'wbcom-demo-installer' ),
 			sprintf( /* translators: placeholders are counts, product names or theme names. */ __( '%s can open on your demo from the first visit.', 'wbcom-demo-installer' ), S.site.theme.name ),
 			`${ ideaNote( 'look' ) }<div class="wdi-choices" role="radiogroup">
 				<label class="wdi-choice"><input type="radio" name="look" value="demo" ${ 'demo' === S.look ? 'checked' : '' }><span class="wdi-choice__ic">${ ic( 'home' ) }</span><span><b>${ esc( hasLogo() ? __( 'Use the community home page, menu and logo', 'wbcom-demo-installer' ) : __( 'Use the demo home page and menu', 'wbcom-demo-installer' ) ) }</b><span class="wdi-muted">${ esc( __( 'The home page opens on the main product you chose, and the menu links every product.', 'wbcom-demo-installer' ) ) }</span> <span class="wdi-badge wdi-badge--accent">${ esc( __( 'Recommended for a new site', 'wbcom-demo-installer' ) ) }</span></span></label>
 				<label class="wdi-choice"><input type="radio" name="look" value="keep" ${ 'keep' === S.look ? 'checked' : '' }><span class="wdi-choice__ic">${ ic( 'palette' ) }</span><span><b>${ esc( __( 'Keep my home page, menu and logo', 'wbcom-demo-installer' ) ) }</b><span class="wdi-muted">${ esc( __( 'Sample content is added. Your home page, menu and theme settings stay exactly as they are.', 'wbcom-demo-installer' ) ) }</span></span></label>
 			</div>
+			${ lookChoices() }
 			<div class="wdi-callout wdi-callout--info">${ ic( 'undo' ) }<div>${ esc( __( 'We save your current home page, menu and logo first, so you can put them back when you finish the demo. A menu you already have is never edited: the demo adds its own Demo menu.', 'wbcom-demo-installer' ) ) }</div></div>`,
 			foot( 'products', 'review' )
 		);
@@ -623,8 +673,15 @@
 		const t = totals();
 		const n = Object.values( t ).reduce( ( a, b ) => a + b, 0 );
 		const rows = [ `<tr><td>${ esc( __( 'Whole site', 'wbcom-demo-installer' ) ) }</td><td class="wdi-num">${ esc( sprintf( /* translators: placeholders are counts, product names or theme names. */ __( '%d sample people', 'wbcom-demo-installer' ), S.site.people ) ) }${ 'demo' === S.look ? esc( ', ' + ( hasLogo() ? __( 'home page, menu and logo', 'wbcom-demo-installer' ) : __( 'home page and menu', 'wbcom-demo-installer' ) ) ) : '' }</td></tr>` ]
-			.concat( products().filter( ( p ) => S.include.has( p.id ) ).map( ( p ) => `<tr><td>${ esc( p.label ) }</td><td class="wdi-num">${ esc( Object.values( p.plan ).filter( ( r ) => r[ 0 ] > 0 ).map( ( r ) => fmt( r[ 0 ] ) + ' ' + r[ 2 ] ).join( ', ' ) || p.summary ) }</td></tr>` ) );
-		return brand( __( 'Set up your site', 'wbcom-demo-installer' ) ) + stepper( SETUP, 4 ) + card(
+			.concat( products().filter( ( p ) => S.include.has( p.id ) ).map( ( p ) => {
+				// The amounts the AI plan set win over the product's default dry run, so this matches what is built.
+				const set = ( S.brief && S.brief.amounts && S.brief.amounts[ p.id ] ) || null;
+				const text = set
+					? sprintf( /* translators: %s: amounts, e.g. "3 courses". */ __( '%s, with what comes with them', 'wbcom-demo-installer' ), Object.entries( set ).map( ( [ k, v ] ) => fmt( v ) + ' ' + k.replace( /[_-]/g, ' ' ) ).join( ', ' ) )
+					: Object.values( p.plan ).filter( ( r ) => r[ 0 ] > 0 ).map( ( r ) => fmt( r[ 0 ] ) + ' ' + r[ 2 ] ).join( ', ' ) || p.summary;
+				return `<tr><td>${ esc( p.label ) }</td><td class="wdi-num">${ esc( text ) }</td></tr>`;
+			} ) );
+		return stepper( SETUP, 4 ) + card(
 			__( 'Ready to build', 'wbcom-demo-installer' ),
 			__( 'This is what will be created.', 'wbcom-demo-installer' ),
 			`<div class="wdi-table-wrap"><table class="wdi-table"><thead><tr><th>${ esc( __( 'Product', 'wbcom-demo-installer' ) ) }</th><th>${ esc( __( 'Creates', 'wbcom-demo-installer' ) ) }</th></tr></thead><tbody>${ rows.join( '' ) }</tbody></table></div>
@@ -645,7 +702,7 @@
 		const done = st.done || 0;
 		const total = Math.max( 1, st.total || 1 );
 		const pct = Math.round( ( done / total ) * 100 );
-		return brand( title ) + stepper( flow, idx ) + card(
+		return stepper( flow, idx ) + card(
 			label,
 			__( 'You can leave this page. It keeps going and picks up where it stopped when you come back.', 'wbcom-demo-installer' ),
 			`<div class="wdi-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${ pct }"><i style="width:${ pct }%"></i></div>
@@ -686,7 +743,7 @@
 		const problems = warn.length ? `<details class="wdi-details" ${ errors.length ? 'open' : '' }><summary>${ esc( sprintf( /* translators: placeholders are counts, product names or theme names. */ _n( '%d item could not be created', '%d items could not be created', warn.length, 'wbcom-demo-installer' ), warn.length ) ) }</summary><ul>${ warn.map( ( w ) => `<li>${ esc( w ) }</li>` ).join( '' ) }</ul></details>` : '';
 		if ( ! sum( 'sample' ) ) {
 			// Only setup is left (settings, pages, menus, categories): still removable until the owner keeps it.
-			return brand( __( 'Your demo', 'wbcom-demo-installer' ) ) + card(
+			return card(
 				__( 'The sample content is gone', 'wbcom-demo-installer' ),
 				sprintf( /* translators: %s: number of items. */ _n( '%s setup item from the demo is still tracked: a setting, page, menu or category. Remove it too, or keep it as yours.', '%s setup items from the demo are still tracked: settings, pages, menus and categories. Remove them too, or keep them as yours.', total, 'wbcom-demo-installer' ), fmt( total ) ),
 				`${ waitingCallout( st.report ) }<details class="wdi-details" open><summary>${ esc( __( 'What is still tracked', 'wbcom-demo-installer' ) ) }</summary><ul>${ ledgerTiles() }</ul></details>`,
@@ -696,7 +753,7 @@
 		const pages = [ [ __( 'Home page', 'wbcom-demo-installer' ), cfg.home ] ].concat( ( S.site.links || [] ).map( ( l ) => [ l.title, l.url ] ) );
 		const edit = st.front_page ? `${ cfg.dashboard }post.php?post=${ st.front_page }&action=edit` : '';
 		const done = ( id, title, text, badge = '' ) => `<li class="wdi-done__opt"><span class="wdi-small">${ badge ? `<span class="wdi-badge wdi-badge--accent">${ esc( badge ) }</span> ` : '' }${ esc( text ) }</span><button type="button" class="wdi-btn" data-go="${ id }">${ esc( title ) }</button></li>`;
-		return brand( __( 'Your demo', 'wbcom-demo-installer' ) ) + card(
+		return card(
 			errors.length ? __( 'Your demo is built, with problems', 'wbcom-demo-installer' ) : ( st.demo ? sprintf( /* translators: %s: demo name, e.g. Reign LearnDash. */ __( 'Your %s demo is ready', 'wbcom-demo-installer' ), st.demo ) : __( 'Your site is ready', 'wbcom-demo-installer' ) ),
 			errors.length ? __( 'Some products could not finish their part. The list below says which and why.', 'wbcom-demo-installer' ) : sprintf( /* translators: %s: number of items. */ __( '%s sample items, set up and ready to explore. Nothing was sent to anyone.', 'wbcom-demo-installer' ), fmt( total ) ),
 			`${ waitingCallout( st.report ) }${ errors.length ? problems : '' }
@@ -709,7 +766,9 @@
 				${ done( 'finish-all', __( 'Remove everything', 'wbcom-demo-installer' ), __( 'Puts the site back as it was before the demo: your home page, menu and settings return.', 'wbcom-demo-installer' ) ) }
 				${ done( 'finish-again', __( 'Try a different demo', 'wbcom-demo-installer' ), __( 'Removes everything, then takes you back to pick another demo.', 'wbcom-demo-installer' ) ) }
 			</ul><p class="wdi-muted wdi-small">${ esc( __( 'You see what will be removed and confirm before anything changes. Your own users and posts are never touched.', 'wbcom-demo-installer' ) ) }</p><p class="wdi-small">${ filmLink( cfg.goLive, __( 'Take your demo site live', 'wbcom-demo-installer' ), sprintf( /* translators: %s: film length (m:ss). */ __( 'Watch how to take it live (%s)', 'wbcom-demo-installer' ), ( cfg.goLive || [] )[ 1 ] ) ) }</p></section>
+			${ ( st.setup || [] ).length ? `<details class="wdi-details" open><summary>${ esc( __( 'Set it up for your site', 'wbcom-demo-installer' ) ) }</summary><ul>${ st.setup.flatMap( ( p ) => p.tips.map( ( t ) => `<li><b>${ esc( p.product ) }, ${ esc( t.label ) }:</b> ${ esc( t.tip ) }</li>` ) ).join( '' ) }</ul></details>` : '' }
 			<details class="wdi-details"><summary>${ esc( __( 'What the demo added', 'wbcom-demo-installer' ) ) }</summary><ul>${ ledgerTiles() }</ul></details>
+			${ ( st.notes || [] ).map( ( n ) => `<p class="wdi-muted wdi-small">${ esc( n ) }</p>` ).join( '' ) }
 			${ ( st.reused || [] ).length ? `<p class="wdi-muted wdi-small">${ esc( sprintf( /* translators: %s: comma-separated page and menu names. */ __( 'Reused from an earlier demo, as they are: %s.', 'wbcom-demo-installer' ), st.reused.join( ', ' ) ) ) }</p>` : '' }
 			${ errors.length ? '' : problems }`,
 			`<div class="wdi-card__foot"><span class="wdi-spacer"></span><a class="wdi-btn wdi-btn--primary" href="${ esc( cfg.home ) }" target="_blank" rel="noopener">${ esc( __( 'Visit your site', 'wbcom-demo-installer' ) ) }${ ic( 'right' ) }</a></div>`
@@ -717,11 +776,157 @@
 	}
 
 	function viewNoData() {
-		return brand( __( 'Demo data', 'wbcom-demo-installer' ) ) + card(
+		return card(
 			__( 'No demo data on this site', 'wbcom-demo-installer' ),
 			__( 'The installer is not tracking any sample content or setup here. Your own users and content are never listed.', 'wbcom-demo-installer' ),
 			`<p class="wdi-muted">${ esc( __( 'When you build a demo, this screen lets you remove all of it or choose what to remove, at any time.', 'wbcom-demo-installer' ) ) }</p>`,
 			`<div class="wdi-card__foot"><a class="wdi-link wdi-small" href="${ esc( cfg.back ) }">${ esc( cfg.backLabel ) }</a><span class="wdi-spacer"></span><button type="button" class="wdi-btn wdi-btn--primary" data-go="check">${ esc( __( 'Set up a demo', 'wbcom-demo-installer' ) ) }${ ic( 'right' ) }</button></div>`
+		);
+	}
+
+	/* ---------- Ask the Assistant ---------- */
+
+	// The AI's answer as safe HTML: escaped first, then **bold**, numbered and bulleted lines.
+	function prose( text ) {
+		const lines = esc( text ).replace( /\*\*(.+?)\*\*/g, '<b>$1</b>' ).split( /\n/ );
+		let html = '';
+		let list = '';
+		for ( const line of lines ) {
+			const m = line.match( /^\s*(?:(\d+)\.|[-*])\s+(.*)$/ );
+			const kind = m ? ( m[ 1 ] ? 'ol' : 'ul' ) : '';
+			if ( list && kind !== list ) {
+				html += `</${ list }>`;
+				list = '';
+			}
+			if ( kind ) {
+				html += ( list ? '' : `<${ kind }>` ) + `<li>${ m[ 2 ] }</li>`;
+				list = kind;
+			} else if ( line.trim() ) {
+				html += `<p>${ line }</p>`;
+			}
+		}
+		return html + ( list ? `</${ list }>` : '' );
+	}
+
+	// Setting paths and values in plain lines: settings.currency: EUR.
+	function flat( obj, pre = '' ) {
+		// Every value is shown: nested objects as paths, lists of plain values joined, anything else as JSON.
+		const show = ( v ) => {
+			if ( Array.isArray( v ) && v.every( ( x ) => null === x || 'object' !== typeof x ) ) {
+				return v.length ? v.join( ', ' ) : __( '(empty list)', 'wbcom-demo-installer' );
+			}
+			return v && 'object' === typeof v ? JSON.stringify( v ) : ( '' === v ? __( '(empty)', 'wbcom-demo-installer' ) : String( v ) );
+		};
+		return Object.entries( obj || {} ).flatMap( ( [ k, v ] ) => ( v && 'object' === typeof v && ! Array.isArray( v ) && Object.keys( v ).length ? flat( v, pre + k + ' › ' ) : [ [ pre + k, show( v ) ] ] ) );
+	}
+
+	function askCard() {
+		const ai = S.site.ai || {};
+		if ( ! ai.available ) {
+			// One quiet line, so the demo steps below stay first; Ask needs an AI service the owner connects in core.
+			return `<div class="wdi-callout wdi-callout--info wdi-ask-off">${ SPARK }<span><b>${ esc( __( 'Ask the Assistant', 'wbcom-demo-installer' ) ) }</b> ${ esc( __( 'answers setup questions in your own words once an AI service (Anthropic, Google or OpenAI) is connected.', 'wbcom-demo-installer' ) ) }</span>${ ai.url ? `<a class="wdi-link" href="${ esc( ai.url ) }">${ esc( __( 'Connect one', 'wbcom-demo-installer' ) ) }</a>` : `<span class="wdi-muted">${ esc( __( 'Needs WordPress 7.0 or later.', 'wbcom-demo-installer' ) ) }</span>` }</div>`;
+		}
+		const A = S.ask;
+		const tries = [ __( 'What is left to set up on my site?', 'wbcom-demo-installer' ), __( 'Who can create events, and how do I change it?', 'wbcom-demo-installer' ), __( 'Change the site colours to something calm', 'wbcom-demo-installer' ) ];
+		const prop = ( p, t, i ) => {
+			const key = `${ t }:${ i }`;
+			const st = A.state[ key ] || '';
+			const rows = flat( p.input ).map( ( [ k, v ] ) => `<li><span class="wdi-muted">${ esc( k ) }</span> <b>${ esc( v ) }</b></li>` ).join( '' );
+			let foot;
+			if ( 'done' === st ) {
+				foot = `<span class="wdi-badge wdi-badge--success">${ ic( 'check' ) }${ esc( __( 'Applied', 'wbcom-demo-installer' ) ) }</span>${ A.out[ key ] ? `<ul class="wdi-ask__vals wdi-small">${ A.out[ key ] }</ul>` : '' }`;
+			} else if ( 'confirm' === st ) {
+				foot = `<span class="wdi-small">${ esc( p.destructive ? __( 'This removes or replaces something. Make this change now?', 'wbcom-demo-installer' ) : __( 'Make this change now?', 'wbcom-demo-installer' ) ) }</span><span class="wdi-spacer"></span><button type="button" class="wdi-btn" data-go="apply-no" data-p="${ key }">${ esc( __( 'Cancel', 'wbcom-demo-installer' ) ) }</button><button type="button" class="wdi-btn ${ p.destructive ? 'wdi-btn--danger' : 'wdi-btn--primary' }" data-go="apply-yes" data-p="${ key }">${ esc( __( 'Yes, apply', 'wbcom-demo-installer' ) ) }</button>`;
+			} else if ( 'busy' === st ) {
+				foot = `<span class="wdi-small" aria-busy="true"><span class="wdi-spin" aria-hidden="true"></span> ${ esc( __( 'Applying…', 'wbcom-demo-installer' ) ) }</span>`;
+			} else {
+				foot = `<span class="wdi-spacer"></span><button type="button" class="wdi-btn wdi-btn--primary" data-go="apply" data-p="${ key }">${ esc( __( 'Apply', 'wbcom-demo-installer' ) ) }</button>`;
+			}
+			return `<div class="wdi-ask__prop"><div class="wdi-ask__prop-head"><b>${ esc( p.label ) }</b> <code class="wdi-small">${ esc( p.ability ) }</code>${ p.destructive ? `<span class="wdi-badge wdi-badge--warning">${ esc( __( 'Removes or replaces', 'wbcom-demo-installer' ) ) }</span>` : '' }</div>${ rows ? `<ul class="wdi-ask__vals">${ rows }</ul>` : '' }<div class="wdi-ask__prop-foot">${ foot }</div></div>`;
+		};
+		const turns = A.turns.map( ( t, ti ) => `<div class="wdi-ask__turn"><p class="wdi-ask__q">${ esc( t.q ) }</p><div class="wdi-ask__a">${ prose( t.a ) }</div>${ t.proposals.length ? `<div class="wdi-ask__props"><p class="wdi-small wdi-muted">${ esc( __( 'Nothing changes until you apply it.', 'wbcom-demo-installer' ) ) }</p>${ t.proposals.map( ( p, i ) => prop( p, ti, i ) ).join( '' ) }</div>` : '' }${ t.read.length ? `<p class="wdi-small wdi-muted">${ esc( sprintf( /* translators: %s: list of things the assistant looked up. */ __( 'Looked up: %s', 'wbcom-demo-installer' ), t.read.join( ', ' ) ) ) }</p>` : '' }</div>` ).join( '' );
+		return `<section class="wdi-card wdi-ask"><div class="wdi-card__head"><h1>${ SPARK }${ esc( __( 'Ask the Assistant', 'wbcom-demo-installer' ) ) }</h1><p>${ esc( __( 'Ask what is left to set up, how something works, or to change a setting. It reads each product\'s own settings to answer; any change waits for you to apply it.', 'wbcom-demo-installer' ) ) }</p></div><div class="wdi-card__body">
+			${ turns ? `<div class="wdi-ask__turns" aria-live="polite">${ turns }</div>` : '' }
+			<label for="wdi-ask" class="screen-reader-text">${ esc( __( 'Your question', 'wbcom-demo-installer' ) ) }</label>
+			<textarea id="wdi-ask" class="wdi-ai__text" rows="3" maxlength="1000" placeholder="${ esc( A.turns.length ? __( 'Ask a follow-up…', 'wbcom-demo-installer' ) : __( 'For example: what do I still need to set up before members join?', 'wbcom-demo-installer' ) ) }">${ esc( A.text ) }</textarea>
+			${ A.turns.length ? '' : `<div class="wdi-ai__tries"><span class="wdi-muted wdi-small">${ esc( __( 'Try:', 'wbcom-demo-installer' ) ) }</span>${ tries.map( ( t ) => `<button type="button" class="wdi-chip" data-ask-try>${ esc( t ) }</button>` ).join( '' ) }</div>` }
+			<div class="wdi-ai__foot"><span class="wdi-muted wdi-small">${ esc( sprintf( /* translators: %s: AI connector names, e.g. "Anthropic". */ __( 'Your question and the product settings it needs are sent through %s.', 'wbcom-demo-installer' ), ( ai.connectors || [] ).join( ', ' ) ) ) }</span>${ A.turns.length ? `<button type="button" class="wdi-link wdi-small" data-go="ask-clear">${ esc( __( 'New conversation', 'wbcom-demo-installer' ) ) }</button>` : '' }<button type="button" class="wdi-btn wdi-btn--primary" data-go="ask" ${ A.busy ? 'disabled' : '' }>${ A.busy ? `<span class="wdi-spin" aria-hidden="true"></span>${ esc( __( 'Looking into it…', 'wbcom-demo-installer' ) ) }` : SPARK + esc( __( 'Ask', 'wbcom-demo-installer' ) ) }</button></div>
+		</div></section>`;
+	}
+
+	/* ---------- Set up products and Settings ---------- */
+
+	async function openSetup() {
+		S.setup = null;
+		go( 'setup' );
+		try {
+			S.setup = await api( '/setup' );
+		} catch ( err ) {
+			S.setup = [];
+			S.error = err.message;
+		}
+		if ( 'setup' === S.view ) {
+			render();
+		}
+	}
+
+	function viewSetup() {
+		const all = S.setup;
+		const left = ( p ) => p.steps.filter( ( s ) => ! s.done && ! s.optional ).length + p.tips.filter( ( t ) => ! t.done ).length;
+		const filters = [ [ 'all', __( 'All', 'wbcom-demo-installer' ) ], [ 'todo', __( 'Needs setup', 'wbcom-demo-installer' ) ], [ 'done', __( 'Done', 'wbcom-demo-installer' ) ] ];
+		const want = S.setupFilter || 'all';
+		const shown = ( all || [] ).filter( ( p ) => 'all' === want || ( 'done' === want ) === ! left( p ) );
+		const step = ( s ) => `<li class="wdi-setup__step ${ s.done ? 'is-done' : '' }">${ ic( s.done ? 'check' : 'clock' ) }<span><span><b>${ esc( s.label ) }</b>${ s.optional ? ` <span class="wdi-badge">${ esc( __( 'Optional', 'wbcom-demo-installer' ) ) }</span>` : '' }</span>${ ! s.done && s.missing ? `<span class="wdi-muted wdi-small">${ esc( s.missing ) }</span>` : '' }${ ! s.done && s.where ? `<span class="wdi-muted wdi-small">${ esc( sprintf( /* translators: %s: where in the admin, e.g. "Learnomy > Setup". */ __( 'Where: %s', 'wbcom-demo-installer' ), s.where ) ) }</span>` : '' }</span>${ ! s.done && s.url ? `<a class="wdi-btn wdi-btn--sm" href="${ esc( s.url ) }">${ esc( __( 'Open', 'wbcom-demo-installer' ) ) }</a>` : '' }</li>`;
+		const tip = ( t ) => `<li><label class="wdi-setup__tip"><input type="checkbox" data-tip="${ esc( t.product ) }:${ t.index }" ${ t.done ? 'checked' : '' }><span><b>${ esc( t.label ) }:</b> ${ esc( t.tip ) }</span></label></li>`;
+		const product = ( p ) => {
+			const req = p.steps.filter( ( s ) => ! s.optional );
+			const done = req.filter( ( s ) => s.done ).length;
+			const n = left( p );
+			return `<section class="wdi-setup__p" aria-label="${ esc( p.name ) }">
+				<div class="wdi-setup__head"><h2>${ esc( p.name ) }</h2>${ n ? `<span class="wdi-badge wdi-badge--warning">${ esc( sprintf( /* translators: %d: number of things left to do. */ _n( '%d to do', '%d to do', n, 'wbcom-demo-installer' ), n ) ) }</span>` : `<span class="wdi-badge wdi-badge--success">${ esc( __( 'Done', 'wbcom-demo-installer' ) ) }</span>` }</div>
+				${ req.length ? `<div class="wdi-setup__bar" role="img" aria-label="${ esc( sprintf( /* translators: 1: steps done, 2: steps in all. */ __( '%1$d of %2$d steps done', 'wbcom-demo-installer' ), done, req.length ) ) }"><span style="width:${ Math.round( 100 * done / req.length ) }%"></span></div>` : '' }
+				${ p.steps.length ? `<ul class="wdi-setup__steps">${ p.steps.map( step ).join( '' ) }</ul>` : '' }
+				${ p.tips.length ? `<div class="wdi-setup__tips"><span class="wdi-badge wdi-badge--accent">${ esc( __( 'From your AI plan', 'wbcom-demo-installer' ) ) }</span><ul>${ p.tips.map( tip ).join( '' ) }</ul></div>` : '' }
+			</section>`;
+		};
+		let body;
+		if ( null === all ) {
+			body = `<p class="wdi-muted" aria-busy="true"><span class="wdi-spin" aria-hidden="true"></span> ${ esc( __( 'Asking each product how far its setup is…', 'wbcom-demo-installer' ) ) }</p>`;
+		} else if ( ! all.length ) {
+			body = `<p class="wdi-muted">${ esc( __( 'None of the active products reports its setup steps yet. Each product\'s own settings are in its menu.', 'wbcom-demo-installer' ) ) }</p>`;
+		} else {
+			body = `<div class="wdi-setup__filter" role="group" aria-label="${ esc( __( 'Show', 'wbcom-demo-installer' ) ) }">${ filters.map( ( [ id, l ] ) => `<button type="button" class="wdi-btn wdi-btn--sm" data-go="setup-filter" data-f="${ id }" aria-pressed="${ want === id }">${ esc( l ) }</button>` ).join( '' ) }</div>
+				${ shown.length ? shown.map( product ).join( '' ) : `<p class="wdi-muted">${ esc( __( 'Nothing here.', 'wbcom-demo-installer' ) ) }</p>` }`;
+		}
+		return card(
+			__( 'Set up products', 'wbcom-demo-installer' ),
+			__( 'Each product\'s own setup steps, read from the product itself. None of them needs a demo or AI. When you build from an AI idea, its tips for your kind of site sit beside the product they belong to.', 'wbcom-demo-installer' ),
+			body
+		);
+	}
+
+	function viewSettings() {
+		const ai = S.site.ai || {};
+		const src = S.site.photos || [];
+		const pix = src.find( ( p ) => 'pixabay' === p.id ) || {};
+		const def = S.site.photo_def || '';
+		// One card per settings section, as in the Wbcom Essential panel: title, help line and status in the head.
+		const sect = ( title, lede, badge, body ) => `<section class="wdi-card"><div class="wdi-card__head wdi-card__head--row"><div><h2>${ esc( title ) }</h2><p>${ esc( lede ) }</p></div>${ badge }</div><div class="wdi-card__body">${ body }</div></section>`;
+		return sect(
+			__( 'AI service', 'wbcom-demo-installer' ),
+			__( 'The assistant uses the AI service you connect in WordPress: Anthropic, Google or OpenAI. Your key stays there; the assistant never stores or shows it.', 'wbcom-demo-installer' ),
+			ai.available ? `<span class="wdi-badge wdi-badge--success">${ esc( sprintf( /* translators: %s: AI connector names. */ __( '%s connected', 'wbcom-demo-installer' ), ( ai.connectors || [] ).join( ', ' ) ) ) }</span>` : `<span class="wdi-badge">${ esc( __( 'Not connected', 'wbcom-demo-installer' ) ) }</span>`,
+			`<p class="wdi-muted">${ esc( __( 'With no service connected, demos and every setup step still work; only the AI ideas, tips and Ask the Assistant are hidden.', 'wbcom-demo-installer' ) ) }</p>
+			${ ai.url ? `<a class="wdi-btn" href="${ esc( ai.url ) }">${ esc( __( 'Open Settings > Connectors', 'wbcom-demo-installer' ) ) }</a>` : `<p class="wdi-muted wdi-small">${ esc( __( 'Connectors need WordPress 7.0 or later.', 'wbcom-demo-installer' ) ) }</p>` }`
+		) + sect(
+			__( 'Photos for AI-planned sites', 'wbcom-demo-installer' ),
+			__( 'The choice Review starts with. You can still change it there for each build.', 'wbcom-demo-installer' ),
+			'',
+			`<fieldset class="wdi-choice-list"><legend class="screen-reader-text">${ esc( __( 'Photo source', 'wbcom-demo-installer' ) ) }</legend>
+				${ src.map( ( p ) => `<label class="wdi-choice-row"><input type="radio" name="photo-default" value="${ esc( p.id ) }" ${ def === p.id ? 'checked' : '' } ${ p.ready ? '' : 'disabled' }><span><b>${ esc( p.label ) }</b><span class="wdi-muted wdi-small">${ esc( p.about ) }</span></span></label>` ).join( '' ) }
+			</fieldset>
+			${ pix.id && pix.ready ? `<div class="wdi-photos__key"><span class="wdi-badge wdi-badge--success">${ esc( __( 'Pixabay key saved', 'wbcom-demo-installer' ) ) }</span><button type="button" class="wdi-btn wdi-btn--danger-ghost" data-go="photo-key-remove">${ esc( __( 'Remove key', 'wbcom-demo-installer' ) ) }</button></div>` : '' }
+			${ pix.id && ! pix.ready ? keyField( pix ) : '' }`
 		);
 	}
 
@@ -732,7 +937,7 @@
 		const list = ( rows ) => rows.length ? rows.map( ( r ) => `<li><span>${ esc( r.product + ': ' + r.label ) }</span><b class="wdi-num">${ fmt( r.count ) }</b></li>` ).join( '' ) : `<li class="wdi-muted">${ esc( __( 'Nothing', 'wbcom-demo-installer' ) ) }</li>`;
 		const all = p ? p.remove.concat( p.keep ).filter( ( r ) => 'people:user' !== r.key ) : [];
 		const custom = 'custom' === S.mode && p ? `<div class="wdi-table-wrap"><table class="wdi-table"><thead><tr><th>${ esc( __( 'Product', 'wbcom-demo-installer' ) ) }</th><th>${ esc( __( 'Remove', 'wbcom-demo-installer' ) ) }</th></tr></thead><tbody>${ Object.entries( all.reduce( ( g, r ) => ( ( g[ r.product ] = g[ r.product ] || [] ).push( r ), g ), {} ) ).map( ( [ prod, rows ] ) => `<tr><td>${ esc( prod ) }</td><td>${ rows.map( ( r ) => `<label class="wdi-ck"><input type="checkbox" data-custom="${ esc( r.key ) }" ${ S.custom[ r.key ] ? 'checked' : '' }> <span class="wdi-num">${ fmt( r.count ) }</span> ${ esc( r.label ) } ${ 'setup' === r.kind ? `<span class="wdi-badge">${ esc( __( 'setup', 'wbcom-demo-installer' ) ) }</span>` : '' }</label>` ).join( '' ) }</td></tr>` ).join( '' ) }</tbody></table></div>` : '';
-		return brand( __( 'Finish demo', 'wbcom-demo-installer' ) ) + stepper( FINISH, 0 ) + card(
+		return stepper( FINISH, 0 ) + card(
 			__( 'What should stay?', 'wbcom-demo-installer' ),
 			__( 'Your own users and content are never touched.', 'wbcom-demo-installer' ),
 			`<div class="wdi-choices" role="radiogroup">
@@ -750,7 +955,7 @@
 		const p = S.preview;
 		const n = p.remove.reduce( ( a, r ) => a + r.count, 0 );
 		const waiting = p.remove.filter( ( r ) => ! r.available );
-		return brand( __( 'Finish demo', 'wbcom-demo-installer' ) ) + stepper( FINISH, 1 ) + card(
+		return stepper( FINISH, 1 ) + card(
 			sprintf( /* translators: placeholders are counts, product names or theme names. */ _n( 'Remove %s sample item?', 'Remove %s sample items?', n, 'wbcom-demo-installer' ), fmt( n ) ),
 			__( 'This cannot be undone.', 'wbcom-demo-installer' ),
 			// The acknowledgement first: on a long list it stayed below the fold while Finish sat greyed out.
@@ -771,7 +976,7 @@
 		const empty = clean && ! kept;
 		const ok = ( n ) => n ? `<span class="wdi-badge wdi-badge--warning">${ fmt( n ) }</span>` : `<span class="wdi-badge wdi-badge--success">${ ic( 'check' ) }0</span>`;
 		const keptText = [ r.kept_sample ? sprintf( /* translators: %s: number. */ _n( '%s sample item', '%s sample items', r.kept_sample, 'wbcom-demo-installer' ), fmt( r.kept_sample ) ) : '', r.kept_setup ? sprintf( /* translators: %s: number. */ _n( '%s setup item', '%s setup items', r.kept_setup, 'wbcom-demo-installer' ), fmt( r.kept_setup ) ) : '' ].filter( Boolean ).join( ', ' );
-		return brand( __( 'Finish demo', 'wbcom-demo-installer' ) ) + stepper( FINISH, 2 ) + card(
+		return stepper( FINISH, 2 ) + card(
 			empty ? __( 'Your site is ready for real members', 'wbcom-demo-installer' ) : ( clean ? __( 'Done: everything you chose was removed', 'wbcom-demo-installer' ) : __( 'Almost done', 'wbcom-demo-installer' ) ),
 			empty ? __( 'We checked: nothing from the demo was left behind.', 'wbcom-demo-installer' ) : __( 'Here is what is still on the site from the demo.', 'wbcom-demo-installer' ),
 			`<ul class="wdi-checks">
@@ -808,9 +1013,16 @@
 			report: viewReport,
 			nodata: viewNoData,
 			ideas: viewIdeas,
+			setup: viewSetup,
+			settings: viewSettings,
 		};
 		const focusKey = document.activeElement && ( document.activeElement.dataset.prod || document.activeElement.dataset.custom || ( document.activeElement.name && document.activeElement.name + ':' + document.activeElement.value ) );
-		app.innerHTML = ( S.error ? `<div class="wdi-callout wdi-callout--danger wdi-error" role="alert">${ ic( 'alert' ) }<div>${ esc( S.error ) }${ S.stalled ? ` <button type="button" class="wdi-btn" data-go="retry">${ esc( __( 'Try again', 'wbcom-demo-installer' ) ) }</button>` : '' }</div></div>` : '' ) + ( views[ S.view ] || viewCheck )();
+		// The Assistant's sections; hidden while a build or removal runs, so it is never left half way.
+		const sec = { setup: 'setup', settings: 'settings', finish: 'data', confirm: 'data', report: 'data', nodata: 'data' }[ S.view ] || 'home';
+		const busy = [ 'building', 'finishing' ].includes( S.view );
+		const nav = busy ? '' : `<nav class="wdi-sec" aria-label="${ esc( __( 'Assistant', 'wbcom-demo-installer' ) ) }">${ [ [ 'home', 'home', __( 'Home', 'wbcom-demo-installer' ) ], [ 'setup', 'check', __( 'Set up products', 'wbcom-demo-installer' ) ], [ 'data', 'trash', __( 'Demo data', 'wbcom-demo-installer' ) ], [ 'settings', 'gear', __( 'Settings', 'wbcom-demo-installer' ) ] ].map( ( [ id, icon, label ] ) => `<button type="button" class="wdi-sec__a" data-go="sec-${ id }" ${ sec === id ? 'aria-current="page"' : '' }>${ ic( icon ) }${ esc( label ) }</button>` ).join( '' ) }</nav>`;
+		app.classList.toggle( 'has-sec', ! busy );
+		app.innerHTML = nav + '<div class="wdi-main">' + ( S.error ? `<div class="wdi-callout wdi-callout--danger wdi-error" role="alert">${ ic( 'alert' ) }<div>${ esc( S.error ) }${ S.stalled ? ` <button type="button" class="wdi-btn" data-go="retry">${ esc( __( 'Try again', 'wbcom-demo-installer' ) ) }</button>` : '' }</div></div>` : '' ) + ( [ 'start', 'ready' ].includes( S.view ) ? askCard() : '' ) + ( views[ S.view ] || viewCheck )() + '</div>';
 		if ( focusKey ) {
 			const el = app.querySelector( `[data-prod="${ focusKey }"], [data-custom="${ focusKey }"]` ) || ( focusKey.includes( ':' ) && app.querySelector( `input[name="${ focusKey.split( ':' )[ 0 ] }"][value="${ focusKey.split( ':' )[ 1 ] }"]` ) );
 			if ( el ) {
@@ -824,7 +1036,8 @@
 		S.view = view;
 		// A reload on a setup step comes back to it with the same choices (this tab only).
 		if ( [ 'start', 'products', 'look', 'review' ].includes( view ) ) {
-			store( 'wdi-flow', JSON.stringify( { view, recipe: S.recipe, include: [ ...S.include ], look: S.look, demo: S.demo, focus: S.focus || '' } ) );
+			// The picked AI idea comes back too: without it a reload on Review would build without the plan.
+			store( 'wdi-flow', JSON.stringify( { view, recipe: S.recipe, include: [ ...S.include ], look: S.look, style: S.style, demo: S.demo, focus: S.focus || '', brief: S.brief, name: S.name, tagline: S.tagline, photos: S.photos } ) );
 		} else if ( [ 'check', 'building', 'ready', 'report' ].includes( view ) ) {
 			store( 'wdi-flow', null );
 		}
@@ -888,121 +1101,21 @@
 	async function refresh() {
 		const res = await api( '/site' );
 		S.site = res.site;
+		S.photos = S.photos || S.site.photo_def || ''; // The owner's default from Settings.
 		S.status = res.status;
 		route();
-		upgradeHome();
-	}
-
-	// The designed home page is built from core blocks on the server (valid on every path, WP-CLI too). With Wbcom
-	// Essential active, its hero, stats counter and call to action replace those parts here, created by the blocks'
-	// own code so the editor accepts them and the owner edits them like any Essential block.
-	async function upgradeHome() {
-		const home = S.site && S.site.home;
-		const blocks = window.wp && window.wp.blocks;
-		if ( ! home || ! home.id || S.homeBusy ) {
-			return;
-		}
-		if ( ! blocks || ! blocks.getBlockType( 'wbcom-essential/hero' ) || ( home.essential && home.essential !== cfg.essential ) ) {
-			// Wbcom Essential was installed or updated during this visit, so the block code on this page is missing or
-			// older: load the page once more (the server only offers the swap while Essential is active).
-			let tried = '1';
-			try {
-				tried = window.sessionStorage.getItem( 'wdiHomeReload' );
-				window.sessionStorage.setItem( 'wdiHomeReload', '1' );
-			} catch ( e ) {}
-			if ( ! tried ) {
-				window.location.reload();
-			}
-			return;
-		}
-		S.homeBusy = true;
-		const accent = 'var(--reign-colors-theme, var(--wp--preset--color--primary, #2563eb))';
-		const box = ( t, r, b, l ) => ( { top: t, right: r, bottom: b, left: l } );
-		const L = home.layout || {};
-		const made = {};
-		if ( L.hero ) {
-			const [ one, two ] = L.hero.buttons || [];
-			const img = L.hero.image;
-			made.hero = blocks.createBlock( 'wbcom-essential/hero', {
-				uniqueId: 'wdihomehero',
-				heading: L.hero.title,
-				subheading: L.hero.text,
-				buttonOneText: one ? one[ 0 ] : '',
-				buttonOneUrl: one ? one[ 1 ] : '',
-				buttonTwoText: two ? two[ 0 ] : '',
-				buttonTwoUrl: two ? two[ 1 ] : '',
-				backgroundType: img ? 'image' : 'gradient',
-				backgroundImage: img || {},
-				gradientStart: '#111827',
-				gradientEnd: accent,
-				overlayColor: '#000000',
-				overlayOpacity: 55,
-				contentAlign: 'left',
-				minHeight: 460,
-				buttonOneBg: accent,
-				buttonOneColor: '#ffffff',
-				buttonTwoBg: 'transparent',
-				buttonTwoColor: '#ffffff',
-				padding: box( 80, 48, 80, 48 ),
-				paddingMobile: box( 56, 24, 56, 24 ),
-				borderRadius: box( 16, 16, 16, 16 ),
-			} );
-		}
-		if ( L.stats && L.stats.length ) {
-			made.stats = blocks.createBlock( 'wbcom-essential/stats-counter', {
-				uniqueId: 'wdihomestats',
-				columns: L.stats.length,
-				stats: L.stats.map( ( s ) => ( { number: s[ 0 ], prefix: '', suffix: '', label: s[ 1 ] } ) ),
-				numberColor: accent,
-				labelColor: 'inherit',
-				separatorColor: 'color-mix(in srgb, currentColor 14%, transparent)',
-				padding: box( 40, 16, 32, 16 ),
-			} );
-		}
-		if ( L.cta ) {
-			made.cta = blocks.createBlock( 'wbcom-essential/cta', {
-				uniqueId: 'wdihomecta',
-				heading: L.cta[ 0 ],
-				description: '',
-				buttonText: L.cta[ 1 ][ 0 ],
-				buttonUrl: L.cta[ 1 ][ 1 ],
-				layout: 'inline',
-				backgroundColor: 'color-mix(in srgb, ' + accent + ' 10%, transparent)',
-				headingColor: 'inherit',
-				descriptionColor: 'inherit',
-				buttonBg: accent,
-				buttonColor: '#ffffff',
-				buttonBgHover: accent,
-				contentAlign: 'left',
-				padding: box( 40, 40, 40, 40 ),
-				paddingMobile: box( 28, 24, 28, 24 ),
-				margin: box( 48, 0, 56, 0 ),
-				borderRadius: box( 16, 16, 16, 16 ),
-			} );
-		}
-		try {
-			const page = await wp.apiFetch( { path: '/wp/v2/pages/' + home.id + '?context=edit&_fields=content' } );
-			let content = page.content.raw;
-			Object.keys( made ).forEach( ( k ) => {
-				if ( home.parts[ k ] && content.includes( home.parts[ k ] ) ) {
-					content = content.replace( home.parts[ k ], blocks.serialize( [ made[ k ] ] ) );
-				}
-			} );
-			if ( content !== page.content.raw ) {
-				await wp.apiFetch( { path: '/wp/v2/pages/' + home.id, method: 'POST', data: { content } } );
-			}
-			try {
-				window.sessionStorage.removeItem( 'wdiHomeReload' ); // A later demo in this tab may reload again.
-			} catch ( e ) {}
-		} catch ( e ) {} // The core-block home stays: a complete page either way.
-		S.site.home = null;
-		S.homeBusy = false;
 	}
 
 	function route() {
 		const st = S.status.status;
 		const want = cfg.demo; // A theme's link on one demo: read once, whatever state the site is in.
 		cfg.demo = '';
+		if ( [ 'setup', 'settings' ].includes( cfg.view ) && ! [ 'building', 'finishing' ].includes( st ) ) {
+			const v = cfg.view;
+			cfg.view = '';
+			'setup' === v ? openSetup() : go( 'settings' );
+			return;
+		}
 		if ( 'building' === st ) {
 			S.view = 'building';
 			render();
@@ -1052,7 +1165,7 @@
 			}
 			const back = ! want && 'check' === S.view && JSON.parse( store( 'wdi-flow' ) || 'null' );
 			if ( back && ( S.site.recipes || {} )[ back.recipe ] ) {
-				Object.assign( S, { recipe: back.recipe, include: new Set( back.include ), look: back.look, demo: back.demo, focus: back.focus } );
+				Object.assign( S, { recipe: back.recipe, include: new Set( back.include ), look: back.look, style: back.style || '', demo: back.demo, focus: back.focus, brief: back.brief || null, name: back.name, tagline: back.tagline, photos: back.photos || '' } );
 				go( back.view );
 				return;
 			}
@@ -1090,6 +1203,8 @@
 	app.addEventListener( 'input', ( e ) => {
 		if ( 'wdi-describe' === e.target.id ) {
 			S.describe = e.target.value;
+		} else if ( 'wdi-ask' === e.target.id ) {
+			S.ask.text = e.target.value;
 		} else if ( 'wdi-name' === e.target.id ) {
 			S.name = e.target.value;
 		} else if ( 'wdi-tagline' === e.target.id ) {
@@ -1173,6 +1288,13 @@
 			applyIdea( S.ideas[ Number( idea.dataset.idea ) ] );
 			return;
 		}
+		const askChip = e.target.closest( '[data-ask-try]' );
+		if ( askChip ) {
+			S.ask.text = askChip.textContent;
+			render();
+			app.querySelector( '#wdi-ask' )?.focus();
+			return;
+		}
 		const tryChip = e.target.closest( '[data-try]' );
 		if ( tryChip ) {
 			S.describe = tryChip.textContent;
@@ -1197,7 +1319,7 @@
 					// Only what the owner changed; the current name and tagline stay untouched.
 					name: undefined !== S.name && S.name.trim() !== id.name ? S.name.trim() : '',
 					tagline: undefined !== S.tagline && S.tagline.trim() !== id.tagline ? S.tagline.trim() : '',
-					brief: S.brief || {},
+					brief: Object.assign( {}, S.brief || {}, S.brief ? { photos: S.photos } : {}, S.style ? { style: S.style } : {} ),
 					demo: S.demo || '',
 				} );
 				S.view = 'building';
@@ -1223,6 +1345,97 @@
 				S.view = 'start';
 				render();
 			}
+		} else if ( 'ask' === to ) {
+			const A = S.ask;
+			const q = A.text.trim();
+			if ( q.length < 2 || A.busy ) {
+				app.querySelector( '#wdi-ask' )?.focus();
+				return;
+			}
+			A.busy = true;
+			S.error = '';
+			render();
+			try {
+				const res = await api( '/ask', { question: q, history: A.turns.slice( -3 ).map( ( t ) => ( { q: t.q, a: t.a.slice( 0, 4000 ) } ) ) } );
+				A.turns.push( { q, a: res.answer || '', proposals: res.proposals || [], read: res.read || [] } );
+				A.text = '';
+			} catch ( err ) {
+				S.error = err.message;
+			}
+			A.busy = false;
+			render();
+			app.querySelector( '.wdi-ask__turn:last-child .wdi-ask__q' )?.scrollIntoView( { block: 'start', behavior: 'smooth' } );
+		} else if ( 'ask-clear' === to ) {
+			S.ask = { text: '', turns: [], busy: false, state: {}, out: {} };
+			render();
+			app.querySelector( '#wdi-ask' )?.focus();
+		} else if ( [ 'apply', 'apply-no', 'apply-yes' ].includes( to ) ) {
+			const key = btn.dataset.p;
+			const [ t, i ] = key.split( ':' ).map( Number );
+			const p = S.ask.turns[ t ].proposals[ i ];
+			if ( 'apply-yes' !== to ) {
+				S.ask.state[ key ] = 'apply' === to ? 'confirm' : '';
+				render();
+				app.querySelector( `[data-p="${ key }"]` )?.focus();
+				return;
+			}
+			S.ask.state[ key ] = 'busy';
+			render();
+			try {
+				const res = await api( '/apply', { ability: p.ability, input: p.input } );
+				S.ask.state[ key ] = 'done';
+				const r = res.result;
+				// What changed only: empty lists and the ability's own bookkeeping (dry_run false) mean nothing to an owner.
+				S.ask.out[ key ] = r && 'object' === typeof r ? flat( r ).filter( ( [ k, v ] ) => ! /^\(empty/.test( v ) && ! /^dry_run$/.test( k ) ).slice( 0, 8 ).map( ( [ k, v ] ) => `<li><span class="wdi-muted">${ esc( k ) }</span> ${ esc( v ) }</li>` ).join( '' ) : '';
+			} catch ( err ) {
+				S.ask.state[ key ] = '';
+				S.error = err.message;
+			}
+			render();
+		} else if ( to.startsWith( 'sec-' ) ) {
+			const built = 'built' === S.status.status;
+			if ( 'sec-home' === to ) {
+				go( built ? 'ready' : 'start' );
+			} else if ( 'sec-setup' === to ) {
+				openSetup();
+			} else if ( 'sec-data' === to ) {
+				built ? openFinish() : go( 'nodata' );
+			} else {
+				go( 'settings' );
+			}
+			app.querySelector( '.wdi-sec [aria-current]' )?.focus();
+		} else if ( 'setup-filter' === to ) {
+			S.setupFilter = btn.dataset.f;
+			render();
+			app.querySelector( `[data-f="${ S.setupFilter }"]` )?.focus();
+		} else if ( 'photo-key-remove' === to ) {
+			btn.disabled = true;
+			try {
+				S.site.photos = ( await api( '/photo-key', { key: '' } ) ).photos;
+				S.site.photo_def = 'pixabay' === S.site.photo_def ? '' : S.site.photo_def;
+				S.photos = 'pixabay' === S.photos ? '' : S.photos;
+			} catch ( err ) {
+				S.error = err.message;
+			}
+			render();
+		} else if ( 'photo-key' === to ) {
+			const field = app.querySelector( '#wdi-pixabay' );
+			if ( ! field || ! field.value.trim() ) {
+				// An empty key would clear the saved one, so ask for the key instead.
+				S.error = __( 'Paste your Pixabay API key first.', 'wbcom-demo-installer' );
+				render();
+				app.querySelector( '#wdi-pixabay' )?.focus();
+				return;
+			}
+			btn.disabled = true;
+			try {
+				S.site.photos = ( await api( '/photo-key', { key: field.value } ) ).photos;
+				S.photos = 'pixabay';
+				S.error = '';
+			} catch ( err ) {
+				S.error = err.message;
+			}
+			render();
 		} else if ( 'ai-open' === to || 'ai-close' === to ) {
 			S.aiOpen = 'ai-open' === to;
 			go( 'start' );
@@ -1317,6 +1530,35 @@
 			render();
 		} else if ( 'look' === t.name ) {
 			S.look = t.value;
+			render(); // The looks show only for the demo home page.
+			app.querySelector( `[name="look"][value="${ t.value }"]` )?.focus();
+		} else if ( 'style' === t.name ) {
+			S.style = t.value;
+		} else if ( 'photos' === t.name ) {
+			S.photos = t.value;
+			render();
+		} else if ( 'photo-default' === t.name ) {
+			api( '/settings', { photos: t.value } ).then( ( r ) => {
+				S.site.photo_def = r.photo_def;
+				S.photos = S.brief ? S.photos : r.photo_def;
+			} ).catch( ( err ) => {
+				S.error = err.message;
+				render();
+			} );
+		} else if ( t.dataset.tip ) {
+			const [ product, index ] = t.dataset.tip.split( ':' );
+			api( '/tip', { product, index: Number( index ), done: t.checked } ).then( () => {
+				const tip = ( S.setup || [] ).flatMap( ( p ) => p.tips ).find( ( x ) => x.product === product && x.index === Number( index ) );
+				if ( tip ) {
+					tip.done = t.checked;
+				}
+				render();
+				app.querySelector( `[data-tip="${ t.dataset.tip }"]` )?.focus();
+			} ).catch( ( err ) => {
+				t.checked = ! t.checked;
+				S.error = err.message;
+				render();
+			} );
 		} else if ( 'mode' === t.name ) {
 			S.mode = t.value;
 			S.preview = null;

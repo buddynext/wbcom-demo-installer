@@ -31,6 +31,23 @@ final class Eventonomy extends Provider {
 	/**
 	 * {@inheritDoc}
 	 */
+	public function ability_ns(): string {
+		return 'eventonomy';
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
+	public function ability_types(): array {
+		return array(
+			'events' => 'event',
+			'venues' => 'venue',
+		);
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
 	public function label(): string {
 		return 'Eventonomy';
 	}
@@ -61,6 +78,46 @@ final class Eventonomy extends Provider {
 	 */
 	public function icon(): string {
 		return 'cal';
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
+	public function share_type(): string {
+		return 'event';
+	}
+
+	/**
+	 * {@inheritDoc}
+	 *
+	 * Eventonomy keeps events in its own tables: read them through its repository, public and published only.
+	 *
+	 * @param Context $ctx See parent.
+	 */
+	public function shareables( Context $ctx ): array {
+		if ( ! class_exists( '\\Eventonomy\\Repository\\EventRepository' ) ) {
+			return array();
+		}
+		$repo  = new \Eventonomy\Repository\EventRepository();
+		$items = array();
+		foreach ( self::pick( Ledger::ids( $this->id(), 'event' ) ) as $k => $id ) {
+			$e   = $repo->get( $id );
+			$url = $e ? (string) apply_filters( 'evnm_event_permalink', '', (int) $e['id'], $e ) : ''; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Eventonomy's own permalink filter.
+			if ( ! $e || 'published' !== $e['status'] || 'public' !== $e['visibility'] || '' === $url ) {
+				continue;
+			}
+			$settings = is_array( $e['settings'] ) ? $e['settings'] : (array) json_decode( (string) $e['settings'], true );
+			$items[]  = array(
+				'url'     => $url,
+				'title'   => (string) $e['title'],
+				'excerpt' => (string) ( '' !== (string) $e['excerpt'] ? $e['excerpt'] : $e['content'] ),
+				'image'   => (string) ( $settings['image'] ?? '' ),
+				'author'  => (int) $e['author_id'],
+				// Shared in the last weeks, spread by position (events are dated by when they happen).
+				'date'    => $ctx->date( 40 + $k * 6, 60, 30 ),
+			);
+		}
+		return $items;
 	}
 
 	/**
@@ -424,7 +481,11 @@ final class Eventonomy extends Provider {
 		$host   = function_exists( 'evnm_dashboard_url' ) ? (string) evnm_dashboard_url( 'create' ) : '';
 		$list   = array( 'perPage' => 6 );
 		// Eventonomy keeps events in its own tables with no public count; these are the events and venues on this site.
-		$counts = array( count( Ledger::ids( $this->id(), 'event' ) ), count( Ledger::ids( $this->id(), 'venue' ) ) );
+		// Upcoming only, the number the events page lists.
+		$repo     = new \Eventonomy\Repository\EventRepository();
+		$now      = gmdate( 'Y-m-d H:i:s' );
+		$upcoming = count( array_filter( Ledger::ids( $this->id(), 'event' ), static fn( $id ) => (string) ( $repo->get( $id )['next_occurrence_utc'] ?? '' ) >= $now ) );
+		$counts   = array( $upcoming, count( Ledger::ids( $this->id(), 'venue' ) ) );
 		return array(
 			'hero'     => array(
 				'title'   => (string) $h['title'],
@@ -435,7 +496,7 @@ final class Eventonomy extends Provider {
 				'cta'     => $host ? array( (string) $h['host'], $host ) : array(),
 			),
 			'stats'    => array(
-				array( $counts[0], __( 'events', 'wbcom-demo-installer' ) ),
+				array( $counts[0], __( 'upcoming events', 'wbcom-demo-installer' ) ),
 				array( $counts[1], __( 'venues', 'wbcom-demo-installer' ) ),
 			),
 			'sections' => array(

@@ -70,7 +70,7 @@ final class Snapshot {
 				continue;
 			}
 			// A page setting whose page is gone (a demo page removed earlier): nothing to restore, and not the owner's change.
-			if ( str_starts_with( (string) $name, 'post_meta:' ) && ! get_post( (int) explode( ':', (string) $name )[1] ) ) {
+			if ( preg_match( '/^post_(meta|status):/', (string) $name ) && ! get_post( (int) explode( ':', (string) $name )[1] ) ) {
 				continue;
 			}
 			$current = self::read( (string) $name );
@@ -186,6 +186,10 @@ final class Snapshot {
 			list( , $id, $key ) = explode( ':', $name, 3 );
 			return metadata_exists( 'post', (int) $id, $key ) ? get_post_meta( (int) $id, $key, true ) : null;
 		}
+		if ( str_starts_with( $name, 'post_status:' ) ) {
+			$status = get_post_status( (int) substr( $name, 12 ) );
+			return false === $status ? null : $status;
+		}
 		return get_option( $name, null );
 	}
 
@@ -199,6 +203,17 @@ final class Snapshot {
 		if ( str_starts_with( $name, 'post_meta:' ) ) {
 			list( , $id, $key ) = explode( ':', $name, 3 );
 			null === $value ? delete_post_meta( (int) $id, $key ) : update_post_meta( (int) $id, $key, $value );
+			return;
+		}
+		if ( str_starts_with( $name, 'post_status:' ) ) {
+			if ( null !== $value && get_post( (int) substr( $name, 12 ) ) ) {
+				wp_update_post(
+					array(
+						'ID'          => (int) substr( $name, 12 ),
+						'post_status' => (string) $value,
+					)
+				);
+			}
 			return;
 		}
 		if ( str_starts_with( $name, 'theme_mod:' ) ) {

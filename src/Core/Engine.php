@@ -32,6 +32,11 @@ final class Engine {
 	private const AI_STEP = '__ai:';
 
 	/**
+	 * Queue step that fetches open-source photos for the text the AI wrote (Ai\Photos), a few per request.
+	 */
+	private const PHOTO_STEP = '__photos';
+
+	/**
 	 * The brief kept in the state, plain text only.
 	 *
 	 * @param array<string,mixed> $raw Idea and description from the wizard or WP-CLI.
@@ -49,7 +54,9 @@ final class Engine {
 			'tone'        => $text( $raw['tone'] ?? '', 60 ),
 			'highlights'  => array_slice( array_filter( array_map( static fn( $h ) => $text( $h, 120 ), (array) ( $raw['highlights'] ?? array() ) ) ), 0, 6 ),
 			'language'    => (string) ( $all[ get_locale() ]['english_name'] ?? 'English' ),
-		);
+			// Where photos come from: the installer's own library unless the owner chose an open image source.
+			'photos'      => \WbcomDemo\Ai\Photos::source( (string) ( $raw['photos'] ?? '' ) ),
+		) + \WbcomDemo\Ai\Plan::clean( $raw ); // Checked again: the wizard sends the plan back.
 	}
 
 	/**
@@ -100,7 +107,7 @@ final class Engine {
 		$products = array();
 		foreach ( Registry::all() as $id => $p ) {
 			// A provider with nothing to build (guide only, e.g. Woo Sell Services) is not offered in the wizard.
-			if ( in_array( $id, array( 'people', 'theme' ), true ) || ! $p->available() || ! $p->plan() ) {
+			if ( in_array( $id, array( 'people', 'theme' ), true ) || ! $p->available() || ! $p->build_plan() ) {
 				continue;
 			}
 			$products[] = array(
@@ -111,7 +118,7 @@ final class Engine {
 				'summary'   => $p->summary(),
 				'pro'       => $p->pro_label(),
 				'icon'      => $p->icon(),
-				'plan'      => $p->plan(),
+				'plan'      => $p->build_plan(),
 			);
 		}
 		$users          = count_users();
@@ -164,10 +171,17 @@ final class Engine {
 			'brand'       => \WbcomDemo\Providers\Theme::branded(),
 			// The Starting point gallery: demos for the active theme and what each needs.
 			'demos'       => Demos::overview(),
-			// The designed home page's hero, numbers and closing, for the wizard to swap for Wbcom Essential blocks.
-			'home'        => \WbcomDemo\Providers\Theme::home_upgrade(),
 			'memory'      => self::memory(),
 			'ai'          => \WbcomDemo\Ai\Assistant::overview(),
+			'photos'      => \WbcomDemo\Ai\Photos::sources(),
+			'photo_def'   => \WbcomDemo\Ai\Photos::default(),
+			// Looks by starting point (default first) and each look's name and swatch colours.
+			'looks'       => array(
+				'all'  => Looks::all(),
+				'sets' => array_map( array( Looks::class, 'offered' ), array_combine( array_keys( Looks::data()['sets'] ), array_keys( Looks::data()['sets'] ) ) ),
+			),
+			// What each amount in an AI idea counts, by product and kind ("Earned points"), for its plan card.
+			'kinds'       => array_map( static fn( array $p ): array => array_map( static fn( array $k ): string => $k['label'], $p['kinds'] ), \WbcomDemo\Ai\Plan::products() ),
 			// Names of every starting point, also those whose product is not installed yet (AI ideas name them).
 			'all_recipes' => array_map(
 				static fn( array $r ): array => array(
@@ -193,6 +207,10 @@ final class Engine {
 	 */
 	public static function memory(): array {
 		$limit = (int) wp_convert_hr_to_bytes( (string) ini_get( 'memory_limit' ) );
+		if ( $limit <= 0 && false !== get_cfg_var( 'memory_limit' ) ) {
+			// Some WP-CLI launches lift the runtime limit to -1 while PHP's own setting stays lower: report that one.
+			$limit = (int) wp_convert_hr_to_bytes( (string) get_cfg_var( 'memory_limit' ) );
+		}
 		return array(
 			'limit' => $limit,
 			'used'  => (int) memory_get_peak_usage(),
@@ -272,6 +290,7 @@ final class Engine {
 			->set( 'errors', array() )
 			->set( 'warnings', array() )
 			->set( 'reused', array() )
+			->set( 'notes', array() )
 			->set( 'fresh_site', (string) get_option( 'fresh_site', '0' ) )
 			->set( 'started_at', current_time( 'mysql', true ) )
 			->set( 'failed', array() )
@@ -289,11 +308,14 @@ final class Engine {
 		$tagline = trim( sanitize_text_field( $tagline ) );
 		if ( '' !== $name && get_option( 'blogname' ) !== $name ) {
 			Snapshot::write( 'blogname', $name );
-			$state->set( 'own_name', true ); // The theme shows this name instead of the sample logo.
+			$state->set( 'own_name', true ); // Other products' copies of the site title follow it (Sell Services).
 		}
 		if ( '' !== $tagline && get_option( 'blogdescription' ) !== $tagline ) {
 			Snapshot::write( 'blogdescription', $tagline );
 		}
+		// The look comes with or without AI: the one the owner or the idea picked, else the starting point's default.
+		$state->set( 'style', 'demo' === $look ? Looks::pick( (string) ( $brief['style'] ?? '' ), '' !== $demo ? $demo : $recipe ) : '' );
+		unset( $brief['style'] );
 		$brief = $brief && \WbcomDemo\Ai\Assistant::available() ? self::brief( $brief ) : array();
 		$state->set( 'brief', $brief )->set( 'ai_maps', array() );
 		$ctx   = new Context( $state );
@@ -301,11 +323,17 @@ final class Engine {
 		if ( $brief ) {
 			// The text is written first, so every content step already reads it.
 			foreach ( Registry::all() as $id => $p ) {
+				// A product that seeds itself writes its own demo from the brief; only our home section is rewritten here (Pack::texts).
 				if ( ( 'people' === $id || in_array( $id, $products, true ) ) && $p->available() ) {
 					for ( $n = 0, $chunks = \WbcomDemo\Ai\Pack::chunks( $id ); $n < $chunks; $n++ ) {
 						$queue[] = array( $id, self::AI_STEP . $n );
 					}
 				}
+			}
+			if ( '' !== $brief['photos'] ) {
+				// After the text (which names each photo's search words), before any content uses a photo.
+				$queue[] = array( 'people', self::PHOTO_STEP );
+				$state->set( 'photo_queries', array() )->set( 'photo_map', array() )->set( 'photo_tried', array() );
 			}
 		}
 		foreach ( Registry::all() as $id => $p ) {
@@ -318,9 +346,13 @@ final class Engine {
 			if ( $p->available() && ( $p->settings() || $p->activation_redirects() ) ) {
 				$queue[] = array( $id, self::SETTINGS_STEP );
 			}
-			foreach ( $p->steps( $ctx ) as $step ) {
+			foreach ( $p->build_steps( $ctx ) as $step ) {
 				$queue[] = array( $id, $step );
 			}
+		}
+		// Members share the products' new items on the feed, once they all exist.
+		if ( in_array( 'buddynext', $products, true ) ) {
+			$queue[] = array( 'buddynext', 'shares' );
 		}
 		// Product pages without a sidebar, also when the owner keeps their own home page and menu.
 		$queue[] = array( 'theme', 'pages' );
@@ -358,7 +390,7 @@ final class Engine {
 			if ( $p->settings() || $p->activation_redirects() ) {
 				$queue[] = array( $id, self::SETTINGS_STEP );
 			}
-			foreach ( $p->steps( $ctx ) as $step ) {
+			foreach ( $p->build_steps( $ctx ) as $step ) {
 				$queue[] = array( $id, $step );
 			}
 		}
@@ -487,6 +519,11 @@ final class Engine {
 							$warnings[] = sprintf( '%s: %s', $provider->label(), $why );
 							$state->set( 'warnings', array_values( array_unique( $warnings ) ) );
 						}
+					} elseif ( self::PHOTO_STEP === $step ) {
+						if ( \WbcomDemo\Ai\Photos::step( $state ) ) {
+							array_unshift( $queue, $item ); // More photos to fetch: same step next request.
+							$state->set( 'done', (int) $state->get( 'done' ) - 1 );
+						}
 					} elseif ( self::SETTINGS_STEP === $step ) {
 						self::apply_settings( $provider );
 						// WP-CLI runs the build in one process: tell it to carry on in a fresh one (Cli\Command::run_steps()).
@@ -496,7 +533,11 @@ final class Engine {
 					} else {
 						// Each step starts with no date or parent, whatever an earlier step in this process left set.
 						Clock::reset();
-						$provider->run( $step, $ctx );
+						if ( $provider->build_run( $step, $ctx ) ) {
+							// The product has more to seed: run the same step again next request.
+							array_unshift( $queue, $item );
+							$state->set( 'done', (int) $state->get( 'done' ) - 1 );
+						}
 					}
 				} catch ( \Throwable $e ) {
 					$failed[] = $id;
@@ -512,6 +553,7 @@ final class Engine {
 		}
 		if ( ! $queue ) {
 			$state->set( 'status', State::BUILT )->set( 'built_at', current_time( 'mysql', true ) );
+			Setup::keep_tips( (array) ( ( (array) $state->get( 'brief' ) )['setup'] ?? array() ) );
 			/**
 			 * A demo build finished.
 			 *
@@ -539,9 +581,15 @@ final class Engine {
 				/* translators: %s: product name. */
 				$label = sprintf( __( 'the text for %s', 'wbcom-demo-installer' ), $label );
 			}
+			if ( self::PHOTO_STEP === $next[1] ) {
+				$label = __( 'photos for your site', 'wbcom-demo-installer' );
+			}
 		}
 		$counts = array();
 		foreach ( Ledger::counts() as $row ) {
+			if ( AbilityDemo::BUILD === $row->object_type ) {
+				continue; // Internal: stands for the product's whole demo.
+			}
 			$counts[] = array(
 				'provider' => $row->provider,
 				'type'     => $row->object_type,
@@ -582,6 +630,20 @@ final class Engine {
 			'errors'           => $state->get( 'errors' ),
 			'warnings'         => (array) $state->get( 'warnings' ),
 			'reused'           => (array) $state->get( 'reused' ),
+			'notes'            => (array) $state->get( 'notes' ), // What the products said about their own demo.
+			// Where to set each product up for this kind of site, from the AI plan the owner confirmed.
+			'setup'            => array_values(
+				array_filter(
+					array_map(
+						static fn( $pid, $tips ) => Registry::get( (string) $pid ) ? array(
+							'product' => Registry::get( (string) $pid )->label(),
+							'tips'    => (array) $tips,
+						) : null,
+						array_keys( (array) ( ( (array) $state->get( 'brief' ) )['setup'] ?? array() ) ),
+						(array) ( ( (array) $state->get( 'brief' ) )['setup'] ?? array() )
+					)
+				)
+			),
 			'built_at'         => $state->get( 'built_at' ),
 			'ledger'           => $counts,
 			'report'           => $state->get( 'report' ),

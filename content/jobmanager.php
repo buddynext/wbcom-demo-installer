@@ -26,7 +26,7 @@ return array(
 		'all'            => 'See all jobs',
 	),
 	// Company index => logo photo.
-	'logos'     => array( 'photos/coffee-cheers.jpg', 'photos/wireframe-sketches.jpg', 'photos/chocolate-truffles.jpg' ),
+	'logos'     => array( 'logos/roastworks.webp', 'logos/paperplane-studio.webp', 'logos/crumb.webp' ), // The same companies' logos as WP Career Board's.
 	// WP Career Board job type => WP Job Manager's default job types.
 	'types'     => array(
 		'Full-time' => 'Full Time',

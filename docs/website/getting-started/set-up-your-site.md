@@ -8,7 +8,7 @@ title: Import a demo site (Set up your site)
 
 ## What this does
 
-Wbcom Demo Installer fills a new site with sample content that looks real. You get sample people, posts, courses, stores, places or jobs. You also get a designed home page and a menu.
+Wbcom Assistant fills a new site with sample content that looks real. You get sample people, posts, courses, stores, places or jobs. You also get a designed home page and a menu.
 
 You see your theme and plugins working before your first real member joins. When you are ready, one step removes the sample content again.
 
@@ -29,7 +29,7 @@ You see your theme and plugins working before your first real member joins. When
 
 ## Steps
 
-1. Go to **Appearance > Set up your site**.
+1. Go to **Wbcom Designs > Assistant**.
 
 2. Read the **Site check**. It shows your theme, the products that are ready, and your own users and posts. Your own users and posts are never changed.
 
@@ -81,7 +81,7 @@ Under **Done exploring?** you choose what happens next:
 
 **Watch how to take it live** plays a short film of these choices.
 
-Each choice shows what it will remove and asks you to confirm first. You can also do this later under **Tools > Demo data**. See [Remove the demo content](finish-demo.md) for the details.
+Each choice shows what it will remove and asks you to confirm first. You can also do this later under **Wbcom Designs > Assistant > Demo data**. See [Remove the demo content](finish-demo.md) for the details.
 
 ## Good to know
 
@@ -160,7 +160,7 @@ Choose **See every combination** on the Starting point step. It opens three more
 
 Reign, the Reign add-ons, LearnDash, BuddyBoss Platform, PeepSo and every Pro add-on are paid. You buy, install and license them yourself.
 
-- **Not installed:** the card marks it with **Get it**. Reign add-ons come from your [Wbcom account](https://wbcomdesigns.com/my-account/?ref=nav). Other paid plugins come from their own sellers. Upload the zip under **Plugins > Add New > Upload Plugin** and activate its licence. Then open **Appearance > Set up your site** again, and the card offers to set up the rest.
+- **Not installed:** the card marks it with **Get it**. Reign add-ons come from your [Wbcom account](https://wbcomdesigns.com/my-account/?ref=nav). Other paid plugins come from their own sellers. Upload the zip under **Plugins > Add New > Upload Plugin** and activate its licence. Then open **Wbcom Designs > Assistant** again, and the card offers to set up the rest.
 - **Waiting for an upload:** the card names each paid plugin it needs, with where to get it. If you may upload plugins, it shows an **Upload plugin** button. Otherwise it asks you to ask an administrator. After you add the plugin, choose **Check again** and the card updates.
 - **Installed but switched off:** the card switches it on when you choose **Set up and use this demo**.
 - **An older version:** the card updates free plugins to their latest release. Reign and its add-ons update through your licence, just like **Dashboard > Updates**. Without an active licence, the card asks you to activate it first.
@@ -180,9 +180,9 @@ First set up an AI connector under **Settings > Connectors**. Anthropic, Google 
 
 Choose **Use no idea** on any step to go back to the normal choices.
 
-The build then writes the demo text for that site, in your site's language. That covers bios, spaces, posts, discussions, courses, events, listings, jobs, services and the Wbcom Essential pages. Photos still come from the installer's own library.
+The build then writes the demo text for that site, in your site's language. That covers bios, spaces, posts, discussions, courses, events, listings, jobs, services and the Wbcom Essential pages. Photos come from the installer's own library unless you choose Openverse or Pixabay on **Review**.
 
-If a product's AI text does not pass the installer's checks, that product uses the sample text instead. So a build never fails because of AI. The requests go through your connector and are billed to your account. Removing the demo works as usual.
+If part of the AI text does not pass the installer's checks, that part uses the sample text instead. So a build never fails because of AI. The requests go through your connector and are billed to your account. Removing the demo works as usual. [Build with AI or without AI](with-or-without-ai.md) compares the two side by side.
 
 Without a connector, administrators see one short tip on the Starting point step, with a link to **Settings > Connectors**.
 
@@ -232,7 +232,7 @@ No. No email is sent to anyone while the demo builds.
 
 ### I closed the tab during the build. What now?
 
-Open **Appearance > Set up your site** again. The build carries on from the step where it stopped. More fixes are in [Demo problems and fixes](../troubleshooting/troubleshooting.md).
+Open **Wbcom Designs > Assistant** again. The build carries on from the step where it stopped. More fixes are in [Demo problems and fixes](../troubleshooting/troubleshooting.md).
 
 ## For developers
 

@@ -43,7 +43,7 @@ final class Assistant {
 		$names = array();
 		if ( function_exists( 'wp_get_connectors' ) ) {
 			foreach ( wp_get_connectors() as $connector ) {
-				if ( 'ai_provider' === $connector['type'] ) {
+				if ( 'ai_provider' === $connector['type'] && self::connected( $connector ) ) {
 					$names[] = (string) $connector['name'];
 				}
 			}
@@ -58,6 +58,28 @@ final class Assistant {
 	}
 
 	/**
+	 * Whether a connector can answer: its plugin is active and a key is saved, defined or in the environment.
+	 * Only whether the key is empty is checked; it is never read further.
+	 *
+	 * @param array<string,mixed> $connector A core connector.
+	 */
+	private static function connected( array $connector ): bool {
+		$auth = (array) ( $connector['authentication'] ?? array() );
+		if ( empty( $connector['plugin']['is_active'] ) ) {
+			return false;
+		}
+		if ( 'api_key' !== ( $auth['method'] ?? 'api_key' ) ) {
+			return true; // Another sign-in method: core and the provider plugin decide.
+		}
+		$setting  = (string) ( $auth['setting_name'] ?? '' );
+		$constant = (string) ( $auth['constant_name'] ?? '' );
+		$env      = (string) ( $auth['env_var_name'] ?? '' );
+		return ( '' !== $setting && '' !== (string) get_option( $setting, '' ) )
+			|| ( '' !== $constant && defined( $constant ) && '' !== (string) constant( $constant ) )
+			|| ( '' !== $env && '' !== (string) getenv( $env ) );
+	}
+
+	/**
 	 * Ask for JSON matching a schema.
 	 *
 	 * @param string              $system Instructions.
@@ -68,14 +90,14 @@ final class Assistant {
 	 */
 	public static function json( string $system, string $prompt, array $schema, int $tokens = 4000 ) {
 		/**
-		 * Answer instead of the AI (lab tests). Return an array to use it, null to call the model.
+		 * Answer instead of the AI (lab tests). Return an array to use it, a WP_Error to act as a failed call, null to call the model.
 		 *
-		 * @param array<string,mixed>|null $answer Answer.
-		 * @param string                   $prompt The request.
-		 * @param array<string,mixed>      $schema Schema.
+		 * @param array<string,mixed>|\WP_Error|null $answer Answer.
+		 * @param string                             $prompt The request.
+		 * @param array<string,mixed>                $schema Schema.
 		 */
 		$pre = apply_filters( 'wbcom_demo_ai_pre_json', null, $prompt, $schema );
-		if ( is_array( $pre ) ) {
+		if ( is_array( $pre ) || is_wp_error( $pre ) ) {
 			return $pre;
 		}
 		if ( ! self::available() ) {
@@ -86,12 +108,17 @@ final class Assistant {
 		}
 		$options = new \WordPress\AiClient\Providers\Http\DTO\RequestOptions();
 		$options->setTimeout( (float) self::TIMEOUT );
-		$text = wp_ai_client_prompt( $prompt )
-			->using_system_instruction( $system )
-			->using_max_tokens( $tokens )
-			->using_request_options( $options )
-			->as_json_response( $schema )
-			->generate_text();
+		for ( $try = 0; $try < 2; $try++ ) { // One retry: a dropped connection should not cost a product its text.
+			$text = wp_ai_client_prompt( $prompt )
+				->using_system_instruction( $system )
+				->using_max_tokens( $tokens )
+				->using_request_options( $options )
+				->as_json_response( $schema )
+				->generate_text();
+			if ( ! is_wp_error( $text ) || false === stripos( $text->get_error_message(), 'cURL error' ) ) {
+				break;
+			}
+		}
 		if ( is_wp_error( $text ) ) {
 			/* translators: %s: error from the AI connector. */
 			return new \WP_Error( 'wbcom_demo_ai_failed', sprintf( __( 'The AI connector did not answer: %s', 'wbcom-demo-installer' ), $text->get_error_message() ), array( 'status' => 502 ) );

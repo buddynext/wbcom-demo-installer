@@ -8,6 +8,9 @@
 defined( 'ABSPATH' ) || exit;
 
 return array(
+	'home'  => array(
+		'leaders' => array( 'Most helpful members', 'Members earn points for posts, answers and kudos. These three lead the community.', 'See the leaderboard' ),
+	),
 	'kudos' => array(
 		'Thanks for the feedback on my design, it really helped.',
 		'Your answer saved me hours. Thank you!',

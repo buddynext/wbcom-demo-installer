@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Set up products</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:#1d2327;background:#f0f0f1}
+a{color:#0e6e55}a:hover{color:#0a5442}
+.sec a{display:flex;align-items:center;gap:10px;min-height:40px;padding:0 12px;border-radius:6px;color:#1d2327;text-decoration:none;font-size:14px;font-weight:500}
+.sec a.on{background:#e6f4ef;color:#0a5442;font-weight:700}
+.card{background:#fff;border:1px solid #dcdcde;border-radius:8px;padding:20px;box-sizing:border-box}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 16px;border-radius:6px;border:1px solid #8c8f94;background:#fff;color:#1d2327;font-weight:600;font-size:14px;text-decoration:none;box-sizing:border-box;font-family:inherit;cursor:pointer}
+.btn.p{background:#0e6e55;border-color:#0e6e55;color:#fff}
+.btn.d{color:#b32d2e;border-color:#b32d2e}
+.badge{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:600;line-height:20px}
+.muted{color:#50575e}
+@media (max-width:640px){.sec{max-width:none !important;flex-direction:row !important;overflow-x:auto}.sec a{flex:0 0 auto}.hdr{flex-direction:column;align-items:flex-start !important}}
+</style>
+</helmet>
+<div style="min-height:100vh;background:#f0f0f1">
+<div style="background:#fff;border-bottom:1px solid #dcdcde"><div style="max-width:1180px;margin:0 auto;padding:12px 24px;display:flex;align-items:center;gap:12px;box-sizing:border-box">
+<span style="width:36px;height:36px;border-radius:9px;background:#0e6e55;display:inline-flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.75" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/></svg></span>
+<div style="flex:1;min-width:0"><div style="font-weight:700;font-size:15px">Wbcom Assistant</div><div class="muted" style="font-size:12px">Wbcom Designs</div></div>
+<a href="#" style="font-size:14px">Exit to dashboard</a></div></div>
+<div style="max-width:1180px;margin:0 auto;padding:24px;display:flex;flex-wrap:wrap;gap:24px;box-sizing:border-box;align-items:flex-start">
+<nav class="sec" aria-label="Assistant sections" style="flex:1 1 200px;max-width:220px;display:flex;flex-direction:column;gap:4px">
+<a href="Home-AI.dc.html" class=""><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Home</a>
+<a href="Setup.dc.html" class="on"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Set up products</a>
+<a href="DemoData.dc.html" class=""><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/></svg>Demo data</a>
+<a href="Settings.dc.html" class=""><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19 12h2M3 12h2M12 3v2M12 19v2"/></svg>Settings</a>
+</nav>
+<main class="main" style="flex:999 1 560px;min-width:0;display:flex;flex-direction:column;gap:20px">
+<header class="hdr" style="display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between">
+<div>
+<h1 style="margin:0;font-size:22px;line-height:1.2">Set up products</h1></div>
+<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><a class="btn" href="Home-Built.dc.html">Back to Home</a></div>
+</header>
+<p class="muted" style="margin:0;font-size:15px;line-height:1.55;max-width:760px">Each product's own setup steps, read from the product itself. Nothing here needs a demo or AI. When you build from an AI idea, its tips for your kind of site appear beside the product they belong to.</p>
+<div role="group" aria-label="Show" style="display:flex;flex-wrap:wrap;gap:8px"><button class="btn" aria-pressed="true" style="background:#1d2327;color:#fff;border-color:#1d2327">All 6</button><button class="btn" aria-pressed="false">Needs setup 2</button><button class="btn" aria-pressed="false">Not started 1</button><button class="btn" aria-pressed="false">Done 3</button></div>
+<section class="card" aria-label="Eventonomy">
+<div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between"><div style="display:flex;gap:10px;align-items:center"><h2 style="margin:0;font-size:17px">Eventonomy</h2><span class="badge" style="background:#fff4e0;color:#7a4a00">2 of 4 steps</span></div><a class="btn" href="#">Eventonomy settings</a></div>
+<div style="margin-top:12px;height:6px;border-radius:999px;background:#f0f0f1;overflow:hidden" aria-hidden="true"><div style="width:50%;height:100%;background:#0e6e55"></div></div>
+<ul style="list-style:none;margin:10px 0 0;padding:0;font-size:14px"><li style="display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid #f0f0f1"><span style="flex:0 0 auto;display:inline-flex"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0e6e55" stroke-width="2" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span><span style="flex:1;min-width:0;color:#50575e">Time zone and date format</span><span class="muted" style="font-size:13px">Done</span></li><li style="display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid #f0f0f1"><span style="flex:0 0 auto;display:inline-flex"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0e6e55" stroke-width="2" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span><span style="flex:1;min-width:0;color:#50575e">Venues and maps</span><span class="muted" style="font-size:13px">Done</span></li><li style="display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid #f0f0f1"><span style="flex:0 0 auto;display:inline-flex"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8c8f94" stroke-width="1.75" aria-hidden="true"><circle cx="12" cy="12" r="9"/></svg></span><span style="flex:1;min-width:0;">Registration: the fields people fill in to RSVP</span><a class="btn" href="#" style="min-height:32px;font-size:13px">Open</a></li><li style="display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid #f0f0f1"><span style="flex:0 0 auto;display:inline-flex"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8c8f94" stroke-width="1.75" aria-hidden="true"><circle cx="12" cy="12" r="9"/></svg></span><span style="flex:1;min-width:0;">Messaging: confirmation and reminder emails</span><a class="btn" href="#" style="min-height:32px;font-size:13px">Open</a></li></ul><div style="margin-top:12px;background:#fffaf0;border:1px solid #f0dcb4;border-radius:8px;padding:12px 14px"><span class="badge" style="background:#fff4e0;color:#7a4a00">From your AI plan</span><ul style="margin:8px 0 0;padding-inline-start:18px;display:flex;flex-direction:column;gap:4px"><li style="font-size:14px;line-height:1.5">Keep RSVPs simple: ask only what helpers need, such as party size or children attending.</li><li style="font-size:14px;line-height:1.5">Add where to park and who to ask for to the reminder email.</li></ul></div>
+</section>
+<section class="card" aria-label="BuddyNext">
+<div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between"><div style="display:flex;gap:10px;align-items:center"><h2 style="margin:0;font-size:17px">BuddyNext</h2><span class="badge" style="background:#fff4e0;color:#7a4a00">5 of 6 steps</span></div><a class="btn" href="#">BuddyNext settings</a></div>
+<div style="margin-top:12px;height:6px;border-radius:999px;background:#f0f0f1;overflow:hidden" aria-hidden="true"><div style="width:83%;height:100%;background:#0e6e55"></div></div>
+<ul style="list-style:none;margin:10px 0 0;padding:0;font-size:14px"><li style="display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid #f0f0f1"><span style="flex:0 0 auto;display:inline-flex"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0e6e55" stroke-width="2" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span><span style="flex:1;min-width:0;color:#50575e">Pages for the feed, members and spaces</span><span class="muted" style="font-size:13px">Done</span></li><li style="display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid #f0f0f1"><span style="flex:0 0 auto;display:inline-flex"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0e6e55" stroke-width="2" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span><span style="flex:1;min-width:0;color:#50575e">Profile fields</span><span class="muted" style="font-size:13px">Done</span></li><li style="display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid #f0f0f1"><span style="flex:0 0 auto;display:inline-flex"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8c8f94" stroke-width="1.75" aria-hidden="true"><circle cx="12" cy="12" r="9"/></svg></span><span style="flex:1;min-width:0;">Who can create spaces</span><a class="btn" href="#" style="min-height:32px;font-size:13px">Open</a></li></ul>
+</section>
+<section class="card" aria-label="Wbcom Essential">
+<div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between"><div style="display:flex;gap:10px;align-items:center"><h2 style="margin:0;font-size:17px">Wbcom Essential</h2><span class="badge" style="background:#f0f0f1;color:#3c434a">Not started</span></div><a class="btn" href="#">Essential settings</a></div>
+<div style="margin-top:12px;height:6px;border-radius:999px;background:#f0f0f1;overflow:hidden" aria-hidden="true"><div style="width:0%;height:100%;background:#0e6e55"></div></div>
+<ul style="list-style:none;margin:10px 0 0;padding:0;font-size:14px"><li style="display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid #f0f0f1"><span style="flex:0 0 auto;display:inline-flex"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8c8f94" stroke-width="1.75" aria-hidden="true"><circle cx="12" cy="12" r="9"/></svg></span><span style="flex:1;min-width:0;">Blog layout and posts per page</span><a class="btn" href="#" style="min-height:32px;font-size:13px">Open</a></li><li style="display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid #f0f0f1"><span style="flex:0 0 auto;display:inline-flex"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8c8f94" stroke-width="1.75" aria-hidden="true"><circle cx="12" cy="12" r="9"/></svg></span><span style="flex:1;min-width:0;">Single post template</span><a class="btn" href="#" style="min-height:32px;font-size:13px">Open</a></li></ul>
+</section>
+<section class="card" aria-labelledby="dn-h"><h2 id="dn-h" style="margin:0;font-size:17px">Set up</h2><ul style="list-style:none;margin:8px 0 0;padding:0"><li style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:12px 0;border-top:1px solid #f0f0f1"><span style="display:flex;gap:10px;align-items:center"><strong style="font-size:15px">WB Gamification</strong><span class="badge" style="background:#e6f4ef;color:#0a5442">Done</span></span><span class="muted" style="font-size:13px;flex:1 1 240px">AI tip: frame kudos as thank-you notes so it never feels competitive.</span><a href="#" style="font-size:14px;font-weight:600">Settings</a></li><li style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:12px 0;border-top:1px solid #f0f0f1"><span style="display:flex;gap:10px;align-items:center"><strong style="font-size:15px">Jetonomy</strong><span class="badge" style="background:#e6f4ef;color:#0a5442">Done</span></span><span class="muted" style="font-size:13px;flex:1 1 240px">All 5 steps done.</span><a href="#" style="font-size:14px;font-weight:600">Settings</a></li><li style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:12px 0;border-top:1px solid #f0f0f1"><span style="display:flex;gap:10px;align-items:center"><strong style="font-size:15px">WPMediaVerse</strong><span class="badge" style="background:#e6f4ef;color:#0a5442">Done</span></span><span class="muted" style="font-size:13px;flex:1 1 240px">All 3 steps done.</span><a href="#" style="font-size:14px;font-weight:600">Settings</a></li></ul></section>
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1500}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

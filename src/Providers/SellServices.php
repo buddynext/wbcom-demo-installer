@@ -65,6 +65,20 @@ final class SellServices extends Provider {
 	/**
 	 * {@inheritDoc}
 	 */
+	public function share_type(): string {
+		return 'service';
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
+	public function share_post_type(): string {
+		return 'wpss_service';
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
 	public function order(): int {
 		return 60;
 	}
@@ -350,7 +364,7 @@ final class SellServices extends Provider {
 					'service_id'     => $service_id,
 					'package_id'     => 0,
 					'customer_id'    => $buyer,
-					'payment_method' => 'manual',
+					'payment_method' => 'test', // As WP Sell Services' own seeder: from 2.0 any other method is real money and turns the Test gateway off.
 					'subtotal'       => (float) get_post_meta( $service_id, '_wpss_starting_price', true ),
 				)
 			);
@@ -363,7 +377,7 @@ final class SellServices extends Provider {
 			wp_set_current_user( $was );
 			// Paid through Sell Services' own payment step, so the order earns: without it every row read "No earnings"
 			// beside the seller's total. It moves the order on to the brief or the work; the walk continues from there.
-			if ( $provider->mark_as_paid( $order_id, 'demo-' . $order_id, 'manual' ) ) {
+			if ( $provider->mark_as_paid( $order_id, 'demo-' . $order_id, 'test' ) ) {
 				if ( $repo ) {
 					// The payment step stamps "now"; the sample order was paid when it was placed, weeks ago.
 					$repo->update(
@@ -403,6 +417,8 @@ final class SellServices extends Provider {
 					$ctx->warn( $this->id(), 'review', 'not created' );
 				} else {
 					$ctx->record( $this->id(), 'review', (int) $review->id, 'sample', array( 'order' => $order_id ) );
+					// Written a little after the order completed, not at build time.
+					( new \WPSellServices\Database\Repositories\ReviewRepository() )->update( (int) $review->id, array( 'created_at' => $ctx->after( $at['completed_at'], $seq + 4 ) ) );
 				}
 			}
 		}
@@ -570,8 +586,9 @@ final class SellServices extends Provider {
 				),
 			),
 			'sections' => array(
-				get_comment_delimited_block_content( 'wpss/service-search', array(), '' )
-					. Blocks::heading( (string) $h['cats'][0] ) . Blocks::paragraph( (string) $h['cats'][1] )
+				// Heading first, then search and the categories under it, like every other section of the page.
+				Blocks::heading( (string) $h['cats'][0] ) . Blocks::paragraph( (string) $h['cats'][1] )
+					. get_comment_delimited_block_content( 'wpss/service-search', array(), '' )
 					. get_comment_delimited_block_content( 'wpss/service-categories', $cats, '' ),
 				Blocks::heading( (string) $h['popular'][0] ) . Blocks::paragraph( (string) $h['popular'][1] )
 					. get_comment_delimited_block_content( 'wpss/service-grid', $grid, '' )

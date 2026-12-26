@@ -101,6 +101,25 @@ final class Context {
 	}
 
 	/**
+	 * Position $i of $n in a fixed shuffle that visits every position once, so items written in
+	 * content order (grouped by space or type) still spread over the whole timeline.
+	 *
+	 * @param int $i Index.
+	 * @param int $n Count.
+	 */
+	public function spread( int $i, int $n ): int {
+		$n = max( 1, $n );
+		$k = 6;
+		do {
+			++$k;
+			for ( $a = $k, $b = $n; $b; ) {
+				list( $a, $b ) = array( $b, $a % $b );
+			}
+		} while ( 1 !== $a );
+		return ( $i * $k ) % $n;
+	}
+
+	/**
 	 * A date some minutes to days after another, never in the future.
 	 *
 	 * @param string $after MySQL datetime, UTC.
@@ -133,11 +152,29 @@ final class Context {
 	 * @param string $rel Path under media/.
 	 */
 	public function media( string $rel ): string {
-		return WBCOM_DEMO_DIR . 'media/' . ltrim( $rel, '/' );
+		$rel = ltrim( $rel, '/' );
+		$hit = $this->photo( $rel );
+		return $hit ? $hit['path'] : WBCOM_DEMO_DIR . 'media/' . $rel;
 	}
 
 	/**
-	 * Copy a media pack file to a temp file (uploaders may move or delete their input).
+	 * The open-source photo staged for a library photo, when the owner chose one (Ai\Photos).
+	 *
+	 * @param string $rel Path under media/.
+	 * @return array{path:string,credit:string,words:string}|null
+	 */
+	private function photo( string $rel ): ?array {
+		if ( ! in_array( strtok( $rel, '/' ), \WbcomDemo\Ai\Photos::FOLDERS, true ) ) {
+			return null;
+		}
+		$hit = ( (array) $this->state->get( 'photo_map' ) )[ basename( $rel ) ] ?? null;
+		return is_array( $hit ) && is_readable( (string) ( $hit['path'] ?? '' ) ) ? $hit : null;
+	}
+
+	/**
+	 * Copy a media pack file to a temp file (uploaders may move or delete their input). The copy keeps the file's
+	 * own extension: wp_tempnam() names it .tmp, and an uploader that asks WordPress's image editor about the file
+	 * (WPMediaVerse 2.8 does) refuses a .tmp file as unreadable.
 	 *
 	 * @param string $rel Path under media/.
 	 * @return string Temp path, '' on failure.
@@ -151,6 +188,10 @@ final class Context {
 			require_once ABSPATH . 'wp-admin/includes/file.php';
 		}
 		$tmp = wp_tempnam( basename( $src ) );
+		$ext = pathinfo( $src, PATHINFO_EXTENSION );
+		if ( $tmp && $ext && rename( $tmp, $tmp . '.' . $ext ) ) { // phpcs:ignore WordPress.WP.AlternativeFunctions.rename_rename -- our own empty temp file.
+			$tmp .= '.' . $ext;
+		}
 		return ( $tmp && copy( $src, $tmp ) ) ? $tmp : '';
 	}
 
@@ -171,14 +212,21 @@ final class Context {
 		}
 		require_once ABSPATH . 'wp-admin/includes/media.php';
 		require_once ABSPATH . 'wp-admin/includes/image.php';
-		$id = media_handle_sideload(
+		$photo = $this->photo( $rel );
+		$id    = media_handle_sideload(
 			array(
-				'name'     => basename( $rel ),
+				'name'     => basename( $photo ? $photo['path'] : $rel ), // A staged photo keeps its own file type.
 				'tmp_name' => $tmp,
 			),
 			0,
 			null,
-			array( 'post_author' => $author )
+			array_filter(
+				array(
+					'post_author'  => $author,
+					'post_title'   => $photo ? sanitize_text_field( ucfirst( $photo['words'] ) ) : '', // Not the title embedded in the photo.
+					'post_excerpt' => $photo ? sanitize_text_field( $photo['credit'] ) : '', // The photographer's credit, as the licence asks.
+				)
+			)
 		);
 		if ( is_wp_error( $id ) ) {
 			wp_delete_file( $tmp );
@@ -186,7 +234,7 @@ final class Context {
 		}
 		update_post_meta( $id, '_wbcom_demo', $this->build_id() );
 		// Every image needs alt text for screen readers: the curated file names describe the photos.
-		update_post_meta( $id, '_wp_attachment_image_alt', self::alt_text( $rel ) );
+		update_post_meta( $id, '_wp_attachment_image_alt', $photo ? ucfirst( $photo['words'] ) : self::alt_text( $rel ) );
 		$this->record( $provider, $type, (int) $id, $kind );
 		return (int) $id;
 	}

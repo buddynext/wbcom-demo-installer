@@ -30,6 +30,13 @@ final class Listora extends Provider {
 	/**
 	 * {@inheritDoc}
 	 */
+	public function ability_ns(): string {
+		return 'listora';
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
 	public function label(): string {
 		return 'WB Listora';
 	}
@@ -60,6 +67,29 @@ final class Listora extends Provider {
 	 */
 	public function icon(): string {
 		return 'map';
+	}
+
+	/**
+	 * {@inheritDoc}
+	 *
+	 * Listora reports its listings by listing type (general, restaurant...): all are listings here.
+	 */
+	public function ability_types(): array {
+		return array( '*' => 'listing' );
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
+	public function share_type(): string {
+		return 'listing';
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
+	public function share_post_type(): string {
+		return 'listora_listing';
 	}
 
 	/**
@@ -292,7 +322,20 @@ final class Listora extends Provider {
 		$reviewers = array_values( array_unique( array_merge( $ctx->people( 'reviewer' ), $ctx->people( 'buyer' ) ) ) );
 		$was       = get_current_user_id();
 		add_filter( 'wb_listora_should_send_notification', '__return_false' );
-		foreach ( Ledger::ids( $this->id(), 'listing' ) as $k => $listing_id ) {
+		// Listora dates a new review now, and honours a created_at param only from moderators. Our sample reviews carry
+		// their spread date on the request instead, which Listora's own insert filter (2.1.1+) passes back to us, so
+		// the demo does not read "minutes ago" on every review.
+		$dated = static function ( $row, $request ) {
+			$when = $request instanceof \WP_REST_Request ? (string) $request->get_param( 'wdi_created_at' ) : '';
+			if ( '' !== $when && is_array( $row ) ) {
+				$row['created_at'] = $when;
+				$row['updated_at'] = $when;
+			}
+			return $row;
+		};
+		add_filter( 'wb_listora_review_insert_data', $dated, 10, 2 );
+		$listings = Ledger::ids( $this->id(), 'listing' );
+		foreach ( $listings as $k => $listing_id ) {
 			$owner = (int) get_post_field( 'post_author', $listing_id );
 			for ( $r = 0; $r < 2 + $k % 3; $r++ ) {
 				$uid = $reviewers[ ( $k * 2 + $r ) % max( 1, count( $reviewers ) ) ] ?? 0;
@@ -302,6 +345,7 @@ final class Listora extends Provider {
 				$review = $this->content()['reviews'][ ( $k + $r ) % count( $this->content()['reviews'] ) ];
 				wp_set_current_user( $uid );
 				$req = new \WP_REST_Request( 'POST', '/listora/v1/listings/' . $listing_id . '/reviews' );
+				$req->set_param( 'wdi_created_at', $ctx->date( $k * 4 + $r, count( $listings ) * 4, 45 ) );
 				$req->set_param( 'overall_rating', $review[0] );
 				$req->set_param( 'title', $review[1] );
 				$req->set_param( 'content', $review[2] );
@@ -328,6 +372,7 @@ final class Listora extends Provider {
 				}
 			}
 		}
+		remove_filter( 'wb_listora_review_insert_data', $dated, 10 );
 		remove_filter( 'wb_listora_should_send_notification', '__return_false' );
 		wp_set_current_user( $was );
 	}
@@ -433,7 +478,7 @@ final class Listora extends Provider {
 				$t['owner'],
 				array(
 					'listings' => admin_url( 'edit.php?post_type=listora_listing' ),
-					'plans'    => admin_url( 'edit.php?post_type=listora_plan' ),
+					'plans'    => post_type_exists( 'listora_plan' ) ? admin_url( 'edit.php?post_type=listora_plan' ) : null, // Plans come with WB Listora Pro.
 					'badges'   => admin_url( 'admin.php?page=listora-badges' ),
 				)
 			),
@@ -495,8 +540,9 @@ final class Listora extends Provider {
 				),
 			),
 			'sections' => array(
-				get_comment_delimited_block_content( 'listora/listing-search', array(), '' )
-					. Blocks::heading( (string) $h['cats'][0] ) . Blocks::paragraph( (string) $h['cats'][1] )
+				// Heading first, then search and the categories under it, like every other section of the page.
+				Blocks::heading( (string) $h['cats'][0] ) . Blocks::paragraph( (string) $h['cats'][1] )
+					. get_comment_delimited_block_content( 'listora/listing-search', array(), '' )
 					. get_comment_delimited_block_content( 'listora/listing-categories', $cats, '' ),
 				Blocks::heading( (string) $h['featured'][0] ) . Blocks::paragraph( (string) $h['featured'][1] )
 					. get_comment_delimited_block_content( 'listora/listing-featured', $featured, '' )

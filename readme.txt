@@ -1,10 +1,10 @@
-=== Wbcom Demo Installer ===
+=== Wbcom Assistant ===
 Contributors: wbcomdesigns, vapvarun
 Tags: demo content, sample data, community, setup wizard, buddynext
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 1.2.0
+Stable tag: 1.3.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -12,7 +12,7 @@ See your Wbcom products working with believable sample content in a few minutes,
 
 == Description ==
 
-Wbcom Demo Installer sets up a believable demo of every Wbcom product you have active, from one screen under Appearance > Set up your site. It is made for a fresh site you use to show or try the products: a new install, a staging copy or a sandbox.
+Wbcom Assistant sets up a believable demo of every Wbcom product you have active, from one screen under Wbcom Designs > Assistant. It is made for a fresh site you use to show or try the products: a new install, a staging copy or a sandbox.
 
 * One cast of 20 sample people is shared by every product, so the same person posts in the feed, teaches a course, runs an event and sells a service.
 * Pick a starting point (Community, Learning community, Events community, Job board community, Directory, Services marketplace, or Everything I have), switch products on or off, choose whether to set your home page, menu and logo, and review exactly what will be created.
@@ -62,6 +62,45 @@ That product's sample content waits, and the sample people who made it stay, unt
 Yes. Nothing you kept depends on it. If sample content is still on the site, uninstalling keeps the plugin's record of it so reinstalling can still finish the demo.
 
 == Changelog ==
+
+= 1.3.0 - December 2026 =
+
+* New      - Automatic updates from Wbcom Designs, with no licence key to enter.
+* New      - Listora, Eventonomy, WB Gamification and Learnomy set themselves up and add their own demo content, and Remove everything asks each one to take its content back.
+* New      - On Reign, every demo comes with its own colours and fonts, and you can pick one of three looks before you build, with or without AI.
+* New      - AI site ideas now include a look, how much sample content of each kind, and where to set each product up for that kind of site. You see all of it before you build.
+* New      - Photos that match your site, from Openverse (no account) or Pixabay (your own free API key), with each photographer's credit in the caption. They go with Remove everything.
+* New      - Set up products lists each product's own setup steps, with the AI plan's tips beside them to tick off.
+* New      - Settings shows the connected AI service and saves your photo choice and Pixabay key.
+* New      - Ask the Assistant on Home: ask in plain words what is left to set up or how something works; it reads each product's own settings to answer, and any change it suggests waits for you to apply it.
+* Improve  - The Assistant opens inside the normal admin screen with your site already loaded, in the same layout and colours as the Wbcom Essential panel, light and dark.
+* Improve  - Without an AI service, Ask the Assistant is one line with a Connect one link, so the demo steps come first.
+* Improve  - Wbcom Assistant now sits first in the shared Wbcom Designs menu, beside Wbcom Essential, with Home, Set up products, Demo data and Settings inside. Old Appearance and Tools links still work.
+* Improve  - The plugin is now called Wbcom Assistant. The folder, settings and WP-CLI commands are unchanged, so it updates in place.
+* Improve  - Demo Home, About and Join pages share one page header, and posts, author pages and the store account show without a sidebar while the demo is on.
+* Fix      - The AI service list names only the services that have a key, not every one WordPress knows about.
+* Fix      - Describe my site and Ask the Assistant refuse text over their length limit before anything is sent to the AI service.
+* Fix      - Ask the Assistant can answer how many events, courses, videos, media items, members and spaces the site has.
+* Fix      - A home page and menu kept from an earlier demo are used again only by a demo of the same products, so a new demo always gets a home page about it.
+* Fix      - Shop reviews update product ratings without a WooCommerce 11.4 deprecation notice.
+* Fix      - Saving an empty Pixabay key asks for the key instead of removing the saved one.
+* Fix      - With Wbcom Essential off, the Wbcom Designs menu no longer lists itself as a second item.
+* Fix      - The Applied note after an Ask change lists only what changed.
+* Fix      - BuddyNext 1.3.1 and later: demo hashtags are read without a deprecation notice.
+* Fix      - The Try the demo page no longer fails on sites running Learnomy 2.4 or later with MediaShield.
+* Fix      - WP Sell Services sample orders are marked as test orders, so the demo keeps its Test payment method on WP Sell Services 2.0 and later.
+* Fix      - After Start my real site, the kept home page no longer shows sample product counts on its category tiles.
+* Fix      - The "See your site with sample content" notice shows on the Dashboard only, and waits until a product's own setup is finished.
+* Fix      - WP-CLI warns about a PHP memory limit under 256 MB even when the command lifts the limit while it runs.
+* Fix      - Community demo photos import again with WPMediaVerse 2.8 and later.
+* Fix      - The Review step no longer lists BuddyNext photos and albums when WPMediaVerse is off.
+* Fix      - WB Gamification 1.7 and later: the demo opens rewards to members, and Remove everything restores your Live setting.
+* Fix      - Learnomy's test payment method is only turned on when no live Stripe or PayPal gateway is taking payments.
+* Fix      - Directory demo reviews are dated over the past weeks instead of all reading "minutes ago".
+* Fix      - The Listora setup guide shows the listing plans step only when WB Listora Pro provides plans.
+* Dev      - wp wbcom-demo finish asks before removing anything; pass --yes to skip the question.
+* Dev      - The wbcom_demo_ai_pre_json filter can return a WP_Error to test a failed AI call.
+* Dev      - The release zip compresses every file, so store uploads are not blocked by the firewall.
 
 = 1.2.0 - November 2026 =
 

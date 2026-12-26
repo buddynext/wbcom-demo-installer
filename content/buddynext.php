@@ -263,6 +263,15 @@ return array(
 		array( 2, 4, array( 'Sara, are you joining the trail run on Saturday?', 'Planning to! Which route are we taking?', 'The river loop, easy pace, coffee after.' ) ),
 		array( 12, 7, array( 'Tom, we are opening a backend role soon. Would you share it with your network?', 'Happy to. Send me the link when it is up.' ) ),
 	),
+	// Members share what the site's lead product made, so the feed shows it. Ledger type => lines, used in turn.
+	'shares'     => array(
+		'course'  => array( 'Signed up for this one, the first lesson already paid for itself.', 'Halfway through and loving it. Anyone else taking it?', 'Finished this last week. Recommended if you are starting out.' ),
+		'event'   => array( 'Who is coming to this? Saving seats for the group.', 'Just booked my ticket for this one.', 'Went to the last one, do not miss this.' ),
+		'listing' => array( 'Found a new favourite, sharing it here.', 'Tried this place at the weekend, worth the trip.', 'Adding this to our list of local gems.' ),
+		'job'     => array( 'Great team and they are hiring. Know anyone?', 'Sharing for anyone looking for their next role.', 'This role looks like a fit for a few people here.' ),
+		'service' => array( 'Worked with this seller on our last project, fast and friendly.', 'Booked this and got exactly what I needed.', 'If you need this done, this is who I would ask.' ),
+		'product' => array( 'Just got mine, really happy with it.', 'Bought this after the reviews here, no regrets.', 'Back in stock, sharing before it goes again.' ),
+	),
 	'companies'  => array( 'Nomad Studio', 'Hyperlane', 'Northwind Labs', 'Paperplane', 'Bluefin Data', 'Pixel Harbor', 'Tidewater Institute', 'Roastworks', 'Clearword', 'Lumen Cloud' ),
 	// "Try the demo" page: text only; the provider adds people and links (Provider::guide()).
 	'home'       => array(

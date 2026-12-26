@@ -90,6 +90,7 @@ return array(
 		'theme'    => '*',
 		'name'     => 'WooCommerce store',
 		'desc'     => 'A store with product photos, sale prices, stock and reviews.',
+		'niche'    => 'shop', // About, account, FAQ and blog written for a store (content/niches/shop).
 		'requires' => array( 'woocommerce', 'pages' ),
 		'preview'  => 'https://reign-shop.instawp.xyz/',
 	),

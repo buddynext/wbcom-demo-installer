@@ -72,6 +72,20 @@ final class WooCommerce extends Provider {
 	/**
 	 * {@inheritDoc}
 	 */
+	public function share_type(): string {
+		return 'product';
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
+	public function share_post_type(): string {
+		return 'product';
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
 	public function order(): int {
 		return 75; // After the community products, before the guide-only integrations.
 	}
@@ -302,10 +316,18 @@ final class WooCommerce extends Provider {
 			}
 			$ctx->record( $this->id(), 'review', (int) $id );
 		}
-		// Average rating and review counts on each product, as WooCommerce works them out after a new review.
+		// Average rating and review counts on each product, worked out by WooCommerce's own counters (what its
+		// deprecated WC_Comments::clear_transients() did, without the 11.4 deprecation notice).
 		if ( class_exists( 'WC_Comments' ) ) {
 			foreach ( array_unique( array_filter( array_map( 'intval', $ids ) ) ) as $product_id ) {
-				\WC_Comments::clear_transients( $product_id );
+				$product = wc_get_product( $product_id );
+				if ( ! $product instanceof \WC_Product ) {
+					continue;
+				}
+				$product->set_rating_counts( \WC_Comments::get_rating_counts_for_product( $product ) );
+				$product->set_average_rating( \WC_Comments::get_average_rating_for_product( $product ) );
+				$product->set_review_count( \WC_Comments::get_review_count_for_product( $product ) );
+				$product->save();
 			}
 		}
 	}
@@ -436,6 +458,7 @@ final class WooCommerce extends Provider {
 			array(
 				'taxonomy'   => 'product_cat',
 				'hide_empty' => true,
+				'exclude'    => array( (int) get_option( 'default_product_cat' ) ), // As the tiles below.
 			)
 		);
 		$cats     = array();
@@ -445,7 +468,7 @@ final class WooCommerce extends Provider {
 				'hide_empty' => true,
 				'orderby'    => 'count',
 				'order'      => 'DESC',
-				'number'     => 4,
+				'number'     => 6, // Every category the count above names, up to a row of six.
 				'exclude'    => array( (int) get_option( 'default_product_cat' ) ), // Uncategorized.
 			)
 		);
@@ -464,7 +487,7 @@ final class WooCommerce extends Provider {
 			static fn( array $c ): string => ( $c['image'] ? Blocks::image( $c['image'] ) : '' )
 				. Blocks::link_heading( $c['name'], $c['url'] )
 				/* translators: %d: number of products. */
-				. Blocks::paragraph( sprintf( _n( '%d product', '%d products', $c['count'], 'wbcom-demo-installer' ), $c['count'] ) ),
+				. Blocks::paragraph( sprintf( _n( '%d product', '%d products', $c['count'], 'wbcom-demo-installer' ), $c['count'] ), Theme::SAMPLE_COUNT ),
 			$cats
 		);
 		$sections = array();
@@ -486,6 +509,16 @@ final class WooCommerce extends Provider {
 			'stats'    => array(
 				array( $products, __( 'products', 'wbcom-demo-installer' ) ),
 				array( $count, __( 'product categories', 'wbcom-demo-installer' ) ),
+				array(
+					(int) get_comments(
+						array(
+							'post_type' => 'product',
+							'status'    => 'approve',
+							'count'     => true,
+						)
+					),
+					__( 'customer reviews', 'wbcom-demo-installer' ),
+				),
 			),
 			'sections' => $sections,
 		);

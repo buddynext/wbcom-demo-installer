@@ -65,6 +65,39 @@ final class CareerBoard extends Provider {
 	/**
 	 * {@inheritDoc}
 	 */
+	public function share_type(): string {
+		return 'job';
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
+	public function share_post_type(): string {
+		return 'wcb_job';
+	}
+
+	/**
+	 * {@inheritDoc}
+	 *
+	 * A job card shows its company's logo.
+	 *
+	 * @param Context $ctx See parent.
+	 */
+	public function shareables( Context $ctx ): array {
+		return array_map(
+			static function ( array $item ): array {
+				if ( '' === $item['image'] ) {
+					$item['image'] = (string) get_the_post_thumbnail_url( (int) get_post_meta( $item['id'], '_wcb_company_id', true ), 'large' );
+				}
+				return $item;
+			},
+			parent::shareables( $ctx )
+		);
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
 	public function order(): int {
 		return 50;
 	}
@@ -139,6 +172,7 @@ final class CareerBoard extends Provider {
 			'job'         => array( count( $jobs ), 'sample', __( 'jobs', 'wbcom-demo-installer' ) ),
 			'application' => array( $candidates ? $applications : 0, 'sample', __( 'applications', 'wbcom-demo-installer' ) ),
 			'attachment'  => array( $candidates, 'sample', __( 'resume files', 'wbcom-demo-installer' ) ),
+			'logo'        => array( count( $this->content()['companies'] ), 'sample', __( 'company logos', 'wbcom-demo-installer' ) ),
 		);
 	}
 
@@ -213,6 +247,11 @@ final class CareerBoard extends Provider {
 			}
 			update_user_meta( $owner, '_wcb_company_id', (int) $id );
 			$ctx->record( $this->id(), 'company', (int) $id );
+			// The company's logo (WP Career Board's own sample artwork), shown on job cards and Featured Jobs.
+			$logo = $ctx->attachment( 'logos/' . sanitize_title( $name ) . '.webp', $owner, $this->id(), 'sample', 'logo' );
+			if ( $logo ) {
+				set_post_thumbnail( (int) $id, $logo );
+			}
 			$ids[ $i ] = array( (int) $id, $owner, $name );
 		}
 		$ctx->set( $this->id(), 'companies', $ids );
@@ -321,6 +360,17 @@ final class CareerBoard extends Provider {
 				$aid  = (int) ( $data['id'] ?? $data['application_id'] ?? 0 );
 				if ( $aid ) {
 					$ctx->record( $this->id(), 'application', $aid );
+					// Sent a little after the job was posted, not at build time.
+					$at = $ctx->after( (string) get_post_field( 'post_date_gmt', $job_id ), $k * 3 + $a );
+					wp_update_post(
+						array(
+							'ID'            => $aid,
+							// time-ok: WordPress stores this field in site time beside its _gmt column; the build works in UTC.
+							'post_date'     => get_date_from_gmt( $at ),
+							'post_date_gmt' => $at,
+							'edit_date'     => true,
+						)
+					);
 				}
 			}
 		}
@@ -337,7 +387,7 @@ final class CareerBoard extends Provider {
 		if ( 'term' === $row->object_type ) {
 			return self::remove_unused_term( $id, (string) ( $row->meta['taxonomy'] ?? '' ) );
 		}
-		if ( 'attachment' === $row->object_type ) {
+		if ( 'attachment' === $row->object_type || 'logo' === $row->object_type ) {
 			return self::delete_post( $id, true );
 		}
 		if ( get_post( $id ) ) {

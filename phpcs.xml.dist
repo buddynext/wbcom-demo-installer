@@ -3,11 +3,13 @@
 	<description>WordPress Coding Standards for Wbcom Demo Installer.</description>
 	<file>.</file>
 	<exclude-pattern>/vendor/*</exclude-pattern>
+	<exclude-pattern>/libs/*</exclude-pattern>
 	<exclude-pattern>/node_modules/*</exclude-pattern>
 	<exclude-pattern>/assets/*</exclude-pattern>
 	<exclude-pattern>/media/*</exclude-pattern>
 	<exclude-pattern>/docs/*</exclude-pattern>
 	<exclude-pattern>/dist/*</exclude-pattern>
+	<exclude-pattern>/tests/stubs/*</exclude-pattern>
 	<arg name="extensions" value="php"/>
 	<arg value="sp"/>
 	<config name="minimum_wp_version" value="6.5"/>

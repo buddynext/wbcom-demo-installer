@@ -212,6 +212,84 @@ abstract class Provider {
 	abstract public function remove( object $row ): bool;
 
 	/**
+	 * The product's abilities namespace when it can set itself up and seed its own demo (AbilityDemo), or ''.
+	 * Its own content in content/<id>.php stays the fallback for product versions without those abilities.
+	 */
+	public function ability_ns(): string {
+		return '';
+	}
+
+	/**
+	 * The product's seed-demo kind names mapped to this provider's ledger types, where they differ
+	 * ("courses" => "course"), so guide() and home() find what the product seeded. '*' maps every other kind.
+	 *
+	 * @return array<string,string>
+	 */
+	public function ability_types(): array {
+		return array();
+	}
+
+	/**
+	 * What a build creates: the product's own dry run when it seeds itself, else plan().
+	 *
+	 * @return array<string,array{0:int,1:string,2:string}>
+	 */
+	final public function build_plan(): array {
+		$ns = AbilityDemo::ns( $this );
+		return '' !== $ns ? AbilityDemo::plan( $this, $ns ) : $this->plan();
+	}
+
+	/**
+	 * Build steps: the product's setup and seed when it seeds itself, else steps().
+	 *
+	 * @param Context $ctx Build context.
+	 * @return string[]
+	 */
+	final public function build_steps( Context $ctx ): array {
+		return '' !== AbilityDemo::ns( $this ) ? AbilityDemo::steps() : $this->steps( $ctx );
+	}
+
+	/**
+	 * Run one build step. True when the same step must run again (the product has more to seed).
+	 *
+	 * @param string  $step Step key.
+	 * @param Context $ctx  Build context.
+	 */
+	final public function build_run( string $step, Context $ctx ): bool {
+		$ns = AbilityDemo::ns( $this );
+		if ( '' !== $ns && str_starts_with( $step, 'ability:' ) ) {
+			return AbilityDemo::run( $this, $ns, $step, $ctx );
+		}
+		$this->run( $step, $ctx );
+		return false;
+	}
+
+	/**
+	 * Whether this row can be removed now. A row the product's own demo made needs its abilities; without them
+	 * Finish keeps it waiting (and keeps the sample people who own it), like a row of an inactive product.
+	 *
+	 * @param object $row Ledger row.
+	 */
+	final public function removable( object $row ): bool {
+		return $this->available() && ( ( AbilityDemo::BUILD !== $row->object_type && 'ability' !== ( $row->meta['via'] ?? '' ) ) || '' !== AbilityDemo::ns( $this ) );
+	}
+
+	/**
+	 * Remove one ledger row: rows an ability build made go through the product's remove-demo.
+	 *
+	 * @param object $row Ledger row.
+	 */
+	final public function build_remove( object $row ): bool {
+		if ( AbilityDemo::BUILD === $row->object_type || 'ability' === ( $row->meta['via'] ?? '' ) ) {
+			// Decided by the row, never by today's settings: the provider's own remove() must not act on an id
+			// the product recorded. Without the abilities the row stays, reported as not removed.
+			$ns = AbilityDemo::ns( $this );
+			return '' !== $ns && AbilityDemo::remove( $ns );
+		}
+		return $this->remove( $row );
+	}
+
+	/**
 	 * Pages and menu items this product offers to the theme adapter.
 	 *
 	 * @return array<int,array{title:string,url?:string,page_id?:int}>
@@ -467,6 +545,59 @@ abstract class Provider {
 	}
 
 	/**
+	 * Ledger type of the items members share on the community feed (courses, events...), '' for none.
+	 */
+	public function share_type(): string {
+		return '';
+	}
+
+	/**
+	 * Post type of the shared items when they are posts, '' when the product keeps them in its own tables
+	 * (it then overrides shareables()).
+	 */
+	public function share_post_type(): string {
+		return '';
+	}
+
+	/**
+	 * Up to three of this build's items for members to share on the feed: the first, middle and newest.
+	 * Each: url, title, excerpt, image, author (user id), date (UTC). Only public items are shared.
+	 *
+	 * @param Context $ctx Context.
+	 * @return array<int,array<string,mixed>> Each: url, title, excerpt, image, author, date; posts also id.
+	 */
+	public function shareables( Context $ctx ): array { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.Found -- overrides may use it.
+		$type  = $this->share_post_type();
+		$items = array();
+		foreach ( '' === $type ? array() : self::pick( Ledger::ids( $this->id(), $this->share_type() ) ) as $id ) {
+			$post = get_post( $id );
+			if ( $post && $type === $post->post_type && 'publish' === $post->post_status && is_post_publicly_viewable( $post ) && '' === $post->post_password ) {
+				$items[] = array(
+					'id'      => (int) $post->ID,
+					'url'     => (string) get_permalink( $post ),
+					'title'   => get_the_title( $post ),
+					'excerpt' => '' !== $post->post_excerpt ? $post->post_excerpt : $post->post_content,
+					'image'   => (string) get_the_post_thumbnail_url( $post, 'large' ),
+					'author'  => (int) $post->post_author,
+					'date'    => $post->post_date_gmt,
+				);
+			}
+		}
+		return $items;
+	}
+
+	/**
+	 * The first, middle and last of a list, each once.
+	 *
+	 * @param int[] $ids Ids.
+	 * @return int[]
+	 */
+	protected static function pick( array $ids ): array {
+		$n = count( $ids );
+		return $n ? array_values( array_unique( array( $ids[0], $ids[ intdiv( $n, 2 ) ], $ids[ $n - 1 ] ) ) ) : array();
+	}
+
+	/**
 	 * Object types to remove only after everything else (e.g. a tag registry that counts posts).
 	 *
 	 * @return string[]
@@ -490,6 +621,10 @@ abstract class Provider {
 	 */
 	public function type_labels(): array {
 		$labels = array();
+		$ns     = AbilityDemo::ns( $this );
+		if ( '' !== $ns ) {
+			return AbilityDemo::type_labels( $this, $ns ); // Never the dry run: status asks on every poll.
+		}
 		foreach ( $this->plan() as $type => $row ) {
 			$labels[ $type ] = $row[2];
 		}

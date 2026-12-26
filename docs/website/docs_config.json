@@ -1,6 +1,6 @@
 {
 	"product": "wbcom-demo-installer",
-	"title": "Wbcom Demo Installer",
+	"title": "Wbcom Assistant",
 	"type": "plugin",
 	"sections": [
 		{
@@ -13,10 +13,16 @@
 					"slug": "set-up-your-site"
 				},
 				{
+					"slug": "with-or-without-ai"
+				},
+				{
+					"slug": "assistant-sections"
+				},
+				{
 					"slug": "finish-demo"
 				}
 			],
-			"description": "Build a demo from the wizard, then keep your setup or remove it."
+			"description": "Build a demo, set up each product, then keep your setup or remove it."
 		},
 		{
 			"slug": "faq",

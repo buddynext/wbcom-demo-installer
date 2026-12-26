@@ -58,7 +58,7 @@ Returns `demos` and `go_live`. Each demo has `id`, `name`, `desc`, `group` (`our
 
 ## Links into the wizard
 
-`wp-admin/themes.php?page=wbcom-demo&demo=<id>` opens the wizard on one demo. The id is a gallery demo id, a purpose
+`wp-admin/admin.php?page=wbcom-demo&demo=<id>` opens the wizard on one demo (the older `themes.php?page=wbcom-demo&demo=<id>` address still works). The id is a gallery demo id, a purpose
 (opens that purpose's featured demo) or `everything` (the theme's all-in-one BuddyNext demo). Unknown ids, and a site
 that already has a demo, ignore it.
 

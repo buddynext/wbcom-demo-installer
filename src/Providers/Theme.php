@@ -32,8 +32,11 @@ final class Theme extends Provider {
 	 */
 	private const MENU_META = '_wbcom_demo_menu';
 
-	/** The Wbcom Essential blocks the wizard puts on the designed home page. */
-	public const ESSENTIAL = array( 'wbcom-essential/hero', 'wbcom-essential/stats-counter', 'wbcom-essential/cta' );
+	/** Post meta on the designed home page: the products it was made for (see made_for()). */
+	private const FOR_META = '_wbcom_demo_for';
+
+	/** Class on a home page count that came from the sample (a category tile's "4 products"), removed on keep. */
+	public const SAMPLE_COUNT = 'wdi-sample-count';
 
 	/**
 	 * {@inheritDoc}
@@ -114,7 +117,7 @@ final class Theme extends Provider {
 	 * @param Context $ctx See parent.
 	 */
 	public function steps( Context $ctx ): array {
-		return array( 'logo', 'home', 'guide', 'menu' );
+		return array_merge( '' !== (string) $ctx->state->get( 'style' ) ? array( 'look' ) : array(), array( 'logo', 'home', 'guide', 'menu' ) );
 	}
 
 	/**
@@ -125,12 +128,13 @@ final class Theme extends Provider {
 	 */
 	public function run( string $step, Context $ctx ): void {
 		match ( $step ) {
-			'logo'  => $this->logo( $ctx ),
-			'home'  => $this->home_step( $ctx ),
-			'guide' => $this->guide_step( $ctx ),
-			'menu'  => $this->menu( $ctx ),
-			'pages' => $this->pages( $ctx ),
-			default => null,
+			'logo'    => $this->logo( $ctx ),
+			'home'    => $this->home_step( $ctx ),
+			'guide'   => $this->guide_step( $ctx ),
+			'menu'    => $this->menu( $ctx ),
+			'pages'   => $this->pages( $ctx ),
+			'look'    => \WbcomDemo\Core\Looks::apply( (string) $ctx->state->get( 'style' ) ),
+			default   => null,
 		};
 	}
 
@@ -143,43 +147,17 @@ final class Theme extends Provider {
 	}
 
 	/**
-	 * Logo and site icon from the brand pack.
+	 * Site icon from the brand pack; the header shows the site name.
 	 *
 	 * @param Context $ctx Context.
 	 */
 	private function logo( Context $ctx ): void {
-		// The brand pack is the BuddyNext wordmark and icon: on a site without BuddyNext (BuddyPress, PeepSo, a
-		// shop, a directory) it would brand the owner's site as a product they do not use, so the header keeps the
-		// site name instead.
-		if ( ! self::branded() ) {
-			return;
-		}
-		// A demo about something else (courses, events, a shop) is not a BuddyNext community: no BuddyNext wordmark.
-		if ( '' !== (string) $ctx->state->get( 'demo_id' ) && 'community' !== $ctx->state->get( 'lead' ) ) {
+		// The header always shows the site name, never our wordmark. The BuddyNext icon fits only a BuddyNext community.
+		if ( ! self::branded() || ( '' !== (string) $ctx->state->get( 'demo_id' ) && 'community' !== $ctx->state->get( 'lead' ) ) ) {
 			return;
 		}
 		$admin = (int) get_current_user_id();
-		// The sample logo is a wordmark; an owner who typed their own site name sees that name in the header instead.
-		$logo = $ctx->state->get( 'own_name' ) ? 0 : $ctx->attachment( 'brand/site-logo.png', $admin, $this->id(), 'setup' );
-		if ( $logo && current_theme_supports( 'custom-logo' ) ) {
-			Snapshot::write( 'theme_mod:custom_logo', $logo );
-			// The logo carries the name, so the site title beside it repeats it and crowds the menu. BuddyX shows
-			// both unless "Display Site Title and Tagline" is off; BuddyX Pro and Reign already hide it. That core
-			// checkbox stores header_textcolor 'blank' (BuddyX then hides the text visually, still read by screen
-			// readers), so write that: the owner sees the box unticked and can tick it to bring the title back.
-			if ( 'BuddyX' === self::theme_family() ) {
-				Snapshot::write( 'theme_mod:header_textcolor', 'blank' );
-			}
-			// Both BuddyX themes swap to dark_mode_logo (a URL) in dark mode; without it an owner's old dark logo, or the
-			// navy wordmark on a near-black header, would show there.
-			if ( in_array( self::theme_family(), array( 'BuddyX', 'BuddyX Pro' ), true ) ) {
-				$dark = $ctx->attachment( 'brand/site-logo-dark.png', $admin, $this->id(), 'setup' );
-				if ( $dark ) {
-					Snapshot::write( 'theme_mod:dark_mode_logo', (string) wp_get_attachment_url( $dark ) );
-				}
-			}
-		}
-		$icon = $ctx->attachment( 'brand/site-icon.png', $admin, $this->id(), 'setup' );
+		$icon  = $ctx->attachment( 'brand/site-icon.png', $admin, $this->id(), 'setup' );
 		if ( $icon ) {
 			Snapshot::write( 'site_icon', $icon );
 		}
@@ -212,12 +190,14 @@ final class Theme extends Provider {
 	 * @param Context $ctx Context.
 	 */
 	private function designed_home( Context $ctx ): int {
-		// One home page per site: made before a retry of this step, or kept by the owner from an earlier demo (adopted).
+		// One home page per set of products: made before a retry of this step, or kept by the owner from an earlier demo
+		// of the same products (adopted). A kept page made for other products stays as it is and a new one is made.
 		$found = get_posts(
 			array(
 				'post_type'   => 'page',
 				'post_status' => 'publish',
-				'meta_key'    => self::HOME_META, // phpcs:ignore WordPress.DB.SlowDBQuery -- one page, read once per build.
+				'meta_key'    => self::FOR_META, // phpcs:ignore WordPress.DB.SlowDBQuery -- one page, read once per build.
+				'meta_value'  => $this->made_for( $ctx ), // phpcs:ignore WordPress.DB.SlowDBQuery -- same.
 				'fields'      => 'ids',
 				'numberposts' => 1,
 			)
@@ -236,19 +216,24 @@ final class Theme extends Provider {
 		$people   = array();
 		$parts    = array();
 		$lead     = -1;
-		$by_crowd = 'community' === $ctx->state->get( 'lead' ); // A community demo: the community's hero, numbers and members first.
 		foreach ( array_values( $this->included( $ctx ) ) as $p ) {
 			$part = $p->home( $ctx );
-			if ( ! $part ) {
-				continue;
+			if ( $part ) {
+				$parts[] = array( $p, $part );
 			}
-			$parts[] = array( $p, $part );
+		}
+		// A community demo: the community's hero, numbers and members first. A build that is no gallery demo (an AI
+		// idea, the owner's own mix) is one when no other product brings a hero: nothing else could lead the page.
+		$lead_as  = (string) $ctx->state->get( 'lead' );
+		$by_crowd = 'community' === $lead_as || ( '' === (string) $ctx->state->get( 'demo_id' )
+			&& ! array_filter( $parts, static fn( array $x ): bool => ! $x[0]->community() && ! empty( $x[1]['hero'] ) ) );
+		foreach ( $parts as $n => list( $p, $part ) ) {
 			if ( ! empty( $part['hero'] ) ) {
 				if ( $p->community() !== $by_crowd ) {
 					$fallback = $fallback ? $fallback : $part['hero'];
 				} elseif ( ! $hero ) {
 					$hero = $part['hero'];
-					$lead = count( $parts ) - 1;
+					$lead = $n;
 				}
 			}
 		}
@@ -274,43 +259,27 @@ final class Theme extends Provider {
 			$sections = array_merge( $people, $sections ); // The members section opens a community demo's page.
 			$people   = array();
 		}
-		$admin  = (int) get_current_user_id();
-		$layout = array();
-		$parts  = array();
-		$body   = '';
+		$admin   = (int) get_current_user_id();
+		$numbers = '';
+		$body    = '';
 		if ( $hero ) {
-			$inner          = Blocks::heading( (string) $hero['title'], 1, true ) . Blocks::paragraph( (string) $hero['text'] ) . ( ! empty( $hero['buttons'] ) ? Blocks::buttons( $hero['buttons'] ) : '' );
-			$photo          = ! empty( $hero['image'] ) ? $ctx->attachment( (string) $hero['image'], $admin, $this->id(), 'setup' ) : 0;
-			$parts['hero']  = $photo ? Blocks::cover( $photo, $inner ) : Blocks::section( $inner );
-			$layout['hero'] = array(
-				'title'   => (string) $hero['title'],
-				'text'    => (string) $hero['text'],
-				'buttons' => array_slice( $hero['buttons'], 0, 2 ),
-				'image'   => $photo ? array(
-					'id'  => $photo,
-					'url' => (string) wp_get_attachment_image_url( $photo, 'full' ),
-					'alt' => '',
-				) : null,
-			);
-			$body          .= $parts['hero'];
+			// The same photo header as About and Join (Pages provider): one look for every page, built here on every path.
+			$inner = Blocks::heading( (string) $hero['title'], 1, true ) . Blocks::paragraph( (string) $hero['text'] ) . ( ! empty( $hero['buttons'] ) ? Blocks::buttons( $hero['buttons'] ) : '' );
+			$photo = ! empty( $hero['image'] ) ? $ctx->attachment( (string) $hero['image'], $admin, $this->id(), 'setup' ) : 0;
+			$body .= $photo ? Blocks::cover( $photo, $inner ) : Blocks::section( $inner );
 		}
 		if ( $stats ) {
 			// The four that matter most: products list theirs first, the community's follow.
-			$stats           = array_slice( $stats, 0, 4 );
-			$cols            = array_map( static fn( array $s ): string => Blocks::heading( number_format_i18n( (int) $s[0] ), 3 ) . Blocks::paragraph( (string) $s[1] ), $stats );
-			$parts['stats']  = Blocks::section( Blocks::columns( $cols ) );
-			$layout['stats'] = array_map( static fn( array $s ): array => array( (int) $s[0], (string) $s[1] ), $stats );
-			$body           .= $parts['stats'];
+			$cols    = array_map( static fn( array $s ): string => Blocks::heading( number_format_i18n( (int) $s[0] ), 2, false, true ) . Blocks::paragraph( (string) $s[1] ), array_slice( $stats, 0, 4 ) );
+			$numbers = Blocks::section( Blocks::columns( $cols ) );
+			$body   .= $numbers;
 		}
 		foreach ( array_merge( $sections, $people ) as $section ) {
 			$body .= Blocks::section( (string) $section );
 		}
 		if ( $hero && ! empty( $hero['buttons'] ) ) {
-			$cta           = ! empty( $hero['cta'] ) ? $hero['cta'] : $hero['buttons'][0];
-			$heading       = (string) ( $hero['closing'] ?? $hero['title'] );
-			$parts['cta']  = Blocks::section( Blocks::heading( $heading ) . Blocks::buttons( array( $cta ) ) );
-			$layout['cta'] = array( $heading, $cta );
-			$body         .= $parts['cta'];
+			$cta   = ! empty( $hero['cta'] ) ? $hero['cta'] : $hero['buttons'][0];
+			$body .= Blocks::section( Blocks::heading( (string) ( $hero['closing'] ?? $hero['title'] ) ) . Blocks::buttons( array( $cta ) ) );
 		}
 		$id = wp_insert_post(
 			array(
@@ -320,12 +289,10 @@ final class Theme extends Provider {
 				'post_name'    => 'home',
 				'post_content' => $body,
 				'post_author'  => $admin,
-				// With the page itself, so a retried step finds it (above). See home_upgrade() for how it is used.
+				// With the page itself, so a retried step finds it (above); drop_home_numbers() removes the numbers row.
 				'meta_input'   => array(
-					self::HOME_META => array(
-						'layout' => $layout,
-						'parts'  => $parts,
-					),
+					self::HOME_META => array( 'parts' => array( 'stats' => $numbers ) ),
+					self::FOR_META  => $this->made_for( $ctx ),
 				),
 			),
 			true
@@ -336,17 +303,15 @@ final class Theme extends Provider {
 		}
 		$ctx->record( $this->id(), 'page', (int) $id, 'setup' );
 		self::no_sidebar( (int) $id, true );
-		// The hero, numbers and closing are core blocks here (valid on every path, WP-CLI too). When Wbcom Essential
-		// is active the wizard swaps them for its hero, stats counter and call to action, built by those blocks' own
-		// code in the browser so the editor accepts them (see home_upgrade(), which reads HOME_META).
 		return (int) $id;
 	}
 
 	/**
 	 * Remove the numbers row (members, spaces, discussions...) from the designed home page once sample content is
 	 * removed and the page is kept: its counts were the sample's. Both forms go, the core columns built here and
-	 * the Wbcom Essential stats counter the wizard swaps in; the hero, sections and closing stay. Runs only on our
-	 * own home page, and never touches a page the owner edited past recognition (no match, no change).
+	 * the Wbcom Essential stats counter older versions swapped in, and so does every count marked SAMPLE_COUNT (a
+	 * category tile's "4 products"); the hero, sections and closing stay. Runs only on our own home page, and
+	 * never touches a page the owner edited past recognition (no match, no change).
 	 */
 	public static function drop_home_numbers(): void {
 		$id   = (int) get_option( 'page_on_front' );
@@ -357,9 +322,39 @@ final class Theme extends Provider {
 		$content = (string) get_post_field( 'post_content', $id );
 		$out     = ! empty( $data['parts']['stats'] ) ? str_replace( (string) $data['parts']['stats'], '', $content ) : $content;
 		$blocks  = parse_blocks( $out );
-		$kept    = array_filter( $blocks, static fn( array $b ): bool => ! ( 'wbcom-essential/stats-counter' === $b['blockName'] && 'wdihomestats' === ( $b['attrs']['uniqueId'] ?? '' ) ) );
-		if ( count( $kept ) !== count( $blocks ) ) {
-			$out = serialize_blocks( array_values( $kept ) );
+		$drop    = static function ( array $blocks ) use ( &$drop ): array {
+			$kept = array();
+			foreach ( $blocks as $b ) {
+				if ( ( 'wbcom-essential/stats-counter' === $b['blockName'] && 'wdihomestats' === ( $b['attrs']['uniqueId'] ?? '' ) )
+					|| ( 'core/paragraph' === $b['blockName'] && self::SAMPLE_COUNT === ( $b['attrs']['className'] ?? '' ) ) ) {
+					continue;
+				}
+				if ( $b['innerBlocks'] ) {
+					// A block's own HTML has one null slot per inner block: rebuild both lists together.
+					$inner   = array();
+					$content = array();
+					$i       = 0;
+					foreach ( $b['innerContent'] as $piece ) {
+						if ( null !== $piece ) {
+							$content[] = $piece;
+							continue;
+						}
+						$child = $drop( array( $b['innerBlocks'][ $i++ ] ) );
+						if ( $child ) {
+							$inner[]   = $child[0];
+							$content[] = null;
+						}
+					}
+					$b['innerBlocks']  = $inner;
+					$b['innerContent'] = $content;
+				}
+				$kept[] = $b;
+			}
+			return $kept;
+		};
+		$kept    = $drop( $blocks );
+		if ( serialize_blocks( $kept ) !== serialize_blocks( $blocks ) ) {
+			$out = serialize_blocks( $kept );
 		}
 		if ( $out !== $content ) {
 			wp_update_post(
@@ -369,34 +364,6 @@ final class Theme extends Provider {
 				)
 			);
 		}
-	}
-
-	/**
-	 * The designed home page still waiting for its Wbcom Essential blocks, for the wizard: page id, the core-block
-	 * parts to replace and what goes in their place. Empty when done, not ours, or Wbcom Essential is not active.
-	 *
-	 * @return array<string,mixed>
-	 */
-	public static function home_upgrade(): array {
-		$id   = (int) get_option( 'page_on_front' );
-		$data = $id ? get_post_meta( $id, self::HOME_META, true ) : '';
-		if ( ! is_array( $data ) || empty( $data['parts'] ) ) {
-			return array();
-		}
-		$registry = \WP_Block_Type_Registry::get_instance();
-		foreach ( self::ESSENTIAL as $block ) {
-			if ( ! $registry->is_registered( $block ) ) {
-				return array();
-			}
-		}
-		$content = (string) get_post_field( 'post_content', $id );
-		$parts   = array_filter( (array) $data['parts'], static fn( $markup ): bool => is_string( $markup ) && str_contains( $content, $markup ) );
-		return $parts ? array(
-			'id'        => $id,
-			'parts'     => $parts,
-			'layout'    => $data['layout'],
-			'essential' => defined( 'WBCOM_ESSENTIAL_VERSION' ) ? (string) WBCOM_ESSENTIAL_VERSION : '',
-		) : array();
 	}
 
 	/**
@@ -505,6 +472,7 @@ final class Theme extends Provider {
 				'taxonomy'   => 'nav_menu',
 				'hide_empty' => false,
 				'meta_key'   => self::MENU_META, // phpcs:ignore WordPress.DB.SlowDBQuery -- one menu, read once per build.
+				'meta_value' => $this->made_for( $ctx ), // phpcs:ignore WordPress.DB.SlowDBQuery -- same.
 				'fields'     => 'ids',
 				'number'     => 1,
 			)
@@ -536,7 +504,7 @@ final class Theme extends Provider {
 		if ( is_wp_error( $menu_id ) ) {
 			return;
 		}
-		add_term_meta( (int) $menu_id, self::MENU_META, 1, true );
+		add_term_meta( (int) $menu_id, self::MENU_META, $this->made_for( $ctx ), true );
 		$ctx->record( $this->id(), 'menu', (int) $menu_id, 'setup' );
 		// Themes hook wp_update_nav_menu_item and call get_current_screen() unguarded (BuddyX Pro menu
 		// icons, card 10480406536), which is undefined in a REST request. Loading the screen API makes it return null.
@@ -607,6 +575,21 @@ final class Theme extends Provider {
 		// BuddyX offers its own demo pages on every admin screen; with this demo built, answer "No thanks" for the owner.
 		if ( str_starts_with( get_template(), 'buddyx' ) ) {
 			Snapshot::write( 'buddyx_demo_setup_state', 'dismissed' );
+		}
+		// Posts, the blog and author pages read full width like the rest of the demo, not beside the theme's sample
+		// widgets (Reign keeps one layout for single posts and one for post archives).
+		if ( 'Reign' === self::theme_family() ) {
+			Snapshot::write( 'theme_mod:reign_post_single_layout', 'full_width' );
+			Snapshot::write( 'theme_mod:reign_post_archive_layout', 'full_width' );
+		}
+		// WordPress's "Hello world!" post stays out of the demo's blog: private while the demo is on, back on removal.
+		$hello = get_post( 1 );
+		if ( $hello && 'post' === $hello->post_type && 'hello-world' === $hello->post_name && 'publish' === $hello->post_status ) {
+			Snapshot::write( 'post_status:1', 'private' );
+		}
+		// The store's account page is an app of its own, like the product pages below.
+		if ( function_exists( 'wc_get_page_id' ) && wc_get_page_id( 'myaccount' ) > 0 ) {
+			self::no_sidebar( (int) wc_get_page_id( 'myaccount' ) );
 		}
 		foreach ( $this->included( $ctx ) as $p ) {
 			// Reign keeps a layout per archive type and falls back to a right sidebar with the default widgets.
@@ -754,7 +737,8 @@ final class Theme extends Provider {
 		$line                   = $pages instanceof Pages && $ctx->includes( 'pages' ) ? $pages->footer_line() : '';
 		$blocks                 = (array) get_option( 'widget_block', array() );
 		$b                      = $next( $blocks );
-		$blocks[ $b ]           = array( 'content' => '<!-- wp:site-logo {"width":140} /-->' . "\n" . ( '' !== $line ? Blocks::paragraph( $line ) : '<!-- wp:site-tagline /-->' ) );
+		$who                    = get_theme_mod( 'custom_logo' ) ? '<!-- wp:site-logo {"width":140} /-->' : '<!-- wp:site-title {"level":3,"isLink":false} /-->';
+		$blocks[ $b ]           = array( 'content' => $who . "\n" . ( '' !== $line ? Blocks::paragraph( $line ) : '<!-- wp:site-tagline /-->' ) );
 		$blocks['_multiwidget'] = 1;
 		$place( 0, 'block-' . $b );
 
@@ -801,7 +785,7 @@ final class Theme extends Provider {
 			$widgets                 = (array) get_option( 'widget_nav_menu', array() );
 			$w                       = $next( $widgets );
 			$widgets[ $w ]           = array(
-				'title'    => get_bloginfo( 'name' ),
+				'title'    => __( 'Explore', 'wbcom-demo-installer' ), // The column beside it already names the site.
 				'nav_menu' => (int) $menu_id,
 			);
 			$widgets['_multiwidget'] = 1;
@@ -834,6 +818,24 @@ final class Theme extends Provider {
 	 *
 	 * @param Context $ctx Context.
 	 * @return Provider[]
+	 */
+	/**
+	 * The products a home page or menu is made for, as one string: a page or menu kept from an earlier demo is reused
+	 * only by a build of the same products, so a community site never opens on an events home.
+	 *
+	 * @param Context $ctx Context.
+	 */
+	private function made_for( Context $ctx ): string {
+		$ids = array_keys( $this->included( $ctx ) );
+		sort( $ids );
+		return implode( ',', $ids );
+	}
+
+	/**
+	 * Providers this build includes that are available on the site.
+	 *
+	 * @param Context $ctx Build context.
+	 * @return array<string,Provider>
 	 */
 	private function included( Context $ctx ): array {
 		return array_filter( Registry::all(), static fn( Provider $p ) => $ctx->includes( $p->id() ) && $p->available() );

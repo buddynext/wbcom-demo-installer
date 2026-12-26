@@ -25,6 +25,8 @@ final class Plugin {
 		Core\Ledger::maybe_upgrade();
 		Core\QuietMode::init();
 		Ai\Pack::init();
+		// Staged open-source photos are copied into the Media Library during the build; drop the staging copies.
+		add_action( 'wbcom_demo_built', array( Ai\Photos::class, 'clean_up' ) );
 
 		if ( is_admin() ) {
 			Admin\Page::init();

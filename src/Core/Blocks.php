@@ -40,16 +40,17 @@ final class Blocks {
 		$style = array_filter(
 			array(
 				'color'   => $white ? array( 'text' => '#ffffff' ) : null,
-				'spacing' => $flush ? array( 'margin' => array( 'top' => '0' ) ) : null,
+				// A sub-heading inside a section opens a new group: room above it, like the gap between sections.
+				'spacing' => $flush ? array( 'margin' => array( 'top' => '0' ) ) : ( 3 === $level ? array( 'margin' => array( 'top' => '3rem' ) ) : null ),
 			)
 		);
-		$json  = array_filter(
+		$json = array_filter(
 			array(
 				'level' => 2 === $level ? null : $level,
 				'style' => $style ? $style : null,
 			)
 		);
-		$css   = trim( ( $white ? 'color:#ffffff;' : '' ) . ( $flush ? 'margin-top:0' : '' ), ';' );
+		$css  = trim( ( $white ? 'color:#ffffff;' : '' ) . ( $flush ? 'margin-top:0' : ( 3 === $level ? 'margin-top:3rem' : '' ) ), ';' );
 		return sprintf(
 			'<!-- wp:heading%1$s --><h%2$d class="wp-block-heading%3$s"%4$s>%5$s</h%2$d><!-- /wp:heading -->',
 			$json ? ' ' . wp_json_encode( $json ) : '',
@@ -64,9 +65,13 @@ final class Blocks {
 	 * Core paragraph block.
 	 *
 	 * @param string $text Text.
+	 * @param string $css  Extra class name, '' for none.
 	 */
-	public static function paragraph( string $text ): string {
-		return '<!-- wp:paragraph --><p>' . self::text( $text ) . '</p><!-- /wp:paragraph -->';
+	public static function paragraph( string $text, string $css = '' ): string {
+		if ( '' === $css ) {
+			return '<!-- wp:paragraph --><p>' . self::text( $text ) . '</p><!-- /wp:paragraph -->';
+		}
+		return '<!-- wp:paragraph ' . wp_json_encode( array( 'className' => $css ) ) . ' --><p class="' . esc_attr( $css ) . '">' . self::text( $text ) . '</p><!-- /wp:paragraph -->';
 	}
 
 	/**
@@ -219,7 +224,7 @@ final class Blocks {
 	 * @param string $inner Inner blocks.
 	 */
 	public static function section( string $inner ): string {
-		return '<!-- wp:group {"style":{"spacing":{"padding":{"top":"48px","bottom":"48px"}}},"layout":{"type":"constrained"}} --><div class="wp-block-group" style="padding-top:48px;padding-bottom:48px">' . $inner . '</div><!-- /wp:group -->';
+		return '<!-- wp:group {"style":{"spacing":{"padding":{"top":"48px","bottom":"48px"}}},"layout":{"type":"constrained","contentSize":"1140px"}} --><div class="wp-block-group" style="padding-top:48px;padding-bottom:48px">' . $inner . '</div><!-- /wp:group -->';
 	}
 
 	/**
@@ -233,11 +238,12 @@ final class Blocks {
 	public static function cover( int $id, string $inner ): string {
 		$url = (string) wp_get_attachment_image_url( $id, 'full' );
 		return sprintf(
-			'<!-- wp:cover {"url":"%1$s","id":%2$d,"dimRatio":60,"minHeight":420,"isDark":true,"align":"full","style":{"color":{"text":"#ffffff"},"spacing":{"margin":{"bottom":"40px"}}},"layout":{"type":"constrained"}} --><div class="wp-block-cover alignfull is-dark has-text-color" style="color:#ffffff;margin-bottom:40px;min-height:420px"><img class="wp-block-cover__image-background wp-image-%2$d" alt="" src="%1$s" data-object-fit="cover"/><span aria-hidden="true" class="wp-block-cover__background has-background-dim-60 has-background-dim"></span><div class="wp-block-cover__inner-container">%3$s</div></div><!-- /wp:cover -->',
+			'<!-- wp:cover {"url":"%1$s","id":%2$d,"dimRatio":60,"minHeight":420,"isDark":true,"align":"full","style":{"color":{"text":"#ffffff"},"spacing":{"margin":{"bottom":"40px"}}},"layout":{"type":"constrained","contentSize":"1140px"}} --><div class="wp-block-cover alignfull is-dark has-text-color" style="color:#ffffff;margin-bottom:40px;min-height:420px"><img class="wp-block-cover__image-background wp-image-%2$d" alt="" src="%1$s" data-object-fit="cover"/><span aria-hidden="true" class="wp-block-cover__background has-background-dim-60 has-background-dim"></span><div class="wp-block-cover__inner-container">%3$s</div></div><!-- /wp:cover -->',
 			esc_url( $url ),
 			$id,
 			// In a group of its own: BuddyX caps a cover's direct children at its own --content-width, which overrides
-			// the cover's layout; the group's children keep to 1140px on every theme.
+			// the cover's layout; the group's children keep to 1140px on every theme. The cover's own layout is 1140px
+			// too, or Reign caps the group at its narrower content width and the text sits indented from the page.
 			'<!-- wp:group {"layout":{"type":"constrained","contentSize":"1140px"}} --><div class="wp-block-group">' . $inner . '</div><!-- /wp:group -->'
 		);
 	}

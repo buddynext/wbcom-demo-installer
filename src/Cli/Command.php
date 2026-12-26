@@ -39,6 +39,7 @@ final class Command {
 	 * @param array<string,string> $assoc Assoc args.
 	 */
 	public function status( $args, $assoc ): void {
+		$this->as_admin(); // Products' own demos are read through admin-only abilities.
 		$site   = Engine::site();
 		$status = Engine::status();
 		if ( 'json' === ( $assoc['format'] ?? '' ) ) {
@@ -102,6 +103,10 @@ final class Command {
 	 * ---
 	 * default: 1
 	 * ---
+	 *
+	 * [--style=<colour+type>]
+	 * : The look on Reign, for example indigo+editorial: one of the looks in content/looks.php. Default: the starting
+	 * point's own look.
 	 *
 	 * [--brief=<json>]
 	 * : Internal: the picked idea as JSON, passed on by --describe.
@@ -240,7 +245,7 @@ final class Command {
 				WP_CLI::warning( 'PeepSo does not load under WP-CLI, so its stream posts are left out. Build from Appearance > Set up your site, or the REST API, to include PeepSo.' );
 			}
 		}
-		$status = Engine::start_build( $recipe, $include, isset( $assoc['keep-look'] ) ? 'keep' : 'demo', isset( $assoc['yes'] ), (string) ( $assoc['name'] ?? '' ), (string) ( $assoc['tagline'] ?? '' ), (array) json_decode( (string) ( $assoc['brief'] ?? '' ), true ), sanitize_key( (string) ( $assoc['demo'] ?? '' ) ) );
+		$status = Engine::start_build( $recipe, $include, isset( $assoc['keep-look'] ) ? 'keep' : 'demo', isset( $assoc['yes'] ), (string) ( $assoc['name'] ?? '' ), (string) ( $assoc['tagline'] ?? '' ), array_merge( (array) json_decode( (string) ( $assoc['brief'] ?? '' ), true ), isset( $assoc['style'] ) ? array( 'style' => (string) $assoc['style'] ) : array() ), sanitize_key( (string) ( $assoc['demo'] ?? '' ) ) );
 		if ( is_wp_error( $status ) ) {
 			WP_CLI::error( $status->get_error_message() . ( 'wbcom_demo_live_site' === $status->get_error_code() ? ' Add --yes to build anyway.' : '' ) );
 		}
@@ -249,6 +254,9 @@ final class Command {
 		$problems = array_merge( (array) $status['errors'], (array) $status['warnings'] );
 		foreach ( $problems as $problem ) {
 			WP_CLI::warning( $problem );
+		}
+		foreach ( (array) ( $status['notes'] ?? array() ) as $note ) {
+			WP_CLI::log( $note );
 		}
 		if ( ! empty( $status['reused'] ) ) {
 			WP_CLI::log( 'Reused from an earlier demo, as they are: ' . implode( ', ', (array) $status['reused'] ) . '.' );
@@ -284,6 +292,9 @@ final class Command {
 	 * [--dry-run]
 	 * : Show what would be removed and kept.
 	 *
+	 * [--yes]
+	 * : Remove without asking first.
+	 *
 	 * @param array<int,string>    $args  Args.
 	 * @param array<string,string> $assoc Assoc args.
 	 */
@@ -306,6 +317,7 @@ final class Command {
 			}
 			return;
 		}
+		WP_CLI::confirm( sprintf( 'Permanently remove %d demo items?', array_sum( array_column( $preview['remove'], 'count' ) ) ), $assoc );
 		$status = Finisher::start( $mode, $custom );
 		if ( is_wp_error( $status ) ) {
 			WP_CLI::error( $status->get_error_message() );

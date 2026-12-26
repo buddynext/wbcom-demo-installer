@@ -1,5 +1,5 @@
 /**
- * Wbcom Demo Installer: tabs of the Demo tour block (Try the demo page).
+ * Wbcom Assistant: tabs of the Demo tour block (Try the demo page).
  */
 ( function () {
 	document.querySelectorAll( '.wdi-tour [role=tablist]' ).forEach( function ( list ) {

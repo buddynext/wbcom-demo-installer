@@ -19,7 +19,7 @@ defined( 'ABSPATH' ) || exit;
  */
 final class Controller {
 
-	private const NS = 'wbcom-demo/v1';
+	public const NS = 'wbcom-demo/v1';
 
 	/**
 	 * Register routes.
@@ -171,6 +171,7 @@ final class Controller {
 						'type'              => 'string',
 						'required'          => true,
 						'maxLength'         => 600,
+						'validate_callback' => 'rest_validate_request_arg', // A custom sanitizer replaces core's check of the limits above.
 						'sanitize_callback' => 'sanitize_textarea_field',
 					),
 				),
@@ -193,6 +194,7 @@ final class Controller {
 						// A catalog id, or an update id such as update:plugin:reign-geodirectory/reign-geolocation.php
 						// (Installer::install() accepts only ids its own lists hold).
 						'pattern'           => '^[a-z0-9_:./-]+$',
+						'validate_callback' => 'rest_validate_request_arg', // A custom sanitizer replaces core's check of the limits above.
 						'sanitize_callback' => 'sanitize_text_field',
 					),
 				),
@@ -200,6 +202,149 @@ final class Controller {
 					// One product per request: its activation runs here, and it boots on the next request.
 					$done = Installer::install( (string) $r['id'] );
 					return is_wp_error( $done ) ? $done : rest_ensure_response( array( 'installed' => (string) $r['id'] ) );
+				},
+			)
+		);
+		register_rest_route(
+			self::NS,
+			'/photo-key',
+			array(
+				'methods'             => 'POST',
+				'permission_callback' => $auth,
+				'args'                => array(
+					'key' => array(
+						'type'              => 'string',
+						'required'          => true,
+						'maxLength'         => 64,
+						'validate_callback' => 'rest_validate_request_arg', // A custom sanitizer replaces core's check of the limits above.
+						'sanitize_callback' => 'sanitize_text_field',
+					),
+				),
+				'callback'            => static function ( \WP_REST_Request $r ) {
+					// The owner's own Pixabay key; never sent back, the wizard only learns whether one is saved.
+					$done = \WbcomDemo\Ai\Photos::save_key( (string) $r['key'] );
+					return is_wp_error( $done ) ? $done : rest_ensure_response( array( 'photos' => \WbcomDemo\Ai\Photos::sources() ) );
+				},
+			)
+		);
+		register_rest_route(
+			self::NS,
+			'/setup',
+			array(
+				'methods'             => 'GET',
+				'permission_callback' => $auth,
+				'callback'            => static fn() => rest_ensure_response( \WbcomDemo\Core\Setup::products() ),
+			)
+		);
+		register_rest_route(
+			self::NS,
+			'/ask',
+			array(
+				'methods'             => 'POST',
+				'permission_callback' => $auth,
+				'args'                => array(
+					'question' => array(
+						'type'              => 'string',
+						'required'          => true,
+						'minLength'         => 2,
+						'maxLength'         => 1000,
+						'validate_callback' => 'rest_validate_request_arg', // A custom sanitizer replaces core's check of the limits above.
+						'sanitize_callback' => 'sanitize_textarea_field',
+					),
+					'history'  => array(
+						'type'     => 'array',
+						'default'  => array(),
+						'maxItems' => 6,
+						'items'    => array(
+							'type'       => 'object',
+							'properties' => array(
+								'q' => array(
+									'type'      => 'string',
+									'maxLength' => 1000,
+								),
+								'a' => array(
+									'type'      => 'string',
+									'maxLength' => 4000,
+								),
+							),
+						),
+					),
+				),
+				'callback'            => static function ( \WP_REST_Request $r ) {
+					$out = \WbcomDemo\Ai\Ask::answer( (string) $r['question'], (array) $r['history'] );
+					return is_wp_error( $out ) ? $out : rest_ensure_response( $out );
+				},
+			)
+		);
+		register_rest_route(
+			self::NS,
+			'/apply',
+			array(
+				'methods'             => 'POST',
+				'permission_callback' => $auth,
+				'args'                => array(
+					'ability' => array(
+						'type'     => 'string',
+						'required' => true,
+						'pattern'  => '^[a-z0-9-]+/[a-z0-9-]+$',
+					),
+					'input'   => array(
+						'type'    => 'object',
+						'default' => array(),
+					),
+				),
+				'callback'            => static function ( \WP_REST_Request $r ) {
+					$out = \WbcomDemo\Ai\Ask::apply( (string) $r['ability'], (array) $r['input'] );
+					return is_wp_error( $out ) ? $out : rest_ensure_response( $out );
+				},
+			)
+		);
+		register_rest_route(
+			self::NS,
+			'/tip',
+			array(
+				'methods'             => 'POST',
+				'permission_callback' => $auth,
+				'args'                => array(
+					'product' => array(
+						'type'     => 'string',
+						'required' => true,
+						'pattern'  => '^[a-z0-9_-]{1,64}$',
+					),
+					'index'   => array(
+						'type'     => 'integer',
+						'required' => true,
+						'minimum'  => 0,
+					),
+					'done'    => array(
+						'type'     => 'boolean',
+						'required' => true,
+					),
+				),
+				'callback'            => static function ( \WP_REST_Request $r ) {
+					if ( ! \WbcomDemo\Core\Setup::tick( (string) $r['product'], (int) $r['index'], (bool) $r['done'] ) ) {
+						return new \WP_Error( 'wbcom_demo_tip', __( 'That tip is no longer on this site. Reload the page.', 'wbcom-demo-installer' ), array( 'status' => 404 ) );
+					}
+					return rest_ensure_response( array( 'done' => (bool) $r['done'] ) );
+				},
+			)
+		);
+		register_rest_route(
+			self::NS,
+			'/settings',
+			array(
+				'methods'             => 'POST',
+				'permission_callback' => $auth,
+				'args'                => array(
+					'photos' => array(
+						'type'     => 'string',
+						'required' => true,
+						'enum'     => array( '', 'openverse', 'pixabay' ),
+					),
+				),
+				'callback'            => static function ( \WP_REST_Request $r ) {
+					$done = \WbcomDemo\Ai\Photos::save_default( (string) $r['photos'] );
+					return is_wp_error( $done ) ? $done : rest_ensure_response( array( 'photo_def' => \WbcomDemo\Ai\Photos::default() ) );
 				},
 			)
 		);

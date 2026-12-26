@@ -112,7 +112,7 @@ final class Demos {
 				'film'     => $film( $c['film'] ),
 				'needs'    => $c['needs'],
 				'optional' => $c['optional'],
-				'url'      => add_query_arg( 'demo', rawurlencode( $c['id'] ), admin_url( 'themes.php?page=wbcom-demo' ) ),
+				'url'      => add_query_arg( 'demo', rawurlencode( $c['id'] ), \WbcomDemo\Admin\Page::url() ),
 			);
 		}
 		return array(

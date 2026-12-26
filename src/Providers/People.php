@@ -262,7 +262,7 @@ final class People extends Provider {
 			wp_delete_user( $user_id, $owner && $owner !== $user_id ? $owner : null );
 		}
 		clean_user_cache( $user_id );
-		return ! get_userdata( $user_id ) || ! is_user_member_of_blog( $user_id );
+		return false === get_user_by( 'id', $user_id ) || ! is_user_member_of_blog( $user_id );
 	}
 
 	/**

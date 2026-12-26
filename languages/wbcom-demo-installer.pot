@@ -2,14 +2,14 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Wbcom Demo Installer 1.2.0\n"
+"Project-Id-Version: Wbcom Assistant 1.3.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/wbcom-demo-installer\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-19T19:23:19+00:00\n"
+"POT-Creation-Date: 2026-12-23T11:13:13+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: wbcom-demo-installer\n"
@@ -17,12 +17,12 @@ msgstr ""
 #. Plugin Name of the plugin
 #: wbcom-demo-installer.php
 #: assets/js/wizard.js:51
-msgid "Wbcom Demo Installer"
+msgid "Wbcom Assistant"
 msgstr ""
 
 #. Plugin URI of the plugin
 #: wbcom-demo-installer.php
-msgid "https://github.com/buddynext/wbcom-demo-installer"
+msgid "https://wbcomdesigns.com/downloads/wbcom-demo-installer/"
 msgstr ""
 
 #. Description of the plugin
@@ -43,7 +43,7 @@ msgstr ""
 #: src/Admin/Page.php:66
 #: src/Admin/Page.php:67
 #: src/Admin/Page.php:101
-#: src/Admin/Page.php:232
+#: src/Admin/Page.php:251
 #: src/Admin/view.php:14
 #: assets/js/wizard.js:121
 #: assets/js/wizard.js:320
@@ -70,15 +70,15 @@ msgstr ""
 msgid "Go to dashboard"
 msgstr ""
 
-#: src/Admin/Page.php:229
+#: src/Admin/Page.php:248
 msgid "See your site with sample content"
 msgstr ""
 
-#: src/Admin/Page.php:230
+#: src/Admin/Page.php:249
 msgid "Set up a believable demo with 20 sample people in a few minutes, and install the plugins it needs. Remove the samples whenever you like and keep your setup."
 msgstr ""
 
-#: src/Admin/Page.php:233
+#: src/Admin/Page.php:252
 msgid "Not now"
 msgstr ""
 
@@ -140,75 +140,75 @@ msgid_plural "%d comments"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Core/Engine.php:243
+#: src/Core/Engine.php:247
 msgid "A demo is already on this site. Finish it before building another."
 msgstr ""
 
 #. translators: %s: what the site already has, e.g. "3 other members, 12 blog posts".
-#: src/Core/Engine.php:250
+#: src/Core/Engine.php:254
 #, php-format
 msgid "This site already has %s. The demo is made for a fresh site; confirm that you want sample content added here."
 msgstr ""
 
-#: src/Core/Engine.php:255
+#: src/Core/Engine.php:259
 msgid "Choose one of the starting points shown on this site."
 msgstr ""
 
-#: src/Core/Engine.php:260
+#: src/Core/Engine.php:264
 msgid "Choose at least one product."
 msgstr ""
 
-#: src/Core/Engine.php:343
+#: src/Core/Engine.php:347
 msgid "There is no finished demo to add to. Build one first."
 msgstr ""
 
-#: src/Core/Engine.php:349
+#: src/Core/Engine.php:353
 msgid "Every product named is already in the demo or not available here."
 msgstr ""
 
 #. translators: %s: product name.
-#: src/Core/Engine.php:470
+#: src/Core/Engine.php:474
 #, php-format
 msgid "%s: a step stopped the request twice (often the PHP memory limit), so the rest of this product was skipped."
 msgstr ""
 
 #. translators: %s: product name.
-#: src/Core/Engine.php:540
+#: src/Core/Engine.php:544
 #, php-format
 msgid "the text for %s"
 msgstr ""
 
-#: src/Core/Engine.php:560
+#: src/Core/Engine.php:564
 msgid "sample content"
 msgstr ""
 
-#: src/Core/Engine.php:605
+#: src/Core/Engine.php:609
 #: src/Providers/GeoDirectory.php:636
-#: src/Providers/Listora.php:494
+#: src/Providers/Listora.php:509
 #: src/Providers/SellServices.php:569
 msgid "categories"
 msgstr ""
 
-#: src/Core/Engine.php:606
+#: src/Core/Engine.php:610
 msgid "images"
 msgstr ""
 
-#: src/Core/Engine.php:607
+#: src/Core/Engine.php:611
 #: src/Providers/Pages.php:96
 #: src/Providers/Pages.php:110
 msgid "pages"
 msgstr ""
 
-#: src/Core/Engine.php:608
+#: src/Core/Engine.php:612
 #: src/Providers/People.php:334
 msgid "accounts"
 msgstr ""
 
-#: src/Core/Engine.php:609
+#: src/Core/Engine.php:613
 msgid "store currency setting"
 msgstr ""
 
-#: src/Core/Engine.php:610
+#: src/Core/Engine.php:614
 #: src/Providers/PeepSo.php:121
 msgid "comments"
 msgstr ""
@@ -418,7 +418,7 @@ msgstr ""
 
 #: src/Core/Recipes.php:27
 #: src/Providers/BuddyPress.php:841
-#: src/Providers/Theme.php:675
+#: src/Providers/Theme.php:709
 #: assets/js/wizard.js:336
 msgid "Community"
 msgstr ""
@@ -452,7 +452,7 @@ msgid "Employers, jobs and candidate profiles"
 msgstr ""
 
 #: src/Core/Recipes.php:51
-#: src/Providers/Listora.php:516
+#: src/Providers/Listora.php:531
 #: assets/js/wizard.js:340
 msgid "Directory"
 msgstr ""
@@ -497,54 +497,54 @@ msgstr ""
 msgid "Profiles for everyone, %1$d spaces, %2$d posts with comments, replies, mentions and reactions, follows, polls and direct messages"
 msgstr ""
 
-#: src/Providers/BuddyNext.php:119
+#: src/Providers/BuddyNext.php:120
 msgid "space categories"
 msgstr ""
 
-#: src/Providers/BuddyNext.php:121
+#: src/Providers/BuddyNext.php:122
 msgid "spaces and sub-spaces"
 msgstr ""
 
-#: src/Providers/BuddyNext.php:121
-#: src/Providers/BuddyNext.php:1076
+#: src/Providers/BuddyNext.php:122
+#: src/Providers/BuddyNext.php:1085
 msgid "spaces"
 msgstr ""
 
-#: src/Providers/BuddyNext.php:123
+#: src/Providers/BuddyNext.php:124
 msgid "feed posts, plus posts other products share to the feed"
 msgstr ""
 
-#: src/Providers/BuddyNext.php:124
+#: src/Providers/BuddyNext.php:125
 msgid "feed and album photos"
 msgstr ""
 
-#: src/Providers/BuddyNext.php:125
+#: src/Providers/BuddyNext.php:126
 msgid "space albums"
 msgstr ""
 
-#: src/Providers/BuddyNext.php:126
+#: src/Providers/BuddyNext.php:127
 msgid "profile pictures"
 msgstr ""
 
-#: src/Providers/BuddyNext.php:127
+#: src/Providers/BuddyNext.php:128
 msgid "hashtags"
 msgstr ""
 
-#: src/Providers/BuddyNext.php:1075
+#: src/Providers/BuddyNext.php:1084
 #: src/Providers/BuddyPress.php:946
 #: src/Providers/PeepSo.php:375
 msgid "members"
 msgstr ""
 
-#: src/Providers/BuddyNext.php:1088
+#: src/Providers/BuddyNext.php:1097
 msgid "Activity"
 msgstr ""
 
-#: src/Providers/BuddyNext.php:1089
+#: src/Providers/BuddyNext.php:1098
 msgid "Members"
 msgstr ""
 
-#: src/Providers/BuddyNext.php:1090
+#: src/Providers/BuddyNext.php:1099
 msgid "Spaces"
 msgstr ""
 
@@ -686,15 +686,15 @@ msgstr ""
 msgid "Points history, levels, earned badges and kudos between the sample people, so the leaderboard and profiles have a real spread"
 msgstr ""
 
-#: src/Providers/Gamification.php:129
+#: src/Providers/Gamification.php:131
 msgid "points histories"
 msgstr ""
 
-#: src/Providers/Gamification.php:130
+#: src/Providers/Gamification.php:132
 msgid "badge sets"
 msgstr ""
 
-#: src/Providers/Gamification.php:281
+#: src/Providers/Gamification.php:283
 msgid "Leaderboard"
 msgstr ""
 
@@ -815,7 +815,7 @@ msgstr ""
 #: src/Providers/LearnDash.php:100
 #: src/Providers/LearnDash.php:433
 #: src/Providers/Learnomy.php:111
-#: src/Providers/Learnomy.php:720
+#: src/Providers/Learnomy.php:721
 #: src/Providers/LifterLMS.php:185
 #: src/Providers/LifterLMS.php:558
 #: src/Providers/Sensei.php:162
@@ -881,7 +881,7 @@ msgid "Part of %s."
 msgstr ""
 
 #: src/Providers/LearnDash.php:405
-#: src/Providers/Learnomy.php:740
+#: src/Providers/Learnomy.php:741
 #: src/Providers/LifterLMS.php:593
 #: src/Providers/Sensei.php:580
 #: src/Providers/Sensei.php:584
@@ -890,7 +890,7 @@ msgid "Courses"
 msgstr ""
 
 #: src/Providers/LearnDash.php:435
-#: src/Providers/Learnomy.php:721
+#: src/Providers/Learnomy.php:722
 #: src/Providers/LifterLMS.php:560
 #: src/Providers/Sensei.php:544
 #: src/Providers/TutorLMS.php:484
@@ -999,7 +999,7 @@ msgid "listing categories, features and locations"
 msgstr ""
 
 #: src/Providers/Listora.php:149
-#: src/Providers/Listora.php:486
+#: src/Providers/Listora.php:501
 msgid "listings"
 msgstr ""
 
@@ -1229,75 +1229,75 @@ msgstr ""
 msgid "Sensei LMS did not enrol the student."
 msgstr ""
 
-#: src/Providers/Theme.php:63
+#: src/Providers/Theme.php:66
 msgid "Logo, home page and menu"
 msgstr ""
 
-#: src/Providers/Theme.php:82
+#: src/Providers/Theme.php:85
 msgid "Block theme"
 msgstr ""
 
-#: src/Providers/Theme.php:83
+#: src/Providers/Theme.php:86
 msgid "Classic theme"
 msgstr ""
 
-#: src/Providers/Theme.php:95
+#: src/Providers/Theme.php:98
 msgid "menu"
 msgstr ""
 
-#: src/Providers/Theme.php:97
+#: src/Providers/Theme.php:100
 msgid "Try the demo page"
 msgstr ""
 
-#: src/Providers/Theme.php:100
+#: src/Providers/Theme.php:103
 msgid "home page"
 msgstr ""
 
-#: src/Providers/Theme.php:105
+#: src/Providers/Theme.php:108
 msgid "logo, site icon and home page photo"
 msgstr ""
 
-#: src/Providers/Theme.php:105
+#: src/Providers/Theme.php:108
 msgid "logo and site icon"
 msgstr ""
 
-#: src/Providers/Theme.php:105
+#: src/Providers/Theme.php:108
 msgid "home page photo"
 msgstr ""
 
-#: src/Providers/Theme.php:319
+#: src/Providers/Theme.php:322
 msgid "Home"
 msgstr ""
 
-#: src/Providers/Theme.php:462
-#: src/Providers/Theme.php:553
-#: src/Providers/Theme.php:791
+#: src/Providers/Theme.php:496
+#: src/Providers/Theme.php:587
+#: src/Providers/Theme.php:825
 msgid "Try the demo"
 msgstr ""
 
-#: src/Providers/Theme.php:518
+#: src/Providers/Theme.php:552
 msgid "Menu"
 msgstr ""
 
-#: src/Providers/Theme.php:527
+#: src/Providers/Theme.php:561
 msgid "Demo menu"
 msgstr ""
 
 #. translators: %d: number
-#: src/Providers/Theme.php:533
+#: src/Providers/Theme.php:567
 #, php-format
 msgid "Demo menu %d"
 msgstr ""
 
-#: src/Providers/Theme.php:676
+#: src/Providers/Theme.php:710
 msgid "Explore"
 msgstr ""
 
-#: src/Providers/Theme.php:677
+#: src/Providers/Theme.php:711
 msgid "About"
 msgstr ""
 
-#: src/Providers/Theme.php:795
+#: src/Providers/Theme.php:829
 msgid "Demo footer"
 msgstr ""
 

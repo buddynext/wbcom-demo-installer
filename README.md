@@ -1,4 +1,4 @@
-# Wbcom Demo Installer
+# Wbcom Assistant
 
 See your theme and plugins working with real-looking content in a few minutes, then remove it all with one click
 when you are ready for real members.
@@ -31,7 +31,7 @@ Tutor LMS, LifterLMS, Sensei LMS, WP Job Manager and GeoDirectory.
    `wbcom-demo-installer-<version>.zip` under **Assets**.
 2. In your dashboard go to **Plugins > Add New > Upload Plugin**, choose the zip, then **Install Now** and
    **Activate**.
-3. Go to **Appearance > Set up your site**.
+3. Go to **Wbcom Designs > Assistant**.
 
 ## Set up your demo, step by step
 
@@ -94,7 +94,7 @@ Links to every page, quick ways to make it yours, and what to do when you are do
 
 ## Remove the demo
 
-Under **Done exploring?** on the last screen (or any time under **Tools > Demo data**):
+Under **Done exploring?** on the last screen (or any time under **Wbcom Designs > Assistant > Demo data**):
 
 - **Start my real site**: removes the sample people and content, keeps the pages, menu, categories and settings.
 - **Remove everything**: puts your site back as it was, with your own home page, menu and settings.
@@ -117,7 +117,7 @@ When nothing from the demo is left, you can deactivate and delete the plugin.
 Reign, its add-ons, LearnDash, BuddyBoss Platform, PeepSo and every Pro add-on are paid: you buy, upload and license
 them yourself, and the installer never downloads them. Reign add-ons are in your
 [Wbcom account](https://wbcomdesigns.com/my-account/?ref=nav). Upload the zip under **Plugins > Add New > Upload
-Plugin**, then come back to **Appearance > Set up your site**: the card checks again and sets up the rest.
+Plugin**, then come back to **Wbcom Designs > Assistant**: the card checks again and sets up the rest.
 
 ## More help
 
@@ -141,7 +141,7 @@ wp wbcom-demo demos
 wp wbcom-demo build --demo=reign-learndash --yes
 wp wbcom-demo build --recipe=community [--include=buddynext,jetonomy] [--keep-look] [--dry-run]
 wp wbcom-demo status
-wp wbcom-demo finish [--mode=keep|all] [--dry-run]
+wp wbcom-demo finish [--mode=keep|all] [--dry-run] [--yes]
 wp wbcom-demo install <product> | --all
 ```
 

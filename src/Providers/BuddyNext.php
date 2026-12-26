@@ -114,18 +114,20 @@ final class BuddyNext extends Provider {
 	 * {@inheritDoc}
 	 */
 	public function plan(): array {
-		$c = $this->content();
-		return array(
+		$c     = $this->content();
+		$media = self::media_ready(); // Without WPMediaVerse the media step skips photo posts, photos and albums.
+		$plan  = array(
 			'space_category' => array( count( array_diff_key( $c['categories'], $this->existing_categories() ) ), 'setup', __( 'space categories', 'wbcom-demo-installer' ) ),
 			// The spaces directory lists top-level spaces until "Include sub-spaces": say both, so the counts add up.
 			'space'          => array( count( $c['spaces'] ) + count( $c['subspaces'] ), 'setup', $c['subspaces'] ? __( 'spaces and sub-spaces', 'wbcom-demo-installer' ) : __( 'spaces', 'wbcom-demo-installer' ) ),
 			// Own posts, links, photo posts, the polls and three shares; other products add their own feed posts.
-			'post'           => array( count( $c['posts'] ) + count( $c['links'] ) + count( $c['photos'] ) + count( $this->polls() ) + 3, 'sample', __( 'feed posts, plus posts other products share to the feed', 'wbcom-demo-installer' ) ),
+			'post'           => array( count( $c['posts'] ) + count( $c['links'] ) + ( $media ? count( $c['photos'] ) : 0 ) + count( $this->polls() ) + 3, 'sample', __( 'feed posts, plus posts other products share to the feed', 'wbcom-demo-installer' ) ),
 			'media'          => array( count( $c['photos'] ) + 6, 'sample', __( 'feed and album photos', 'wbcom-demo-installer' ) ), // Its own label: WPMediaVerse's photos are counted apart.
 			'album'          => array( count( $c['albums'] ), 'sample', __( 'space albums', 'wbcom-demo-installer' ) ),
 			'profile_images' => array( 20, 'sample', __( 'profile pictures', 'wbcom-demo-installer' ) ),
 			'hashtag'        => array( count( array_filter( $this->hashtag_slugs() ) ), 'sample', __( 'hashtags', 'wbcom-demo-installer' ) ),
 		);
+		return $media ? $plan : array_diff_key( $plan, array_flip( array( 'media', 'album' ) ) );
 	}
 
 	/**
@@ -194,8 +196,48 @@ final class BuddyNext extends Provider {
 			'media'    => $this->media( $ctx ),
 			'social'   => $this->social( $ctx ),
 			'hashtags' => $this->hashtags( $ctx ),
+			'shares'   => $this->shares( $ctx ),
 			default    => null,
 		};
+	}
+
+	/**
+	 * Members share a few of each product's new items (the first, middle and newest) as link cards, a little after
+	 * each went up, so the feed shows the courses, events, jobs or places the site is about.
+	 *
+	 * @param Context $ctx Context.
+	 */
+	private function shares( Context $ctx ): void {
+		$lines  = (array) ( $this->content()['shares'] ?? array() );
+		$people = $ctx->people();
+		$seq    = 0;
+		foreach ( \WbcomDemo\Core\Registry::all() as $id => $p ) {
+			$type = $p->share_type();
+			if ( '' === $type || empty( $lines[ $type ] ) || ! $people || ! $ctx->includes( $id ) ) {
+				continue;
+			}
+			foreach ( $p->shareables( $ctx ) as $k => $item ) {
+				// A member other than the author, as a recommendation reads.
+				$member = (int) $people[ ( $seq * 5 + 3 ) % count( $people ) ];
+				if ( $member === $item['author'] ) {
+					$member = (int) $people[ ( $seq * 5 + 4 ) % count( $people ) ];
+				}
+				$res = \BuddyNext\Feed\IntegrationActivity::publish(
+					$member,
+					$lines[ $type ][ $k % count( $lines[ $type ] ) ],
+					$item['url'],
+					$item['title'],
+					'link',
+					wp_trim_words( wp_strip_all_tags( $item['excerpt'] ), 24 ),
+					0,
+					array( 'image' => $item['image'] ),
+					$ctx->after( $item['date'], ++$seq )
+				);
+				if ( is_wp_error( $res ) ) {
+					$ctx->warn( $this->id(), 'shared ' . $type, $res );
+				}
+			}
+		}
 	}
 
 	/**
@@ -303,7 +345,9 @@ final class BuddyNext extends Provider {
 				$this->join_members( $ctx, $members, $id, $i, (int) $kept['owner_id'], $s, count( $all ) );
 				continue;
 			}
-			Clock::set( $ctx->date( $i, count( $all ) + 4, 90 ) );
+			// Opened before its first posts, so "Created" on the space reads as part of the story.
+			$data['created_at'] = $ctx->date( $i, count( $all ) + 4, 90 );
+			Clock::set( $data['created_at'] );
 			$id = $spaces->create( $owner, $data );
 			if ( is_wp_error( $id ) ) {
 				continue;
@@ -510,12 +554,19 @@ final class BuddyNext extends Provider {
 	}
 
 	/**
+	 * Whether BuddyNext can store media now (WPMediaVerse active): the media step and plan() both ask this.
+	 */
+	private static function media_ready(): bool {
+		return class_exists( '\BuddyNext\Media\MediaClient' ) && \BuddyNext\Media\MediaClient::available();
+	}
+
+	/**
 	 * Photo posts and space albums (needs WPMediaVerse).
 	 *
 	 * @param Context $ctx Context.
 	 */
 	private function media( Context $ctx ): void {
-		if ( ! class_exists( '\BuddyNext\Media\MediaClient' ) || ! \BuddyNext\Media\MediaClient::available() ) {
+		if ( ! self::media_ready() ) {
 			return;
 		}
 		$c        = $this->content();
@@ -533,7 +584,7 @@ final class BuddyNext extends Provider {
 			if ( ! $media_id ) {
 				continue;
 			}
-			$date = $ctx->date( 10 + $i * 9, 50, 40 );
+			$date = $ctx->date( max( 0, 48 - $i * 9 ), 50, 40 ); // Newest first, so a photo is on the first screen of the feed.
 			$data = array(
 				'type'       => 'photo',
 				'content'    => $text,
@@ -555,7 +606,7 @@ final class BuddyNext extends Provider {
 			return;
 		}
 		$space_svc = new \BuddyNext\Spaces\SpaceService();
-		foreach ( $c['albums'] as $a ) {
+		foreach ( array_values( $c['albums'] ) as $k => $a ) {
 			$space_id = (int) ( $spaces[ $a['space'] ] ?? 0 );
 			if ( ! $space_id ) {
 				continue;
@@ -580,6 +631,7 @@ final class BuddyNext extends Provider {
 					'title'       => $a['title'],
 					'description' => $a['desc'],
 					'privacy'     => 'public',
+					'created_at'  => $ctx->date( max( 0, 57 - 12 * $k ), 60, 60 ), // The newest on the first screen of the feed, the rest back-dated.
 				)
 			);
 			if ( is_wp_error( $album_id ) || (int) $album_id <= 0 ) {
@@ -718,15 +770,16 @@ final class BuddyNext extends Provider {
 			return array();
 		}
 		$svc  = new \BuddyNext\Hashtags\HashtagService();
+		$read = method_exists( $svc, 'extract' ) ? 'extract' : 'extract_from_text'; // extract() since BuddyNext 1.3.1.
 		$tags = array();
 		// Every text this provider posts (feed posts, link and photo captions, comments, replies): any of them may
 		// carry a hashtag, also after an AI pack rewrote them.
 		$content = $this->content();
 		array_walk_recursive(
 			$content,
-			static function ( $text ) use ( $svc, &$tags ): void {
+			static function ( $text ) use ( $svc, $read, &$tags ): void {
 				if ( is_string( $text ) && str_contains( $text, '#' ) ) {
-					foreach ( $svc->extract_from_text( $text ) as $slug ) {
+					foreach ( $svc->$read( $text ) as $slug ) {
 						$tags[ $slug ] = $tags[ $slug ] ?? null === $svc->get_by_slug( $slug );
 					}
 				}
@@ -1013,7 +1066,8 @@ final class BuddyNext extends Provider {
 		foreach ( array_slice( $ctx->people(), 0, 8 ) as $id ) {
 			$people[] = array( (string) ( $ctx->profile( $id )['name'] ?? get_the_author_meta( 'display_name', $id ) ), buddynext_member_url( $id ), buddynext_user_avatar_url( $id, 192 ) );
 		}
-		$spaces  = ( new \BuddyNext\Spaces\SpaceService() )->list_spaces_with_total(
+		$svc     = new \BuddyNext\Spaces\SpaceService();
+		$spaces  = $svc->list_spaces_with_total(
 			array(
 				'per_page' => 3,
 				'orderby'  => 'member_count',
@@ -1035,17 +1089,27 @@ final class BuddyNext extends Provider {
 			$section .= Blocks::dynamic(
 				'buddynext/members-showcase',
 				array(
-					'source' => 'newest', // The sample people, not the site's admin.
-					'count'  => 8,
-					'layout' => 'grid',
+					// The sample people with their portraits, by id: other products' demos add members of their own
+					// (students, instructors) who would otherwise be the newest.
+					'source'  => 'picked',
+					'userIds' => array_slice( array_map( 'intval', $ctx->people() ), 0, 8 ),
+					'count'   => 8,
+					'layout'  => 'grid',
 				)
 			)
-				. Blocks::heading( (string) $h['feed'], 3 ) . Blocks::dynamic( 'buddynext/community-activity', array( 'count' => 4 ) )
+				. Blocks::heading( (string) $h['feed'], 3 ) . Blocks::dynamic(
+					'buddynext/community-activity',
+					array(
+						'count'         => 4,
+						'show'          => 'posts', // What members wrote; album and event cards read as one-line notices.
+						'showSpaceName' => true,
+					)
+				)
 				. Blocks::heading( (string) $h['popular'], 3 ) . Blocks::dynamic(
 					'buddynext/spaces-showcase',
 					array(
 						'source' => 'popular',
-						'count'  => 4, // Its grid is two across: an even count leaves no card alone on a row.
+						'count'  => 3, // Three across at the page's 1140px width, one row.
 						'layout' => 'grid',
 					)
 				);
@@ -1060,8 +1124,8 @@ final class BuddyNext extends Provider {
 				$section .= Blocks::heading( (string) $h['popular'], 3 ) . Blocks::columns( $cards );
 			}
 		}
-		if ( $buttons ) {
-			$section .= Blocks::buttons( $buttons );
+		if ( $buttons && ! Blocks::has( 'buddynext/members-showcase' ) ) {
+			$section .= Blocks::buttons( $buttons ); // The blocks carry their own links; the hero and closing carry these.
 		}
 		return array(
 			'hero'     => array(
@@ -1072,8 +1136,9 @@ final class BuddyNext extends Provider {
 				'closing' => (string) $h['closing'],
 			),
 			'stats'    => array(
-				array( count( $ctx->people() ), __( 'members', 'wbcom-demo-installer' ) ),
-				array( (int) $spaces['total'], __( 'spaces', 'wbcom-demo-installer' ) ),
+				// The numbers a visitor sees on the members and spaces directories.
+				array( ( new \BuddyNext\Profile\MemberDirectoryService() )->directory_total( 0 ), __( 'members', 'wbcom-demo-installer' ) ),
+				array( method_exists( $svc, 'directory_total' ) ? $svc->directory_total( 0 ) : (int) $spaces['total'], __( 'spaces', 'wbcom-demo-installer' ) ),
 			),
 			'sections' => array( $section ),
 		);

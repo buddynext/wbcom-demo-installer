@@ -7,6 +7,7 @@
 
 namespace WbcomDemo\Providers;
 
+use WbcomDemo\Core\Blocks;
 use WbcomDemo\Core\Context;
 use WbcomDemo\Core\Provider;
 
@@ -41,6 +42,13 @@ final class Gamification extends Provider {
 	 */
 	public function id(): string {
 		return 'gamification';
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
+	public function ability_ns(): string {
+		return 'wb-gamification';
 	}
 
 	/**
@@ -115,9 +123,11 @@ final class Gamification extends Provider {
 	 * {@inheritDoc}
 	 */
 	public function settings(): array {
-		// The wizard's own Skip sets only this flag.
+		// The wizard's own Skip sets only the first flag. From 1.7.0 a fresh install starts Not live, which hides the
+		// rewards pages from members until the owner launches: a demo is launched, and Remove everything restores it.
 		return array(
 			'wb_gam_wizard_complete' => true,
+			'wb_gam_live'            => '1',
 		);
 	}
 
@@ -267,6 +277,26 @@ final class Gamification extends Provider {
 				)
 			),
 			'highlights' => self::guide_highlights( $t['highlights'] ),
+		);
+	}
+
+	/**
+	 * Home page section: the three members with the most points, linked to the full leaderboard.
+	 *
+	 * @param Context $ctx Build context.
+	 */
+	public function home( Context $ctx ): array {
+		if ( ! Blocks::has( 'wb-gamification/top-members' ) ) {
+			return array();
+		}
+		$h    = (array) $this->content()['home'];
+		$link = $this->menu_items();
+		return array(
+			'sections' => array(
+				Blocks::heading( (string) $h['leaders'][0] ) . Blocks::paragraph( (string) $h['leaders'][1] )
+				. Blocks::dynamic( 'wb-gamification/top-members', array( 'limit' => 3 ) )
+				. ( $link ? Blocks::buttons( array( array( (string) $h['leaders'][2], (string) $link[0]['url'] ) ) ) : '' ),
+			),
 		);
 	}
 
