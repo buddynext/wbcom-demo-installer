@@ -25,7 +25,7 @@ final class WCFM extends Provider {
 	/**
 	 * User meta WCFM keeps for a store; cleared if the person outlives the demo.
 	 */
-	private const STORE_META = array( 'wcfmmp_profile_settings', 'store_name', 'wcfmmp_store_name', '_store_description', '_wcfmmp_shipping', '_wcfmmp_avg_review_rating', '_wcfmmp_profile_id', '_wcfmmp_unique_id', 'wcfm_register_on', 'wcfm_register_member', '_store_setup', '_wcfm_vendor_tax_migrated', '_wcfm_street_1', '_wcfm_street_2', '_wcfm_city', '_wcfm_zip', '_wcfm_country', '_wcfm_state' );
+	private const STORE_META = array( 'wcfmmp_profile_settings', 'store_name', 'wcfmmp_store_name', '_store_description', '_wcfmmp_shipping', '_wcfmmp_avg_review_rating', '_wcfmmp_total_review_count', '_wcfmmp_total_review_rating', '_wcfmmp_category_review_rating', '_wcfmmp_profile_id', '_wcfmmp_unique_id', 'wcfm_register_on', 'wcfm_register_member', '_store_setup', '_wcfm_vendor_tax_migrated', '_wcfm_street_1', '_wcfm_street_2', '_wcfm_city', '_wcfm_zip', '_wcfm_country', '_wcfm_state' );
 
 	/**
 	 * {@inheritDoc}
@@ -157,6 +157,7 @@ final class WCFM extends Provider {
 			$this->stores( $ctx );
 		} elseif ( 'products' === $step ) {
 			$this->products( $ctx );
+			$this->reviews( $ctx );
 		}
 	}
 
@@ -284,18 +285,116 @@ final class WCFM extends Provider {
 	}
 
 	/**
+	 * The sample product reviews as store reviews too, the way WCFM's "Product review sync with store review" does.
+	 * Written here because WCFM's own copy dates them all today and sends every seller a notice.
+	 *
+	 * @param Context $ctx Context.
+	 */
+	private function reviews( Context $ctx ): void {
+		if ( ! function_exists( 'get_wcfm_marketplace_active_review_categories' ) ) {
+			return;
+		}
+		global $wpdb;
+		$stores = array();
+		foreach ( Ledger::ids( 'woocommerce', 'review' ) as $comment_id ) {
+			$review = get_comment( $comment_id );
+			$store  = $review ? (int) get_post_field( 'post_author', (int) $review->comment_post_ID ) : 0;
+			if ( ! $review || ! in_array( $store, Ledger::ids( $this->id(), 'store' ), true ) || (int) $review->user_id === $store ) {
+				continue;
+			}
+			$rating = (string) (int) get_comment_meta( $comment_id, 'rating', true );
+			// phpcs:disable WordPress.DB.DirectDatabaseQuery -- WCFM has no function that adds a store review.
+			$wpdb->insert(
+				$wpdb->prefix . 'wcfm_marketplace_reviews',
+				array(
+					'vendor_id'          => $store,
+					'author_id'          => (int) $review->user_id,
+					'author_name'        => $review->comment_author,
+					'author_email'       => $review->comment_author_email,
+					'review_title'       => '',
+					'review_description' => $review->comment_content,
+					'review_rating'      => $rating,
+					'approved'           => 1,
+					'created'            => $review->comment_date,
+				)
+			);
+			$id = (int) $wpdb->insert_id;
+			if ( ! $id ) {
+				continue;
+			}
+			$ctx->record( $this->id(), 'store_review', $id );
+			// WCFM shows a reviewer's photo from its own profile photo field.
+			update_user_meta( (int) $review->user_id, $wpdb->get_blog_prefix() . 'user_avatar', People::photo( $ctx, (int) $review->user_id, $this->id() ) );
+			$rows = array_map( static fn( array $c ): array => array( $c['category'], $rating, 'rating_category' ), get_wcfm_marketplace_active_review_categories() );
+			foreach ( array_merge( $rows, array( array( 'product', (string) $review->comment_post_ID, 'rating_product' ) ) ) as list( $key, $value, $type ) ) {
+				$wpdb->insert(
+					$wpdb->prefix . 'wcfm_marketplace_review_rating_meta',
+					array(
+						'review_id' => $id,
+						'key'       => $key,
+						'value'     => $value,
+						'type'      => $type,
+					)
+				);
+			}
+			// phpcs:enable
+			$stores[ $store ] = true;
+		}
+		array_map( array( self::class, 'rate' ), array_keys( $stores ) );
+	}
+
+	/**
+	 * Work out a store's review totals from its approved reviews, as WCFM keeps them on the seller.
+	 *
+	 * @param int $store Seller's user id.
+	 */
+	private static function rate( int $store ): void {
+		global $wpdb;
+		$reviews = $wpdb->prefix . 'wcfm_marketplace_reviews';
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery
+		$all    = $wpdb->get_row( $wpdb->prepare( 'SELECT COUNT(*) AS n, SUM(review_rating) AS total FROM %i WHERE vendor_id = %d AND approved = 1', $reviews, $store ) );
+		$totals = $wpdb->get_results( $wpdb->prepare( "SELECT m.`key` AS name, SUM(m.`value`) AS total FROM %i m JOIN %i r ON r.ID = m.review_id WHERE r.vendor_id = %d AND r.approved = 1 AND m.`type` = 'rating_category' GROUP BY m.`key`", $wpdb->prefix . 'wcfm_marketplace_review_rating_meta', $reviews, $store ), OBJECT_K );
+		// phpcs:enable
+		$n    = max( 1, (int) $all->n );
+		$each = array();
+		foreach ( get_wcfm_marketplace_active_review_categories() as $key => $category ) {
+			$total        = (float) ( $totals[ $category['category'] ]->total ?? 0 );
+			$each[ $key ] = array(
+				'total' => $total,
+				'avg'   => $total / $n,
+			);
+		}
+		update_user_meta( $store, '_wcfmmp_total_review_count', (int) $all->n );
+		update_user_meta( $store, '_wcfmmp_total_review_rating', (float) $all->total );
+		update_user_meta( $store, '_wcfmmp_avg_review_rating', (float) $all->total / $n );
+		update_user_meta( $store, '_wcfmmp_category_review_rating', $each );
+	}
+
+	/**
 	 * {@inheritDoc}
 	 *
 	 * @param object $row Ledger row.
 	 */
 	public function remove( object $row ): bool {
+		global $wpdb;
 		$id = (int) $row->object_id;
 		switch ( $row->object_type ) {
+			case 'store_review':
+				// phpcs:disable WordPress.DB.DirectDatabaseQuery -- WCFM deletes a review only from its own screen's request.
+				$review = $wpdb->get_row( $wpdb->prepare( 'SELECT vendor_id, author_id FROM %i WHERE ID = %d', $wpdb->prefix . 'wcfm_marketplace_reviews', $id ) );
+				$store  = (int) ( $review->vendor_id ?? 0 );
+				delete_user_meta( (int) ( $review->author_id ?? 0 ), $wpdb->get_blog_prefix() . 'user_avatar' );
+				$wpdb->delete( $wpdb->prefix . 'wcfm_marketplace_reviews', array( 'ID' => $id ) );
+				$wpdb->delete( $wpdb->prefix . 'wcfm_marketplace_review_rating_meta', array( 'review_id' => $id ) );
+				// phpcs:enable
+				if ( $store && get_userdata( $store ) && function_exists( 'get_wcfm_marketplace_active_review_categories' ) ) {
+					self::rate( $store );
+				}
+				return true;
 			case 'store':
 				$user = get_userdata( $id );
 				if ( $user ) { // Normally the sample person is removed too; clean up if they stay.
 					$user->set_role( (string) get_option( 'default_role', 'subscriber' ) );
-					global $wpdb;
 					foreach ( array_merge( self::STORE_META, array( $wpdb->get_blog_prefix() . 'user_avatar' ) ) as $key ) {
 						delete_user_meta( $id, $key );
 					}

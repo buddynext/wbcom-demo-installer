@@ -850,11 +850,13 @@ final class Theme extends Provider {
 		$who                    = get_theme_mod( 'custom_logo' ) ? '<!-- wp:site-logo {"width":140,"style":{"spacing":{"margin":{"bottom":"16px"}}}} /-->' : '<!-- wp:site-title {"level":3,"isLink":false} /-->';
 		$blocks[ $b ]           = array( 'content' => $who . "\n" . ( '' !== $line ? Blocks::paragraph( $line ) : '<!-- wp:site-tagline /-->' ) );
 		$blocks['_multiwidget'] = 1;
-		$place( 0, 'block-' . $b );
+		$column                 = 0;
+		if ( '' !== $line || '' !== get_bloginfo( 'description' ) || get_theme_mod( 'custom_logo' ) ) { // Not a column with only the site's name.
+			$place( $column++, 'block-' . $b );
+		}
 
 		// 2. The menu's groups as columns.
 		$widgets = (array) get_option( 'widget_nav_menu', array() );
-		$column  = 1;
 		$groups  = array_filter( $this->grouped( $ctx ) );
 		if ( isset( $groups['community'], $groups['explore'] ) && 1 === count( $groups['explore'] ) ) {
 			$groups = array( 'explore' => array_merge( $groups['explore'], $groups['community'] ) ) + $groups; // No column for one link.
