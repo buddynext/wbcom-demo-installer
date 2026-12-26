@@ -74,6 +74,7 @@ Yes. Nothing you kept depends on it. If sample content is still on the site, uni
 * Fix      - 27 sample photos were replaced with public domain (CC0) photos whose creator and source are listed in media/CREDITS.json. A demo you already loaded keeps its photos until you remove it and load it again.
 * Fix      - A demo built on one course or marketplace plugin says so when another is active, before you build. A LifterLMS demo beside an active Tutor LMS left the Courses page empty.
 * Fix      - Store demos with BuddyNext: each WCFM and Dokan store shows its owner's photo; it was a placeholder icon.
+* Fix      - Store demos: two sellers had reviewed their own products.
 * Improve  - WCFM demo: each store has the reviews and stars of its products; it showed five grey stars.
 * Fix      - The footer has no column with only the site's name, on a site without a tagline.
 * Fix      - Store demo: the footer has a line about the shop and links to every product category, and See all products has room above it.

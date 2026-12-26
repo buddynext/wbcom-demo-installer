@@ -46,16 +46,18 @@ return array(
 		'top'     => array( 'Top rated', 'The products our customers rate highest.' ),
 		'all'     => 'See all products',
 	),
+	// Product, person, stars, text. Not a person who is a vendor and could be selling the product.
 	'reviews'    => array(
 		array( 0, 1, 5, 'Warm without being bulky. I wear it to every meetup now.' ),
 		array( 0, 4, 4, 'Great hoodie, runs slightly large so I sized down.' ),
 		array( 1, 2, 5, 'Soft from day one and the stripes have not faded.' ),
 		array( 3, 6, 5, 'Fun colour, and the lenses are properly dark.' ),
-		array( 4, 3, 5, 'Fits my camera, two lenses and my laptop with room to spare.' ),
+		array( 4, 2, 5, 'Fits my camera, two lenses and my laptop with room to spare.' ),
 		array( 5, 7, 4, 'Comfortable for long editing sessions. Cable could be longer.' ),
 		array( 6, 9, 5, 'Survived a week of camping and still looks new.' ),
 		array( 7, 5, 4, 'Lovely scent, not overpowering.' ),
-		array( 10, 8, 5, 'Every new organiser in our group gets a copy.' ),
+		array( 10, 4, 5, 'Every new organiser in our group gets a copy.' ),
+		array( 11, 6, 4, 'Lies flat and the paper takes ink well. I would love a pen loop.' ),
 		array( 12, 10, 5, 'Short lessons I could fit around work. The async chapter changed how our team meets.' ),
 	),
 );
