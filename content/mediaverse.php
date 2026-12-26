@@ -282,7 +282,7 @@ return array(
 	),
 	// "Try the demo" page: text only; the provider adds the links (Provider::guide()).
 	'guide'  => array(
-		'name'       => 'WPMediaVerse',
+		'name'       => 'MediaVerse',
 		'tab'        => 'Media',
 		'roles'      => array(
 			'creator' => array( 'Creator', array( 'Photos, videos and albums already shared', 'Followers, likes and comments', 'Private messages with other members' ) ),

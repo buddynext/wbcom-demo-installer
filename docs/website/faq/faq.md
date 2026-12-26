@@ -14,7 +14,7 @@ and a sample login that is already taken is skipped.
 
 ## Does the installer load anything from the internet?
 
-The demo cards show their pictures from wbcomdesigns.com, which keeps the plugin small, and **Live preview** opens our sandbox in a new tab. Free plugins the card sets up come from their latest release on GitHub, wbcomdesigns.com or WordPress.org.
+The demo cards show their pictures from wbcomdesigns.com, which keeps the plugin small, and **Live preview** opens our sandbox in a new tab. Free plugins the card sets up come from wbcomdesigns.com or WordPress.org.
 
 ## Does anyone get email?
 

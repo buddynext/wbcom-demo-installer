@@ -78,6 +78,7 @@ Yes. Nothing you kept depends on it. If sample content is still on the site, uni
 * Improve  - Wbcom Assistant now sits first in the shared Wbcom Designs menu, beside Wbcom Essential, with Home, Set up products, Demo data and Settings inside. Old Appearance and Tools links still work.
 * Improve  - The plugin is now called Wbcom Assistant. The folder, settings and WP-CLI commands are unchanged, so it updates in place.
 * Improve  - Demo Home, About and Join pages share one page header, and posts, author pages and the store account show without a sidebar while the demo is on.
+* Improve  - Free Wbcom products install from our store. Wbcom Essential falls back to its GitHub release when the store cannot deliver it.
 * Fix      - The AI service list names only the services that have a key, not every one WordPress knows about.
 * Fix      - Describe my site and Ask the Assistant refuse text over their length limit before anything is sent to the AI service.
 * Fix      - Ask the Assistant can answer how many events, courses, videos, media items, members and spaces the site has.
@@ -87,6 +88,9 @@ Yes. Nothing you kept depends on it. If sample content is still on the site, uni
 * Fix      - With Wbcom Essential off, the Wbcom Designs menu no longer lists itself as a second item.
 * Fix      - The Applied note after an Ask change lists only what changed.
 * Fix      - BuddyNext 1.3.1 and later: demo hashtags are read without a deprecation notice.
+* Fix      - Home page sections are as wide as the hero, so job, listing and other product blocks line up with the headings above them.
+* Fix      - The chosen option on the Home page and Photos steps shows as chosen, and on phones the section row moves to the open section.
+* Fix      - Set up products no longer writes notices to the debug log for a product version without its own setup steps.
 * Fix      - The Try the demo page no longer fails on sites running Learnomy 2.4 or later with MediaShield.
 * Fix      - WP Sell Services sample orders are marked as test orders, so the demo keeps its Test payment method on WP Sell Services 2.0 and later.
 * Fix      - After Start my real site, the kept home page no longer shows sample product counts on its category tiles.

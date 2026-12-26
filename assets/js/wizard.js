@@ -629,7 +629,7 @@
 		const rows = products().filter( ( p ) => p.supported ).map( ( p ) => {
 			const on = S.include.has( p.id );
 			const dep = 'buddynext' === p.id && on && product( 'mediaverse' ) && ! S.include.has( 'mediaverse' );
-			return `<div class="wdi-prod ${ on ? '' : 'is-off' }"><span class="wdi-prod__pic">${ mark( p.id, 'wdi-mark wdi-mark--lg' ) || ic( p.icon || 'plug', 'wdi-i--lg' ) }</span><div><div class="wdi-prod__title">${ esc( p.label ) }${ p.pro ? `<span class="wdi-badge wdi-badge--info">${ esc( p.pro ) }</span>` : '' }</div><div class="wdi-prod__adds">${ esc( p.summary ) }</div>${ S.brief && S.brief.why && S.brief.why[ p.id ] ? `<div class="wdi-prod__why">${ SPARK }${ esc( S.brief.why[ p.id ] ) }</div>` : '' }${ dep ? `<div class="wdi-prod__dep">${ ic( 'alert' ) }${ esc( __( 'Without WPMediaVerse: no photo posts, albums or messages', 'wbcom-demo-installer' ) ) }</div>` : '' }</div><label class="wdi-switch"><input type="checkbox" data-prod="${ esc( p.id ) }" ${ on ? 'checked' : '' } aria-label="${ esc( sprintf( /* translators: placeholders are counts, product names or theme names. */ __( 'Include %s', 'wbcom-demo-installer' ), p.label ) ) }"><span></span></label></div>`;
+			return `<div class="wdi-prod ${ on ? '' : 'is-off' }"><span class="wdi-prod__pic">${ mark( p.id, 'wdi-mark wdi-mark--lg' ) || ic( p.icon || 'plug', 'wdi-i--lg' ) }</span><div><div class="wdi-prod__title">${ esc( p.label ) }${ p.pro ? `<span class="wdi-badge wdi-badge--info">${ esc( p.pro ) }</span>` : '' }</div><div class="wdi-prod__adds">${ esc( p.summary ) }</div>${ S.brief && S.brief.why && S.brief.why[ p.id ] ? `<div class="wdi-prod__why">${ SPARK }${ esc( S.brief.why[ p.id ] ) }</div>` : '' }${ dep ? `<div class="wdi-prod__dep">${ ic( 'alert' ) }${ esc( __( 'Without MediaVerse: no photo posts, albums or messages', 'wbcom-demo-installer' ) ) }</div>` : '' }</div><label class="wdi-switch"><input type="checkbox" data-prod="${ esc( p.id ) }" ${ on ? 'checked' : '' } aria-label="${ esc( sprintf( /* translators: placeholders are counts, product names or theme names. */ __( 'Include %s', 'wbcom-demo-installer' ), p.label ) ) }"><span></span></label></div>`;
 		} ).join( '' );
 		return stepper( SETUP, 2 ) + card(
 			__( 'Choose what to include', 'wbcom-demo-installer' ),
@@ -916,7 +916,7 @@
 			__( 'AI service', 'wbcom-demo-installer' ),
 			__( 'The assistant uses the AI service you connect in WordPress: Anthropic, Google or OpenAI. Your key stays there; the assistant never stores or shows it.', 'wbcom-demo-installer' ),
 			ai.available ? `<span class="wdi-badge wdi-badge--success">${ esc( sprintf( /* translators: %s: AI connector names. */ __( '%s connected', 'wbcom-demo-installer' ), ( ai.connectors || [] ).join( ', ' ) ) ) }</span>` : `<span class="wdi-badge">${ esc( __( 'Not connected', 'wbcom-demo-installer' ) ) }</span>`,
-			`<p class="wdi-muted">${ esc( __( 'With no service connected, demos and every setup step still work; only the AI ideas, tips and Ask the Assistant are hidden.', 'wbcom-demo-installer' ) ) }</p>
+			`<p class="wdi-muted">${ esc( __( 'With no service connected, demos and every setup step still work; only the AI ideas, tips and Ask the Assistant need one.', 'wbcom-demo-installer' ) ) }</p>
 			${ ai.url ? `<a class="wdi-btn" href="${ esc( ai.url ) }">${ esc( __( 'Open Settings > Connectors', 'wbcom-demo-installer' ) ) }</a>` : `<p class="wdi-muted wdi-small">${ esc( __( 'Connectors need WordPress 7.0 or later.', 'wbcom-demo-installer' ) ) }</p>` }`
 		) + sect(
 			__( 'Photos for AI-planned sites', 'wbcom-demo-installer' ),
@@ -1023,6 +1023,11 @@
 		const nav = busy ? '' : `<nav class="wdi-sec" aria-label="${ esc( __( 'Assistant', 'wbcom-demo-installer' ) ) }">${ [ [ 'home', 'home', __( 'Home', 'wbcom-demo-installer' ) ], [ 'setup', 'check', __( 'Set up products', 'wbcom-demo-installer' ) ], [ 'data', 'trash', __( 'Demo data', 'wbcom-demo-installer' ) ], [ 'settings', 'gear', __( 'Settings', 'wbcom-demo-installer' ) ] ].map( ( [ id, icon, label ] ) => `<button type="button" class="wdi-sec__a" data-go="sec-${ id }" ${ sec === id ? 'aria-current="page"' : '' }>${ ic( icon ) }${ esc( label ) }</button>` ).join( '' ) }</nav>`;
 		app.classList.toggle( 'has-sec', ! busy );
 		app.innerHTML = nav + '<div class="wdi-main">' + ( S.error ? `<div class="wdi-callout wdi-callout--danger wdi-error" role="alert">${ ic( 'alert' ) }<div>${ esc( S.error ) }${ S.stalled ? ` <button type="button" class="wdi-btn" data-go="retry">${ esc( __( 'Try again', 'wbcom-demo-installer' ) ) }</button>` : '' }</div></div>` : '' ) + ( [ 'start', 'ready' ].includes( S.view ) ? askCard() : '' ) + ( views[ S.view ] || viewCheck )() + '</div>';
+		// On a phone the sections are one scrolling row: bring the open one into view.
+		const row = app.querySelector( '.wdi-sec' );
+		if ( row && row.scrollWidth > row.clientWidth ) {
+			row.querySelector( '[aria-current]' )?.scrollIntoView( { block: 'nearest', inline: 'center' } );
+		}
 		if ( focusKey ) {
 			const el = app.querySelector( `[data-prod="${ focusKey }"], [data-custom="${ focusKey }"]` ) || ( focusKey.includes( ':' ) && app.querySelector( `input[name="${ focusKey.split( ':' )[ 0 ] }"][value="${ focusKey.split( ':' )[ 1 ] }"]` ) );
 			if ( el ) {

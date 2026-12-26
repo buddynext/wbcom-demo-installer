@@ -75,7 +75,7 @@ final class Ideas {
 			. 'starting points and products can build; never invent products, plugins, pages or features. Each idea is a '
 			. 'believable, specific site a real owner could launch: a clear audience, a name that sounds like a real '
 			. 'community or business (no "demo", "sample" or "test"), and highlights naming the actual spaces, courses, '
-			. 'events, listings, jobs or services it would have. BuddyNext, WPMediaVerse and Jetonomy are always part of '
+			. 'events, listings, jobs or services it would have. BuddyNext, MediaVerse and Jetonomy are always part of '
 			. 'every idea, and Wbcom Essential adds its About, Join, FAQ and Blog pages and blog posts to every idea. Make the three ideas clearly different from each other. No links, no prices unless asked, no '
 			. 'emoji. Write every text value in the language given. When set up choices are listed, pick a style, '
 			. 'amounts and setup tips for each idea from those lists only.';

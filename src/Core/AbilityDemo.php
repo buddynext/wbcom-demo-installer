@@ -33,11 +33,11 @@ final class AbilityDemo {
 	 */
 	public static function ns( Provider $p ): string {
 		$ns = $p->ability_ns();
-		if ( '' === $ns || ! function_exists( 'wp_get_ability' ) || ! $p->available() ) {
+		if ( '' === $ns || ! function_exists( 'wp_has_ability' ) || ! $p->available() ) {
 			return '';
 		}
 		foreach ( array( 'run-setup', 'seed-demo', 'get-demo-state', 'remove-demo' ) as $name ) {
-			if ( ! wp_get_ability( $ns . '/' . $name ) ) {
+			if ( ! wp_has_ability( $ns . '/' . $name ) ) {
 				return '';
 			}
 		}
@@ -58,7 +58,7 @@ final class AbilityDemo {
 	 * @return array<string,mixed>|\WP_Error
 	 */
 	private static function call( string $name, array $input ) {
-		$ability = wp_get_ability( $name );
+		$ability = wp_has_ability( $name ) ? wp_get_ability( $name ) : null;
 		$result  = $ability ? $ability->execute( $input ) : new \WP_Error( 'wbcom_demo_no_ability', $name );
 		return is_wp_error( $result ) ? $result : (array) $result;
 	}
@@ -125,7 +125,7 @@ final class AbilityDemo {
 	public static function describe( string $ns ): array {
 		static $cache = array();
 		if ( ! isset( $cache[ $ns ] ) ) {
-			$d            = wp_get_ability( $ns . '/describe' ) ? self::call( $ns . '/describe', array() ) : array();
+			$d            = wp_has_ability( $ns . '/describe' ) ? self::call( $ns . '/describe', array() ) : array();
 			$cache[ $ns ] = is_wp_error( $d ) ? array() : $d;
 		}
 		return $cache[ $ns ];

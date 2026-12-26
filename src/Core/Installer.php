@@ -46,7 +46,7 @@ final class Installer {
 		);
 		$catalog = array(
 			'buddynext'    => $store( 'BuddyNext', 'buddynext/buddynext.php', 1664401, 'buddynext9a3c7e1d5f2b8a4c6e0d9b7f1a2c8e55', 'buddynext-pro/buddynext-pro.php' ),
-			'mediaverse'   => $store( 'WPMediaVerse', 'wpmediaverse/wpmediaverse.php', 1660826, 'wbcomfree7a9c2e5d1f8b4c6a3e0d9b2f7c1a8e44', 'wpmediaverse-pro/wpmediaverse-pro.php' ),
+			'mediaverse'   => $store( 'MediaVerse', 'wpmediaverse/wpmediaverse.php', 1660826, 'wbcomfree7a9c2e5d1f8b4c6a3e0d9b2f7c1a8e44', 'wpmediaverse-pro/wpmediaverse-pro.php' ),
 			'jetonomy'     => $store( 'Jetonomy', 'jetonomy/jetonomy.php', 1660320, 'wbcomfreec7e2a9b45d8f1c3e6a0b9d2f7c4e8a11', 'jetonomy-pro/jetonomy-pro.php' ),
 			'learnomy'     => $store( 'Learnomy', 'learnomy/learnomy.php', 1662698, 'wbcomfree5d8a1f3c7b2e9a4c6f0d1e8b3c9a7f25', 'learnomy-pro/learnomy-pro.php' ),
 			'eventonomy'   => $store( 'Eventonomy', 'eventonomy/eventonomy.php', 1666307, 'eventonomyfree7a9c2e5d1f8b4c6a3e0d9b2f7c1a8e44', 'eventonomy-pro/eventonomy-pro.php' ),
@@ -80,21 +80,8 @@ final class Installer {
 			'wporg'    => $wporg,
 			'for'      => $addons,
 		);
-		// Public repositories: the latest release zip comes straight from GitHub (always the newest release); the
-		// store's free channel stays the fallback, and the only source for private repositories.
-		foreach ( array(
-			'buddynext'    => 'buddynext/buddynext',
-			'mediaverse'   => 'vapvarun/wpmediaverse',
-			'jetonomy'     => 'vapvarun/jetonomy',
-			'careerboard'  => 'vapvarun/wp-career-board',
-			'listora'      => 'wbcomdesigns/wb-listora',
-			'sellservices' => 'vapvarun/wp-sell-services',
-			'mediashield'  => 'vapvarun/mediashield',
-			'gamification' => 'vapvarun/wb-gamification',
-			'pages'        => 'vapvarun/wbcom-essential',
-		) as $id => $repo ) {
-			$catalog[ $id ]['github'] = $repo;
-		}
+		// The store first, like every product here; Wbcom Essential's public release is its fallback.
+		$catalog['pages']['github'] = 'vapvarun/wbcom-essential';
 		$catalog += array(
 			// The member side of a Reign add-on (places, courses, orders in profiles and activity). Offered only while
 			// the site has no community plugin; see overview().
@@ -477,26 +464,25 @@ final class Installer {
 			return $provider && $provider->available() ? 'active' : 'not_installed';
 		}
 		$provider = Registry::get( $id );
-		if ( $provider && $provider->available() && ! $provider->supported() && ( isset( $entry['github'] ) || isset( $entry['item_id'] ) || isset( $entry['wporg'] ) ) ) {
+		if ( $provider && $provider->available() && ! $provider->supported() && ( isset( $entry['item_id'] ) || isset( $entry['wporg'] ) ) ) {
 			return 'outdated'; // Older than the demo needs: the site check updates it to the latest release.
 		}
 		return is_plugin_active( $file ) ? 'active' : 'inactive';
 	}
 
 	/**
-	 * Where a product's latest release comes from: GitHub for a public repository, else the store or WordPress.org.
+	 * Where a product's latest release comes from: WordPress.org or our store, and a public GitHub release when the
+	 * store does not answer and the entry names one.
 	 *
 	 * @param array<string,mixed> $entry Catalog entry.
 	 * @return string|\WP_Error Package URL.
 	 */
 	private static function package( array $entry ) {
-		if ( isset( $entry['github'] ) ) {
-			$url = self::github_package( (string) $entry['github'], dirname( (string) $entry['basename'] ) );
-			if ( ! is_wp_error( $url ) || ! isset( $entry['item_id'] ) ) {
-				return $url;
-			}
+		if ( isset( $entry['wporg'] ) ) {
+			return self::wporg_package( (string) $entry['wporg'], (string) $entry['type'] );
 		}
-		return isset( $entry['wporg'] ) ? self::wporg_package( (string) $entry['wporg'], (string) $entry['type'] ) : self::store_package( (int) $entry['item_id'], (string) $entry['key'] );
+		$url = self::store_package( (int) $entry['item_id'], (string) $entry['key'] );
+		return is_wp_error( $url ) && isset( $entry['github'] ) ? self::github_package( (string) $entry['github'], dirname( (string) $entry['basename'] ) ) : $url;
 	}
 
 	/**

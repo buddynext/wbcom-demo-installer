@@ -34,7 +34,7 @@ final class MediaVerse extends Provider {
 	 * {@inheritDoc}
 	 */
 	public function label(): string {
-		return 'WPMediaVerse';
+		return 'MediaVerse';
 	}
 
 	/**
@@ -76,7 +76,7 @@ final class MediaVerse extends Provider {
 	 * {@inheritDoc}
 	 */
 	public function keeps_logs(): string {
-		return __( 'WPMediaVerse keeps its usage ledger as an accounting record, with the sample people removed from it.', 'wbcom-demo-installer' );
+		return __( 'MediaVerse keeps its usage ledger as an accounting record, with the sample people removed from it.', 'wbcom-demo-installer' );
 	}
 
 	/**
@@ -174,7 +174,7 @@ final class MediaVerse extends Provider {
 		$repo   = $this->service( 'media_repository' );
 		$favs   = $this->service( 'favorites' );
 		if ( ! $upload ) {
-			throw new \RuntimeException( 'WPMediaVerse upload service is not available.' );
+			throw new \RuntimeException( 'MediaVerse upload service is not available.' );
 		}
 		$photos = $this->content()['photos'];
 		$people = $ctx->people();
