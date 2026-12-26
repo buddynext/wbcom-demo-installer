@@ -163,6 +163,40 @@ final class WooCommerce extends Provider {
 	}
 
 	/**
+	 * The store's payment methods, on or off.
+	 *
+	 * @return array<string,mixed>
+	 */
+	private static function gateways(): array {
+		return function_exists( 'WC' ) ? (array) WC()->payment_gateways()->payment_gateways() : array();
+	}
+
+	/**
+	 * Whether a visitor of the finished store could not pay: no payment method is switched on. The demo never
+	 * switches one on by itself; the finish screen offers it.
+	 */
+	public static function cannot_pay(): bool {
+		$all = self::gateways();
+		return $all && ! array_filter( $all, static fn( $gateway ) => 'yes' === $gateway->enabled );
+	}
+
+	/**
+	 * Switch on WooCommerce's own Cash on delivery, after the owner confirmed it. Remove everything puts it back.
+	 *
+	 * @return true|\WP_Error
+	 */
+	public static function cash_on_delivery() {
+		$gateway = self::cannot_pay() ? ( self::gateways()['cod'] ?? null ) : null;
+		if ( ! $gateway || \WbcomDemo\Core\State::BUILT !== ( new \WbcomDemo\Core\State() )->get( 'status' ) ) {
+			return new \WP_Error( 'wbcom_demo_cod', __( 'Nothing was changed: the store already has a payment method, or its demo is gone.', 'wbcom-demo-installer' ), array( 'status' => 409 ) );
+		}
+		$gateway->init_settings();
+		\WbcomDemo\Core\Snapshot::write( $gateway->get_option_key(), array( 'enabled' => 'yes' ) + (array) $gateway->settings, true );
+		$gateway->enabled = 'yes'; // This request's copy, so the answer is true.
+		return true;
+	}
+
+	/**
 	 * {@inheritDoc}
 	 */
 	public function plan(): array {

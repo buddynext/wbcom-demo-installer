@@ -648,6 +648,7 @@ final class Engine {
 				)
 			),
 			'built_at'         => $state->get( 'built_at' ),
+			'cannot_pay'       => State::BUILT === $state->get( 'status' ) && in_array( 'woocommerce', (array) $state->get( 'include' ), true ) && \WbcomDemo\Providers\WooCommerce::cannot_pay(),
 			'ledger'           => $counts,
 			'report'           => $state->get( 'report' ),
 		);

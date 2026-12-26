@@ -292,10 +292,33 @@ final class Controller {
 						'type'    => 'object',
 						'default' => array(),
 					),
+					'confirm' => array(
+						'type'    => 'boolean',
+						'default' => false,
+					),
 				),
 				'callback'            => static function ( \WP_REST_Request $r ) {
-					$out = \WbcomDemo\Ai\Ask::apply( (string) $r['ability'], (array) $r['input'] );
+					$out = \WbcomDemo\Ai\Ask::apply( (string) $r['ability'], (array) $r['input'], (bool) $r['confirm'] );
 					return is_wp_error( $out ) ? $out : rest_ensure_response( $out );
+				},
+			)
+		);
+		register_rest_route(
+			self::NS,
+			'/cash-on-delivery',
+			array(
+				'methods'             => 'POST',
+				'permission_callback' => $auth,
+				'args'                => array(
+					'confirm' => array(
+						'type'     => 'boolean',
+						'required' => true,
+						'enum'     => array( true ), // A payment setting: never without the owner's confirmation.
+					),
+				),
+				'callback'            => static function () {
+					$out = \WbcomDemo\Providers\WooCommerce::cash_on_delivery();
+					return is_wp_error( $out ) ? $out : rest_ensure_response( Engine::status() );
 				},
 			)
 		);

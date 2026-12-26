@@ -207,6 +207,7 @@ final class Page {
 					array_map( static fn( $f ) => WBCOM_DEMO_URL . 'assets/img/products/' . basename( $f ), (array) glob( WBCOM_DEMO_DIR . 'assets/img/products/*.svg' ) )
 				),
 				'customize' => admin_url( 'customize.php' ),
+				'payments'  => admin_url( 'admin.php?page=wc-settings&tab=checkout' ),
 				'users'     => admin_url( 'user-new.php' ),
 				'plugins'   => admin_url( 'plugins.php' ),
 				'upload'    => admin_url( 'plugin-install.php?tab=upload' ),

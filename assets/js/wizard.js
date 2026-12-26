@@ -741,6 +741,18 @@
 			: sprintf( /* translators: %s: number of items. */ _n( '%s item could not be removed.', '%s items could not be removed.', r.left, 'wbcom-demo-installer' ), fmt( r.left ) ) ) } <button type="button" class="wdi-btn" data-go="resume">${ esc( __( 'Continue removing', 'wbcom-demo-installer' ) ) }</button></div></div>`;
 	}
 
+	// A store demo with no payment method: checkout would end in an error. Cash on delivery is offered, never switched on quietly.
+	function payCallout( st ) {
+		const link = `<a class="wdi-link" href="${ esc( cfg.payments ) }">${ esc( __( 'WooCommerce > Settings > Payments', 'wbcom-demo-installer' ) ) }</a>`;
+		if ( 'done' === S.cod ) {
+			return `<div class="wdi-callout wdi-callout--info" role="status">${ ic( 'check' ) }<div><b>${ esc( __( 'Cash on delivery is on. It was off.', 'wbcom-demo-installer' ) ) }</b><br>${ link }. ${ esc( __( 'Remove everything switches it off again; Start my real site keeps it on.', 'wbcom-demo-installer' ) ) }</div></div>`;
+		}
+		if ( ! st.cannot_pay ) {
+			return '';
+		}
+		return `<div class="wdi-callout wdi-callout--warning wdi-pay" role="status">${ ic( 'alert' ) }<div><b>${ esc( __( 'Choose how customers pay', 'wbcom-demo-installer' ) ) }</b><br>${ S.cod ? esc( __( 'Visitors will be able to place orders without paying online. Switch on Cash on delivery now?', 'wbcom-demo-installer' ) ) : `${ esc( __( 'No payment method is switched on, so checkout ends in an error. Choose your own, or use Cash on delivery to try an order.', 'wbcom-demo-installer' ) ) } ${ link }` }<div class="wdi-pay__foot">${ S.cod ? `<button type="button" class="wdi-btn" data-go="cod-no">${ esc( __( 'Cancel', 'wbcom-demo-installer' ) ) }</button><button type="button" class="wdi-btn wdi-btn--primary" data-go="cod-yes" ${ 'busy' === S.cod ? 'disabled' : '' }>${ esc( __( 'Yes, switch it on', 'wbcom-demo-installer' ) ) }</button>` : `<button type="button" class="wdi-btn" data-go="cod">${ esc( __( 'Use Cash on delivery', 'wbcom-demo-installer' ) ) }</button>` }</div></div></div>`;
+	}
+
 	function viewReady() {
 		const st = S.status;
 		const sum = ( kind ) => ( st.ledger || [] ).filter( ( r ) => ! kind || kind === r.kind ).reduce( ( a, r ) => a + r.count, 0 );
@@ -763,7 +775,7 @@
 		return card(
 			errors.length ? __( 'Your demo is built, with problems', 'wbcom-demo-installer' ) : ( st.demo ? sprintf( /* translators: %s: demo name, e.g. Reign LearnDash. */ __( 'Your %s demo is ready', 'wbcom-demo-installer' ), st.demo ) : __( 'Your site is ready', 'wbcom-demo-installer' ) ),
 			errors.length ? __( 'Some products could not finish their part. The list below says which and why.', 'wbcom-demo-installer' ) : sprintf( /* translators: %s: number of items. */ __( '%s sample items, set up and ready to explore. Nothing was sent to anyone.', 'wbcom-demo-installer' ), fmt( total ) ),
-			`${ waitingCallout( st.report ) }${ errors.length ? problems : '' }
+			`${ waitingCallout( st.report ) }${ errors.length ? problems : '' }${ payCallout( st ) }
 			<div class="wdi-tiles">
 				<div class="wdi-tile"><h2>${ ic( 'eye' ) }${ esc( __( 'Look around', 'wbcom-demo-installer' ) ) }</h2><ul>${ pages.map( ( [ t, u ] ) => `<li><a class="wdi-link" href="${ esc( u ) }" target="_blank" rel="noopener">${ esc( t ) }</a></li>` ).join( '' ) }</ul></div>
 				<div class="wdi-tile"><h2>${ ic( 'palette' ) }${ esc( __( 'Make it yours', 'wbcom-demo-installer' ) ) }</h2><ul>${ edit ? `<li><a class="wdi-link" href="${ esc( edit ) }">${ esc( __( 'Edit the home page', 'wbcom-demo-installer' ) ) }</a></li>` : '' }<li><a class="wdi-link" href="${ esc( cfg.customize ) }">${ esc( __( 'Logo, colours and site name', 'wbcom-demo-installer' ) ) }</a></li>${ ( S.site.manage || [] ).map( ( m ) => `<li><a class="wdi-link" href="${ esc( m.url ) }">${ esc( sprintf( /* translators: %s: product name. */ __( 'Manage %s', 'wbcom-demo-installer' ), m.title ) ) }</a></li>` ).join( '' ) }<li><a class="wdi-link" href="${ esc( cfg.plugins ) }">${ esc( __( 'All plugins', 'wbcom-demo-installer' ) ) }</a></li></ul></div>
@@ -827,6 +839,14 @@
 		return Object.entries( obj || {} ).flatMap( ( [ k, v ] ) => ( v && 'object' === typeof v && ! Array.isArray( v ) && Object.keys( v ).length ? flat( v, pre + k + ' › ' ) : [ [ pre + k, show( v ) ] ] ) );
 	}
 
+	// Where a setting is, linked when it has its own screen, then its old and new value.
+	function changeRows( changes ) {
+		return changes.map( ( c ) => {
+			const place = c.where || ( c.url ? __( 'Open the setting', 'wbcom-demo-installer' ) : '' );
+			return `<li><b>${ esc( c.label ) }</b><br><span class="wdi-muted">${ esc( __( 'Old:', 'wbcom-demo-installer' ) ) }</span> ${ esc( c.old ) }<br><span class="wdi-muted">${ esc( __( 'New:', 'wbcom-demo-installer' ) ) }</span> ${ esc( c.new ) }${ place ? `<br><span class="wdi-small wdi-muted">${ c.url ? `<a class="wdi-link" href="${ esc( c.url ) }">${ esc( place ) }</a>` : esc( place ) }</span>` : '' }</li>`;
+		} ).join( '' );
+	}
+
 	function askCard() {
 		const ai = S.site.ai || {};
 		if ( ! ai.available ) {
@@ -838,21 +858,21 @@
 		const prop = ( p, t, i ) => {
 			const key = `${ t }:${ i }`;
 			const st = A.state[ key ] || '';
-			const rows = flat( p.input ).map( ( [ k, v ] ) => `<li><span class="wdi-muted">${ esc( k ) }</span> <b>${ esc( v ) }</b></li>` ).join( '' );
+			const rows = p.changes.length ? changeRows( p.changes ) : flat( p.input ).map( ( [ k, v ] ) => `<li><span class="wdi-muted">${ esc( k ) }</span> <b>${ esc( v ) }</b></li>` ).join( '' );
 			let foot;
 			if ( 'done' === st ) {
 				foot = `<span class="wdi-badge wdi-badge--success">${ ic( 'check' ) }${ esc( __( 'Applied', 'wbcom-demo-installer' ) ) }</span>${ A.out[ key ] ? `<ul class="wdi-ask__vals wdi-small">${ A.out[ key ] }</ul>` : '' }`;
 			} else if ( 'confirm' === st ) {
-				foot = `<span class="wdi-small">${ esc( p.destructive ? __( 'This removes or replaces something. Make this change now?', 'wbcom-demo-installer' ) : __( 'Make this change now?', 'wbcom-demo-installer' ) ) }</span><span class="wdi-spacer"></span><button type="button" class="wdi-btn" data-go="apply-no" data-p="${ key }">${ esc( __( 'Cancel', 'wbcom-demo-installer' ) ) }</button><button type="button" class="wdi-btn ${ p.destructive ? 'wdi-btn--danger' : 'wdi-btn--primary' }" data-go="apply-yes" data-p="${ key }">${ esc( __( 'Yes, apply', 'wbcom-demo-installer' ) ) }</button>`;
+				foot = `<span class="wdi-small" role="status">${ esc( ( p.why ? p.why + ' ' : '' ) + __( 'Make this change now?', 'wbcom-demo-installer' ) ) }</span><span class="wdi-spacer"></span><button type="button" class="wdi-btn" data-go="apply-no" data-p="${ key }">${ esc( __( 'Cancel', 'wbcom-demo-installer' ) ) }</button><button type="button" class="wdi-btn wdi-btn--primary" data-go="apply-yes" data-p="${ key }">${ esc( __( 'Yes, apply', 'wbcom-demo-installer' ) ) }</button>`;
 			} else if ( 'busy' === st ) {
 				foot = `<span class="wdi-small" aria-busy="true"><span class="wdi-spin" aria-hidden="true"></span> ${ esc( __( 'Applying…', 'wbcom-demo-installer' ) ) }</span>`;
 			} else {
 				foot = `<span class="wdi-spacer"></span><button type="button" class="wdi-btn wdi-btn--primary" data-go="apply" data-p="${ key }">${ esc( __( 'Apply', 'wbcom-demo-installer' ) ) }</button>`;
 			}
-			return `<div class="wdi-ask__prop"><div class="wdi-ask__prop-head"><b>${ esc( p.label ) }</b> <code class="wdi-small">${ esc( p.ability ) }</code>${ p.destructive ? `<span class="wdi-badge wdi-badge--warning">${ esc( __( 'Removes or replaces', 'wbcom-demo-installer' ) ) }</span>` : '' }</div>${ rows ? `<ul class="wdi-ask__vals">${ rows }</ul>` : '' }<div class="wdi-ask__prop-foot">${ foot }</div></div>`;
+			return `<div class="wdi-ask__prop"><div class="wdi-ask__prop-head"><b>${ esc( p.label ) }</b>${ 'done' === st ? '' : `<span class="wdi-badge wdi-badge--warning">${ esc( __( 'Needs your confirmation', 'wbcom-demo-installer' ) ) }</span>` }</div>${ rows ? `<ul class="wdi-ask__vals">${ rows }</ul>` : '' }<div class="wdi-ask__prop-foot">${ foot }</div></div>`;
 		};
-		const turns = A.turns.map( ( t, ti ) => `<div class="wdi-ask__turn"><p class="wdi-ask__q">${ esc( t.q ) }</p><div class="wdi-ask__a">${ prose( t.a ) }</div>${ t.proposals.length ? `<div class="wdi-ask__props"><p class="wdi-small wdi-muted">${ esc( __( 'Nothing changes until you apply it.', 'wbcom-demo-installer' ) ) }</p>${ t.proposals.map( ( p, i ) => prop( p, ti, i ) ).join( '' ) }</div>` : '' }${ t.read.length ? `<p class="wdi-small wdi-muted">${ esc( sprintf( /* translators: %s: list of things the assistant looked up. */ __( 'Looked up: %s', 'wbcom-demo-installer' ), t.read.join( ', ' ) ) ) }</p>` : '' }</div>` ).join( '' );
-		return `<section class="wdi-card wdi-ask"><div class="wdi-card__head"><h1>${ SPARK }${ esc( __( 'Ask the Assistant', 'wbcom-demo-installer' ) ) }</h1><p>${ esc( __( 'Ask what is left to set up, how something works, or to change a setting. It reads each product\'s own settings to answer; any change waits for you to apply it.', 'wbcom-demo-installer' ) ) }</p></div><div class="wdi-card__body">
+		const turns = A.turns.map( ( t, ti ) => `<div class="wdi-ask__turn"><p class="wdi-ask__q">${ esc( t.q ) }</p><div class="wdi-ask__a">${ prose( t.a ) }</div>${ t.changed.map( ( c ) => `<div class="wdi-ask__prop"><div class="wdi-ask__prop-head"><span class="wdi-badge wdi-badge--success">${ ic( 'check' ) }${ esc( __( 'Changed', 'wbcom-demo-installer' ) ) }</span></div><ul class="wdi-ask__vals">${ changeRows( c.changes ) }</ul></div>` ).join( '' ) }${ t.proposals.length ? `<div class="wdi-ask__props">${ t.proposals.some( ( p, i ) => 'done' !== A.state[ `${ ti }:${ i }` ] ) ? `<p class="wdi-small wdi-muted">${ esc( __( 'Not changed yet: read it, then apply it.', 'wbcom-demo-installer' ) ) }</p>` : '' }${ t.proposals.map( ( p, i ) => prop( p, ti, i ) ).join( '' ) }</div>` : '' }${ t.read.length ? `<p class="wdi-small wdi-muted">${ esc( sprintf( /* translators: %s: list of things the assistant looked up. */ __( 'Looked up: %s', 'wbcom-demo-installer' ), t.read.join( ', ' ) ) ) }</p>` : '' }</div>` ).join( '' );
+		return `<section class="wdi-card wdi-ask"><div class="wdi-card__head"><h1>${ SPARK }${ esc( __( 'Ask the Assistant', 'wbcom-demo-installer' ) ) }</h1><p>${ esc( __( 'Ask what is left to set up, how something works, or to change a setting. It reads each product\'s own settings to answer. A regular setting you ask for is changed at once; anything sensitive waits for you to confirm it.', 'wbcom-demo-installer' ) ) }</p></div><div class="wdi-card__body">
 			${ turns ? `<div class="wdi-ask__turns" aria-live="polite">${ turns }</div>` : '' }
 			<label for="wdi-ask" class="screen-reader-text">${ esc( __( 'Your question', 'wbcom-demo-installer' ) ) }</label>
 			<textarea id="wdi-ask" class="wdi-ai__text" rows="3" maxlength="1000" placeholder="${ esc( A.turns.length ? __( 'Ask a follow-up…', 'wbcom-demo-installer' ) : __( 'For example: what do I still need to set up before members join?', 'wbcom-demo-installer' ) ) }">${ esc( A.text ) }</textarea>
@@ -1321,6 +1341,7 @@
 		const to = btn.dataset.go;
 		if ( 'build' === to ) {
 			btn.disabled = true;
+			S.cod = '';
 			try {
 				const id = identity();
 				S.status = await api( '/build', {
@@ -1369,7 +1390,7 @@
 			render();
 			try {
 				const res = await api( '/ask', { question: q, history: A.turns.slice( -3 ).map( ( t ) => ( { q: t.q, a: t.a.slice( 0, 4000 ) } ) ) } );
-				A.turns.push( { q, a: res.answer || '', proposals: res.proposals || [], read: res.read || [] } );
+				A.turns.push( { q, a: res.answer || '', changed: res.changed || [], proposals: res.proposals || [], read: res.read || [] } );
 				A.text = '';
 			} catch ( err ) {
 				S.error = err.message;
@@ -1381,6 +1402,21 @@
 			S.ask = { text: '', turns: [], busy: false, state: {}, out: {} };
 			render();
 			app.querySelector( '#wdi-ask' )?.focus();
+		} else if ( 'cod' === to || 'cod-no' === to ) {
+			S.cod = 'cod' === to ? 'confirm' : '';
+			render();
+			app.querySelector( '.wdi-pay .wdi-btn' )?.focus();
+		} else if ( 'cod-yes' === to ) {
+			S.cod = 'busy';
+			render();
+			try {
+				S.status = await api( '/cash-on-delivery', { confirm: true } );
+				S.cod = 'done';
+			} catch ( err ) {
+				S.cod = '';
+				S.error = err.message;
+			}
+			render();
 		} else if ( [ 'apply', 'apply-no', 'apply-yes' ].includes( to ) ) {
 			const key = btn.dataset.p;
 			const [ t, i ] = key.split( ':' ).map( Number );
@@ -1394,11 +1430,11 @@
 			S.ask.state[ key ] = 'busy';
 			render();
 			try {
-				const res = await api( '/apply', { ability: p.ability, input: p.input } );
+				const res = await api( '/apply', { ability: p.ability, input: p.input, confirm: true } );
 				S.ask.state[ key ] = 'done';
 				const r = res.result;
-				// What changed only: empty lists and the ability's own bookkeeping (dry_run false) mean nothing to an owner.
-				S.ask.out[ key ] = r && 'object' === typeof r ? flat( r ).filter( ( [ k, v ] ) => ! /^\(empty/.test( v ) && ! /^dry_run$/.test( k ) ).slice( 0, 8 ).map( ( [ k, v ] ) => `<li><span class="wdi-muted">${ esc( k ) }</span> ${ esc( v ) }</li>` ).join( '' ) : '';
+				// The setting rows above already say what changed; other changes report what the product answered.
+				S.ask.out[ key ] = ! p.changes.length && r && 'object' === typeof r ? flat( r ).filter( ( [ k, v ] ) => ! /^\(empty/.test( v ) && ! /^dry_run$/.test( k ) ).slice( 0, 8 ).map( ( [ k, v ] ) => `<li><span class="wdi-muted">${ esc( k ) }</span> ${ esc( v ) }</li>` ).join( '' ) : '';
 			} catch ( err ) {
 				S.ask.state[ key ] = '';
 				S.error = err.message;

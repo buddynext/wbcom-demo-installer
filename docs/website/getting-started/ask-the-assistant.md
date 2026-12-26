@@ -8,7 +8,7 @@ title: Ask the Assistant
 
 ## What this does
 
-Ask a question about your site in your own words. The Assistant looks up your products' real settings and answers in plain language. If you ask for a change, it prepares the change and waits for you to apply it.
+Ask a question about your site in your own words. The Assistant looks up your products' real settings and answers in plain language. If you ask for a change, it changes a regular setting at once and tells you what changed. A sensitive one waits until you confirm it.
 
 It is for site administrators who manage the website. Members and visitors never see it.
 
@@ -40,15 +40,28 @@ Questions that work well:
 
 Ask about one product or one setting at a time. A very wide question can take too many steps to answer.
 
-## Apply a change
+## Change a setting
 
-Nothing changes until you say so.
+Ask for the change in your own words, for example "Show 12 listings per page".
 
-1. Ask for the change, for example "Only editors should create events".
-2. Read the proposal. It names the change and lists each value it would set. A change that takes something away is marked **Removes or replaces**.
-3. Click **Apply**, then **Yes, apply**. To leave things as they are, click **Cancel** or do nothing.
+**A regular setting is changed at once.** Below the answer, **Changed** lists each setting with its old value, its new value and a link to where it is. To undo it, ask for the old value or change it on its own screen.
 
-The proposal then shows **Applied**. To undo it, change the setting back on its own screen, or ask for the old value.
+**A sensitive setting waits for you.** Nothing changes until you confirm it twice:
+
+1. Read the change. It shows the old value, the new value and the place, and is marked **Needs your confirmation**.
+2. Click **Apply**. The Assistant says what the change means for your site.
+3. Click **Yes, apply**. To leave things as they are, click **Cancel** or do nothing.
+
+Sensitive settings are:
+
+- payments, prices, currency and tax
+- keys and passwords
+- who can join, see, post or approve, and roles
+- the emails your site sends
+- anything that can remove content or history
+- site addresses, code and outside services
+
+Your site decides which settings are sensitive, not the AI. A change it does not recognise, such as editing a page or switching the whole color palette, also waits for you. If you only ask a question, nothing is changed.
 
 ## What it knows about
 
@@ -63,6 +76,6 @@ Passwords, API keys, payment keys and license keys are replaced with "[hidden]" 
 
 ## Common questions
 
-**Can the answer be wrong?** Yes. AI can make mistakes. Check the values in a proposal before you apply it.
+**Can the answer be wrong?** Yes. AI can make mistakes. Check the old and new values it shows you.
 
 **It says the AI connector did not answer.** The AI service refused or timed out. Check your key and your credit under **Settings > Connectors**, then ask again.

@@ -1,7 +1,8 @@
 <?php
 /**
- * Ask the Assistant: the owner asks in plain words, the AI reads each product's own abilities to answer, and any
- * change it suggests comes back as a proposal the owner applies (never run by the AI itself).
+ * Ask the Assistant: the owner asks in plain words, the AI reads each product's own abilities to answer, and a
+ * regular setting the owner asks for is changed at once and reported with its old value. Anything sensitive, or not
+ * understood, comes back as a proposal the owner confirms twice (Change decides which, not the AI).
  *
  * @package WbcomDemo
  */
@@ -34,11 +35,6 @@ final class Ask {
 	 * The Collection products whose management abilities the Assistant uses; other plugins' abilities are never sent.
 	 */
 	private const PRODUCTS = array( 'eventonomy', 'jetonomy', 'learnomy', 'listora', 'wpmediaverse', 'wb-gamification', 'buddynext', 'career-board', 'mediashield' );
-
-	/**
-	 * Keys whose values never go to the AI service (payment keys, API keys, licence keys, passwords).
-	 */
-	private const SECRET = '/secret|token|password|passwd|api_?key|apikey|private|webhook|licen[cs]e|salt|signature|credential/i';
 
 	/**
 	 * The abilities the Assistant may use: the owner's management abilities, never member or demo ones.
@@ -92,7 +88,7 @@ final class Ask {
 	 *
 	 * @param string                          $question The owner's words.
 	 * @param array<int,array<string,string>> $history  Earlier turns: q and a.
-	 * @return array<string,mixed>|\WP_Error answer (text), proposals [{ability, label, destructive, input}], read (ability labels used).
+	 * @return array<string,mixed>|\WP_Error answer (text), changed [{label, changes}], proposals [{ability, label, input, changes, why}], read (ability labels used).
 	 */
 	public static function answer( string $question, array $history = array() ) {
 		if ( ! Assistant::available() ) {
@@ -110,6 +106,7 @@ final class Ask {
 		$messages  = array();
 		$parts     = array( $first );
 		$proposals = array();
+		$changed   = array();
 		$read      = array();
 		$options   = new \WordPress\AiClient\Providers\Http\DTO\RequestOptions();
 		$options->setTimeout( 90.0 );
@@ -124,6 +121,9 @@ final class Ask {
 			}
 			$builder->with_message_parts( ...$parts );
 			$result = $builder->generate_text_result();
+			if ( is_wp_error( $result ) && $changed ) { // A change was saved: say so, whatever happened to the answer.
+				return self::reply( __( 'The change is saved. The AI service stopped before it could say more.', 'wbcom-demo-installer' ), $changed, $proposals, $read );
+			}
 			if ( is_wp_error( $result ) ) {
 				/* translators: %s: error from the AI connector. */
 				return new \WP_Error( 'wbcom_demo_ai_failed', sprintf( __( 'The AI connector did not answer: %s', 'wbcom-demo-installer' ), $result->get_error_message() ), array( 'status' => 502 ) );
@@ -132,11 +132,7 @@ final class Ask {
 			$messages[] = new \WordPress\AiClient\Messages\DTO\UserMessage( $parts );
 			$messages[] = $reply;
 			if ( ! self::calls( $reply ) ) {
-				return array(
-					'answer'    => trim( self::text( $reply ) ),
-					'proposals' => array_values( $proposals ),
-					'read'      => array_values( array_unique( $read ) ),
-				);
+				return self::reply( trim( self::text( $reply ) ), $changed, $proposals, $read );
 			}
 			$parts = array();
 			foreach ( self::calls( $reply ) as $call ) {
@@ -150,51 +146,114 @@ final class Ask {
 					);
 					continue;
 				}
-				if ( $ability ) {
-					$ann = (array) ( $ability->get_meta()['annotations'] ?? array() );
-					$proposals[ $name . wp_json_encode( $call->getArgs() ) ] = array(
-						'ability'     => $name,
-						'label'       => $ability->get_label(),
-						'about'       => $ability->get_description(),
-						'destructive' => ! empty( $ann['destructive'] ),
-						'input'       => (array) ( $call->getArgs() ?? array() ),
-					);
-				}
 				$parts[] = new \WordPress\AiClient\Messages\DTO\MessagePart(
 					new \WordPress\AiClient\Tools\DTO\FunctionResponse(
 						$call->getId(),
 						$call->getName(),
-						$ability
-							? array(
-								'status' => 'shown_to_owner',
-								'note'   => 'Not run. The owner sees this change with an Apply button. Do not call it again; say what it will do.',
-							)
-							: array( 'error' => 'Not available to the Assistant.' )
+						$ability ? self::ask_for( $ability, (array) ( $call->getArgs() ?? array() ), $changed, $proposals ) : array( 'error' => 'Not available to the Assistant.' )
 					)
 				);
 			}
 		}
+		return self::reply( __( 'That took too many steps to answer in one go. Try asking about one product or one setting at a time.', 'wbcom-demo-installer' ), $changed, $proposals, $read );
+	}
+
+	/**
+	 * The answer as the screen takes it.
+	 *
+	 * @param string                                $answer    Text.
+	 * @param array<int,array<string,mixed>>        $changed   Changes already made.
+	 * @param array<string|int,array<string,mixed>> $proposals Changes waiting for the owner.
+	 * @param string[]                              $read      What was looked up.
+	 * @return array<string,mixed>
+	 */
+	private static function reply( string $answer, array $changed, array $proposals, array $read ): array {
 		return array(
-			'answer'    => __( 'That took too many steps to answer in one go. Try asking about one product or one setting at a time.', 'wbcom-demo-installer' ),
+			'answer'    => $answer,
+			'changed'   => $changed,
 			'proposals' => array_values( $proposals ),
 			'read'      => array_values( array_unique( $read ) ),
 		);
 	}
 
 	/**
-	 * Run a change the owner approved. The ability itself checks the capability and the input.
+	 * A change the AI asked for: made at once when it is a regular setting, else kept for the owner to confirm.
 	 *
-	 * @param string              $name  Ability name.
-	 * @param array<string,mixed> $input Its input, as proposed.
-	 * @return mixed|\WP_Error The ability's result.
+	 * @param \WP_Ability                           $ability   Ability.
+	 * @param array<string,mixed>                   $input     Its input.
+	 * @param array<int,array<string,mixed>>        $changed   Changes made so far.
+	 * @param array<string|int,array<string,mixed>> $proposals Changes waiting so far.
+	 * @return array<string,mixed> What the AI is told.
 	 */
-	public static function apply( string $name, array $input ) {
+	private static function ask_for( \WP_Ability $ability, array $input, array &$changed, array &$proposals ): array {
+		$plan = Change::preview( $ability, $input );
+		if ( is_wp_error( $plan ) ) {
+			return array( 'error' => $plan->get_error_message() );
+		}
+		if ( $plan['known'] && ! $plan['changes'] ) {
+			return array(
+				'status' => 'unchanged',
+				'note'   => 'It already has this value. Tell the owner.',
+			);
+		}
+		if ( ! $plan['sensitive'] ) {
+			$done = $ability->execute( $plan['input'] );
+			if ( is_wp_error( $done ) ) {
+				return array( 'error' => $done->get_error_message() );
+			}
+			$changed[] = array(
+				'label'   => $ability->get_label(),
+				'changes' => $plan['changes'],
+			);
+			return array(
+				'status'  => 'done',
+				'changes' => $plan['changes'],
+				'note'    => 'Saved. The owner sees the old value, the new value and the place under your answer; say in one sentence what changed.',
+			);
+		}
+		$proposals[ $ability->get_name() . wp_json_encode( $plan['input'] ) ] = array(
+			'ability' => $ability->get_name(),
+			'label'   => $ability->get_label(),
+			'input'   => $plan['input'],
+			'changes' => $plan['changes'],
+			'why'     => $plan['why'],
+		);
+		return array(
+			'status' => 'shown_to_owner',
+			'note'   => 'Not run: it is sensitive, so the owner confirms it twice under your answer. Do not call it again; say what it will do.',
+		);
+	}
+
+	/**
+	 * Run a change from the Ask box. The ability itself checks the capability and the input; a sensitive change
+	 * also needs the owner's confirmation, whoever sends the request.
+	 *
+	 * @param string              $name      Ability name.
+	 * @param array<string,mixed> $input     Its input, as proposed.
+	 * @param bool                $confirmed The owner confirmed it.
+	 * @return array<string,mixed>|\WP_Error changes and the ability's result.
+	 */
+	public static function apply( string $name, array $input, bool $confirmed ) {
 		$ability = self::abilities()[ $name ] ?? null;
 		if ( ! $ability || self::reads( $ability ) ) {
 			return new \WP_Error( 'wbcom_demo_ask_not_allowed', __( 'The Assistant cannot run that change.', 'wbcom-demo-installer' ), array( 'status' => 400 ) );
 		}
+		$plan = Change::preview( $ability, $input );
+		if ( is_wp_error( $plan ) ) {
+			return $plan;
+		}
+		if ( $plan['sensitive'] && ! $confirmed ) {
+			return new \WP_Error( 'wbcom_demo_ask_confirm', trim( $plan['why'] . ' ' . __( 'Confirm it first.', 'wbcom-demo-installer' ) ), array( 'status' => 409 ) );
+		}
+		$input = $plan['input'];
+		if ( $confirmed && isset( $ability->get_input_schema()['properties']['confirm'] ) ) {
+			$input['confirm'] = true;
+		}
 		$result = $ability->execute( $input ? $input : null );
-		return is_wp_error( $result ) ? $result : array( 'result' => $result );
+		return is_wp_error( $result ) ? $result : array(
+			'changes' => $plan['changes'],
+			'result'  => self::redact( $result ),
+		);
 	}
 
 	/**
@@ -238,7 +297,7 @@ final class Ask {
 			return $data;
 		}
 		foreach ( $data as $key => $value ) {
-			$data[ $key ] = is_string( $key ) && preg_match( self::SECRET, $key ) && '' !== $value && null !== $value && ! is_bool( $value ) ? '[hidden]' : self::redact( $value );
+			$data[ $key ] = is_string( $key ) && preg_match( Change::SECRET, $key ) && '' !== $value && null !== $value && ! is_bool( $value ) ? '[hidden]' : self::redact( $value );
 		}
 		return $data;
 	}
@@ -280,7 +339,7 @@ final class Ask {
 	private static function system(): string {
 		return 'You are Wbcom Assistant inside the WordPress admin of "' . get_bloginfo( 'name' ) . '". You help the site owner set up and run the site with its Wbcom products (theme, plugins). '
 			. 'Use the tools to look things up before you answer: describe and get-setup-state say what a product does and what is left to set up; get-settings shows its current settings. Never guess a setting name or value: read it first. '
-			. 'When the owner wants something changed, call the change tool with the exact input. It is NOT run: the owner sees it with an Apply button. Propose only what the owner asked for, one call per change. '
+			. 'When the owner wants something changed, call the change tool with the exact input. A regular setting is saved at once; a sensitive one waits for the owner to confirm. So call a change tool only when the owner told you to make that change, never when they only ask how or whether; then explain and offer. One call per change, nothing the owner did not ask for. '
 			. 'Answer in plain words a non-technical owner understands, in the language of the question, short: a few sentences or a short numbered list. Say where in wp-admin to find things. Do not use tables or code. '
 			. 'If something needs a product that is not active, say so. If the question is not about this site, say briefly that you only help with this site.';
 	}

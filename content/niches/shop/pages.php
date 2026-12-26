@@ -40,7 +40,7 @@ return array(
 			array( 'Can I return something?', 'Yes, within 30 days, unused and in its packaging. We refund the price as soon as it arrives back.' ),
 			array( 'Do I need an account to order?', 'No. An account only saves your address and keeps your orders in one place.' ),
 			array( 'Is the sale price for everyone?', 'Yes. A sale price shows on the product and applies to every customer until the date it ends.' ),
-			array( 'Which payment methods do you take?', 'Card payments at checkout. The checkout page shows every method this store offers.' ),
+			array( 'Which payment methods do you take?', 'The checkout page shows every payment method this store takes, before you place your order.' ),
 			array( 'Can I change my order?', 'Write to us the same day and we will change it before it leaves.' ),
 		),
 	),
