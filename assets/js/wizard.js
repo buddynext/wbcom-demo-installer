@@ -89,6 +89,10 @@
 		return `<div class="wdi-ai-bar">${ SPARK }<span><b>${ esc( __( 'Have a site in mind?', 'wbcom-demo-installer' ) ) }</b> ${ esc( lead ) }</span><button type="button" class="wdi-btn" data-go="ai-open">${ esc( __( 'Describe my site', 'wbcom-demo-installer' ) ) }</button></div>`;
 	}
 
+	// The "Describe your site" box is open: Ask is hidden, so there is one box to type in, and errors show inside it.
+	const describing = () => 'start' === S.view && S.aiOpen && ( S.site.ai || {} ).available && ! S.brief && ! S.focus;
+	const errorHere = () => S.error && ! S.stalled && describing();
+
 	// AI through WordPress core connectors: describe the site and get three ideas, or a pointer to Connectors.
 	function aiPanel() {
 		const ai = S.site.ai || {};
@@ -101,6 +105,7 @@
 		}
 		const tries = [ __( 'A yoga studio with weekly classes, an online beginners course and a members forum', 'wbcom-demo-installer' ), __( 'A directory of local farmers and food stalls with reviews and weekend market days', 'wbcom-demo-installer' ), __( 'A customer community for our app with support forums, tutorials and a public roadmap', 'wbcom-demo-installer' ) ];
 		return `<div class="wdi-ai">
+			${ errorHere() ? `<div class="wdi-callout wdi-callout--danger wdi-error" role="alert">${ ic( 'alert' ) }<div>${ esc( S.error ) }</div></div>` : '' }
 			<div class="wdi-ai__head"><b>${ esc( __( 'Describe your site', 'wbcom-demo-installer' ) ) }</b><span class="wdi-spacer"></span><button type="button" class="wdi-link wdi-small" data-go="ai-close">${ esc( __( 'Close', 'wbcom-demo-installer' ) ) }</button></div>
 			<label for="wdi-describe" class="wdi-muted wdi-small">${ esc( __( 'Who is it for and what do people do there? One or two sentences is enough.', 'wbcom-demo-installer' ) ) }</label>
 			<textarea id="wdi-describe" class="wdi-ai__text" rows="3" maxlength="600">${ esc( S.describe ) }</textarea>
@@ -1140,7 +1145,7 @@
 		const busy = [ 'building', 'finishing' ].includes( S.view );
 		const nav = busy ? '' : `<nav class="wdi-sec" aria-label="${ esc( __( 'Assistant', 'wbcom-demo-installer' ) ) }">${ [ [ 'home', 'home', __( 'Home', 'wbcom-demo-installer' ) ], [ 'setup', 'check', __( 'Set up products', 'wbcom-demo-installer' ) ], [ 'data', 'trash', __( 'Demo data', 'wbcom-demo-installer' ) ], [ 'settings', 'gear', __( 'Settings', 'wbcom-demo-installer' ) ] ].map( ( [ id, icon, label ] ) => `<button type="button" class="wdi-sec__a" data-go="sec-${ id }" ${ sec === id ? 'aria-current="page"' : '' }>${ ic( icon ) }${ esc( label ) }</button>` ).join( '' ) }</nav>`;
 		app.classList.toggle( 'has-sec', ! busy );
-		app.innerHTML = nav + '<div class="wdi-main">' + ( S.error ? `<div class="wdi-callout wdi-callout--danger wdi-error" role="alert">${ ic( 'alert' ) }<div>${ esc( S.error ) }${ S.stalled ? ` <button type="button" class="wdi-btn" data-go="retry">${ esc( __( 'Try again', 'wbcom-demo-installer' ) ) }</button>` : '' }</div></div>` : '' ) + ( [ 'start', 'ready' ].includes( S.view ) ? askCard() : '' ) + ( views[ S.view ] || viewCheck )() + '</div>';
+		app.innerHTML = nav + '<div class="wdi-main">' + ( S.error && ! errorHere() ? `<div class="wdi-callout wdi-callout--danger wdi-error" role="alert">${ ic( 'alert' ) }<div>${ esc( S.error ) }${ S.stalled ? ` <button type="button" class="wdi-btn" data-go="retry">${ esc( __( 'Try again', 'wbcom-demo-installer' ) ) }</button>` : '' }</div></div>` : '' ) + ( [ 'start', 'ready' ].includes( S.view ) && ! describing() ? askCard() : '' ) + ( views[ S.view ] || viewCheck )() + '</div>';
 		// On a phone the sections are one scrolling row: bring the open one into view.
 		const row = app.querySelector( '.wdi-sec' );
 		if ( row && row.scrollWidth > row.clientWidth ) {
@@ -1466,6 +1471,7 @@
 				S.error = err.message;
 				S.view = 'start';
 				render();
+				app.querySelector( '#wdi-describe' )?.focus();
 			}
 		} else if ( 'ask' === to ) {
 			const A = S.ask;

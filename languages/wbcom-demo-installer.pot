@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-28T19:38:38+00:00\n"
+"POT-Creation-Date: 2026-12-28T20:11:42+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: wbcom-demo-installer\n"
@@ -83,19 +83,19 @@ msgid "Editorial serif headings"
 msgstr ""
 
 #: src/Admin/Page.php:73
-#: assets/js/wizard.js:1141
+#: assets/js/wizard.js:1146
 msgid "Assistant"
 msgstr ""
 
 #: src/Admin/Page.php:80
 #: src/Admin/Page.php:115
 #: src/Admin/Page.php:284
-#: assets/js/wizard.js:1126
+#: assets/js/wizard.js:1131
 msgid "Set up your site"
 msgstr ""
 
 #: src/Admin/Page.php:81
-#: assets/js/wizard.js:1141
+#: assets/js/wizard.js:1146
 msgid "Demo data"
 msgstr ""
 
@@ -346,17 +346,17 @@ msgid "The product asks for your confirmation before this change."
 msgstr ""
 
 #: src/Ai/Change.php:284
-#: assets/js/wizard.js:852
+#: assets/js/wizard.js:857
 msgid "On"
 msgstr ""
 
 #: src/Ai/Change.php:284
-#: assets/js/wizard.js:852
+#: assets/js/wizard.js:857
 msgid "Off"
 msgstr ""
 
 #: src/Ai/Change.php:287
-#: assets/js/wizard.js:855
+#: assets/js/wizard.js:860
 msgid "(empty)"
 msgstr ""
 
@@ -442,7 +442,7 @@ msgid "directory listings"
 msgstr ""
 
 #: src/Core/AbilityDemo.php:220
-#: assets/js/wizard.js:1006
+#: assets/js/wizard.js:1011
 msgid "setup"
 msgstr ""
 
@@ -670,7 +670,7 @@ msgid "Step %d"
 msgstr ""
 
 #: src/Core/Guide.php:556
-#: assets/js/wizard.js:945
+#: assets/js/wizard.js:950
 msgid "Open"
 msgstr ""
 
@@ -781,7 +781,7 @@ msgstr ""
 #: src/Core/Recipes.php:27
 #: src/Providers/BuddyPress.php:841
 #: src/Providers/Theme.php:776
-#: assets/js/wizard.js:370
+#: assets/js/wizard.js:375
 msgid "Community"
 msgstr ""
 
@@ -815,7 +815,7 @@ msgstr ""
 
 #: src/Core/Recipes.php:51
 #: src/Providers/Listora.php:576
-#: assets/js/wizard.js:374
+#: assets/js/wizard.js:379
 msgid "Directory"
 msgstr ""
 
@@ -850,7 +850,7 @@ msgstr ""
 #: src/Providers/MemberBlog.php:90
 #: src/Providers/Roadmap.php:81
 #: src/Providers/SellServices.php:90
-#: assets/js/wizard.js:168
+#: assets/js/wizard.js:173
 msgid "Pro add-on active"
 msgstr ""
 
@@ -997,7 +997,7 @@ msgstr ""
 #: src/Providers/CareerBoard.php:542
 #: src/Providers/JobManager.php:127
 #: src/Providers/JobManager.php:362
-#: assets/js/wizard.js:373
+#: assets/js/wizard.js:378
 msgid "Jobs"
 msgstr ""
 
@@ -1068,7 +1068,7 @@ msgid "upcoming events"
 msgstr ""
 
 #: src/Providers/Eventonomy.php:530
-#: assets/js/wizard.js:372
+#: assets/js/wizard.js:377
 msgid "Events"
 msgstr ""
 
@@ -1618,7 +1618,7 @@ msgid "WP Sell Services keeps its audit log as a record of what the marketplace 
 msgstr ""
 
 #: src/Providers/SellServices.php:631
-#: assets/js/wizard.js:375
+#: assets/js/wizard.js:380
 msgid "Services"
 msgstr ""
 
@@ -1676,7 +1676,7 @@ msgstr ""
 
 #: src/Providers/Theme.php:303
 #: src/Providers/Theme.php:583
-#: assets/js/wizard.js:1141
+#: assets/js/wizard.js:1146
 msgid "Home"
 msgstr ""
 
@@ -1798,13 +1798,13 @@ msgid "WooCommerce did not save it."
 msgstr ""
 
 #: src/Providers/WooCommerce.php:448
-#: assets/js/wizard.js:376
+#: assets/js/wizard.js:381
 msgid "Shop"
 msgstr ""
 
 #. translators: %d: number of products.
 #: src/Providers/WooCommerce.php:549
-#: assets/js/wizard.js:609
+#: assets/js/wizard.js:614
 #, php-format,js-format
 msgid "%d product"
 msgid_plural "%d products"
@@ -1827,11 +1827,11 @@ msgstr ""
 msgid "A guided tour of the services, orders and conversations already on this site"
 msgstr ""
 
-#: src/Rest/Controller.php:393
+#: src/Rest/Controller.php:396
 msgid "That tip is no longer on this site. Reload the page."
 msgstr ""
 
-#: src/Rest/Controller.php:445
+#: src/Rest/Controller.php:448
 msgid "Only site administrators can set up or remove demo content."
 msgstr ""
 
@@ -1840,7 +1840,7 @@ msgid "Site check"
 msgstr ""
 
 #: assets/js/wizard.js:47
-#: assets/js/wizard.js:609
+#: assets/js/wizard.js:614
 msgid "Starting point"
 msgstr ""
 
@@ -1849,7 +1849,7 @@ msgid "Products"
 msgstr ""
 
 #: assets/js/wizard.js:47
-#: assets/js/wizard.js:778
+#: assets/js/wizard.js:783
 msgid "Home page"
 msgstr ""
 
@@ -1884,7 +1884,7 @@ msgid "Back"
 msgstr ""
 
 #: assets/js/wizard.js:60
-#: assets/js/wizard.js:1018
+#: assets/js/wizard.js:1023
 msgid "Continue"
 msgstr ""
 
@@ -1904,211 +1904,211 @@ msgstr ""
 msgid "Describe my site"
 msgstr ""
 
-#: assets/js/wizard.js:97
+#: assets/js/wizard.js:101
 msgid "Tip: connect Anthropic, Google or OpenAI in Settings > Connectors to describe your site in your own words and get three ready ideas."
 msgstr ""
 
-#: assets/js/wizard.js:97
+#: assets/js/wizard.js:101
 msgid "Open Connectors"
 msgstr ""
 
-#: assets/js/wizard.js:102
+#: assets/js/wizard.js:106
 msgid "A yoga studio with weekly classes, an online beginners course and a members forum"
 msgstr ""
 
-#: assets/js/wizard.js:102
+#: assets/js/wizard.js:106
 msgid "A directory of local farmers and food stalls with reviews and weekend market days"
 msgstr ""
 
-#: assets/js/wizard.js:102
+#: assets/js/wizard.js:106
 msgid "A customer community for our app with support forums, tutorials and a public roadmap"
 msgstr ""
 
-#: assets/js/wizard.js:104
+#: assets/js/wizard.js:109
 msgid "Describe your site"
 msgstr ""
 
-#: assets/js/wizard.js:104
-#: assets/js/wizard.js:504
+#: assets/js/wizard.js:109
+#: assets/js/wizard.js:509
 msgid "Close"
 msgstr ""
 
-#: assets/js/wizard.js:105
+#: assets/js/wizard.js:110
 msgid "Who is it for and what do people do there? One or two sentences is enough."
 msgstr ""
 
-#: assets/js/wizard.js:107
-#: assets/js/wizard.js:918
+#: assets/js/wizard.js:112
+#: assets/js/wizard.js:923
 msgid "Try:"
 msgstr ""
 
 #. translators: %s: AI connector names, e.g. "Anthropic".
-#: assets/js/wizard.js:108
+#: assets/js/wizard.js:113
 #, js-format
 msgid "Your description, your site language and the list of Wbcom products are sent through your AI connector (%s). Nothing is built yet."
 msgstr ""
 
-#: assets/js/wizard.js:108
+#: assets/js/wizard.js:113
 msgid "Thinking of ideas…"
 msgstr ""
 
-#: assets/js/wizard.js:108
+#: assets/js/wizard.js:113
 msgid "Suggest 3 site ideas"
 msgstr ""
 
-#: assets/js/wizard.js:118
+#: assets/js/wizard.js:123
 msgid "will install"
 msgstr ""
 
-#: assets/js/wizard.js:119
-#: assets/js/wizard.js:314
+#: assets/js/wizard.js:124
+#: assets/js/wizard.js:319
 msgid "Your site will have"
 msgstr ""
 
-#: assets/js/wizard.js:119
+#: assets/js/wizard.js:124
 msgid "Why these products"
 msgstr ""
 
-#: assets/js/wizard.js:121
+#: assets/js/wizard.js:126
 msgid "Use this idea"
 msgstr ""
 
-#: assets/js/wizard.js:124
+#: assets/js/wizard.js:129
 msgid "Three sites you could launch"
 msgstr ""
 
 #. translators: %s: the owner's description.
-#: assets/js/wizard.js:125
+#: assets/js/wizard.js:130
 #, js-format
 msgid "For \"%s\""
 msgstr ""
 
-#: assets/js/wizard.js:127
+#: assets/js/wizard.js:132
 msgid "Change the description"
 msgstr ""
 
-#: assets/js/wizard.js:127
+#: assets/js/wizard.js:132
 msgid "Suggest 3 more"
 msgstr ""
 
-#: assets/js/wizard.js:127
+#: assets/js/wizard.js:132
 msgid "Choose a starting point myself"
 msgstr ""
 
-#: assets/js/wizard.js:166
+#: assets/js/wizard.js:171
 msgid "Active"
 msgstr ""
 
-#: assets/js/wizard.js:166
+#: assets/js/wizard.js:171
 msgid "Installed, not active"
 msgstr ""
 
-#: assets/js/wizard.js:166
+#: assets/js/wizard.js:171
 msgid "Not installed"
 msgstr ""
 
-#: assets/js/wizard.js:166
+#: assets/js/wizard.js:171
 msgid "Older version"
 msgstr ""
 
-#: assets/js/wizard.js:168
+#: assets/js/wizard.js:173
 msgid "Pro add-on installed, not active"
 msgstr ""
 
-#: assets/js/wizard.js:172
+#: assets/js/wizard.js:177
 msgid "Activating"
 msgstr ""
 
-#: assets/js/wizard.js:172
+#: assets/js/wizard.js:177
 msgid "Updating"
 msgstr ""
 
-#: assets/js/wizard.js:172
+#: assets/js/wizard.js:177
 msgid "Installing"
 msgstr ""
 
 #. translators: 1: where to get it, 2: Reign add-on names.
-#: assets/js/wizard.js:179
+#: assets/js/wizard.js:184
 #, js-format
 msgid "Not on WordPress.org: get it from %1$s and upload it under Plugins. Needed by %2$s."
 msgstr ""
 
 #. translators: %s: Reign add-on names.
-#: assets/js/wizard.js:181
+#: assets/js/wizard.js:186
 #, js-format
 msgid "Free from WordPress.org. Gives %s its members: profiles, groups and an activity feed."
 msgstr ""
 
 #. translators: %s: Reign add-on names.
-#: assets/js/wizard.js:182
+#: assets/js/wizard.js:187
 #, js-format
 msgid "Free from WordPress.org. Needed by %s."
 msgstr ""
 
-#: assets/js/wizard.js:183
+#: assets/js/wizard.js:188
 msgid "Free theme. Switches your theme; removing the demo does not switch it back."
 msgstr ""
 
-#: assets/js/wizard.js:183
+#: assets/js/wizard.js:188
 msgid "Free. Its blocks build your home page and the About, Blog and FAQ pages, and you edit them like any block."
 msgstr ""
 
 #. translators: %s: installed version.
-#: assets/js/wizard.js:183
+#: assets/js/wizard.js:188
 #, js-format
 msgid "Version %s is older than the demo needs. Updates it to the latest release; your settings stay."
 msgstr ""
 
 #. translators: 1: installed version, 2: latest version.
-#: assets/js/wizard.js:183
+#: assets/js/wizard.js:188
 #, js-format
 msgid "Version %1$s installed, %2$s is the latest. Updates with your licence, as Dashboard > Updates does; your settings stay."
 msgstr ""
 
 #. translators: %s: latest version.
-#: assets/js/wizard.js:183
+#: assets/js/wizard.js:188
 #, js-format
 msgid "%s is available. Activate your licence so WordPress can download it, then update under Dashboard > Updates."
 msgstr ""
 
-#: assets/js/wizard.js:183
+#: assets/js/wizard.js:188
 msgid "Your account or this site does not allow installing here."
 msgstr ""
 
 #. translators: %d: number of products.
-#: assets/js/wizard.js:192
+#: assets/js/wizard.js:197
 #, js-format
 msgid "All %d product is active"
 msgid_plural "All %d products are active"
 msgstr[0] ""
 msgstr[1] ""
 
-#: assets/js/wizard.js:195
+#: assets/js/wizard.js:200
 msgid "Updates for Reign and your Reign add-ons"
 msgstr ""
 
-#: assets/js/wizard.js:196
+#: assets/js/wizard.js:201
 msgid "Community set, used by every Wbcom starting point"
 msgstr ""
 
-#: assets/js/wizard.js:197
+#: assets/js/wizard.js:202
 msgid "Plugins your Reign add-ons are built for"
 msgstr ""
 
-#: assets/js/wizard.js:198
+#: assets/js/wizard.js:203
 msgid "Add more products"
 msgstr ""
 
-#: assets/js/wizard.js:199
+#: assets/js/wizard.js:204
 msgid "Theme"
 msgstr ""
 
-#: assets/js/wizard.js:200
+#: assets/js/wizard.js:205
 msgid "Always the latest release: free products from their official release, paid ones through your licence."
 msgstr ""
 
 #. translators: %d: number of products.
-#: assets/js/wizard.js:200
+#: assets/js/wizard.js:205
 #, js-format
 msgid "Install and update %d product"
 msgid_plural "Install and update %d products"
@@ -2116,7 +2116,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of products.
-#: assets/js/wizard.js:200
+#: assets/js/wizard.js:205
 #, js-format
 msgid "Activate %d product"
 msgid_plural "Activate %d products"
@@ -2124,352 +2124,352 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of products.
-#: assets/js/wizard.js:200
+#: assets/js/wizard.js:205
 #, js-format
 msgid "Install and activate %d product"
 msgid_plural "Install and activate %d products"
 msgstr[0] ""
 msgstr[1] ""
 
-#: assets/js/wizard.js:200
+#: assets/js/wizard.js:205
 msgid "Install selected"
 msgstr ""
 
 #. translators: %s: product names.
-#: assets/js/wizard.js:207
+#: assets/js/wizard.js:212
 #, js-format
 msgid "Install and update %s"
 msgstr ""
 
 #. translators: %s: product names.
-#: assets/js/wizard.js:210
+#: assets/js/wizard.js:215
 #, js-format
 msgid "Activate %s"
 msgstr ""
 
 #. translators: %s: product names.
-#: assets/js/wizard.js:213
+#: assets/js/wizard.js:218
 #, js-format
 msgid "Install and activate %s"
 msgstr ""
 
 #. translators: %s: product names.
-#: assets/js/wizard.js:214
+#: assets/js/wizard.js:219
 #, js-format
 msgid "Install %s"
 msgstr ""
 
-#: assets/js/wizard.js:230
-#: assets/js/wizard.js:585
+#: assets/js/wizard.js:235
+#: assets/js/wizard.js:590
 msgid "It could not be installed."
 msgstr ""
 
 #. translators: 1: starting point, 2: audience.
-#: assets/js/wizard.js:270
+#: assets/js/wizard.js:275
 #, js-format
 msgid "Preselected: %1$s. %2$s"
 msgstr ""
 
-#: assets/js/wizard.js:271
+#: assets/js/wizard.js:276
 msgid "Preselected: the products this idea uses, with the reason for each. Switch any of them off or on."
 msgstr ""
 
 #. translators: 1: site name, 2: tagline.
-#: assets/js/wizard.js:273
+#: assets/js/wizard.js:278
 #, js-format
 msgid "The header shows \"%1$s\" and the tagline \"%2$s\" in place of the sample logo; the menu links every product you chose."
 msgstr ""
 
 #. translators: 1: site name, 2: tagline.
-#: assets/js/wizard.js:274
+#: assets/js/wizard.js:279
 #, js-format
 msgid "The header shows \"%1$s\" and the tagline \"%2$s\"; the menu links every product you chose."
 msgstr ""
 
 #. translators: %s: site name.
-#: assets/js/wizard.js:276
+#: assets/js/wizard.js:281
 #, js-format
 msgid "From your idea: %s"
 msgstr ""
 
-#: assets/js/wizard.js:276
-#: assets/js/wizard.js:328
+#: assets/js/wizard.js:281
+#: assets/js/wizard.js:333
 msgid "Use no idea"
 msgstr ""
 
 #. translators: %s: look name, e.g. "Sky, Clean sans".
-#: assets/js/wizard.js:286
+#: assets/js/wizard.js:291
 #, js-format
 msgid "Look: %s"
 msgstr ""
 
-#: assets/js/wizard.js:287
+#: assets/js/wizard.js:292
 msgid "Sample content:"
 msgstr ""
 
-#: assets/js/wizard.js:288
-#: assets/js/wizard.js:794
+#: assets/js/wizard.js:293
+#: assets/js/wizard.js:799
 msgid "Set it up for your site"
 msgstr ""
 
-#: assets/js/wizard.js:293
+#: assets/js/wizard.js:298
 msgid "Pixabay API key"
 msgstr ""
 
-#: assets/js/wizard.js:293
+#: assets/js/wizard.js:298
 msgid "Save key"
 msgstr ""
 
-#: assets/js/wizard.js:293
+#: assets/js/wizard.js:298
 msgid "No key yet?"
 msgstr ""
 
-#: assets/js/wizard.js:293
+#: assets/js/wizard.js:298
 msgid "Create a free Pixabay account"
 msgstr ""
 
-#: assets/js/wizard.js:293
+#: assets/js/wizard.js:298
 msgid "then copy your key from"
 msgstr ""
 
-#: assets/js/wizard.js:293
+#: assets/js/wizard.js:298
 msgid "the API documentation page"
 msgstr ""
 
-#: assets/js/wizard.js:300
+#: assets/js/wizard.js:305
 msgid "Photos"
 msgstr ""
 
-#: assets/js/wizard.js:303
+#: assets/js/wizard.js:308
 msgid "The AI picks search words for each photo; up to 30 photos are downloaded into your Media Library with the photographer's credit in the caption, and go with Remove everything. A photo not found keeps the installer photo. Member portraits always stay the installer's own."
 msgstr ""
 
-#: assets/js/wizard.js:317
+#: assets/js/wizard.js:322
 msgid "When you choose Build"
 msgstr ""
 
 #. translators: %s: AI connector names.
-#: assets/js/wizard.js:318
+#: assets/js/wizard.js:323
 #, js-format
 msgid "Your AI connector (%s) writes the text for this site, product by product: people's bios, spaces, posts, discussions, courses, events, pages and blog posts. Each product shows on the progress screen as it is written."
 msgstr ""
 
-#: assets/js/wizard.js:318
+#: assets/js/wizard.js:323
 msgid "Matching photos are found and downloaded, then the demo is built with that text and those photos, in the counts below."
 msgstr ""
 
-#: assets/js/wizard.js:318
+#: assets/js/wizard.js:323
 msgid "The demo is built with that text and photos from the installer's library, in the counts below."
 msgstr ""
 
-#: assets/js/wizard.js:318
+#: assets/js/wizard.js:323
 msgid "A product whose text does not pass our check uses the sample text, and the build carries on. Finish demo removes everything, as with any demo."
 msgstr ""
 
 #. translators: %d: number of products.
-#: assets/js/wizard.js:328
+#: assets/js/wizard.js:333
 #, js-format
 msgid "this idea needs %d more product. It is ticked below: install it, then continue."
 msgid_plural "this idea needs %d more products. They are ticked below: install them, then continue."
 msgstr[0] ""
 msgstr[1] ""
 
-#: assets/js/wizard.js:328
+#: assets/js/wizard.js:333
 msgid "everything this idea needs is active."
 msgstr ""
 
-#: assets/js/wizard.js:328
+#: assets/js/wizard.js:333
 msgid "Continue with this idea"
 msgstr ""
 
-#: assets/js/wizard.js:335
+#: assets/js/wizard.js:340
 msgid "Theme. The home page, menu and logo can be set up for you."
 msgstr ""
 
-#: assets/js/wizard.js:335
+#: assets/js/wizard.js:340
 msgid "Theme. The home page and menu can be set up for you."
 msgstr ""
 
-#: assets/js/wizard.js:335
+#: assets/js/wizard.js:340
 msgid "Ready"
 msgstr ""
 
 #. translators: placeholders are counts, product names or theme names.
-#: assets/js/wizard.js:336
+#: assets/js/wizard.js:341
 #, js-format
 msgid "%d supported product ready"
 msgid_plural "%d supported products ready"
 msgstr[0] ""
 msgstr[1] ""
 
-#: assets/js/wizard.js:336
+#: assets/js/wizard.js:341
 msgid "Supported"
 msgstr ""
 
-#: assets/js/wizard.js:336
+#: assets/js/wizard.js:341
 msgid "None yet"
 msgstr ""
 
-#: assets/js/wizard.js:337
+#: assets/js/wizard.js:342
 msgid "Ticked below: it is updated to the latest release, then included in the demo."
 msgstr ""
 
-#: assets/js/wizard.js:337
+#: assets/js/wizard.js:342
 msgid "Update this product to include it in the demo."
 msgstr ""
 
-#: assets/js/wizard.js:337
+#: assets/js/wizard.js:342
 msgid "Not supported yet"
 msgstr ""
 
 #. translators: placeholders are counts, product names or theme names.
-#: assets/js/wizard.js:338
+#: assets/js/wizard.js:343
 #, js-format
 msgid "%1$s user, %2$s posts and pages"
 msgid_plural "%1$s users, %2$s posts and pages"
 msgstr[0] ""
 msgstr[1] ""
 
-#: assets/js/wizard.js:338
+#: assets/js/wizard.js:343
 msgid "Yours, with the pages your plugins made. They are not changed or removed."
 msgstr ""
 
-#: assets/js/wizard.js:338
+#: assets/js/wizard.js:343
 msgid "Untouched"
 msgstr ""
 
 #. translators: placeholders are counts, product names or theme names.
-#: assets/js/wizard.js:340
+#: assets/js/wizard.js:345
 #, js-format
 msgid "Demo content from %s is still on this site. Remove it from that product first so the two demos do not mix."
 msgstr ""
 
 #. translators: %s: what the site already has, e.g. "3 other members, 12 blog posts".
-#: assets/js/wizard.js:341
+#: assets/js/wizard.js:346
 #, js-format
 msgid "This site already has %s."
 msgstr ""
 
-#: assets/js/wizard.js:341
+#: assets/js/wizard.js:346
 msgid "The demo is made for a fresh site you use to show or try the products. On a site people use, sample people appear next to your real members until you finish the demo. Use a staging copy or a fresh install."
 msgstr ""
 
 #. translators: %d: memory limit in MB.
-#: assets/js/wizard.js:342
+#: assets/js/wizard.js:347
 #, js-format
 msgid "PHP memory is limited to %d MB."
 msgstr ""
 
-#: assets/js/wizard.js:342
+#: assets/js/wizard.js:347
 msgid "The installer needs 256 MB: with all products active, WordPress uses most of it before the demo adds anything, so a build step can stop. Ask your host to raise memory_limit to 256 MB, or add define( 'WP_MEMORY_LIMIT', '256M' ); to wp-config.php."
 msgstr ""
 
-#: assets/js/wizard.js:343
+#: assets/js/wizard.js:348
 msgid "WordPress cannot save pictures on this site."
 msgstr ""
 
-#: assets/js/wizard.js:347
+#: assets/js/wizard.js:352
 msgid "No supported product is active yet. Install the plugins your Reign add-ons are built for, ticked below, to start."
 msgstr ""
 
-#: assets/js/wizard.js:347
+#: assets/js/wizard.js:352
 msgid "No supported product is active yet. The community set is installed: activate it below, or activate a supported plugin such as BuddyPress, WooCommerce or LearnDash."
 msgstr ""
 
-#: assets/js/wizard.js:347
+#: assets/js/wizard.js:352
 msgid "No supported product is active yet. Install the community set below, or activate a supported plugin such as BuddyPress, WooCommerce or LearnDash."
 msgstr ""
 
 #. translators: %s: Reign add-on names.
-#: assets/js/wizard.js:351
+#: assets/js/wizard.js:356
 #, js-format
 msgid "%s needs its plugin before the demo can show it. It is ticked below."
 msgstr ""
 
 #. translators: %s: starting point name.
-#: assets/js/wizard.js:353
+#: assets/js/wizard.js:358
 #, js-format
 msgid "The products the %s starting point needs are ticked below. Install them, then the wizard returns to Starting point with it chosen."
 msgstr ""
 
-#: assets/js/wizard.js:355
+#: assets/js/wizard.js:360
 msgid "Let's see what you have"
 msgstr ""
 
-#: assets/js/wizard.js:356
+#: assets/js/wizard.js:361
 msgid "We only read your site on this step. Nothing changes until you click Build."
 msgstr ""
 
-#: assets/js/wizard.js:358
+#: assets/js/wizard.js:363
 msgid "Skip, I will add my own content"
 msgstr ""
 
-#: assets/js/wizard.js:371
+#: assets/js/wizard.js:376
 msgid "Learning"
 msgstr ""
 
-#: assets/js/wizard.js:388
+#: assets/js/wizard.js:393
 msgid "Active: the demo uses it."
 msgstr ""
 
-#: assets/js/wizard.js:391
+#: assets/js/wizard.js:396
 msgid "Optional: improves this demo."
 msgstr ""
 
-#: assets/js/wizard.js:395
+#: assets/js/wizard.js:400
 msgid "Installed: it becomes your theme, and Remove everything keeps it."
 msgstr ""
 
-#: assets/js/wizard.js:396
+#: assets/js/wizard.js:401
 msgid "Free theme from WordPress.org: it becomes your theme, and Remove everything keeps it."
 msgstr ""
 
-#: assets/js/wizard.js:399
+#: assets/js/wizard.js:404
 msgid "Updated to its latest release for you."
 msgstr ""
 
-#: assets/js/wizard.js:402
+#: assets/js/wizard.js:407
 msgid "Installed: switched on for you."
 msgstr ""
 
-#: assets/js/wizard.js:402
+#: assets/js/wizard.js:407
 msgid "Installed, not active."
 msgstr ""
 
-#: assets/js/wizard.js:405
+#: assets/js/wizard.js:410
 msgid "Free: installed for you."
 msgstr ""
 
-#: assets/js/wizard.js:408
+#: assets/js/wizard.js:413
 msgid "This account or host cannot add plugins here: ask an administrator to add it."
 msgstr ""
 
-#: assets/js/wizard.js:411
+#: assets/js/wizard.js:416
 msgid "Paid add-on: download it from your Wbcom account."
 msgstr ""
 
-#: assets/js/wizard.js:412
+#: assets/js/wizard.js:417
 msgid "Paid: get it from its maker."
 msgstr ""
 
-#: assets/js/wizard.js:418
+#: assets/js/wizard.js:423
 msgid "Get it"
 msgstr ""
 
 #. translators: %d: number of plugins.
-#: assets/js/wizard.js:431
+#: assets/js/wizard.js:436
 #, js-format
 msgid "Sets up %d plugin for you in one click."
 msgid_plural "Sets up %d plugins for you in one click."
 msgstr[0] ""
 msgstr[1] ""
 
-#: assets/js/wizard.js:432
+#: assets/js/wizard.js:437
 msgid "Everything it needs is active."
 msgstr ""
 
 #. translators: %d: number of plugins.
-#: assets/js/wizard.js:437
+#: assets/js/wizard.js:442
 #, js-format
 msgid "After that, it sets up %d free plugin for you."
 msgid_plural "After that, it sets up %d free plugins for you."
@@ -2477,7 +2477,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: theme name, 2: number of plugins.
-#: assets/js/wizard.js:440
+#: assets/js/wizard.js:445
 #, js-format
 msgid "Switches on the %1$s theme and sets up %2$d plugin in one click."
 msgid_plural "Switches on the %1$s theme and sets up %2$d plugins in one click."
@@ -2485,13 +2485,13 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: theme name.
-#: assets/js/wizard.js:441
+#: assets/js/wizard.js:446
 #, js-format
 msgid "Switches on the %s theme in one click."
 msgstr ""
 
 #. translators: 1: theme name, 2: number of plugins.
-#: assets/js/wizard.js:444
+#: assets/js/wizard.js:449
 #, js-format
 msgid "Installs the free %1$s theme and sets up %2$d plugin in one click."
 msgid_plural "Installs the free %1$s theme and sets up %2$d plugins in one click."
@@ -2499,314 +2499,314 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: theme name.
-#: assets/js/wizard.js:445
+#: assets/js/wizard.js:450
 #, js-format
 msgid "Installs the free %s theme in one click."
 msgstr ""
 
 #. translators: %1$s: plugin name.
-#: assets/js/wizard.js:449
+#: assets/js/wizard.js:454
 #, js-format
 msgid "This demo does not run beside %1$s. Choose a demo built for %1$s, or deactivate it under Plugins first."
 msgstr ""
 
-#: assets/js/wizard.js:451
+#: assets/js/wizard.js:456
 msgid "Use this demo"
 msgstr ""
 
 #. translators: 1: plugin being set up, 2: how many in all.
-#: assets/js/wizard.js:453
+#: assets/js/wizard.js:458
 #, js-format
 msgid "Setting up %1$d of %2$d..."
 msgstr ""
 
-#: assets/js/wizard.js:453
+#: assets/js/wizard.js:458
 msgid "Set up and use this demo"
 msgstr ""
 
-#: assets/js/wizard.js:457
+#: assets/js/wizard.js:462
 msgid "Upload plugin"
 msgstr ""
 
-#: assets/js/wizard.js:457
+#: assets/js/wizard.js:462
 msgid "Ask an administrator to add what is marked."
 msgstr ""
 
-#: assets/js/wizard.js:457
+#: assets/js/wizard.js:462
 msgid "Check again"
 msgstr ""
 
-#: assets/js/wizard.js:459
+#: assets/js/wizard.js:464
 msgid "Live preview"
 msgstr ""
 
-#: assets/js/wizard.js:463
+#: assets/js/wizard.js:468
 msgid "Reign add-on"
 msgstr ""
 
-#: assets/js/wizard.js:463
-#: assets/js/wizard.js:683
+#: assets/js/wizard.js:468
+#: assets/js/wizard.js:688
 msgid "Whole site"
 msgstr ""
 
-#: assets/js/wizard.js:464
+#: assets/js/wizard.js:469
 msgid "Your add-on"
 msgstr ""
 
-#: assets/js/wizard.js:464
+#: assets/js/wizard.js:469
 msgid "On your site"
 msgstr ""
 
-#: assets/js/wizard.js:465
+#: assets/js/wizard.js:470
 msgid "What this demo uses"
 msgstr ""
 
-#: assets/js/wizard.js:477
+#: assets/js/wizard.js:482
 msgid "Other demos"
 msgstr ""
 
 #. translators: 1: film length (m:ss), 2: demo name.
-#: assets/js/wizard.js:486
+#: assets/js/wizard.js:491
 #, js-format
 msgid "Watch how (%1$s): %2$s"
 msgstr ""
 
 #. translators: %s: film length (m:ss).
-#: assets/js/wizard.js:487
+#: assets/js/wizard.js:492
 #, js-format
 msgid "Watch how (%s)"
 msgstr ""
 
-#: assets/js/wizard.js:609
+#: assets/js/wizard.js:614
 msgid "Choose a different starting point"
 msgstr ""
 
-#: assets/js/wizard.js:609
+#: assets/js/wizard.js:614
 msgid "Starting points from your products"
 msgstr ""
 
-#: assets/js/wizard.js:609
+#: assets/js/wizard.js:614
 msgid "Best for evaluating"
 msgstr ""
 
-#: assets/js/wizard.js:610
+#: assets/js/wizard.js:615
 msgid "More starting points, installed for you"
 msgstr ""
 
 #. translators: %s: product names.
-#: assets/js/wizard.js:610
+#: assets/js/wizard.js:615
 #, js-format
 msgid "Installs %s"
 msgstr ""
 
 #. translators: %s: the active theme's name.
-#: assets/js/wizard.js:616
+#: assets/js/wizard.js:621
 #, js-format
 msgid "These demos build on %s too. The pictures show them on our themes; for that look, the BuddyX demos install the free BuddyX theme."
 msgstr ""
 
-#: assets/js/wizard.js:616
+#: assets/js/wizard.js:621
 msgid "Show the BuddyX demos"
 msgstr ""
 
-#: assets/js/wizard.js:619
+#: assets/js/wizard.js:624
 msgid "Choose a different demo"
 msgstr ""
 
-#: assets/js/wizard.js:619
+#: assets/js/wizard.js:624
 msgid "See every combination"
 msgstr ""
 
 #. translators: %s: demo name.
-#: assets/js/wizard.js:622
+#: assets/js/wizard.js:627
 #, js-format
 msgid "Set up %s"
 msgstr ""
 
-#: assets/js/wizard.js:622
+#: assets/js/wizard.js:627
 msgid "Your starting point"
 msgstr ""
 
-#: assets/js/wizard.js:622
+#: assets/js/wizard.js:627
 msgid "What is your site for?"
 msgstr ""
 
-#: assets/js/wizard.js:622
+#: assets/js/wizard.js:627
 msgid "What kind of site are you building?"
 msgstr ""
 
-#: assets/js/wizard.js:624
+#: assets/js/wizard.js:629
 msgid "The demo you picked needs a paid plugin. Upload it, then check again."
 msgstr ""
 
 #. translators: %s: plugin name.
-#: assets/js/wizard.js:625
+#: assets/js/wizard.js:630
 #, js-format
 msgid "The demo you picked does not run beside %s, which is active on this site."
 msgstr ""
 
-#: assets/js/wizard.js:626
+#: assets/js/wizard.js:631
 msgid "The demo you picked. One click installs the free plugins it needs, then you choose what to include."
 msgstr ""
 
-#: assets/js/wizard.js:627
+#: assets/js/wizard.js:632
 msgid "The demo you picked. Use it to choose what to include."
 msgstr ""
 
-#: assets/js/wizard.js:627
+#: assets/js/wizard.js:632
 msgid "Chosen by your idea. Continue to see the products it uses."
 msgstr ""
 
-#: assets/js/wizard.js:627
+#: assets/js/wizard.js:632
 msgid "Pick one. It installs the free plugins it needs, and you can change every product on the next step."
 msgstr ""
 
-#: assets/js/wizard.js:627
+#: assets/js/wizard.js:632
 msgid "Pick the closest one. You can change every product on the next step."
 msgstr ""
 
-#: assets/js/wizard.js:640
+#: assets/js/wizard.js:645
 msgid "Without MediaVerse: no photo posts, albums or messages"
 msgstr ""
 
 #. translators: placeholders are counts, product names or theme names.
-#: assets/js/wizard.js:640
+#: assets/js/wizard.js:645
 #, js-format
 msgid "Include %s"
 msgstr ""
 
-#: assets/js/wizard.js:643
+#: assets/js/wizard.js:648
 msgid "Choose what to include"
 msgstr ""
 
 #. translators: placeholders are counts, product names or theme names.
-#: assets/js/wizard.js:644
+#: assets/js/wizard.js:649
 #, js-format
 msgid "The same %d sample people appear across every product you include, so the site feels like one place."
 msgstr ""
 
-#: assets/js/wizard.js:645
+#: assets/js/wizard.js:650
 msgid "Will create"
 msgstr ""
 
-#: assets/js/wizard.js:663
+#: assets/js/wizard.js:668
 msgid "Colours and fonts"
 msgstr ""
 
-#: assets/js/wizard.js:663
+#: assets/js/wizard.js:668
 msgid "Change them any time in Customize."
 msgstr ""
 
-#: assets/js/wizard.js:663
+#: assets/js/wizard.js:668
 msgid "Made for this site"
 msgstr ""
 
-#: assets/js/wizard.js:668
-#: assets/js/wizard.js:720
+#: assets/js/wizard.js:673
+#: assets/js/wizard.js:725
 msgid "Home page and menu"
 msgstr ""
 
 #. translators: placeholders are counts, product names or theme names.
-#: assets/js/wizard.js:669
+#: assets/js/wizard.js:674
 #, js-format
 msgid "%s can open on your demo from the first visit."
 msgstr ""
 
-#: assets/js/wizard.js:671
+#: assets/js/wizard.js:676
 msgid "Use the demo home page, menu and logo"
 msgstr ""
 
-#: assets/js/wizard.js:671
+#: assets/js/wizard.js:676
 msgid "Use the demo home page and menu"
 msgstr ""
 
-#: assets/js/wizard.js:671
+#: assets/js/wizard.js:676
 msgid "The home page opens on the main product you chose, and the menu links every product."
 msgstr ""
 
-#: assets/js/wizard.js:671
+#: assets/js/wizard.js:676
 msgid "Recommended for a new site"
 msgstr ""
 
-#: assets/js/wizard.js:672
+#: assets/js/wizard.js:677
 msgid "Keep my home page, menu and logo"
 msgstr ""
 
-#: assets/js/wizard.js:672
+#: assets/js/wizard.js:677
 msgid "Sample content is added. Your home page, menu and theme settings stay exactly as they are."
 msgstr ""
 
-#: assets/js/wizard.js:675
+#: assets/js/wizard.js:680
 msgid "We save your current home page, menu and logo first, so you can put them back when you finish the demo. A menu you already have is never edited: the demo adds its own."
 msgstr ""
 
 #. translators: placeholders are counts, product names or theme names.
-#: assets/js/wizard.js:683
+#: assets/js/wizard.js:688
 #, js-format
 msgid "%d sample people"
 msgstr ""
 
-#: assets/js/wizard.js:683
+#: assets/js/wizard.js:688
 msgid "home page, menu and logo"
 msgstr ""
 
-#: assets/js/wizard.js:683
+#: assets/js/wizard.js:688
 msgid "home page and menu"
 msgstr ""
 
 #. translators: %s: amounts, e.g. "3 courses".
-#: assets/js/wizard.js:688
+#: assets/js/wizard.js:693
 #, js-format
 msgid "%s, with what comes with them"
 msgstr ""
 
-#: assets/js/wizard.js:693
+#: assets/js/wizard.js:698
 msgid "Ready to build"
 msgstr ""
 
-#: assets/js/wizard.js:694
+#: assets/js/wizard.js:699
 msgid "This is what will be created."
 msgstr ""
 
-#: assets/js/wizard.js:695
-#: assets/js/wizard.js:1006
+#: assets/js/wizard.js:700
+#: assets/js/wizard.js:1011
 msgid "Product"
 msgstr ""
 
-#: assets/js/wizard.js:695
+#: assets/js/wizard.js:700
 msgid "Creates"
 msgstr ""
 
-#: assets/js/wizard.js:698
+#: assets/js/wizard.js:703
 msgid "Site name"
 msgstr ""
 
-#: assets/js/wizard.js:699
+#: assets/js/wizard.js:704
 msgid "Tagline"
 msgstr ""
 
-#: assets/js/wizard.js:700
+#: assets/js/wizard.js:705
 msgid "The header shows the logo of this demo. Type your own site name to show that instead. Your current name, tagline and logo come back when you finish the demo."
 msgstr ""
 
-#: assets/js/wizard.js:700
+#: assets/js/wizard.js:705
 msgid "The header shows this name. Remove everything puts your current name and tagline back."
 msgstr ""
 
-#: assets/js/wizard.js:702
+#: assets/js/wizard.js:707
 msgid "Nothing is emailed."
 msgstr ""
 
-#: assets/js/wizard.js:702
+#: assets/js/wizard.js:707
 msgid "Sample people never get mail, now or later."
 msgstr ""
 
-#: assets/js/wizard.js:702
+#: assets/js/wizard.js:707
 msgid "Your own users and content"
 msgstr ""
 
 #. translators: placeholders are counts, product names or theme names.
-#: assets/js/wizard.js:702
+#: assets/js/wizard.js:707
 #, js-format
 msgid "(%1$s user, %2$s posts and pages, with the pages your plugins made) are not changed."
 msgid_plural "(%1$s users, %2$s posts and pages, with the pages your plugins made) are not changed."
@@ -2814,49 +2814,49 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: placeholders are counts, product names or theme names.
-#: assets/js/wizard.js:702
+#: assets/js/wizard.js:707
 #, js-format
 msgid "About %d minute."
 msgid_plural "About %d minutes."
 msgstr[0] ""
 msgstr[1] ""
 
-#: assets/js/wizard.js:702
+#: assets/js/wizard.js:707
 msgid "Dates are spread over the last two months."
 msgstr ""
 
 #. translators: %s: what the site already has.
-#: assets/js/wizard.js:703
+#: assets/js/wizard.js:708
 #, js-format
 msgid "This site already has %s. I understand the demo is made for a fresh site, and I want sample content added here."
 msgstr ""
 
-#: assets/js/wizard.js:704
+#: assets/js/wizard.js:709
 msgid "Build my demo"
 msgstr ""
 
-#: assets/js/wizard.js:715
+#: assets/js/wizard.js:720
 msgid "You can leave this page. It keeps going and picks up where it stopped when you come back."
 msgstr ""
 
 #. translators: placeholders are counts, product names or theme names.
-#: assets/js/wizard.js:722
+#: assets/js/wizard.js:727
 #, js-format
 msgid "Working on %s"
 msgstr ""
 
-#: assets/js/wizard.js:722
+#: assets/js/wizard.js:727
 msgid "Finishing up…"
 msgstr ""
 
 #. translators: placeholders are counts, product names or theme names.
-#: assets/js/wizard.js:722
+#: assets/js/wizard.js:727
 #, js-format
 msgid "%1$d of %2$d steps"
 msgstr ""
 
 #. translators: 1: number of items, 2: product names.
-#: assets/js/wizard.js:741
+#: assets/js/wizard.js:746
 #, js-format
 msgid "%1$s item is waiting for %2$s. Activate it, then continue removing."
 msgid_plural "%1$s items are waiting for %2$s. Activate them, then continue removing."
@@ -2864,379 +2864,379 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of items.
-#: assets/js/wizard.js:742
+#: assets/js/wizard.js:747
 #, js-format
 msgid "%s item could not be removed."
 msgid_plural "%s items could not be removed."
 msgstr[0] ""
 msgstr[1] ""
 
-#: assets/js/wizard.js:742
+#: assets/js/wizard.js:747
 msgid "Continue removing"
 msgstr ""
 
-#: assets/js/wizard.js:747
+#: assets/js/wizard.js:752
 msgid "WooCommerce > Settings > Payments"
 msgstr ""
 
-#: assets/js/wizard.js:749
+#: assets/js/wizard.js:754
 msgid "Cash on delivery is on. It was off."
 msgstr ""
 
-#: assets/js/wizard.js:749
+#: assets/js/wizard.js:754
 msgid "Remove everything switches it off again; Start my real site keeps it on."
 msgstr ""
 
-#: assets/js/wizard.js:754
+#: assets/js/wizard.js:759
 msgid "Choose how customers pay"
 msgstr ""
 
-#: assets/js/wizard.js:754
+#: assets/js/wizard.js:759
 msgid "Visitors will be able to place orders without paying online. Switch on Cash on delivery now?"
 msgstr ""
 
-#: assets/js/wizard.js:754
+#: assets/js/wizard.js:759
 msgid "No payment method is switched on, so checkout ends in an error. Choose your own, or use Cash on delivery to try an order."
 msgstr ""
 
-#: assets/js/wizard.js:754
-#: assets/js/wizard.js:905
-#: assets/js/wizard.js:1018
-#: assets/js/wizard.js:1037
+#: assets/js/wizard.js:759
+#: assets/js/wizard.js:910
+#: assets/js/wizard.js:1023
+#: assets/js/wizard.js:1042
 msgid "Cancel"
 msgstr ""
 
-#: assets/js/wizard.js:754
+#: assets/js/wizard.js:759
 msgid "Yes, switch it on"
 msgstr ""
 
-#: assets/js/wizard.js:754
+#: assets/js/wizard.js:759
 msgid "Use Cash on delivery"
 msgstr ""
 
-#: assets/js/wizard.js:760
+#: assets/js/wizard.js:765
 msgid "Your site uses Post name links now."
 msgstr ""
 
-#: assets/js/wizard.js:760
+#: assets/js/wizard.js:765
 msgid "It keeps them when you finish the demo. You can change this in Settings > Permalinks."
 msgstr ""
 
-#: assets/js/wizard.js:766
+#: assets/js/wizard.js:771
 msgid "Your links were not changed."
 msgstr ""
 
-#: assets/js/wizard.js:766
+#: assets/js/wizard.js:771
 msgid "Pages did not open with Post name links on this server. Go to Settings > Permalinks, choose Post name and save. If WordPress shows lines to add to a file there, add them, or ask your host to."
 msgstr ""
 
-#: assets/js/wizard.js:766
+#: assets/js/wizard.js:771
 msgid "Open Settings > Permalinks"
 msgstr ""
 
-#: assets/js/wizard.js:768
+#: assets/js/wizard.js:773
 msgid "Some pages will not open yet."
 msgstr ""
 
-#: assets/js/wizard.js:768
+#: assets/js/wizard.js:773
 msgid "WordPress uses Plain links here, so member, space, forum and event pages show \"not found\". Post name links, such as yoursite.com/members, fix that. On a site that is already live, its page addresses change too."
 msgstr ""
 
-#: assets/js/wizard.js:768
+#: assets/js/wizard.js:773
 msgid "Use Post name links"
 msgstr ""
 
 #. translators: placeholders are counts, product names or theme names.
-#: assets/js/wizard.js:777
+#: assets/js/wizard.js:782
 #, js-format
 msgid "%d item could not be created"
 msgid_plural "%d items could not be created"
 msgstr[0] ""
 msgstr[1] ""
 
-#: assets/js/wizard.js:782
+#: assets/js/wizard.js:787
 msgid "Your demo is built, with problems"
 msgstr ""
 
 #. translators: %s: demo name, e.g. Reign LearnDash.
-#: assets/js/wizard.js:782
+#: assets/js/wizard.js:787
 #, js-format
 msgid "Your %s demo is ready"
 msgstr ""
 
-#: assets/js/wizard.js:782
+#: assets/js/wizard.js:787
 msgid "Your site is ready"
 msgstr ""
 
-#: assets/js/wizard.js:783
+#: assets/js/wizard.js:788
 msgid "Some products could not finish their part. The list below says which and why."
 msgstr ""
 
 #. translators: %s: number of items.
-#: assets/js/wizard.js:783
+#: assets/js/wizard.js:788
 #, js-format
 msgid "%s sample items, set up and ready to explore. Nothing was sent to anyone."
 msgstr ""
 
-#: assets/js/wizard.js:786
+#: assets/js/wizard.js:791
 msgid "Look around"
 msgstr ""
 
-#: assets/js/wizard.js:787
+#: assets/js/wizard.js:792
 msgid "Make it yours"
 msgstr ""
 
-#: assets/js/wizard.js:787
+#: assets/js/wizard.js:792
 msgid "Edit the home page"
 msgstr ""
 
-#: assets/js/wizard.js:787
+#: assets/js/wizard.js:792
 msgid "Logo, colours and site name"
 msgstr ""
 
 #. translators: %s: product name.
-#: assets/js/wizard.js:787
+#: assets/js/wizard.js:792
 #, js-format
 msgid "Manage %s"
 msgstr ""
 
-#: assets/js/wizard.js:787
+#: assets/js/wizard.js:792
 msgid "All plugins"
 msgstr ""
 
-#: assets/js/wizard.js:789
+#: assets/js/wizard.js:794
 msgid "Done exploring?"
 msgstr ""
 
-#: assets/js/wizard.js:790
-#: assets/js/wizard.js:1011
+#: assets/js/wizard.js:795
+#: assets/js/wizard.js:1016
 msgid "Start my real site"
 msgstr ""
 
-#: assets/js/wizard.js:790
+#: assets/js/wizard.js:795
 msgid "Removes the sample people, their content and the Try the demo page. Your own name and logo come back. The pages, menu, categories and settings become yours, and the demo is over."
 msgstr ""
 
-#: assets/js/wizard.js:790
-#: assets/js/wizard.js:1011
+#: assets/js/wizard.js:795
+#: assets/js/wizard.js:1016
 msgid "Recommended"
 msgstr ""
 
-#: assets/js/wizard.js:791
-#: assets/js/wizard.js:1013
+#: assets/js/wizard.js:796
+#: assets/js/wizard.js:1018
 msgid "Remove everything"
 msgstr ""
 
-#: assets/js/wizard.js:791
+#: assets/js/wizard.js:796
 msgid "Puts the site back as it was before the demo: your home page, menu and settings return."
 msgstr ""
 
-#: assets/js/wizard.js:792
-#: assets/js/wizard.js:1113
+#: assets/js/wizard.js:797
+#: assets/js/wizard.js:1118
 msgid "Try a different demo"
 msgstr ""
 
-#: assets/js/wizard.js:792
+#: assets/js/wizard.js:797
 msgid "Removes everything, then takes you back to pick another demo."
 msgstr ""
 
-#: assets/js/wizard.js:793
+#: assets/js/wizard.js:798
 msgid "You see what will be removed and confirm twice before anything changes."
 msgstr ""
 
-#: assets/js/wizard.js:793
+#: assets/js/wizard.js:798
 msgid "Take your demo site live"
 msgstr ""
 
 #. translators: %s: film length (m:ss).
-#: assets/js/wizard.js:793
+#: assets/js/wizard.js:798
 #, js-format
 msgid "Watch how to take it live (%s)"
 msgstr ""
 
-#: assets/js/wizard.js:795
+#: assets/js/wizard.js:800
 msgid "What the demo added"
 msgstr ""
 
 #. translators: %s: comma-separated page and menu names.
-#: assets/js/wizard.js:797
+#: assets/js/wizard.js:802
 #, js-format
 msgid "Reused from an earlier demo, as they are: %s."
 msgstr ""
 
-#: assets/js/wizard.js:799
-#: assets/js/wizard.js:1112
+#: assets/js/wizard.js:804
+#: assets/js/wizard.js:1117
 msgid "Visit your site"
 msgstr ""
 
-#: assets/js/wizard.js:805
+#: assets/js/wizard.js:810
 msgid "No demo data on this site"
 msgstr ""
 
-#: assets/js/wizard.js:806
+#: assets/js/wizard.js:811
 msgid "The installer is not tracking any sample content or setup here. Your own users and content are never listed."
 msgstr ""
 
-#: assets/js/wizard.js:807
+#: assets/js/wizard.js:812
 msgid "When you build a demo, this screen lets you remove all of it or choose what to remove, until you start your real site."
 msgstr ""
 
-#: assets/js/wizard.js:808
+#: assets/js/wizard.js:813
 msgid "Set up a demo"
 msgstr ""
 
-#: assets/js/wizard.js:819
+#: assets/js/wizard.js:824
 msgid "Open the screen"
 msgstr ""
 
-#: assets/js/wizard.js:869
+#: assets/js/wizard.js:874
 msgid "changed"
 msgstr ""
 
 #. translators: 1: old value, 2: new value.
-#: assets/js/wizard.js:869
+#: assets/js/wizard.js:874
 #, js-format
 msgid "%1$s to %2$s"
 msgstr ""
 
-#: assets/js/wizard.js:883
+#: assets/js/wizard.js:888
 msgid "Open the setting"
 msgstr ""
 
-#: assets/js/wizard.js:884
+#: assets/js/wizard.js:889
 msgid "Old:"
 msgstr ""
 
-#: assets/js/wizard.js:884
+#: assets/js/wizard.js:889
 msgid "New:"
 msgstr ""
 
-#: assets/js/wizard.js:892
-#: assets/js/wizard.js:914
+#: assets/js/wizard.js:897
+#: assets/js/wizard.js:919
 msgid "Ask the Assistant"
 msgstr ""
 
-#: assets/js/wizard.js:892
+#: assets/js/wizard.js:897
 msgid "answers setup questions in your own words once an AI service (Anthropic, Google or OpenAI) is connected."
 msgstr ""
 
-#: assets/js/wizard.js:892
+#: assets/js/wizard.js:897
 msgid "Connect one"
 msgstr ""
 
-#: assets/js/wizard.js:892
+#: assets/js/wizard.js:897
 msgid "Needs WordPress 7.0 or later."
 msgstr ""
 
-#: assets/js/wizard.js:895
+#: assets/js/wizard.js:900
 msgid "What is left to set up on my site?"
 msgstr ""
 
-#: assets/js/wizard.js:895
+#: assets/js/wizard.js:900
 msgid "Who can create events, and how do I change it?"
 msgstr ""
 
-#: assets/js/wizard.js:895
+#: assets/js/wizard.js:900
 msgid "Change the site colours to something calm"
 msgstr ""
 
-#: assets/js/wizard.js:903
+#: assets/js/wizard.js:908
 msgid "Applied"
 msgstr ""
 
-#: assets/js/wizard.js:905
+#: assets/js/wizard.js:910
 msgid "Make this change now?"
 msgstr ""
 
-#: assets/js/wizard.js:905
+#: assets/js/wizard.js:910
 msgid "Yes, apply"
 msgstr ""
 
-#: assets/js/wizard.js:907
+#: assets/js/wizard.js:912
 msgid "Applying…"
 msgstr ""
 
-#: assets/js/wizard.js:909
+#: assets/js/wizard.js:914
 msgid "Apply"
 msgstr ""
 
-#: assets/js/wizard.js:911
+#: assets/js/wizard.js:916
 msgid "Needs your confirmation"
 msgstr ""
 
-#: assets/js/wizard.js:913
+#: assets/js/wizard.js:918
 msgid "Changed"
 msgstr ""
 
-#: assets/js/wizard.js:913
+#: assets/js/wizard.js:918
 msgid "Not changed yet: read it, then apply it."
 msgstr ""
 
 #. translators: %s: list of things the assistant looked up.
-#: assets/js/wizard.js:913
+#: assets/js/wizard.js:918
 #, js-format
 msgid "Looked up: %s"
 msgstr ""
 
-#: assets/js/wizard.js:914
+#: assets/js/wizard.js:919
 msgid "Ask what is left to set up, how something works, or to change a setting. It reads each product's own settings to answer. A display setting, such as items per page or a color, is changed at once; every other change waits for you to confirm it."
 msgstr ""
 
-#: assets/js/wizard.js:916
+#: assets/js/wizard.js:921
 msgid "Your question"
 msgstr ""
 
-#: assets/js/wizard.js:917
+#: assets/js/wizard.js:922
 msgid "Ask a follow-up…"
 msgstr ""
 
-#: assets/js/wizard.js:917
+#: assets/js/wizard.js:922
 msgid "For example: what do I still need to set up before members join?"
 msgstr ""
 
 #. translators: %s: AI connector names, e.g. "Anthropic".
-#: assets/js/wizard.js:919
+#: assets/js/wizard.js:924
 #, js-format
 msgid "Your question and the product settings it needs are sent through %s."
 msgstr ""
 
-#: assets/js/wizard.js:919
+#: assets/js/wizard.js:924
 msgid "New conversation"
 msgstr ""
 
-#: assets/js/wizard.js:919
+#: assets/js/wizard.js:924
 msgid "Looking into it…"
 msgstr ""
 
-#: assets/js/wizard.js:919
+#: assets/js/wizard.js:924
 msgid "Ask"
 msgstr ""
 
-#: assets/js/wizard.js:942
+#: assets/js/wizard.js:947
 msgid "All"
 msgstr ""
 
-#: assets/js/wizard.js:942
+#: assets/js/wizard.js:947
 msgid "Needs setup"
 msgstr ""
 
-#: assets/js/wizard.js:942
-#: assets/js/wizard.js:952
+#: assets/js/wizard.js:947
+#: assets/js/wizard.js:957
 msgid "Done"
 msgstr ""
 
-#: assets/js/wizard.js:945
+#: assets/js/wizard.js:950
 msgid "Optional"
 msgstr ""
 
 #. translators: %s: where in the admin, e.g. "Learnomy > Setup".
-#: assets/js/wizard.js:945
+#: assets/js/wizard.js:950
 #, js-format
 msgid "Where: %s"
 msgstr ""
 
 #. translators: %d: number of things left to do.
-#: assets/js/wizard.js:952
+#: assets/js/wizard.js:957
 #, js-format
 msgid "%d to do"
 msgid_plural "%d to do"
@@ -3244,200 +3244,200 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: steps done, 2: steps in all.
-#: assets/js/wizard.js:953
+#: assets/js/wizard.js:958
 #, js-format
 msgid "%1$d of %2$d steps done"
 msgstr ""
 
-#: assets/js/wizard.js:955
+#: assets/js/wizard.js:960
 msgid "From your AI plan"
 msgstr ""
 
-#: assets/js/wizard.js:960
+#: assets/js/wizard.js:965
 msgid "Asking each product how far its setup is…"
 msgstr ""
 
-#: assets/js/wizard.js:962
+#: assets/js/wizard.js:967
 msgid "None of the active products reports its setup steps yet. Each product's own settings are in its menu."
 msgstr ""
 
-#: assets/js/wizard.js:964
+#: assets/js/wizard.js:969
 msgid "Show"
 msgstr ""
 
-#: assets/js/wizard.js:965
+#: assets/js/wizard.js:970
 msgid "Nothing here."
 msgstr ""
 
-#: assets/js/wizard.js:968
-#: assets/js/wizard.js:1141
+#: assets/js/wizard.js:973
+#: assets/js/wizard.js:1146
 msgid "Set up products"
 msgstr ""
 
-#: assets/js/wizard.js:969
+#: assets/js/wizard.js:974
 msgid "Each product's own setup steps, read from the product itself. None of them needs a demo or AI. When you build from an AI idea, its tips for your kind of site sit beside the product they belong to."
 msgstr ""
 
-#: assets/js/wizard.js:982
+#: assets/js/wizard.js:987
 msgid "AI service"
 msgstr ""
 
-#: assets/js/wizard.js:983
+#: assets/js/wizard.js:988
 msgid "The assistant uses the AI service you connect in WordPress: Anthropic, Google or OpenAI. Your key stays there; the assistant never stores or shows it."
 msgstr ""
 
 #. translators: %s: AI connector names.
-#: assets/js/wizard.js:984
+#: assets/js/wizard.js:989
 #, js-format
 msgid "%s connected"
 msgstr ""
 
-#: assets/js/wizard.js:984
+#: assets/js/wizard.js:989
 msgid "Not connected"
 msgstr ""
 
-#: assets/js/wizard.js:985
+#: assets/js/wizard.js:990
 msgid "With no service connected, demos and every setup step still work; only the AI ideas, tips and Ask the Assistant need one."
 msgstr ""
 
-#: assets/js/wizard.js:986
+#: assets/js/wizard.js:991
 msgid "Open Settings > Connectors"
 msgstr ""
 
-#: assets/js/wizard.js:986
+#: assets/js/wizard.js:991
 msgid "Connectors need WordPress 7.0 or later."
 msgstr ""
 
-#: assets/js/wizard.js:988
+#: assets/js/wizard.js:993
 msgid "Photos for AI-planned sites"
 msgstr ""
 
-#: assets/js/wizard.js:989
+#: assets/js/wizard.js:994
 msgid "The choice Review starts with. You can still change it there for each build."
 msgstr ""
 
-#: assets/js/wizard.js:991
+#: assets/js/wizard.js:996
 msgid "Photo source"
 msgstr ""
 
-#: assets/js/wizard.js:994
+#: assets/js/wizard.js:999
 msgid "Pixabay key saved"
 msgstr ""
 
-#: assets/js/wizard.js:994
+#: assets/js/wizard.js:999
 msgid "Remove key"
 msgstr ""
 
-#: assets/js/wizard.js:1003
+#: assets/js/wizard.js:1008
 msgid "Nothing"
 msgstr ""
 
-#: assets/js/wizard.js:1006
+#: assets/js/wizard.js:1011
 msgid "Remove"
 msgstr ""
 
-#: assets/js/wizard.js:1008
+#: assets/js/wizard.js:1013
 msgid "What should stay?"
 msgstr ""
 
-#: assets/js/wizard.js:1011
+#: assets/js/wizard.js:1016
 msgid "Removes the sample people, everything they made and the Try the demo page. Settings, pages, menus and categories become yours, and the demo can no longer be removed; the home page sections fill as you add your own."
 msgstr ""
 
-#: assets/js/wizard.js:1012
+#: assets/js/wizard.js:1017
 msgid "Let me choose"
 msgstr ""
 
-#: assets/js/wizard.js:1012
+#: assets/js/wizard.js:1017
 msgid "Pick per product what goes and what stays."
 msgstr ""
 
-#: assets/js/wizard.js:1013
+#: assets/js/wizard.js:1018
 msgid "Removes all the demo added, its categories, pages and setup too, and puts back your previous home page, menu and logo."
 msgstr ""
 
-#: assets/js/wizard.js:1015
+#: assets/js/wizard.js:1020
 msgid "Some sample content stays, so the sample people who made it stay too."
 msgstr ""
 
-#: assets/js/wizard.js:1017
+#: assets/js/wizard.js:1022
 msgid "Will remove"
 msgstr ""
 
-#: assets/js/wizard.js:1017
+#: assets/js/wizard.js:1022
 msgid "Will keep"
 msgstr ""
 
-#: assets/js/wizard.js:1017
+#: assets/js/wizard.js:1022
 msgid "Counting…"
 msgstr ""
 
-#: assets/js/wizard.js:1023
+#: assets/js/wizard.js:1028
 msgid "What you and your members made stays: posts, pages, accounts and uploads. So does a sample space, forum, event, page or menu one of you added to. Comments, replies, enrollments and orders on sample items go with them."
 msgstr ""
 
-#: assets/js/wizard.js:1026
+#: assets/js/wizard.js:1031
 msgid "No sample content stays, so this ends the demo. The settings, pages, menus and categories you keep become yours, and the demo can no longer be removed."
 msgstr ""
 
 #. translators: %s: number of items.
-#: assets/js/wizard.js:1030
+#: assets/js/wizard.js:1035
 #, js-format
 msgid "Remove %s item"
 msgid_plural "Remove %s items"
 msgstr[0] ""
 msgstr[1] ""
 
-#: assets/js/wizard.js:1037
+#: assets/js/wizard.js:1042
 msgid "Remove for good?"
 msgstr ""
 
 #. translators: %s: number of items.
-#: assets/js/wizard.js:1037
+#: assets/js/wizard.js:1042
 #, js-format
 msgid "%s demo item will be deleted. This cannot be undone."
 msgid_plural "%s demo items will be deleted. This cannot be undone."
 msgstr[0] ""
 msgstr[1] ""
 
-#: assets/js/wizard.js:1037
+#: assets/js/wizard.js:1042
 msgid "What stays becomes yours."
 msgstr ""
 
 #. translators: placeholders are counts, product names or theme names.
-#: assets/js/wizard.js:1074
+#: assets/js/wizard.js:1079
 #, js-format
 msgid "Remove %s demo item?"
 msgid_plural "Remove %s demo items?"
 msgstr[0] ""
 msgstr[1] ""
 
-#: assets/js/wizard.js:1075
+#: assets/js/wizard.js:1080
 msgid "This cannot be undone."
 msgstr ""
 
-#: assets/js/wizard.js:1077
+#: assets/js/wizard.js:1082
 msgid "I understand these items are deleted permanently."
 msgstr ""
 
 #. translators: %s: comma-separated list of what is kept.
-#: assets/js/wizard.js:1081
+#: assets/js/wizard.js:1086
 #, js-format
 msgid "Stays: %s."
 msgstr ""
 
-#: assets/js/wizard.js:1082
+#: assets/js/wizard.js:1087
 msgid "Your previous home page, menu and logo will be put back. If you changed them after the build, your changes are kept."
 msgstr ""
 
 #. translators: placeholders are counts, product names or theme names.
-#: assets/js/wizard.js:1083
+#: assets/js/wizard.js:1088
 #, js-format
 msgid "%s is not active, so its sample content waits until you activate it again. Everything else is removed now."
 msgstr ""
 
 #. translators: %s: number.
-#: assets/js/wizard.js:1097
+#: assets/js/wizard.js:1102
 #, js-format
 msgid "%s sample item"
 msgid_plural "%s sample items"
@@ -3445,125 +3445,125 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number.
-#: assets/js/wizard.js:1097
+#: assets/js/wizard.js:1102
 #, js-format
 msgid "%s setup item"
 msgid_plural "%s setup items"
 msgstr[0] ""
 msgstr[1] ""
 
-#: assets/js/wizard.js:1099
+#: assets/js/wizard.js:1104
 msgid "Your site is ready for real members"
 msgstr ""
 
-#: assets/js/wizard.js:1099
+#: assets/js/wizard.js:1104
 msgid "Done: everything you chose was removed"
 msgstr ""
 
-#: assets/js/wizard.js:1099
+#: assets/js/wizard.js:1104
 msgid "Almost done"
 msgstr ""
 
 #. translators: %s: number of items.
-#: assets/js/wizard.js:1100
+#: assets/js/wizard.js:1105
 #, js-format
 msgid "The sample people and their content are gone. %s page, menu, category or setting from the demo is yours now."
 msgid_plural "The sample people and their content are gone. %s pages, menus, categories and settings from the demo are yours now."
 msgstr[0] ""
 msgstr[1] ""
 
-#: assets/js/wizard.js:1100
+#: assets/js/wizard.js:1105
 msgid "The rest of the demo is gone."
 msgstr ""
 
-#: assets/js/wizard.js:1100
+#: assets/js/wizard.js:1105
 msgid "We checked: no sample content was left behind."
 msgstr ""
 
-#: assets/js/wizard.js:1100
+#: assets/js/wizard.js:1105
 msgid "Here is what is still on the site from the demo."
 msgstr ""
 
-#: assets/js/wizard.js:1102
+#: assets/js/wizard.js:1107
 msgid "Items removed"
 msgstr ""
 
-#: assets/js/wizard.js:1103
+#: assets/js/wizard.js:1108
 msgid "Kept by your choice"
 msgstr ""
 
-#: assets/js/wizard.js:1104
+#: assets/js/wizard.js:1109
 msgid "Sample people left"
 msgstr ""
 
-#: assets/js/wizard.js:1104
+#: assets/js/wizard.js:1109
 msgid "They stay while content they made is kept."
 msgstr ""
 
-#: assets/js/wizard.js:1105
+#: assets/js/wizard.js:1110
 msgid "Chosen items not removed yet"
 msgstr ""
 
-#: assets/js/wizard.js:1108
+#: assets/js/wizard.js:1113
 msgid "Kept, because you or your members use it now"
 msgstr ""
 
-#: assets/js/wizard.js:1109
+#: assets/js/wizard.js:1114
 msgid "You changed your home page, menu or logo after the build, so we kept your version."
 msgstr ""
 
-#: assets/js/wizard.js:1111
+#: assets/js/wizard.js:1116
 msgid "Records the products keep on purpose"
 msgstr ""
 
-#: assets/js/wizard.js:1111
+#: assets/js/wizard.js:1116
 msgid "They are not sample content and are not shown on the site."
 msgstr ""
 
-#: assets/js/wizard.js:1112
+#: assets/js/wizard.js:1117
 msgid "Next"
 msgstr ""
 
-#: assets/js/wizard.js:1112
+#: assets/js/wizard.js:1117
 msgid "Invite your first members"
 msgstr ""
 
-#: assets/js/wizard.js:1113
+#: assets/js/wizard.js:1118
 msgid "Remove more"
 msgstr ""
 
-#: assets/js/wizard.js:1113
+#: assets/js/wizard.js:1118
 msgid "Pick another demo"
 msgstr ""
 
-#: assets/js/wizard.js:1126
+#: assets/js/wizard.js:1131
 msgid "Building your demo"
 msgstr ""
 
-#: assets/js/wizard.js:1130
+#: assets/js/wizard.js:1135
 msgid "Removing demo items"
 msgstr ""
 
-#: assets/js/wizard.js:1130
+#: assets/js/wizard.js:1135
 msgid "Removing sample content"
 msgstr ""
 
-#: assets/js/wizard.js:1141
+#: assets/js/wizard.js:1146
 msgid "Settings"
 msgstr ""
 
-#: assets/js/wizard.js:1143
+#: assets/js/wizard.js:1148
 msgid "Try again"
 msgstr ""
 
-#: assets/js/wizard.js:1181
+#: assets/js/wizard.js:1186
 msgid "The server stopped answering. Your progress is saved: click Try again to continue where it stopped."
 msgstr ""
 
-#: assets/js/wizard.js:1581
+#: assets/js/wizard.js:1587
 msgid "Paste your Pixabay API key first."
 msgstr ""
 
-#: assets/js/wizard.js:1719
+#: assets/js/wizard.js:1725
 msgid "The wizard could not load. Reload the page."
 msgstr ""
