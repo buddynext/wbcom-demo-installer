@@ -73,7 +73,7 @@ Yes. Nothing you kept depends on it. If sample content is still on the site, uni
 * Fix      - A demo built from an AI idea has its courses and events. The build ran out of memory on Learnomy and Eventonomy and left them empty.
 * Fix      - Photos from Openverse fit your site: the build searches for what the site is about, at most 8 times, and skips files over 2 MB. Most photos could not be fetched, because Openverse answers only 10 searches a day.
 * Fix      - A second demo makes its own spaces, forums, home page, menu, pages and blog. It used the ones you kept from the demo before, so a book club opened on a yoga home page and its Blog page was empty.
-* Fix      - The site check and the finish screen say when your site uses Plain links, with one click to use Post name links. It checks that pages open, and puts the links back when they do not. Forum, member and space pages showed "not found".
+* Fix      - The site check and the finish screen say when your site uses Plain links, with one click to use Post name links. It checks that pages open, and puts the links back when they do not. Forum, member, space, event view and category pages showed "not found".
 * Fix      - On phones all four Assistant sections are in view, and every button is easy to tap.
 * Fix      - Removing a demo keeps a space, forum or event that your members posted in, started a topic in or signed up for (events need Eventonomy 2.2.3), and names it in the report. Those posts were deleted with it.
 * Fix      - Removing a demo keeps a menu you added links to, and a page or post you edited. They were deleted.

@@ -343,6 +343,9 @@ final class Controller {
 						require_once ABSPATH . 'wp-admin/includes/misc.php';
 						$GLOBALS['wp_rewrite']->set_permalink_structure( '/%postname%/' );
 						flush_rewrite_rules( true );
+						// This request began on Plain links, so WordPress has not set up the addresses of categories, tags and
+						// custom types: that list is not complete. Without one, the next page view builds it again in full.
+						delete_option( 'rewrite_rules' );
 					}
 					return rest_ensure_response( Engine::site() );
 				},
