@@ -327,6 +327,17 @@ final class Engine {
 		$name    = '' === $name ? ( $brand['name'] ?? '' ) : $name;
 		$tagline = '' === $tagline ? ( $brand['tagline'] ?? '' ) : $tagline;
 		$state->set( 'brand', $brand && $brand['name'] === $name ? $brand['slug'] : '' );
+		// A name or tagline that came with the demo or the AI idea, not the owner's own: Start my real site puts the old one back.
+		$borrowed = array();
+		foreach ( array(
+			'blogname'        => array( 'name', $name ),
+			'blogdescription' => array( 'tagline', $tagline ),
+		) as $option => list( $part, $used ) ) {
+			if ( '' !== $used && in_array( $used, array( $brand[ $part ] ?? '', trim( sanitize_text_field( (string) ( $brief[ $part ] ?? '' ) ) ) ), true ) ) {
+				$borrowed[] = $option;
+			}
+		}
+		$state->set( 'borrowed', $borrowed );
 		if ( '' !== $name && get_option( 'blogname' ) !== $name ) {
 			Snapshot::write( 'blogname', $name );
 			$state->set( 'own_name', true ); // Other products' copies of the site title follow it (Sell Services).

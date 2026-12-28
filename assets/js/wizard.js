@@ -797,9 +797,21 @@
 
 	/* ---------- Ask the Assistant ---------- */
 
-	// The AI's answer as safe HTML: escaped first, then **bold**, numbered and bulleted lines.
+	// The AI's links, in text that is already escaped: only this site's own admin becomes a link; any other address stays text.
+	function adminLinks( html ) {
+		const base = esc( cfg.admin );
+		const link = ( url, label ) => {
+			const path = url.startsWith( base ) ? url.slice( base.length ) : ( url.match( /^\/(?:[\w-]+\/)*wp-admin\/(.*)$/ ) || [] )[ 1 ];
+			return undefined === path ? '' : `<a class="wdi-link" href="${ base }${ path }">${ label || esc( __( 'Open the screen', 'wbcom-demo-installer' ) ) }</a>`;
+		};
+		return html
+			.replace( /\[([^\]\n]+)\]\(([^()\s]+)\)/g, ( all, label, url ) => link( url, label ) || `${ label } (${ url })` )
+			.replace( /\(([^()\s"<>]*wp-admin\/[^()\s"<>]*)\)/g, ( all, url ) => link( url ) ? `(${ link( url ) })` : all );
+	}
+
+	// The AI's answer as safe HTML: escaped first, then links to this site's admin, **bold**, numbered and bulleted lines.
 	function prose( text ) {
-		const lines = esc( text ).replace( /\*\*(.+?)\*\*/g, '<b>$1</b>' ).split( /\n/ );
+		const lines = adminLinks( esc( text ) ).replace( /\*\*(.+?)\*\*/g, '<b>$1</b>' ).split( /\n/ );
 		let html = '';
 		let list = '';
 		for ( const line of lines ) {

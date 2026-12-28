@@ -197,6 +197,7 @@ final class Page {
 			'wbcom-demo',
 			'wbcomDemo',
 			array(
+				'admin'     => admin_url(),
 				'dashboard' => admin_url(),
 				'back'      => $back['url'],
 				'backLabel' => $back['label'],

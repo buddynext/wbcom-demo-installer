@@ -29,6 +29,7 @@ final class Change {
 		'learnomy'     => 'learnomy-settings',
 		'listora'      => 'listora-settings',
 		'career-board' => 'wcb-settings',
+		'connectpress' => 'wpconnectpress-settings',
 	);
 
 	/**
@@ -43,7 +44,7 @@ final class Change {
 	 */
 	private const SENSITIVE = array(
 		'money'   => '/pric(e|ing)|cost|budget|currenc|\btax|_tax|\bvat|payment|paypal|stripe|razorpay|gateway|checkout|\bfees?\b|_fees?(_|\b)|commission|payout|refund|billing|invoice|coupon|credits|wallet|business/i',
-		'keys'    => '/secret|token|passw|\bapi|_api|_key|\bkey|webhook|licen[cs]e|credential|signature/i',
+		'keys'    => '/secret|token|passw|\bapi|_api|_keys?(_|\b)|\bkeys?\b|webhook|licen[cs]e|credential|signature/i',
 		'people'  => '/role|capabilit|public|visitor|show who|attendee|submission|messag|comment|report|permission|who can|who_can|creator|access|visib|privat|privac|guest|regist|reg_|sign.?up|\blog.?in|_login|\bjoin|invit|approv|moderat|publish|allow|verif|block|members.only|\bage_|min_age/i',
 		'email'   => '/e-?mail|sender|smtp|from_name|from_address/i',
 		'removes' => '/delet|remov|erase|uninstall|retention|keep .*history|expir|purge|anonymi|cleanup|trash|reset/i',
@@ -60,7 +61,10 @@ final class Change {
 	public static function preview( \WP_Ability $ability, array $input ) {
 		unset( $input['confirm'], $input['dry_run'] ); // The owner confirms, not the AI.
 		$fields = (array) ( $ability->get_input_schema()['properties'] ?? array() );
-		$out    = array(
+		if ( str_ends_with( $ability->get_name(), '/compose-page' ) && isset( $fields['status'] ) ) {
+			$input['status'] = 'draft'; // A new page is never public before the owner has seen it.
+		}
+		$out = array(
 			'input'     => $input,
 			'changes'   => array(),
 			'sensitive' => true,
