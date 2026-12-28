@@ -68,6 +68,7 @@ Yes. Nothing you kept depends on it. If sample content is still on the site, uni
 * New      - AI clients can run the Assistant through the WordPress Abilities API: list and preview demos, build one step by step, finish it and check the result. Administrators only; a build and a removal need the owner's agreement.
 * New      - WB Member Blog 4.7.0 can be part of a demo: posts by the sample people with photos and comments, posts waiting for review, and a writer on Try the demo. Ask the Assistant can read and change its settings.
 * Improve  - Start my real site ends the demo: what stays is yours, and nothing can reset the site afterwards. The separate "Keep them as mine" step and the `wp wbcom-demo adopt` command are gone.
+* Improve  - The finish screen links to Try the demo first. Ask names the page a change is for before you confirm it, and links to the page afterwards.
 * Improve  - Removing demo content asks a second time and says how many items go. Each choice has one name on every screen.
 * Fix      - Removing a demo keeps a space, forum or event that your members posted in, started a topic in or signed up for (events need Eventonomy 2.2.3), and names it in the report. Those posts were deleted with it.
 * Fix      - Removing a demo keeps a menu you added links to, and a page or post you edited. They were deleted.

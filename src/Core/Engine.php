@@ -150,7 +150,18 @@ final class Engine {
 				}
 			}
 		}
+		$guide = get_posts(
+			array(
+				'post_type'   => 'page',
+				'meta_key'    => '_wbcom_demo_guide', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- One page, for an administrator.
+				'numberposts' => 1,
+			)
+		);
 		return array(
+			'guide'       => $guide ? array(
+				'title' => get_the_title( $guide[0] ),
+				'url'   => get_permalink( $guide[0] ),
+			) : null,
 			'links'       => $links,
 			'manage'      => $manage,
 			'theme'       => array(

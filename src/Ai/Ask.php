@@ -113,7 +113,7 @@ final class Ask {
 		for ( $round = 0; $round < self::ROUNDS; $round++ ) {
 			$builder = wp_ai_client_prompt()
 				->using_system_instruction( self::system() )
-				->using_max_tokens( 2000 )
+				->using_max_tokens( 4000 ) // Claude 5 models think first, and that counts towards the limit.
 				->using_request_options( $options )
 				->using_function_declarations( ...self::declarations( $all ) );
 			if ( $messages ) {
@@ -215,6 +215,7 @@ final class Ask {
 			'ability' => $ability->get_name(),
 			'label'   => $ability->get_label(),
 			'input'   => $plan['input'],
+			'shown'   => Change::words( $plan['input'], $ability->get_input_schema() ),
 			'changes' => $plan['changes'],
 			'why'     => $plan['why'],
 		);
@@ -250,9 +251,13 @@ final class Ask {
 			$input['confirm'] = true;
 		}
 		$result = $ability->execute( $input ? $input : null );
-		return is_wp_error( $result ) ? $result : array(
+		if ( is_wp_error( $result ) ) {
+			return $result;
+		}
+		$result = self::redact( $result );
+		return array(
 			'changes' => $plan['changes'],
-			'result'  => self::redact( $result ),
+			'result'  => is_array( $result ) ? Change::words( $result ) : $result,
 		);
 	}
 

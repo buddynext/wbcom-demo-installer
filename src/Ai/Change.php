@@ -125,6 +125,31 @@ final class Change {
 	}
 
 	/**
+	 * A change's input or result as the owner reads it: the page's name for its number, words for a choice's code.
+	 *
+	 * @param array<string|int,mixed> $input  Input or result, or part of it.
+	 * @param array<string,mixed>     $schema Its schema, when there is one.
+	 * @return array<string|int,mixed>
+	 */
+	public static function words( array $input, array $schema = array() ): array {
+		$out = array();
+		foreach ( $input as $key => $value ) {
+			$field = (array) ( $schema['properties'][ $key ] ?? $schema['items'] ?? array() );
+			$title = in_array( $key, array( 'post_id', 'page_id' ), true ) ? get_the_title( (int) $value ) : '';
+			if ( '' !== $title ) {
+				$key   = __( 'Page', 'wbcom-demo-installer' );
+				$value = html_entity_decode( $title, ENT_QUOTES, 'UTF-8' ) . ' (#' . (int) $value . ')';
+			} elseif ( is_array( $value ) ) {
+				$value = self::words( $value, $field );
+			} elseif ( is_string( $value ) && ( isset( $field['enum'] ) || 'component' === $key || preg_match( '/^[a-z0-9]+(_[a-z0-9]+)+$/', $value ) ) ) {
+				$value = ucfirst( str_replace( array( '_', '-' ), ' ', basename( $value ) ) );
+			}
+			$out[ $key ] = $value;
+		}
+		return $out;
+	}
+
+	/**
 	 * The settings a trial run says would change, in one shape: products name the list and the values differently.
 	 *
 	 * @param array<string,mixed> $tried The trial's answer.

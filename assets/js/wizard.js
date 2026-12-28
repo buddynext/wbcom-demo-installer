@@ -761,7 +761,7 @@
 		const errors = st.errors || [];
 		const warn = errors.concat( st.warnings || [] );
 		const problems = warn.length ? `<details class="wdi-details" ${ errors.length ? 'open' : '' }><summary>${ esc( sprintf( /* translators: placeholders are counts, product names or theme names. */ _n( '%d item could not be created', '%d items could not be created', warn.length, 'wbcom-demo-installer' ), warn.length ) ) }</summary><ul>${ warn.map( ( w ) => `<li>${ esc( w ) }</li>` ).join( '' ) }</ul></details>` : '';
-		const pages = [ [ __( 'Home page', 'wbcom-demo-installer' ), cfg.home ] ].concat( ( S.site.links || [] ).map( ( l ) => [ l.title, l.url ] ) );
+		const pages = ( S.site.guide ? [ [ S.site.guide.title, S.site.guide.url ] ] : [] ).concat( [ [ __( 'Home page', 'wbcom-demo-installer' ), cfg.home ] ], ( S.site.links || [] ).map( ( l ) => [ l.title, l.url ] ) );
 		const edit = st.front_page ? `${ cfg.dashboard }post.php?post=${ st.front_page }&action=edit` : '';
 		const done = ( id, title, text, badge = '' ) => `<li class="wdi-done__opt"><span class="wdi-small">${ badge ? `<span class="wdi-badge wdi-badge--accent">${ esc( badge ) }</span> ` : '' }${ esc( text ) }</span><button type="button" class="wdi-btn" data-go="${ id }">${ esc( title ) }</button></li>`;
 		return card(
@@ -850,7 +850,7 @@
 			// A changed setting: its name, old and new value (BuddyNext, Learnomy, MediaVerse name the parts differently).
 			const from = [ 'old', 'previous', 'from' ].find( ( p ) => p in v );
 			const to = [ 'new', 'to' ].find( ( p ) => p in v );
-			const name = v.label || v.title || v.name || v.id || v.key || k;
+			const name = v.label || v.title || v.name || v.id || v.key || ( Array.isArray( obj ) ? Number( k ) + 1 : k );
 			if ( from && to ) {
 				return [ [ String( name ), deep( v[ from ] ) || deep( v[ to ] ) ? __( 'changed', 'wbcom-demo-installer' ) : sprintf( /* translators: 1: old value, 2: new value. */ __( '%1$s to %2$s', 'wbcom-demo-installer' ), show( v[ from ] ), show( v[ to ] ) ) ] ];
 			}
@@ -858,7 +858,10 @@
 		} );
 	}
 
-	const pair = ( [ k, v ] ) => `<li><span class="wdi-muted">${ esc( k ) }:</span> <b>${ esc( v ) }</b></li>`;
+	const pair = ( [ k, v ] ) => {
+		const name = String( k ).replace( /_/g, ' ' ).replace( /^./, ( c ) => c.toUpperCase() );
+		return `<li><span class="wdi-muted">${ esc( name ) }:</span> <b>${ /^https?:\/\/\S+$/.test( v ) ? `<a class="wdi-link" href="${ esc( v ) }" target="_blank" rel="noopener">${ esc( v ) }</a>` : esc( v ) }</b></li>`;
+	};
 
 	// Where a setting is, linked when it has its own screen, then its old and new value.
 	function changeRows( changes ) {
@@ -880,7 +883,7 @@
 			const key = `${ t }:${ i }`;
 			const st = A.state[ key ] || '';
 			// Once applied, what the product answered (its own names) takes the place of what was asked.
-			const rows = A.out[ key ] || ( p.changes.length ? changeRows( p.changes ) : flat( p.input ).map( pair ).join( '' ) );
+			const rows = A.out[ key ] || ( p.changes.length ? changeRows( p.changes ) : flat( p.shown || p.input ).map( pair ).join( '' ) );
 			let foot;
 			if ( 'done' === st ) {
 				foot = `<span class="wdi-badge wdi-badge--success">${ ic( 'check' ) }${ esc( __( 'Applied', 'wbcom-demo-installer' ) ) }</span>`;
