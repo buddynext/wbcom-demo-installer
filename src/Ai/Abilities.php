@@ -513,7 +513,7 @@ final class Abilities {
 	 */
 	private static function add( string $name, string $label, string $description, array $input, array $output, callable $run, array $traits = array( true, false, true, false ) ): void {
 		$input = array( 'type' => 'object' ) + $input + array(
-			'properties'           => array(),
+			'properties'           => new \ArrayObject(), // {} in JSON: AI tools refuse an empty list here.
 			'additionalProperties' => false,
 		);
 		if ( empty( $input['required'] ) ) {
