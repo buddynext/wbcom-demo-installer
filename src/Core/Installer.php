@@ -256,7 +256,7 @@ final class Installer {
 			$out[] = self::update_row( 'theme:reign-theme', 'Reign', 'theme', (string) $theme->get( 'Version' ), (string) $new['new_version'], ! empty( $new['package'] ) );
 		}
 		$updates = get_site_transient( 'update_plugins' );
-		foreach ( is_object( $updates ) ? (array) $updates->response : array() as $file => $info ) {
+		foreach ( is_object( $updates ) ? (array) ( $updates->response ?? array() ) : array() as $file => $info ) {
 			$info = (array) $info;
 			if ( str_starts_with( (string) $file, 'reign-' ) && is_plugin_active( (string) $file ) && isset( $plugins[ $file ] ) ) {
 				$out[] = self::update_row( 'plugin:' . $file, (string) $plugins[ $file ]['Name'], 'plugin', (string) $plugins[ $file ]['Version'], (string) ( $info['new_version'] ?? '' ), ! empty( $info['package'] ) );

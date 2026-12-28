@@ -65,6 +65,9 @@
 				},
 				{
 					"slug": "theme-onboarding"
+				},
+				{
+					"slug": "ai-actions"
 				}
 			],
 			"description": "Add a product or third-party plugin, and run the installer from WP-CLI."

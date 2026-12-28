@@ -231,11 +231,9 @@ final class Command {
 			WP_CLI::warning( sprintf( 'Left out, not active or not set up yet: %s. A plugin activated from WP-CLI can need one wp-admin visit first.', implode( ', ', $left_out ) ) );
 		}
 		if ( isset( $assoc['dry-run'] ) ) {
-			foreach ( Engine::site()['products'] as $p ) {
-				if ( in_array( $p['id'], $include, true ) ) {
-					foreach ( $p['plan'] as $type => $row ) {
-						WP_CLI::line( sprintf( '%-16s %5d %-7s %s', $p['label'], $row[0], $row[1], $row[2] ) );
-					}
+			foreach ( Engine::preview( $include ) as $p ) {
+				foreach ( $p['plan'] as $row ) {
+					WP_CLI::line( sprintf( '%-16s %5d %-7s %s', $p['label'], $row[0], $row[1], $row[2] ) );
 				}
 			}
 			return;

@@ -32,6 +32,7 @@ final class Plugin {
 			Admin\Page::init();
 		}
 		add_action( 'rest_api_init', array( Rest\Controller::class, 'register' ) );
+		Ai\Abilities::init();
 		Core\Guide::init();
 		// BuddyNext posts an uploaded photo from a job that runs after the build step, so this cannot wait for a build.
 		add_filter( 'buddynext_post_before_save', array( Providers\BuddyNext::class, 'date_photo_post' ), 5 );

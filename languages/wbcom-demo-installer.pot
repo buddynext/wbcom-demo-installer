@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-28T06:47:37+00:00\n"
+"POT-Creation-Date: 2026-12-28T06:55:02+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: wbcom-demo-installer\n"
@@ -18,6 +18,7 @@ msgstr ""
 #: wbcom-demo-installer.php
 #: src/Admin/Page.php:73
 #: src/Admin/view.php:40
+#: src/Ai/Abilities.php:43
 msgid "Wbcom Assistant"
 msgstr ""
 
@@ -120,6 +121,152 @@ msgstr ""
 
 #: src/Admin/view.php:45
 msgid "The setup wizard needs JavaScript. You can also run it with WP-CLI: wp wbcom-demo build"
+msgstr ""
+
+#: src/Ai/Abilities.php:44
+msgid "Build, check and finish a demo site made with Wbcom products."
+msgstr ""
+
+#: src/Ai/Abilities.php:69
+msgid "A demo id from list-demos. It decides the products by itself."
+msgstr ""
+
+#: src/Ai/Abilities.php:70
+msgid "A starting point id from list-recipes, when no demo is given."
+msgstr ""
+
+#: src/Ai/Abilities.php:71
+msgid "Product ids from list-recipes to use instead of the starting point's own."
+msgstr ""
+
+#: src/Ai/Abilities.php:81
+msgid "Another request is running a step now; try again in a few seconds."
+msgstr ""
+
+#: src/Ai/Abilities.php:89
+msgid "keep: start the real site, sample people and content go, pages, menus and settings stay. all: remove everything and put the site back as it was."
+msgstr ""
+
+#: src/Ai/Abilities.php:95
+msgid "List the demos"
+msgstr ""
+
+#: src/Ai/Abilities.php:96
+msgid "Lists the ready-made demos for the active theme: what each is, whether it can be built now, and what is still missing. \"installable\" ids can go to install-product."
+msgstr ""
+
+#: src/Ai/Abilities.php:130
+msgid "List the starting points"
+msgstr ""
+
+#: src/Ai/Abilities.php:131
+msgid "Lists the starting points (community, learning, events and so on) that the active products can build, with the product ids each uses."
+msgstr ""
+
+#: src/Ai/Abilities.php:160
+msgid "Get the demo's status"
+msgstr ""
+
+#: src/Ai/Abilities.php:161
+msgid "Says whether a demo is on this site, how far a build or a finish is, what it made, and any problem."
+msgstr ""
+
+#: src/Ai/Abilities.php:168
+msgid "Preview a build"
+msgstr ""
+
+#: src/Ai/Abilities.php:169
+msgid "Counts what a demo or a starting point would add to this site, and says what stands in the way. Nothing is created."
+msgstr ""
+
+#: src/Ai/Abilities.php:175
+msgid "What this site already has. When it is not empty, the owner must agree before a build."
+msgstr ""
+
+#: src/Ai/Abilities.php:183
+msgid "Preview a finish"
+msgstr ""
+
+#: src/Ai/Abilities.php:184
+msgid "Lists what finishing the demo would remove and what would stay, including items the owner or a member uses now. Nothing is removed."
+msgstr ""
+
+#: src/Ai/Abilities.php:193
+msgid "Whether the sample people go too."
+msgstr ""
+
+#: src/Ai/Abilities.php:201
+msgid "Check the last finish"
+msgstr ""
+
+#: src/Ai/Abilities.php:202
+msgid "Reports the last finish: how many items were removed, what is left or waits for a product, and any issue."
+msgstr ""
+
+#: src/Ai/Abilities.php:221
+msgid "Build a demo"
+msgstr ""
+
+#: src/Ai/Abilities.php:222
+msgid "Starts building a demo: sample people, content, pages, a menu and a home page. Run preview-build first and show the owner the counts. It only starts here: call advance-build until status is built."
+msgstr ""
+
+#: src/Ai/Abilities.php:225
+msgid "true only when the owner agreed to add sample content to a site that already has members or content. Otherwise false."
+msgstr ""
+
+#: src/Ai/Abilities.php:229
+msgid "keep leaves the site's colors, logo and home page as they are."
+msgstr ""
+
+#: src/Ai/Abilities.php:242
+msgid "Run the next step"
+msgstr ""
+
+#: src/Ai/Abilities.php:243
+msgid "Runs one step of the build or the finish that was started, and returns the progress. Call it again while status is building or finishing."
+msgstr ""
+
+#: src/Ai/Abilities.php:251
+msgid "Finish the demo"
+msgstr ""
+
+#: src/Ai/Abilities.php:252
+msgid "Starts removing the demo's own items. This cannot be undone. Run preview-finish first and show the owner what goes. It only starts here: call advance-build until status is idle or built, then verify-demo."
+msgstr ""
+
+#: src/Ai/Abilities.php:257
+msgid "true only after the owner saw the preview and agreed."
+msgstr ""
+
+#: src/Ai/Abilities.php:271
+msgid "Install a product"
+msgstr ""
+
+#: src/Ai/Abilities.php:272
+msgid "Downloads, installs and switches on one product a demo needs, by an id from list-demos. One product per call; it is ready on the next call."
+msgstr ""
+
+#. translators: %s: product ids.
+#: src/Ai/Abilities.php:318
+#, php-format
+msgid "Left out, because they are not active: %s"
+msgstr ""
+
+#: src/Ai/Abilities.php:321
+msgid "PHP has less than 256 MB of memory on this site. A step can stop."
+msgstr ""
+
+#: src/Ai/Abilities.php:404
+msgid "This demo still needs something. list-demos says what."
+msgstr ""
+
+#: src/Ai/Abilities.php:412
+msgid "There is no demo with that id for the active theme."
+msgstr ""
+
+#: src/Ai/Abilities.php:417
+msgid "Give a demo id from list-demos, or a starting point id from list-recipes."
 msgstr ""
 
 #: src/Ai/Ask.php:95
@@ -288,7 +435,7 @@ msgid "setup"
 msgstr ""
 
 #: src/Core/AbilityDemo.php:231
-#: src/Core/Engine.php:641
+#: src/Core/Engine.php:663
 msgid "sample content"
 msgstr ""
 
@@ -328,80 +475,80 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: folder, e.g. "wp-content/uploads".
-#: src/Core/Engine.php:230
+#: src/Core/Engine.php:252
 #, php-format
 msgid "The folder %s is not writable, so the demo would have no pictures. Ask your host to make it writable for WordPress (usually permission 755, owned by the web server), then reload this page."
 msgstr ""
 
-#: src/Core/Engine.php:273
+#: src/Core/Engine.php:295
 msgid "A demo is already on this site. Finish it before building another."
 msgstr ""
 
 #. translators: %s: what the site already has, e.g. "3 other members, 12 blog posts".
-#: src/Core/Engine.php:280
+#: src/Core/Engine.php:302
 #, php-format
 msgid "This site already has %s. The demo is made for a fresh site; confirm that you want sample content added here."
 msgstr ""
 
-#: src/Core/Engine.php:289
+#: src/Core/Engine.php:311
 msgid "Choose one of the starting points shown on this site."
 msgstr ""
 
-#: src/Core/Engine.php:294
+#: src/Core/Engine.php:316
 msgid "Choose at least one product."
 msgstr ""
 
-#: src/Core/Engine.php:407
+#: src/Core/Engine.php:429
 msgid "There is no finished demo to add to. Build one first."
 msgstr ""
 
-#: src/Core/Engine.php:413
+#: src/Core/Engine.php:435
 msgid "Every product named is already in the demo or not available here."
 msgstr ""
 
 #. translators: %s: product name.
-#: src/Core/Engine.php:534
+#: src/Core/Engine.php:556
 #, php-format
 msgid "%s: a step stopped the request twice (often the PHP memory limit), so the rest of this product was skipped."
 msgstr ""
 
 #. translators: %s: product name.
-#: src/Core/Engine.php:615
+#: src/Core/Engine.php:637
 #, php-format
 msgid "the text for %s"
 msgstr ""
 
-#: src/Core/Engine.php:618
+#: src/Core/Engine.php:640
 msgid "photos for your site"
 msgstr ""
 
-#: src/Core/Engine.php:701
+#: src/Core/Engine.php:723
 #: src/Providers/GeoDirectory.php:636
 #: src/Providers/Listora.php:547
 #: src/Providers/SellServices.php:606
 msgid "categories"
 msgstr ""
 
-#: src/Core/Engine.php:702
+#: src/Core/Engine.php:724
 msgid "images"
 msgstr ""
 
-#: src/Core/Engine.php:703
+#: src/Core/Engine.php:725
 #: src/Providers/Pages.php:97
 #: src/Providers/Pages.php:111
 msgid "pages"
 msgstr ""
 
-#: src/Core/Engine.php:704
+#: src/Core/Engine.php:726
 #: src/Providers/People.php:349
 msgid "accounts"
 msgstr ""
 
-#: src/Core/Engine.php:705
+#: src/Core/Engine.php:727
 msgid "store currency setting"
 msgstr ""
 
-#: src/Core/Engine.php:706
+#: src/Core/Engine.php:728
 #: src/Providers/PeepSo.php:121
 msgid "comments"
 msgstr ""

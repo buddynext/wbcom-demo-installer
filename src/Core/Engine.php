@@ -198,6 +198,28 @@ final class Engine {
 	}
 
 	/**
+	 * What a build of these products would create, by the build's own plan. Every build makes the sample people first.
+	 *
+	 * @param string[] $ids Product ids.
+	 * @return array<int,array<string,mixed>> The sample people, then the products of site(), with their plan.
+	 */
+	public static function preview( array $ids ): array {
+		$products = array_values( array_filter( self::site()['products'], static fn( array $p ): bool => in_array( $p['id'], $ids, true ) ) );
+		$people   = Registry::get( 'people' );
+		if ( $products && $people ) {
+			array_unshift(
+				$products,
+				array(
+					'id'    => 'people',
+					'label' => $people->label(),
+					'plan'  => $people->build_plan(),
+				)
+			);
+		}
+		return $products;
+	}
+
+	/**
 	 * PHP memory for the build. The wizard runs each step over REST, so this request's limit is the one the steps
 	 * get. With all products active WordPress itself needs about 165 MB before a step starts (card 10487106723),
 	 * so under 256 MB a step can stop the request.
