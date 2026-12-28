@@ -338,7 +338,28 @@ final class Controller {
 				'callback'            => static function () {
 					// As Settings > Permalinks saves it; a structure the owner chose already is left alone.
 					if ( '' === (string) get_option( 'permalink_structure' ) ) {
+						// The functions that write the server's rules (.htaccess, web.config) are admin ones.
+						require_once ABSPATH . 'wp-admin/includes/file.php';
+						require_once ABSPATH . 'wp-admin/includes/misc.php';
 						$GLOBALS['wp_rewrite']->set_permalink_structure( '/%postname%/' );
+						flush_rewrite_rules( true );
+					}
+					return rest_ensure_response( Engine::site() );
+				},
+			)
+		);
+		register_rest_route(
+			self::NS,
+			'/post-name-links',
+			array(
+				'methods'             => 'DELETE',
+				'permission_callback' => $auth,
+				'callback'            => static function () {
+					// The browser found that pages do not open on this server: Plain links again, as they were.
+					if ( '/%postname%/' === get_option( 'permalink_structure' ) ) {
+						require_once ABSPATH . 'wp-admin/includes/file.php';
+						require_once ABSPATH . 'wp-admin/includes/misc.php';
+						$GLOBALS['wp_rewrite']->set_permalink_structure( '' );
 						flush_rewrite_rules( true );
 					}
 					return rest_ensure_response( Engine::site() );

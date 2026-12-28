@@ -13,6 +13,7 @@ use WbcomDemo\Core\Context;
 use WbcomDemo\Core\Demos;
 use WbcomDemo\Core\Ledger;
 use WbcomDemo\Core\Provider;
+use WbcomDemo\Core\State;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -310,7 +311,10 @@ final class Pages extends Provider {
 					'post_title'   => $titles[ $key ],
 					'post_content' => implode( "\n\n", array_filter( $blocks[ $key ] ) ),
 					'post_author'  => $admin,
-					'meta_input'   => array( '_wbcom_demo_page' => $key ),
+					'meta_input'   => array(
+						'_wbcom_demo_page' => $key,
+						'_wbcom_demo_for'  => $ctx->state->site(),
+					),
 				),
 				true
 			);
@@ -334,7 +338,8 @@ final class Pages extends Provider {
 	}
 
 	/**
-	 * The published page a demo made for a key (about, join, faq, blog), or 0.
+	 * The published page a demo made for a key (about, join, faq, blog), or 0. One kept from a demo of another site is
+	 * not it: that page stays as it is.
 	 *
 	 * @param string $key Page key.
 	 */
@@ -345,11 +350,16 @@ final class Pages extends Provider {
 				'post_status' => 'publish',
 				'meta_key'    => '_wbcom_demo_page', // phpcs:ignore WordPress.DB.SlowDBQuery -- four pages, read once per build.
 				'meta_value'  => $key, // phpcs:ignore WordPress.DB.SlowDBQuery
-				'fields'      => 'ids',
-				'numberposts' => 1,
+				'numberposts' => 50, // One per demo the owner kept.
 			)
 		);
-		return $found ? (int) $found[0] : 0;
+		$site  = ( new State() )->site();
+		foreach ( $found as $page ) {
+			if ( (string) get_post_meta( $page->ID, '_wbcom_demo_for', true ) === $site ) {
+				return (int) $page->ID;
+			}
+		}
+		return 0;
 	}
 
 	/**

@@ -202,6 +202,7 @@ final class Page {
 				'back'      => $back['url'],
 				'backLabel' => $back['label'],
 				'home'      => home_url( '/' ),
+				'json'      => home_url( rest_get_url_prefix() . '/' ), // Opens only when the server passes page addresses to WordPress.
 				// Product marks from the Wbcom brand kit, by product id; a product without one keeps its icon.
 				'marks'     => array_combine(
 					array_map( static fn( $f ) => basename( $f, '.svg' ), (array) glob( WBCOM_DEMO_DIR . 'assets/img/products/*.svg' ) ),

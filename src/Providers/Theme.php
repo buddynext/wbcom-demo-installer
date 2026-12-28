@@ -38,7 +38,7 @@ final class Theme extends Provider {
 	 */
 	public const BRAND = array( 'blogname', 'blogdescription', 'site_icon', 'theme_mod:custom_logo', 'theme_mod:reign_dark_mode_logo' );
 
-	/** Post meta on the designed home page: the products it was made for (see made_for()). */
+	/** Post meta on the designed home page: the products and site it was made for (see made_for()). */
 	private const FOR_META = '_wbcom_demo_for';
 
 	/** Class on a home page count that came from the sample (a category tile's "4 products"), removed on keep. */
@@ -202,8 +202,8 @@ final class Theme extends Provider {
 	 * @param Context $ctx Context.
 	 */
 	private function designed_home( Context $ctx ): int {
-		// One home page per set of products: made before a retry of this step, or kept by the owner from an earlier demo
-		// of the same products (adopted). A kept page made for other products stays as it is and a new one is made.
+		// One home page per site and set of products: made before a retry of this step, or kept by the owner from an earlier demo
+		// of the same (adopted). A kept page made for another site or other products stays as it is and a new one is made.
 		$found = get_posts(
 			array(
 				'post_type'   => 'page',
@@ -917,15 +917,15 @@ final class Theme extends Provider {
 	 * @return Provider[]
 	 */
 	/**
-	 * The products a home page or menu is made for, as one string: a page or menu kept from an earlier demo is reused
-	 * only by a build of the same products, so a community site never opens on an events home.
+	 * The products and the site a home page or menu is made for, as one string: a page or menu kept from an earlier
+	 * demo is reused only by a build of the same, so a book club never opens on a yoga home.
 	 *
 	 * @param Context $ctx Context.
 	 */
 	private function made_for( Context $ctx ): string {
 		$ids = array_keys( $this->included( $ctx ) );
 		sort( $ids );
-		return implode( ',', $ids );
+		return rtrim( implode( ',', $ids ) . '|' . $ctx->state->site(), '|' );
 	}
 
 	/**

@@ -9,7 +9,7 @@
 	'use strict';
 
 	const { __, _n, sprintf } = wp.i18n;
-	const api = ( path, data ) => wp.apiFetch( { path: '/wbcom-demo/v1' + path, method: data ? 'POST' : 'GET', data } );
+	const api = ( path, data, method = data ? 'POST' : 'GET' ) => wp.apiFetch( { path: '/wbcom-demo/v1' + path, method, data } );
 	const cfg = window.wbcomDemo || {};
 	// A product's brand mark (decorative: its name is always written next to it), or '' when it has none.
 	const mark = ( id, cls = 'wdi-mark' ) => ( cfg.marks || {} )[ id ] ? `<img class="${ cls }" src="${ esc( cfg.marks[ id ] ) }" alt="" width="20" height="20">` : '';
@@ -762,6 +762,9 @@
 		if ( ! S.site.plain_links ) {
 			return '';
 		}
+		if ( 'no' === S.links ) {
+			return `<div class="wdi-callout wdi-callout--warning" role="alert">${ ic( 'alert' ) }<div><b>${ esc( __( 'Your links were not changed.', 'wbcom-demo-installer' ) ) }</b><br>${ esc( __( 'Pages did not open with Post name links on this server. Go to Settings > Permalinks, choose Post name and save. If WordPress shows lines to add to a file there, add them, or ask your host to.', 'wbcom-demo-installer' ) ) }<div class="wdi-pay__foot"><a class="wdi-btn" href="${ esc( `${ cfg.dashboard }options-permalink.php` ) }">${ esc( __( 'Open Settings > Permalinks', 'wbcom-demo-installer' ) ) }</a></div></div></div>`;
+		}
 		return `<div class="wdi-callout wdi-callout--warning" role="status">${ ic( 'alert' ) }<div><b>${ esc( __( 'Some pages will not open yet.', 'wbcom-demo-installer' ) ) }</b><br>${ esc( __( 'WordPress uses Plain links here, so member, space, forum and event pages show "not found". Post name links, such as yoursite.com/members, fix that. On a site that is already live, its page addresses change too.', 'wbcom-demo-installer' ) ) }<div class="wdi-pay__foot"><button type="button" class="wdi-btn" data-go="links" ${ 'busy' === S.links ? 'disabled' : '' }>${ esc( __( 'Use Post name links', 'wbcom-demo-installer' ) ) }</button></div></div></div>`;
 	}
 
@@ -1490,10 +1493,18 @@
 			app.querySelector( '#wdi-ask' )?.focus();
 		} else if ( 'links' === to ) {
 			S.links = 'busy';
+			S.error = '';
 			render();
 			try {
 				S.site = await api( '/post-name-links', { confirm: true } );
-				S.links = 'done';
+				// Does a page really open? A server that could not take the rules answers "not found" for every one.
+				const page = await fetch( cfg.json, { cache: 'no-store', credentials: 'omit' } ).catch( () => null );
+				if ( page?.headers.get( 'content-type' )?.includes( 'json' ) ) {
+					S.links = 'done';
+				} else {
+					S.site = await api( '/post-name-links', undefined, 'DELETE' );
+					S.links = 'no';
+				}
 			} catch ( err ) {
 				S.links = '';
 				S.error = err.message;

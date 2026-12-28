@@ -85,6 +85,14 @@ final class State {
 	}
 
 	/**
+	 * Which site this build makes: the gallery demo's id, or the build itself for an AI idea (its text is written
+	 * once). Empty for the owner's own mix. A page or menu kept from an earlier demo is used again only by the same site.
+	 */
+	public function site(): string {
+		return $this->get( 'brief' ) ? (string) $this->get( 'build_id' ) : (string) $this->get( 'demo_id' );
+	}
+
+	/**
 	 * Persist.
 	 */
 	public function save(): void {
