@@ -103,7 +103,7 @@ Yes. Nothing you kept depends on it. If sample content is still on the site, uni
 * Fix      - After Start my real site the home page keeps no "Learn from people who do the work" heading with nothing under it.
 * Fix      - The Products and Review steps say "20 directory listings".
 * Fix      - Ask the Assistant shows what an applied change did in plain words instead of code.
-* Improve  - Ask the Assistant works with WP Sell Services 2.1.1, ConnectPress 1.4.1, Kanbanomy 1.3.1 and Product Roadmap 1.8.3: their set-up, settings and totals; MediaShield needs 1.4.7.
+* Improve  - Ask the Assistant works with WP Sell Services 2.1.1, ConnectPress 1.4.1, Kanbanomy 1.3.1, Product Roadmap 1.8.3 and WB Ad Manager 3.2.2: their set-up, settings and totals; MediaShield needs 1.4.7.
 * Improve  - Ask the Assistant: a page it makes is always a draft, with its headings written for your site and a picture from your Media Library when one fits.
 * Fix      - Ask the Assistant: a link to a settings screen in an answer can be clicked; it was printed as code. Links to other sites stay plain text.
 * Fix      - Start my real site puts your own site name and tagline back after an AI build too. A name you typed yourself stays.
