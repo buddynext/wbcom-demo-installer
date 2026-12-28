@@ -70,6 +70,11 @@ Yes. Nothing you kept depends on it. If sample content is still on the site, uni
 * Improve  - Start my real site ends the demo: what stays is yours, and nothing can reset the site afterwards. The separate "Keep them as mine" step and the `wp wbcom-demo adopt` command are gone.
 * Improve  - The finish screen links to Try the demo first. Ask names the page a change is for before you confirm it, and links to the page afterwards.
 * Improve  - Removing demo content asks a second time and says how many items go. Each choice has one name on every screen.
+* Fix      - A demo built from an AI idea has its courses and events. The build ran out of memory on Learnomy and Eventonomy and left them empty.
+* Fix      - Photos from Openverse fit your site: the build searches for what the site is about, at most 8 times, and skips files over 2 MB. Most photos could not be fetched, because Openverse answers only 10 searches a day.
+* Fix      - A second demo makes its own spaces and forums. It put its members and posts into the ones you kept from the demo before.
+* Fix      - The site check and the finish screen say when your site uses Plain links, with one click to use Post name links. Forum, member and space pages showed "not found".
+* Fix      - On phones all four Assistant sections are in view, and every button is easy to tap.
 * Fix      - Removing a demo keeps a space, forum or event that your members posted in, started a topic in or signed up for (events need Eventonomy 2.2.3), and names it in the report. Those posts were deleted with it.
 * Fix      - Removing a demo keeps a menu you added links to, and a page or post you edited. They were deleted.
 * Fix      - Removing a demo keeps a product, course, event or other sample photo that you use on your own page, post or product, in a product gallery and on a draft too. It was deleted.

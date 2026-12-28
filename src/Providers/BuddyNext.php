@@ -391,8 +391,13 @@ final class BuddyNext extends Provider {
 				$data['parent_id'] = $by[ $s['parent'] ];
 			}
 			// A space kept from an earlier demo is reused as is (not recorded, its look untouched);
-			// this demo only adds members and posts to it.
+			// this demo only adds members and posts to it. One with another name was made for another kind of site:
+			// it stays as it is, and this demo makes its own.
 			$kept = $spaces->get_by_slug( $s['slug'] );
+			if ( $kept && $kept['name'] !== $s['name'] ) {
+				$data['slug'] = Context::free_slug( $s['name'], array( $spaces, 'get_by_slug' ) );
+				$kept         = null;
+			}
 			if ( $kept ) {
 				$id               = (int) $kept['id'];
 				$by[ $s['slug'] ] = $id;

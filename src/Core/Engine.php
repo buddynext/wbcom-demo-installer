@@ -181,6 +181,8 @@ final class Engine {
 			// The Starting point gallery: demos for the active theme and what each needs.
 			'demos'       => Demos::overview(),
 			'memory'      => self::memory(),
+			// Plain permalinks: community, forum and event pages have no address of their own.
+			'plain_links' => '' === (string) get_option( 'permalink_structure' ),
 			'uploads'     => self::uploads_problem(),
 			'ai'          => \WbcomDemo\Ai\Assistant::overview(),
 			'photos'      => \WbcomDemo\Ai\Photos::sources(),
@@ -398,7 +400,7 @@ final class Engine {
 			if ( '' !== $brief['photos'] ) {
 				// After the text (which names each photo's search words), before any content uses a photo.
 				$queue[] = array( 'people', self::PHOTO_STEP );
-				$state->set( 'photo_queries', array() )->set( 'photo_map', array() )->set( 'photo_tried', array() );
+				$state->set( 'photo_queries', array() )->set( 'photo_map', array() )->set( 'photo_tried', array() )->set( 'photo_pool', array() )->set( 'photo_asked', 0 )->set( 'photo_limit', false );
 			}
 		}
 		foreach ( Registry::all() as $id => $p ) {

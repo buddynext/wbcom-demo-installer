@@ -164,8 +164,13 @@ final class Jetonomy extends Provider {
 		$spaces = array();
 		foreach ( $c['categories'] as $cat ) {
 			// A category or space kept from an earlier demo (Start my real site) is reused as the
-			// container. It is not recorded, so a later Finish removes only this demo's content in it.
-			$found  = \Jetonomy\Models\Category::find_by_slug( $cat['slug'] );
+			// container. It is not recorded, so a later Finish removes only this demo's content in it. One with
+			// another name was made for another kind of site: it stays as it is, and this demo makes its own.
+			$found = \Jetonomy\Models\Category::find_by_slug( $cat['slug'] );
+			if ( $found && $found->name !== $cat['name'] ) {
+				$cat['slug'] = Context::free_slug( $cat['name'], array( \Jetonomy\Models\Category::class, 'find_by_slug' ) );
+				$found       = null;
+			}
 			$cat_id = $found ? (int) $found->id : \Jetonomy\Models\Category::create(
 				array(
 					'name'        => $cat['name'],
@@ -182,15 +187,20 @@ final class Jetonomy extends Provider {
 				$ctx->record( $this->id(), 'category', (int) $cat_id, 'setup' );
 			}
 			foreach ( $cat['spaces'] as $s ) {
-				$owner    = $mods ? $mods[ count( $spaces ) % count( $mods ) ] : $people[0];
-				$kept     = \Jetonomy\Models\Space::find_by_slug( $s['slug'] );
+				$owner = $mods ? $mods[ count( $spaces ) % count( $mods ) ] : $people[0];
+				$slug  = $s['slug'];
+				$kept  = \Jetonomy\Models\Space::find_by_slug( $slug );
+				if ( $kept && $kept->title !== $s['title'] ) {
+					$slug = Context::free_slug( $s['title'], array( \Jetonomy\Models\Space::class, 'find_by_slug' ) );
+					$kept = null;
+				}
 				$space_id = $kept ? (int) $kept->id : \Jetonomy\Models\Space::create(
 					array(
 						'category_id' => (int) $cat_id,
 						'author_id'   => $owner,
 						'type'        => $s['type'],
 						'title'       => $s['title'],
-						'slug'        => $s['slug'],
+						'slug'        => $slug,
 						'description' => $s['desc'],
 						'icon'        => $s['icon'],
 						'visibility'  => 'public',

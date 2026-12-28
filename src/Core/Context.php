@@ -343,6 +343,22 @@ final class Context {
 	}
 
 	/**
+	 * A web address from a name that nothing on the site uses yet.
+	 *
+	 * @param string   $name Name.
+	 * @param callable $find Finds the item that has a slug; empty when it is free.
+	 */
+	public static function free_slug( string $name, callable $find ): string {
+		$base = sanitize_title( $name );
+		$slug = $base;
+		$n    = 2;
+		while ( $find( $slug ) ) {
+			$slug = $base . '-' . ( $n++ );
+		}
+		return $slug;
+	}
+
+	/**
 	 * Note something the build reused instead of making again (a page or menu kept from an earlier demo).
 	 * Shown beside the warnings, but it is not a problem.
 	 *

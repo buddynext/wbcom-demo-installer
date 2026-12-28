@@ -354,7 +354,7 @@
 		return stepper( SETUP, 0 ) + card(
 			__( "Let's see what you have", 'wbcom-demo-installer' ),
 			__( 'We only read your site on this step. Nothing changes until you click Build.', 'wbcom-demo-installer' ),
-			`<ul class="wdi-checks">${ rows.join( '' ) }</ul>${ files }${ mem }${ live }${ other }${ none }${ addonNote }${ want }${ ideaBanner() }${ ! S.brief && ( S.site.ai || {} ).available ? aiBar( 'check' ) : '' }${ panel }`,
+			`<ul class="wdi-checks">${ rows.join( '' ) }</ul>${ files }${ mem }${ linksCallout() }${ live }${ other }${ none }${ addonNote }${ want }${ ideaBanner() }${ ! S.brief && ( S.site.ai || {} ).available ? aiBar( 'check' ) : '' }${ panel }`,
 			foot( null, 'start', { skip: __( 'Skip, I will add my own content', 'wbcom-demo-installer' ), disabled: !! s.uploads || ( ! Object.keys( s.recipes ).length && ! ( s.demos || [] ).length ), quiet: ! Object.keys( s.recipes ).length ? ticked.length > 0 : addonTicked.length > 0 } ) // Continue stays quiet while Install leads.
 		);
 	}
@@ -754,6 +754,17 @@
 		return `<div class="wdi-callout wdi-callout--warning wdi-pay" role="status">${ ic( 'alert' ) }<div><b>${ esc( __( 'Choose how customers pay', 'wbcom-demo-installer' ) ) }</b><br>${ S.cod ? esc( __( 'Visitors will be able to place orders without paying online. Switch on Cash on delivery now?', 'wbcom-demo-installer' ) ) : `${ esc( __( 'No payment method is switched on, so checkout ends in an error. Choose your own, or use Cash on delivery to try an order.', 'wbcom-demo-installer' ) ) } ${ link }` }<div class="wdi-pay__foot">${ S.cod ? `<button type="button" class="wdi-btn" data-go="cod-no">${ esc( __( 'Cancel', 'wbcom-demo-installer' ) ) }</button><button type="button" class="wdi-btn wdi-btn--primary" data-go="cod-yes" ${ 'busy' === S.cod ? 'disabled' : '' }>${ esc( __( 'Yes, switch it on', 'wbcom-demo-installer' ) ) }</button>` : `<button type="button" class="wdi-btn" data-go="cod">${ esc( __( 'Use Cash on delivery', 'wbcom-demo-installer' ) ) }</button>` }</div></div></div>`;
 	}
 
+	// Plain permalinks: community, forum and event pages would answer "not found". Said before the build and on Ready.
+	function linksCallout() {
+		if ( 'done' === S.links ) {
+			return `<div class="wdi-callout wdi-callout--info" role="status">${ ic( 'check' ) }<div><b>${ esc( __( 'Your site uses Post name links now.', 'wbcom-demo-installer' ) ) }</b> ${ esc( __( 'It keeps them when you finish the demo. You can change this in Settings > Permalinks.', 'wbcom-demo-installer' ) ) }</div></div>`;
+		}
+		if ( ! S.site.plain_links ) {
+			return '';
+		}
+		return `<div class="wdi-callout wdi-callout--warning" role="status">${ ic( 'alert' ) }<div><b>${ esc( __( 'Some pages will not open yet.', 'wbcom-demo-installer' ) ) }</b><br>${ esc( __( 'WordPress uses Plain links here, so member, space, forum and event pages show "not found". Post name links, such as yoursite.com/members, fix that. On a site that is already live, its page addresses change too.', 'wbcom-demo-installer' ) ) }<div class="wdi-pay__foot"><button type="button" class="wdi-btn" data-go="links" ${ 'busy' === S.links ? 'disabled' : '' }>${ esc( __( 'Use Post name links', 'wbcom-demo-installer' ) ) }</button></div></div></div>`;
+	}
+
 	function viewReady() {
 		const st = S.status;
 		const sum = ( kind ) => ( st.ledger || [] ).filter( ( r ) => ! kind || kind === r.kind ).reduce( ( a, r ) => a + r.count, 0 );
@@ -767,7 +778,7 @@
 		return card(
 			errors.length ? __( 'Your demo is built, with problems', 'wbcom-demo-installer' ) : ( st.demo ? sprintf( /* translators: %s: demo name, e.g. Reign LearnDash. */ __( 'Your %s demo is ready', 'wbcom-demo-installer' ), st.demo ) : __( 'Your site is ready', 'wbcom-demo-installer' ) ),
 			errors.length ? __( 'Some products could not finish their part. The list below says which and why.', 'wbcom-demo-installer' ) : sprintf( /* translators: %s: number of items. */ __( '%s sample items, set up and ready to explore. Nothing was sent to anyone.', 'wbcom-demo-installer' ), fmt( total ) ),
-			`${ waitingCallout( st.report ) }${ errors.length ? problems : '' }${ payCallout( st ) }
+			`${ waitingCallout( st.report ) }${ errors.length ? problems : '' }${ linksCallout() }${ payCallout( st ) }
 			<div class="wdi-tiles">
 				<div class="wdi-tile"><h2>${ ic( 'eye' ) }${ esc( __( 'Look around', 'wbcom-demo-installer' ) ) }</h2><ul>${ pages.map( ( [ t, u ] ) => `<li><a class="wdi-link" href="${ esc( u ) }" target="_blank" rel="noopener">${ esc( t ) }</a></li>` ).join( '' ) }</ul></div>
 				<div class="wdi-tile"><h2>${ ic( 'palette' ) }${ esc( __( 'Make it yours', 'wbcom-demo-installer' ) ) }</h2><ul>${ edit ? `<li><a class="wdi-link" href="${ esc( edit ) }">${ esc( __( 'Edit the home page', 'wbcom-demo-installer' ) ) }</a></li>` : '' }<li><a class="wdi-link" href="${ esc( cfg.customize ) }">${ esc( __( 'Logo, colours and site name', 'wbcom-demo-installer' ) ) }</a></li>${ ( S.site.manage || [] ).map( ( m ) => `<li><a class="wdi-link" href="${ esc( m.url ) }">${ esc( sprintf( /* translators: %s: product name. */ __( 'Manage %s', 'wbcom-demo-installer' ), m.title ) ) }</a></li>` ).join( '' ) }<li><a class="wdi-link" href="${ esc( cfg.plugins ) }">${ esc( __( 'All plugins', 'wbcom-demo-installer' ) ) }</a></li></ul></div>
@@ -1477,6 +1488,17 @@
 			S.ask = { text: '', turns: [], busy: false, state: {}, out: {} };
 			render();
 			app.querySelector( '#wdi-ask' )?.focus();
+		} else if ( 'links' === to ) {
+			S.links = 'busy';
+			render();
+			try {
+				S.site = await api( '/post-name-links', { confirm: true } );
+				S.links = 'done';
+			} catch ( err ) {
+				S.links = '';
+				S.error = err.message;
+			}
+			render();
 		} else if ( 'cod' === to || 'cod-no' === to ) {
 			S.cod = 'cod' === to ? 'confirm' : '';
 			render();

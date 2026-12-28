@@ -378,6 +378,8 @@ button.wdi-chip:focus-visible { outline: 2px solid var(--wdi-accent); outline-of
 
 @media (max-width: 640px) {
 	.wdi-page { margin-inline-start: -10px; }
+	.wdi-btn--sm, .wdi-film-link { min-height: 40px; }
+	.wdi-sec { display: grid; grid-template-columns: 1fr 1fr; } /* All four sections in view: a sideways row hid Settings. */
 	.wdi-head { padding-inline: var(--wdi-space-lg); }
 	.wdi-main { padding: var(--wdi-space-lg) var(--wdi-space-md); }
 	.wdi-stepper { display: none; }

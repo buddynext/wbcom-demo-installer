@@ -27,6 +27,11 @@ final class AbilityDemo {
 	private const MAX_STEPS = 60;
 
 	/**
+	 * Longest wait for a product's lock, in seconds: products hold it for 10 minutes.
+	 */
+	private const BUSY_WAIT = 11 * MINUTE_IN_SECONDS;
+
+	/**
 	 * The abilities namespace a provider builds through, or '' to use the provider's own content.
 	 *
 	 * @param Provider $p Provider.
@@ -235,9 +240,17 @@ final class AbilityDemo {
 		// During an AI build, the text the product passes through wbcom_demo_content is rewritten on the way in.
 		$result = \WbcomDemo\Ai\Pack::seeding( $ctx->state, static fn() => self::call( $ns . '/seed-demo', array_filter( $input ) ) );
 		if ( is_wp_error( $result ) ) {
+			// "<product>_demo_busy": a request that died still holds the product's lock. Wait until it runs out.
+			$since = (int) $ctx->get( $id, 'ability_busy', 0 );
+			if ( str_ends_with( (string) $result->get_error_code(), '_busy' ) && ( ! $since || time() - $since < self::BUSY_WAIT ) ) {
+				$ctx->set( $id, 'ability_busy', $since ? $since : time() );
+				sleep( 5 );
+				return true;
+			}
 			$ctx->warn( $id, __( 'sample content', 'wbcom-demo-installer' ), $result );
 			return false;
 		}
+		$ctx->set( $id, 'ability_busy', 0 );
 		$types = $p->ability_types();
 		foreach ( (array) ( $result['created'] ?? array() ) as $kind => $ids ) {
 			foreach ( is_array( $ids ) ? $ids : array() as $object ) {

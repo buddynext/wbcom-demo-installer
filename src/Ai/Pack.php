@@ -77,7 +77,11 @@ final class Pack {
 			return $content;
 		}
 		if ( null !== $profile && self::$seeding ) {
-			self::rewrite_own( $content, $id, self::$seeding );
+			// Off while asking: the prompt's summary makes the product dry-run its seed, which comes back through here.
+			$state         = self::$seeding;
+			self::$seeding = null;
+			self::rewrite_own( $content, $id, $state );
+			self::$seeding = $state;
 		}
 		if ( null === self::$maps ) {
 			$state      = new State();
@@ -182,13 +186,15 @@ final class Pack {
 		if ( ! $swap ) {
 			unset( $brief['photos'] ); // No search words, and the text keeps fitting the product's own picture.
 		}
-		$items = array();
+		$replace = '' !== (string) ( $brief['photos'] ?? '' );
+		$items   = array();
 		foreach ( $part as $n => $item ) {
 			$items[] = array_filter(
 				array(
 					'id'    => 't' . $n,
 					'text'  => $item['text'],
-					'photo' => $item['photo'],
+					// A photo that is replaced is only flagged: its file name would lead the AI to describe the old picture.
+					'photo' => $replace && '' !== $item['photo'] ? 'yes' : $item['photo'],
 				)
 			);
 		}
@@ -432,8 +438,8 @@ final class Pack {
 			. 'no marketing tone, no emoji, no links, no prices or numbers that were not in the original, no real people\'s '
 			. 'names. Plain text only, no HTML or Markdown. Write in ' . ( (string) ( $brief['language'] ?? 'English' ) ) . '.'
 			. ( '' !== (string) ( $brief['photos'] ?? '' )
-				? ' For every item that has a photo, also give "image": 2 to 5 plain English search words for a stock photo that replaces it and fits '
-					. 'the new text (a place, object, activity or scene; no named people, brands or logos).'
+				? ' For every item that has a photo, also give "image": 2 to 5 plain English search words for a stock photo that fits '
+					. 'the new text and shows what this site is about; name the site\'s main subject in most of them (a place, object, activity or scene; no named people, brands or logos).'
 				: ' When an item has a photo, the new text must still fit what that photo shows (the file name describes it).' );
 	}
 

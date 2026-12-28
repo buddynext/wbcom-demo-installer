@@ -2,8 +2,9 @@
 /**
  * Photos from an open image source in place of the installer's own library, chosen by the owner on Review.
  *
- * The AI writes search words for each library photo next to the text it rewrites (Pack). A build step looks each one
- * up (Openverse needs no account; Pixabay needs the owner's free API key) and stages the file; Context::media() then
+ * The AI writes search words for each library photo next to the text it rewrites (Pack). The build runs a few searches
+ * on what most of those words share (Openverse needs no account but allows 10 searches a day; Pixabay needs the owner's
+ * free API key), then gives each photo the best match and stages the file; Context::media() then
  * hands the staged file to whatever would have used the library photo, so it lands in the Media Library through the
  * same path, is recorded in the ledger and goes with Remove everything. Any miss keeps the library photo.
  *
@@ -29,7 +30,6 @@ final class Photos {
 
 	/**
 	 * Most photos one build fetches; the rest stay library photos.
-	 * ponytail: fixed cap keeps a build inside Openverse's anonymous rate limit; raise it with an Openverse key.
 	 */
 	private const MAX = 30;
 
@@ -42,6 +42,16 @@ final class Photos {
 	 * Search results tried per photo before the library photo is kept.
 	 */
 	private const TRIES = 3;
+
+	/**
+	 * Most searches one build makes: Openverse answers 10 a day without an account.
+	 */
+	private const SEARCHES = 8;
+
+	/**
+	 * Largest file used: BuddyNext takes no cover above 2 MB.
+	 */
+	private const MAX_BYTES = 2 * MB_IN_BYTES;
 
 	/**
 	 * Library folders whose photos may be swapped. Avatars stay: stock faces must not stand in for sample people.
@@ -184,18 +194,45 @@ final class Photos {
 		if ( '' === $source ) {
 			return false;
 		}
-		$used = array_column( $map, 'url' ); // One photo once, even when two texts ask for the same words.
+		list( $subject, $searches ) = self::searches( (array) $state->get( 'photo_queries' ) );
+		$pool                       = (array) $state->get( 'photo_pool' );
+		$asked                      = (int) $state->get( 'photo_asked' );
+		if ( $todo && $asked < count( $searches ) ) {
+			foreach ( array_slice( $searches, $asked, self::BATCH ) as $words ) {
+				$hits = 'pixabay' === $source ? self::pixabay( $words ) : self::openverse( $words );
+				++$asked;
+				if ( null === $hits ) {
+					$asked = count( $searches ); // Refused: every other search would be too.
+					$state->set( 'photo_limit', true );
+					break;
+				}
+				foreach ( $hits as $hit ) {
+					$pool += array( $hit['series'] => $hit ); // One of a numbered series, or the site shows the same scene ten times.
+				}
+			}
+			$state->set( 'photo_pool', $pool )->set( 'photo_asked', $asked );
+			return true;
+		}
 		foreach ( array_slice( $todo, 0, self::BATCH, true ) as $file => $words ) {
 			$tried[] = $file;
-			$got     = self::fetch( (string) $words, $source, (string) $file, (string) $state->get( 'build_id' ), $used );
-			$used[]  = $got['url'] ?? '';
+			$got     = self::fetch( (string) $words, '' !== $subject, $pool, (string) $file, (string) $state->get( 'build_id' ) );
 			if ( $got ) {
 				$map[ $file ] = $got + array( 'words' => (string) $words );
 			}
 		}
+		$state->set( 'photo_pool', count( $todo ) > self::BATCH ? $pool : array() );
 		$state->set( 'photo_map', $map )->set( 'photo_tried', $tried );
 		$more = count( $todo ) > self::BATCH;
 		$miss = count( $tried ) - count( $map );
+		if ( ! $more && $miss > 0 && $state->get( 'photo_limit' ) ) {
+			$state->set(
+				'notes',
+				array_merge(
+					(array) $state->get( 'notes' ),
+					array( 'pixabay' === $source ? __( 'Pixabay stopped answering: too many searches in a short time. Build again in a few minutes for more photos.', 'wbcom-demo-installer' ) : __( 'Openverse stopped answering: it allows 10 searches a day from one site. Build again tomorrow for more photos, or use Pixabay.', 'wbcom-demo-installer' ) )
+				)
+			);
+		}
 		if ( ! $more && $miss > 0 ) {
 			$state->set(
 				'notes',
@@ -210,21 +247,58 @@ final class Photos {
 	}
 
 	/**
-	 * Find one photo and stage it.
+	 * The words worth searching for in a photo's search words.
 	 *
-	 * @param string   $words    Search words.
-	 * @param string   $source   Source id.
-	 * @param string   $file     Library file name it replaces.
-	 * @param string   $build_id Build id (staging folder).
-	 * @param string[] $used     Photo links this build already took.
+	 * @param string $words Search words.
+	 * @return string[]
+	 */
+	private static function words( string $words ): array {
+		preg_match_all( '/\p{L}{3,}/u', mb_strtolower( $words ), $m );
+		return array_values( array_unique( array_diff( $m[0], array( 'and', 'the', 'with', 'for', 'near', 'from', 'over', 'into', 'their', 'person', 'people' ) ) ) );
+	}
+
+	/**
+	 * The few searches that cover every photo: the word most of them share (the site's subject), alone and with each of
+	 * the next most used words. Without a shared word (a shop's products), the start of each photo's own words.
+	 *
+	 * @param array<string,string> $queries File name => search words.
+	 * @return array{0:string,1:string[]} Subject ('' when there is none) and searches.
+	 */
+	public static function searches( array $queries ): array {
+		$sets  = array_map( array( self::class, 'words' ), array_map( 'strval', $queries ) );
+		$count = array_count_values( array_merge( array(), ...array_values( $sets ) ) );
+		arsort( $count );
+		$subject = (string) array_key_first( $count );
+		if ( '' !== $subject && $count[ $subject ] >= 2 && $count[ $subject ] * 3 >= count( $queries ) ) {
+			$list = array( $subject );
+			foreach ( array_slice( array_keys( $count ), 1 ) as $word ) {
+				$list[] = $subject . ' ' . $word;
+			}
+		} else {
+			$subject = '';
+			$list    = array_map( static fn( array $w ): string => implode( ' ', array_slice( $w, 0, 2 ) ), array_values( $sets ) );
+		}
+		return array( $subject, array_slice( array_values( array_unique( array_filter( $list ) ) ), 0, self::SEARCHES ) );
+	}
+
+	/**
+	 * Stage the pool photo that fits these words best, and take it out of the pool.
+	 *
+	 * @param string                                                                  $words    Search words.
+	 * @param bool                                                                    $any      Every pool photo shows the site's subject, so one that shares no word still fits.
+	 * @param array<string,array{url:string,credit:string,text:string,series:string}> $pool Photos found.
+	 * @param string                                                                  $file     Library file name it replaces.
+	 * @param string                                                                  $build_id Build id (staging folder).
 	 * @return array{path:string,credit:string,url:string}|null
 	 */
-	private static function fetch( string $words, string $source, string $file, string $build_id, array $used ): ?array {
-		$hits = 'pixabay' === $source ? self::pixabay( $words ) : self::openverse( $words );
-		$hits = array_filter( $hits, static fn( $h ) => ! in_array( $h['url'], $used, true ) );
-		// The first result is often gone or slow at its own site: the next ones fit the same words.
-		foreach ( array_slice( $hits, 0, self::TRIES ) as $hit ) {
-			$got = self::stage( $hit, $file, $build_id );
+	private static function fetch( string $words, bool $any, array &$pool, string $file, string $build_id ): ?array {
+		$want  = self::words( $words );
+		$score = array_map( static fn( array $hit ): int => count( array_filter( $want, static fn( string $w ): bool => str_contains( $hit['text'], $w ) ) ), $pool );
+		arsort( $score ); // Equal scores keep the search's own order.
+		// The best match is often gone or slow at its own site: try the next ones too.
+		foreach ( array_slice( $any ? $score : array_filter( $score ), 0, self::TRIES, true ) as $series => $n ) {
+			$got = self::stage( $pool[ $series ], $file, $build_id );
+			unset( $pool[ $series ] );
 			if ( $got ) {
 				return $got;
 			}
@@ -253,7 +327,7 @@ final class Photos {
 			'image/webp' => 'webp',
 		)[ $mime ] ?? '';
 		$dir  = self::dir( $build_id );
-		if ( '' === $ext || ! wp_mkdir_p( $dir ) ) {
+		if ( '' === $ext || wp_filesize( $tmp ) > self::MAX_BYTES || ! wp_mkdir_p( $dir ) ) {
 			wp_delete_file( $tmp );
 			return null;
 		}
@@ -274,20 +348,26 @@ final class Photos {
 	 * Openverse search: openly licensed photos that allow commercial use and changes.
 	 *
 	 * @param string $words Search words.
-	 * @return array<int,array{url:string,credit:string}>
+	 * @return array<int,array{url:string,credit:string,text:string,series:string}>|null Null when it refuses more searches.
 	 */
-	private static function openverse( string $words ): array {
+	private static function openverse( string $words ): ?array {
 		$data = self::get(
 			'https://api.openverse.org/v1/images/?' . http_build_query(
 				array(
 					'q'            => $words,
 					'license_type' => 'commercial,modification',
 					'mature'       => 'false',
-					'page_size'    => 8,
+					'category'     => 'photograph',
+					'size'         => 'medium',
+					'aspect_ratio' => 'wide',
+					'page_size'    => 20,
 				)
 			)
 		);
-		$out  = array();
+		if ( null === $data ) {
+			return null;
+		}
+		$out = array();
 		foreach ( (array) ( $data['results'] ?? array() ) as $r ) {
 			if ( empty( $r['url'] ) ) {
 				continue;
@@ -296,6 +376,8 @@ final class Photos {
 			$lic   = 'cc0' === $lic ? 'CC0' : ( 'pdm' === $lic ? 'Public Domain Mark' : 'CC ' . strtoupper( self::text( $lic ) ) );
 			$out[] = array(
 				'url'    => (string) $r['url'],
+				'text'   => mb_strtolower( self::text( ( $r['title'] ?? '' ) . ' ' . implode( ' ', array_column( (array) ( $r['tags'] ?? array() ), 'name' ) ) ) ),
+				'series' => self::series( $r['title'] ?? '', (string) $r['url'] ),
 				/* translators: 1: photo title, 2: photographer, 3: licence, e.g. "CC BY 2.0", 4: page link. */
 				'credit' => sprintf( __( '"%1$s" by %2$s, %3$s, via Openverse: %4$s', 'wbcom-demo-installer' ), self::text( $r['title'] ?? '' ), self::text( $r['creator'] ?? __( 'unknown', 'wbcom-demo-installer' ) ), trim( $lic . ' ' . self::text( $r['license_version'] ?? '' ) ), self::link( $r['foreign_landing_url'] ?? '' ) ),
 			);
@@ -307,9 +389,9 @@ final class Photos {
 	 * Pixabay search.
 	 *
 	 * @param string $words Search words.
-	 * @return array<int,array{url:string,credit:string}>
+	 * @return array<int,array{url:string,credit:string,text:string,series:string}>|null Null when it refuses more searches.
 	 */
-	private static function pixabay( string $words ): array {
+	private static function pixabay( string $words ): ?array {
 		$data = self::get(
 			'https://pixabay.com/api/?' . http_build_query(
 				array(
@@ -318,21 +400,37 @@ final class Photos {
 					'image_type'  => 'photo',
 					'safesearch'  => 'true',
 					'orientation' => 'horizontal',
-					'per_page'    => 8,
+					'per_page'    => 20,
 				)
 			)
 		);
-		$out  = array();
+		if ( null === $data ) {
+			return null;
+		}
+		$out = array();
 		foreach ( (array) ( $data['hits'] ?? array() ) as $r ) {
 			if ( is_array( $r ) && ! empty( $r['largeImageURL'] ) ) {
 				$out[] = array(
 					'url'    => (string) $r['largeImageURL'],
+					'text'   => mb_strtolower( self::text( $r['tags'] ?? '' ) ),
+					'series' => self::series( '', (string) $r['largeImageURL'] ),
 					/* translators: 1: photographer, 2: page link. */
 					'credit' => sprintf( __( 'Photo by %1$s on Pixabay: %2$s', 'wbcom-demo-installer' ), self::text( $r['user'] ?? '' ), self::link( $r['pageURL'] ?? '' ) ),
 				);
 			}
 		}
 		return $out;
+	}
+
+	/**
+	 * A key shared by the photos of one series ("Park concert (7)", "Park concert (8)").
+	 *
+	 * @param mixed  $title Title.
+	 * @param string $url   Photo link, the key when there is no title.
+	 */
+	private static function series( $title, string $url ): string {
+		$name = trim( (string) preg_replace( '/[^\p{L}]+/u', ' ', mb_strtolower( self::text( $title ) ) ) );
+		return '' !== $name ? $name : $url;
 	}
 
 	/**
@@ -357,10 +455,13 @@ final class Photos {
 	 * GET a JSON answer.
 	 *
 	 * @param string $url URL.
-	 * @return array<string,mixed>
+	 * @return array<string,mixed>|null Null when the source refuses more requests (HTTP 429).
 	 */
-	private static function get( string $url ): array {
+	private static function get( string $url ): ?array {
 		$res = wp_safe_remote_get( $url, array( 'timeout' => 15 ) );
+		if ( 429 === (int) wp_remote_retrieve_response_code( $res ) ) {
+			return null;
+		}
 		if ( is_wp_error( $res ) || 200 !== wp_remote_retrieve_response_code( $res ) ) {
 			return array();
 		}

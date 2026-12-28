@@ -30,5 +30,14 @@ foreach ( array_unique( $used[1] ) as $name ) {
 		$errors[] = "content names $name, which is not in media";
 	}
 }
+// The few Openverse searches of an AI build cover the site's subject; a shop without one searches each product.
+define( 'ABSPATH', $root );
+define( 'MB_IN_BYTES', 1048576 );
+require "$root/src/Ai/Photos.php";
+$yoga = \WbcomDemo\Ai\Photos::searches( array( 'rolled yoga mat by door', 'yoga teacher', 'quiet garden path', 'yoga mat studio' ) );
+$shop = \WbcomDemo\Ai\Photos::searches( array( 'ceramic mug on shelf', 'linen apron', 'beeswax candle', 'oak board' ) );
+if ( 'yoga' !== $yoga[0] || array( 'yoga', 'yoga mat' ) !== array_slice( $yoga[1], 0, 2 ) || count( $yoga[1] ) > 8 || array( '', array( 'ceramic mug', 'linen apron', 'beeswax candle', 'oak board' ) ) !== $shop ) {
+	$errors[] = 'Photos::searches() picks the wrong searches';
+}
 echo $errors ? implode( "\n", $errors ) . "\n" : count( $credits ) . " pictures credited, every named picture shipped\n";
 exit( $errors ? 1 : 0 );

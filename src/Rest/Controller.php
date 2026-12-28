@@ -324,6 +324,29 @@ final class Controller {
 		);
 		register_rest_route(
 			self::NS,
+			'/post-name-links',
+			array(
+				'methods'             => 'POST',
+				'permission_callback' => $auth,
+				'args'                => array(
+					'confirm' => array(
+						'type'     => 'boolean',
+						'required' => true,
+						'enum'     => array( true ), // Changes every address on the site: only when the owner asks.
+					),
+				),
+				'callback'            => static function () {
+					// As Settings > Permalinks saves it; a structure the owner chose already is left alone.
+					if ( '' === (string) get_option( 'permalink_structure' ) ) {
+						$GLOBALS['wp_rewrite']->set_permalink_structure( '/%postname%/' );
+						flush_rewrite_rules( true );
+					}
+					return rest_ensure_response( Engine::site() );
+				},
+			)
+		);
+		register_rest_route(
+			self::NS,
 			'/tip',
 			array(
 				'methods'             => 'POST',
