@@ -113,6 +113,7 @@ final class Registry {
 			Providers\WooSellServices::class,
 			Providers\Gamification::class,
 			Providers\MediaShield::class,
+			Providers\MemberBlog::class,
 			Providers\WooCommerce::class,
 			Providers\Dokan::class,
 			Providers\WCFM::class,

@@ -24,7 +24,7 @@ Wbcom Assistant sets up a believable demo of every Wbcom product you have active
 
 When you are ready, Start my real site removes the sample people and everything they made and keeps the settings, pages, menus, spaces, categories and plans as yours. You can also choose per product what stays, or remove everything and put back your previous home page, menu and logo. A short report shows what was removed and what is still on the site.
 
-Supported products: BuddyNext, WPMediaVerse, Jetonomy, Learnomy, Eventonomy, WP Career Board, WB Listora, WP Sell Services, MediaShield, Product Roadmap, WB Gamification and Wbcom Essential (with their Pro add-ons active); BuddyPress, BuddyBoss Platform and PeepSo; WooCommerce, Dokan, WCFM Marketplace, WC Vendors, LearnDash, Tutor LMS, LifterLMS, Sensei LMS, GeoDirectory and WP Job Manager, with the Reign add-on for each. Themes: Reign, BuddyX, BuddyX Pro or any theme. Paid plugins (Reign add-ons, LearnDash, BuddyBoss Platform, PeepSo, Pro add-ons) are bought, installed and licensed by you; the installer sets up the free ones.
+Supported products: BuddyNext, WPMediaVerse, Jetonomy, Learnomy, Eventonomy, WP Career Board, WB Listora, WP Sell Services, MediaShield, Product Roadmap, WB Gamification, WB Member Blog and Wbcom Essential (with their Pro add-ons active); BuddyPress, BuddyBoss Platform and PeepSo; WooCommerce, Dokan, WCFM Marketplace, WC Vendors, LearnDash, Tutor LMS, LifterLMS, Sensei LMS, GeoDirectory and WP Job Manager, with the Reign add-on for each. Themes: Reign, BuddyX, BuddyX Pro or any theme. Paid plugins (Reign add-ons, LearnDash, BuddyBoss Platform, PeepSo, Pro add-ons) are bought, installed and licensed by you; the installer sets up the free ones.
 
 Requirements: WordPress 6.5 or later, PHP 8.1 or later, and a PHP memory limit of 256 MB (for example `define( 'WP_MEMORY_LIMIT', '256M' );` in wp-config.php). With every product and its Pro add-on active, WordPress itself needs most of that before a demo step starts.
 
@@ -66,6 +66,7 @@ Yes. Nothing you kept depends on it. If sample content is still on the site, uni
 = 1.3.1 - December 2026 =
 
 * New      - AI clients can run the Assistant through the WordPress Abilities API: list and preview demos, build one step by step, finish it and check the result. Administrators only; a build and a removal need the owner's agreement.
+* New      - WB Member Blog 4.7.0 can be part of a demo: posts by the sample people with photos and comments, posts waiting for review, and a writer on Try the demo. Ask the Assistant can read and change its settings.
 * Improve  - Start my real site ends the demo: what stays is yours, and nothing can reset the site afterwards. The separate "Keep them as mine" step and the `wp wbcom-demo adopt` command are gone.
 * Improve  - Removing demo content asks a second time and says how many items go. Each choice has one name on every screen.
 * Fix      - Removing a demo keeps a space, forum or event that your members posted in, started a topic in or signed up for (events need Eventonomy 2.2.3), and names it in the report. Those posts were deleted with it.

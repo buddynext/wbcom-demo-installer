@@ -71,7 +71,14 @@ final class AbilityDemo {
 	 * @return array<string,array{0:int,1:string,2:string}>
 	 */
 	public static function plan( Provider $p, string $ns ): array {
-		$dry = self::call( $ns . '/seed-demo', array( 'dry_run' => true ) );
+		// The build passes the sample people, who are not here yet: any person makes the product count without its own.
+		$dry = self::call(
+			$ns . '/seed-demo',
+			array(
+				'dry_run' => true,
+				'people'  => array( get_current_user_id() ),
+			)
+		);
 		if ( is_wp_error( $dry ) ) {
 			return array();
 		}

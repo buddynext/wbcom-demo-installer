@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-28T06:55:02+00:00\n"
+"POT-Creation-Date: 2026-12-28T08:10:41+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: wbcom-demo-installer\n"
@@ -17,7 +17,7 @@ msgstr ""
 #. Plugin Name of the plugin
 #: wbcom-demo-installer.php
 #: src/Admin/Page.php:73
-#: src/Admin/view.php:40
+#: src/Admin/view.php:41
 #: src/Ai/Abilities.php:43
 msgid "Wbcom Assistant"
 msgstr ""
@@ -115,11 +115,11 @@ msgstr ""
 msgid "Not now"
 msgstr ""
 
-#: src/Admin/view.php:44
+#: src/Admin/view.php:45
 msgid "Loading…"
 msgstr ""
 
-#: src/Admin/view.php:45
+#: src/Admin/view.php:46
 msgid "The setup wizard needs JavaScript. You can also run it with WP-CLI: wp wbcom-demo build"
 msgstr ""
 
@@ -425,16 +425,16 @@ msgstr ""
 msgid "Photo by %1$s on Pixabay: %2$s"
 msgstr ""
 
-#: src/Core/AbilityDemo.php:117
+#: src/Core/AbilityDemo.php:124
 msgid "directory listings"
 msgstr ""
 
-#: src/Core/AbilityDemo.php:208
+#: src/Core/AbilityDemo.php:215
 #: assets/js/wizard.js:989
 msgid "setup"
 msgstr ""
 
-#: src/Core/AbilityDemo.php:231
+#: src/Core/AbilityDemo.php:238
 #: src/Core/Engine.php:663
 msgid "sample content"
 msgstr ""
@@ -680,79 +680,79 @@ msgstr ""
 msgid "Everything you clicked through above ships in the plugin."
 msgstr ""
 
-#: src/Core/Installer.php:309
+#: src/Core/Installer.php:310
 msgid "This product cannot be updated from here."
 msgstr ""
 
-#: src/Core/Installer.php:312
+#: src/Core/Installer.php:313
 msgid "Your account is not allowed to update plugins and themes on this site."
 msgstr ""
 
-#: src/Core/Installer.php:326
+#: src/Core/Installer.php:327
 msgid "The update could not be installed. Check that your licence is active under Dashboard > Updates."
 msgstr ""
 
-#: src/Core/Installer.php:346
+#: src/Core/Installer.php:347
 msgid "This product cannot be installed from here."
 msgstr ""
 
 #. translators: 1: product name, 2: where to get it.
-#: src/Core/Installer.php:362
+#: src/Core/Installer.php:363
 #, php-format
 msgid "%1$s is not on WordPress.org. Get it from %2$s, upload it under Plugins > Add New, then come back."
 msgstr ""
 
-#: src/Core/Installer.php:370
+#: src/Core/Installer.php:371
 msgid "This site does not allow installing plugins or themes from the dashboard (DISALLOW_FILE_MODS). Ask your host, or upload them another way."
 msgstr ""
 
-#: src/Core/Installer.php:371
+#: src/Core/Installer.php:372
 msgid "Your account is not allowed to install or activate plugins and themes on this site."
 msgstr ""
 
-#: src/Core/Installer.php:389
+#: src/Core/Installer.php:390
 msgid "BuddyX was installed but could not be switched on. Activate it from Appearance > Themes."
 msgstr ""
 
-#: src/Core/Installer.php:415
+#: src/Core/Installer.php:416
 msgid "This add-on cannot be switched on from here."
 msgstr ""
 
-#: src/Core/Installer.php:418
+#: src/Core/Installer.php:419
 msgid "Your account is not allowed to activate plugins on this site."
 msgstr ""
 
-#: src/Core/Installer.php:510
+#: src/Core/Installer.php:511
 msgid "The latest release could not be found on GitHub."
 msgstr ""
 
-#: src/Core/Installer.php:561
+#: src/Core/Installer.php:562
 msgid "Could not reach wbcomdesigns.com to download the plugin. Check that this site can make outgoing connections, then try again."
 msgstr ""
 
-#: src/Core/Installer.php:564
+#: src/Core/Installer.php:565
 msgid "wbcomdesigns.com sent an unexpected answer. Try again in a minute."
 msgstr ""
 
 #. translators: %s: reason given by the store.
-#: src/Core/Installer.php:573
+#: src/Core/Installer.php:574
 #, php-format
 msgid "wbcomdesigns.com would not authorise the free download for this site (%s)."
 msgstr ""
 
-#: src/Core/Installer.php:610
+#: src/Core/Installer.php:611
 msgid "Could not reach WordPress.org to download it. Try again in a minute."
 msgstr ""
 
-#: src/Core/Installer.php:625
+#: src/Core/Installer.php:626
 msgid "The download did not come from the expected address, so it was not installed."
 msgstr ""
 
-#: src/Core/Installer.php:643
+#: src/Core/Installer.php:644
 msgid "WordPress cannot write files on this site without FTP details. Install it from the Plugins or Themes screen instead."
 msgstr ""
 
-#: src/Core/Installer.php:653
+#: src/Core/Installer.php:654
 msgid "The download could not be installed."
 msgstr ""
 
@@ -831,6 +831,7 @@ msgstr ""
 #: src/Providers/Listora.php:122
 #: src/Providers/MediaShield.php:81
 #: src/Providers/MediaVerse.php:93
+#: src/Providers/MemberBlog.php:90
 #: src/Providers/Roadmap.php:81
 #: src/Providers/SellServices.php:90
 #: assets/js/wizard.js:168
@@ -1471,6 +1472,14 @@ msgstr ""
 msgid "Media"
 msgstr ""
 
+#: src/Providers/MemberBlog.php:97
+msgid "Posts by the sample people with photos and comments, and posts waiting for your review"
+msgstr ""
+
+#: src/Providers/MemberBlog.php:151
+msgid "My posts"
+msgstr ""
+
 #. translators: %d: number of blog posts
 #: src/Providers/Pages.php:85
 #, php-format
@@ -1497,15 +1506,15 @@ msgstr ""
 msgid "blog post images"
 msgstr ""
 
-#: src/Providers/Pages.php:260
+#: src/Providers/Pages.php:261
 msgid "From the blog"
 msgstr ""
 
-#: src/Providers/Pages.php:287
+#: src/Providers/Pages.php:288
 msgid "Latest posts"
 msgstr ""
 
-#: src/Providers/Pages.php:363
+#: src/Providers/Pages.php:364
 #: src/Providers/Theme.php:946
 msgid "photos on your pages"
 msgstr ""

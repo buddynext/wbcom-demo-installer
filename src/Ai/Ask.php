@@ -34,7 +34,7 @@ final class Ask {
 	/**
 	 * The Collection products whose management abilities the Assistant uses; other plugins' abilities are never sent.
 	 */
-	private const PRODUCTS = array( 'eventonomy', 'jetonomy', 'learnomy', 'listora', 'wpmediaverse', 'wb-gamification', 'buddynext', 'career-board', 'mediashield', 'wpss', 'connectpress' );
+	private const PRODUCTS = array( 'eventonomy', 'jetonomy', 'learnomy', 'listora', 'wpmediaverse', 'wb-gamification', 'buddynext', 'career-board', 'mediashield', 'wpss', 'connectpress', 'member-blog' );
 
 	/**
 	 * The abilities the Assistant may use: the owner's management abilities, never member or demo ones.

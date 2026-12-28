@@ -233,6 +233,7 @@ final class Pages extends Provider {
 		$admin = (int) get_current_user_id();
 		$about = $c['about'];
 		$cats  = array_map( 'intval', (array) $ctx->state->ref( $this->id(), 'categories', array() ) );
+		$all   = array_merge( $cats, Ledger::ids( 'memberblog', 'topics' ) ); // Members' posts belong on the Blog page too.
 		// Setup, like the pages that show them: Keep setup keeps About and Join, so it keeps their pictures.
 		$image      = $ctx->attachment( $about['image'], $admin, $this->id(), 'setup', 'image' );
 		$join_image = $ctx->attachment( $c['join']['image'], $admin, $this->id(), 'setup', 'image' );
@@ -257,7 +258,7 @@ final class Pages extends Provider {
 				$hero( (int) $image, (string) $about['title'], (string) ( Demos::all()[ (string) $ctx->state->get( 'demo_id' ) ]['about'] ?? $about['intro'] ) ),
 				Blocks::section( Blocks::cards( $cols ) . Blocks::quote( $about['quote'][0], $quoted ? $quoted->display_name : '' ) ),
 				// One row of three: no carousel arrows over the cards.
-				Blocks::section( Blocks::head( __( 'From the blog', 'wbcom-demo-installer' ), (string) $c['blog']['intro'] ) . self::posts_block( $cats, 'grid', 3 ), true ),
+				Blocks::section( Blocks::head( __( 'From the blog', 'wbcom-demo-installer' ), (string) $c['blog']['intro'] ) . self::posts_block( $all, 'grid', 3 ), true ),
 				$close( (int) $join_image ),
 			),
 			'join'  => array(
@@ -284,7 +285,7 @@ final class Pages extends Provider {
 						'overlayColor'       => '#111111', // Titles stay readable on bright photos.
 					)
 				) . ' /-->',
-				Blocks::section( Blocks::heading( __( 'Latest posts', 'wbcom-demo-installer' ), 2, false, true ) . self::posts_block( $cats, 'grid', 9 ) ),
+				Blocks::section( Blocks::heading( __( 'Latest posts', 'wbcom-demo-installer' ), 2, false, true ) . self::posts_block( $all, 'grid', 9 ) ),
 			),
 		);
 		$titles = array(

@@ -69,7 +69,7 @@ If you only ask a question, nothing is changed.
 
 ## What it knows about
 
-The Assistant reads the settings and setup steps of the products that are active on your site: BuddyNext, MediaVerse, Jetonomy, Eventonomy, Learnomy, Listora, WP Career Board, WB Gamification, MediaShield, Wbcom Essential and the Reign theme. Keep them up to date: older versions offer it less to read. It does not read the settings of other plugins.
+The Assistant reads the settings and setup steps of the products that are active on your site: BuddyNext, MediaVerse, Jetonomy, Eventonomy, Learnomy, Listora, WP Career Board, WB Gamification, MediaShield, WB Member Blog, Wbcom Essential and the Reign theme. Keep them up to date: older versions offer it less to read. It does not read the settings of other plugins.
 
 ## What is sent to the AI service
 

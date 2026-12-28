@@ -156,6 +156,10 @@ Choose **See every combination** on the Starting point step. It opens three more
 | Services marketplace | WP Sell Services | BuddyNext, WPMediaVerse, Jetonomy, WB Gamification, Wbcom Essential | Freelancers selling services |
 | Everything I have | | Every supported product that is active | Seeing all your products together |
 
+### Can I add WB Member Blog to a demo?
+
+Yes. Install WB Member Blog 4.7.0 or later, then tick it on the **Products** step. The sample people write posts with photos and comments, and two posts wait for your review. The posts show on the Blog page, or on the home page when Wbcom Essential is not in the demo. **Remove everything** takes the posts away again.
+
 ### What if a paid plugin or Reign add-on is missing?
 
 Reign, the Reign add-ons, LearnDash, BuddyBoss Platform, PeepSo and every Pro add-on are paid. You buy, install and license them yourself.
