@@ -27,9 +27,9 @@ final class Ask {
 	private const ENDINGS = array( 'describe', 'get-settings', 'update-settings', 'read-settings', 'get-setup-state', 'run-setup' );
 
 	/**
-	 * Products whose every ability is for the site owner: the theme's design and Essential's pages and posts.
+	 * Products whose every ability is for the site owner: a theme's design and Essential's pages and posts.
 	 */
-	private const WHOLE = array( 'reign', 'wbcom-essential' );
+	private const WHOLE = array( 'reign', 'buddyx', 'buddyx-pro', 'wbcom-essential' );
 
 	/**
 	 * The Collection products whose management abilities the Assistant uses; other plugins' abilities are never sent.

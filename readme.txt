@@ -107,6 +107,7 @@ Yes. Nothing you kept depends on it. If sample content is still on the site, uni
 * Improve  - Ask the Assistant: a page it makes is always a draft, with its headings written for your site and a picture from your Media Library when one fits.
 * Fix      - Ask the Assistant: a link to a settings screen in an answer can be clicked; it was printed as code. Links to other sites stay plain text.
 * Fix      - Start my real site puts your own site name and tagline back after an AI build too. A name you typed yourself stays.
+* Improve  - Ask the Assistant can change the design of BuddyX and BuddyX Pro 5.3.3: colors, fonts, logo, menus and page layouts.
 * Dev      - `wp wbcom-demo build` says when a product named in --include is left out.
 * Dev      - The build stops when a shipped sample photo has no credit, or when a demo names a photo that is not shipped.
 
