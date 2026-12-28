@@ -24,12 +24,14 @@ final class Change {
 	 * Settings screens of the products that name the place in words only.
 	 */
 	private const SCREENS = array(
-		'eventonomy'   => 'eventonomy-settings',
-		'jetonomy'     => 'jetonomy-settings',
-		'learnomy'     => 'learnomy-settings',
-		'listora'      => 'listora-settings',
-		'career-board' => 'wcb-settings',
-		'connectpress' => 'wpconnectpress-settings',
+		'eventonomy'      => 'eventonomy-settings',
+		'jetonomy'        => 'jetonomy-settings',
+		'learnomy'        => 'learnomy-settings',
+		'listora'         => 'listora-settings',
+		'career-board'    => 'wcb-settings',
+		'connectpress'    => 'wpconnectpress-settings',
+		'kanbanomy'       => 'kanbanomy-settings',
+		'product-roadmap' => 'roadmap-settings',
 	);
 
 	/**
