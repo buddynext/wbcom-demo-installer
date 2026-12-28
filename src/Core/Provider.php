@@ -562,7 +562,8 @@ abstract class Provider {
 
 	/**
 	 * Whether a demo photo is on a page or post written or edited since the build, or on anything else added since
-	 * then, such as the owner's own product.
+	 * then, such as the owner's own product (main image or gallery). An older item counts when it was edited since
+	 * and the demo did not make it. A draft never published has only a local date.
 	 *
 	 * @param int $id Attachment id.
 	 */
@@ -576,11 +577,14 @@ abstract class Provider {
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery
 		return (bool) $wpdb->get_var(
 			$wpdb->prepare(
-				"SELECT 1 FROM %i p LEFT JOIN %i m ON m.post_id = p.ID AND m.meta_key = '_thumbnail_id' WHERE p.post_status <> 'trash' AND ( ( p.post_type IN ( 'page', 'post' ) AND p.post_modified_gmt > %s ) OR ( p.post_type NOT IN ( 'page', 'post', 'revision', 'attachment' ) AND p.post_date_gmt > %s ) ) AND ( p.post_content LIKE %s OR m.meta_value = %s ) LIMIT 1",
+				"SELECT 1 FROM %i p LEFT JOIN %i m ON m.post_id = p.ID AND m.meta_key IN ( '_thumbnail_id', '_product_image_gallery' ) WHERE p.post_status <> 'trash' AND ( ( p.post_type IN ( 'page', 'post' ) AND p.post_modified_gmt > %s ) OR ( p.post_type NOT IN ( 'page', 'post', 'revision', 'attachment' ) AND ( p.post_date_gmt > %s OR ( p.post_date_gmt = '0000-00-00 00:00:00' AND p.post_date > %s ) OR ( p.post_modified_gmt > %s AND NOT EXISTS ( SELECT 1 FROM %i l WHERE l.object_id = p.ID ) ) ) ) ) AND ( p.post_content LIKE %s OR FIND_IN_SET( %s, m.meta_value ) ) LIMIT 1",
 				$wpdb->posts,
 				$wpdb->postmeta,
 				$built,
 				$built,
+				get_date_from_gmt( $built ),
+				$built,
+				Ledger::table(),
 				'%/' . $wpdb->esc_like( $file ) . '%',
 				(string) $id
 			)
