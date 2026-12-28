@@ -25,7 +25,7 @@ You need a demo built with **Wbcom Designs > Assistant**. See [Import a demo sit
 2. Choose what should stay:
 
    - **Start my real site** is the usual choice. It removes the sample people, everything they made and the Try the demo page (its menu links go with it). It keeps settings, pages, menus, spaces, categories and plans. The home page keeps its layout; its sections show your own courses, events or products as you add them. What stays becomes yours, and the demo is over: it can't be removed any more after this.
-   - **Let me choose** lets you tick what to remove for each product.
+   - **Let me choose** lets you tick what to remove for each product. The sample people go once nothing they made stays. If you keep no sample content at all, this ends the demo too, and the screen says so first.
    - **Remove everything** also removes sample spaces, categories and plans. It puts back your previous home page, menu and logo.
 
    ![Choose what should stay](../images/11-finish-choose.webp)
@@ -56,6 +56,7 @@ No. They stay, and so does the place they are in:
 | Jetonomy forum | A member who is not a sample person started a topic in it |
 | Eventonomy event (2.2.3 or later) | A real person signed up for it |
 | Page or blog post | You edited it after the demo was built. Its photos stay too |
+| Photo, such as a product or course photo | It is on your own page, post or product |
 | Menu | You added your own link. Only the demo's links go |
 
 Each one becomes yours, and the report names it. What a member did on any other sample item goes with that item, such as a reply to a sample topic, an enrollment in a sample course or an order for a sample service.

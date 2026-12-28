@@ -999,13 +999,17 @@
 				<label class="wdi-choice"><input type="radio" name="mode" value="all" ${ 'all' === S.mode ? 'checked' : '' }><span class="wdi-choice__ic">${ ic( 'undo' ) }</span><span><b>${ esc( __( 'Remove everything', 'wbcom-demo-installer' ) ) }</b><span class="wdi-muted">${ esc( __( 'Removes all the demo added, its categories, pages and setup too, and puts back your previous home page, menu and logo.', 'wbcom-demo-installer' ) ) }</span></span></label>
 			</div>${ custom }
 			${ p && ! p.people ? `<div class="wdi-callout wdi-callout--info">${ ic( 'users' ) }<div>${ esc( __( 'Some sample content stays, so the sample people who made it stay too.', 'wbcom-demo-installer' ) ) }</div></div>` : '' }
+			${ endsCallout( p ) }
 			${ p ? `<div class="wdi-split"><div class="wdi-split__col"><h2>${ ic( 'trash' ) }${ esc( __( 'Will remove', 'wbcom-demo-installer' ) ) }</h2><ul>${ list( p.remove ) }</ul></div><div class="wdi-split__col"><h2>${ ic( 'shield' ) }${ esc( __( 'Will keep', 'wbcom-demo-installer' ) ) }</h2><ul>${ p.keep.length || ! yours.length ? list( p.keep ) : '' }${ yours.map( ( [ product, names ] ) => `<li><span>${ esc( product + ': ' + names.join( ', ' ) ) }</span><b class="wdi-num">${ fmt( names.length ) }</b></li>` ).join( '' ) }</ul></div></div>` : `<p class="wdi-muted">${ esc( __( 'Counting…', 'wbcom-demo-installer' ) ) }</p>` }`,
-			`<div class="wdi-card__foot"><a class="wdi-link wdi-small" href="${ esc( location.pathname + '?page=wbcom-demo' ) }">${ esc( __( 'Cancel', 'wbcom-demo-installer' ) ) }</a><span class="wdi-spacer"></span><button type="button" class="wdi-btn wdi-btn--primary" data-go="confirm" ${ p ? '' : 'disabled' }>${ esc( __( 'Continue', 'wbcom-demo-installer' ) ) }${ ic( 'right' ) }</button></div>`
+			`<div class="wdi-card__foot"><a class="wdi-link wdi-small" href="${ esc( location.pathname + '?page=wbcom-demo' ) }">${ esc( __( 'Cancel', 'wbcom-demo-installer' ) ) }</a><span class="wdi-spacer"></span><button type="button" class="wdi-btn wdi-btn--primary" data-go="confirm" ${ p && ( 'custom' !== S.mode || p.remove.length ) ? '' : 'disabled' }>${ esc( __( 'Continue', 'wbcom-demo-installer' ) ) }${ ic( 'right' ) }</button></div>`
 		);
 	}
 
 	// The promise both removal screens make.
 	const staysText = () => __( 'What you and your members made stays: posts, pages, accounts and uploads. So does a sample space, forum, event, page or menu one of you added to. Comments, replies, enrollments and orders on sample items go with them.', 'wbcom-demo-installer' );
+
+	// Start my real site says this on its own card; a choice that leaves no sample content ends the demo too.
+	const endsCallout = ( p ) => p && p.ends && p.remove.length && 'custom' === S.mode ? `<div class="wdi-callout wdi-callout--warning">${ ic( 'alert' ) }<div>${ esc( __( 'No sample content stays, so this ends the demo. The settings, pages, menus and categories you keep become yours, and the demo can no longer be removed.', 'wbcom-demo-installer' ) ) }</div></div>` : '';
 
 	// What the two confirmations delete, in the same words and number.
 	const removeCount = () => S.preview.remove.reduce( ( a, r ) => a + r.count, 0 );
@@ -1016,7 +1020,7 @@
 		const dlg = document.createElement( 'dialog' );
 		dlg.className = 'wdi-film wdi-sure';
 		dlg.setAttribute( 'aria-labelledby', 'wdi-sure-h' );
-		dlg.innerHTML = `<h2 class="wdi-film__title" id="wdi-sure-h">${ esc( __( 'Remove for good?', 'wbcom-demo-installer' ) ) }</h2><p>${ esc( sprintf( /* translators: %s: number of items. */ _n( '%s demo item will be deleted. This cannot be undone.', '%s demo items will be deleted. This cannot be undone.', removeCount(), 'wbcom-demo-installer' ), fmt( removeCount() ) ) ) } ${ 'keep' === S.mode ? esc( __( 'What stays becomes yours.', 'wbcom-demo-installer' ) ) : '' }</p><div class="wdi-sure__foot"><button type="button" class="wdi-btn" data-sure="no" autofocus>${ esc( __( 'Cancel', 'wbcom-demo-installer' ) ) }</button><button type="button" class="wdi-btn wdi-btn--danger" data-sure="yes">${ esc( removeLabel() ) }</button></div>`;
+		dlg.innerHTML = `<h2 class="wdi-film__title" id="wdi-sure-h">${ esc( __( 'Remove for good?', 'wbcom-demo-installer' ) ) }</h2><p>${ esc( sprintf( /* translators: %s: number of items. */ _n( '%s demo item will be deleted. This cannot be undone.', '%s demo items will be deleted. This cannot be undone.', removeCount(), 'wbcom-demo-installer' ), fmt( removeCount() ) ) ) } ${ 'keep' === S.mode || S.preview.ends ? esc( __( 'What stays becomes yours.', 'wbcom-demo-installer' ) ) : '' }</p><div class="wdi-sure__foot"><button type="button" class="wdi-btn" data-sure="no" autofocus>${ esc( __( 'Cancel', 'wbcom-demo-installer' ) ) }</button><button type="button" class="wdi-btn wdi-btn--danger" data-sure="yes">${ esc( removeLabel() ) }</button></div>`;
 		dlg.addEventListener( 'click', ( e ) => {
 			const sure = e.target.closest( '[data-sure]' );
 			if ( sure ) {
@@ -1059,6 +1063,7 @@
 			`<label class="wdi-ack"><input type="checkbox" id="wdi-ack" ${ S.ack ? 'checked' : '' }><span>${ esc( __( 'I understand these items are deleted permanently.', 'wbcom-demo-installer' ) ) }</span></label>
 			<div class="wdi-table-wrap"><table class="wdi-table"><tbody>${ p.remove.map( ( r ) => `<tr><td>${ esc( r.product ) }</td><td>${ esc( r.label ) }</td><td class="wdi-num">${ fmt( r.count ) }</td></tr>` ).join( '' ) }</tbody></table></div>
 			<div class="wdi-callout wdi-callout--info">${ ic( 'shield' ) }<div>${ esc( staysText() ) }</div></div>
+			${ endsCallout( p ) }
 			${ stays.length ? `<p class="wdi-muted wdi-small">${ esc( sprintf( /* translators: %s: comma-separated list of what is kept. */ __( 'Stays: %s.', 'wbcom-demo-installer' ), stays.join( ', ' ) ) ) }</p>` : '' }
 			${ p.restore ? `<div class="wdi-callout wdi-callout--info">${ ic( 'undo' ) }<div>${ esc( __( 'Your previous home page, menu and logo will be put back. If you changed them after the build, your changes are kept.', 'wbcom-demo-installer' ) ) }</div></div>` : '' }
 			${ waiting.length ? `<div class="wdi-callout wdi-callout--warning">${ ic( 'alert' ) }<div>${ esc( sprintf( /* translators: placeholders are counts, product names or theme names. */ __( '%s is not active, so its sample content waits until you activate it again. Everything else is removed now.', 'wbcom-demo-installer' ), [ ...new Set( waiting.map( ( r ) => r.product ) ) ].join( ', ' ) ) ) }</div></div>` : '' }
@@ -1294,6 +1299,7 @@
 			if ( 'custom' === S.mode && ! Object.keys( S.custom ).length ) {
 				S.preview.remove.forEach( ( r ) => ( S.custom[ r.key ] = true ) );
 				S.preview.keep.forEach( ( r ) => ( S.custom[ r.key ] = false ) );
+				delete S.custom[ 'people:user' ]; // Has no box: they go once nothing they made stays.
 			}
 		} catch ( e ) {
 			S.error = e.message;

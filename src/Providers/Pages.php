@@ -359,11 +359,7 @@ final class Pages extends Provider {
 	 * @param bool   $ask See parent.
 	 */
 	public function kept_for_owner( object $row, bool $ask = false ): string { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.Found, Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed -- same signature as the parent.
-		$id = (int) $row->object_id;
-		if ( in_array( $row->object_type, array( 'attachment', 'image' ), true ) ) {
-			return self::photo_in_use( $id ) ? __( 'photos on your pages', 'wbcom-demo-installer' ) : '';
-		}
-		return 'category' === $row->object_type ? '' : self::edited_title( $id );
+		return in_array( $row->object_type, array( 'category', ...self::PHOTOS ), true ) ? parent::kept_for_owner( $row, $ask ) : self::edited_title( (int) $row->object_id );
 	}
 
 	/**

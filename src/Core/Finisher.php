@@ -119,6 +119,8 @@ final class Finisher {
 			);
 		}
 		return $rows + array(
+			// No sample content stays, so what does stay becomes the owner's and the demo ends: settle().
+			'ends'    => 'all' !== $mode && $rows['keep'] && ! in_array( 'sample', array_column( $rows['keep'], 'kind' ), true ),
 			'people'  => $sel['people'],
 			'yours'   => $yours,
 			'restore' => 'all' === $mode,
@@ -136,7 +138,7 @@ final class Finisher {
 		if ( 'event' === $type && 'eventonomy' === $p->id() ) {
 			return AbilityDemo::stays( $p->id() );
 		}
-		if ( ! in_array( $type, array( 'space', 'space_category', 'category', 'page', 'menu', 'attachment', 'image' ), true ) ) {
+		if ( ! in_array( $type, array( 'space', 'space_category', 'category', 'page', 'menu', ...Provider::PHOTOS ), true ) ) {
 			return array();
 		}
 		$names = array();

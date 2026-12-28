@@ -389,12 +389,16 @@ final class Theme extends Provider {
 			$out = serialize_blocks( $kept );
 		}
 		if ( $out !== $content ) {
+			// Not an edit by the owner: with a new change date the page would count as theirs (edited_title()).
+			$same_date = static fn( array $post ): array => array_merge( $post, array_intersect_key( get_post( $id, ARRAY_A ), array_flip( array( 'post_modified', 'post_modified_gmt' ) ) ) );
+			add_filter( 'wp_insert_post_data', $same_date );
 			wp_update_post(
 				array(
 					'ID'           => $id,
 					'post_content' => wp_slash( $out ),
 				)
 			);
+			remove_filter( 'wp_insert_post_data', $same_date );
 		}
 	}
 
@@ -942,8 +946,8 @@ final class Theme extends Provider {
 	 */
 	public function kept_for_owner( object $row, bool $ask = false ): string {
 		$id = (int) $row->object_id;
-		if ( 'attachment' === $row->object_type ) {
-			return self::photo_in_use( $id ) ? __( 'photos on your pages', 'wbcom-demo-installer' ) : '';
+		if ( in_array( $row->object_type, self::PHOTOS, true ) ) {
+			return parent::kept_for_owner( $row, $ask );
 		}
 		if ( 'page' === $row->object_type ) {
 			return self::edited_title( $id );

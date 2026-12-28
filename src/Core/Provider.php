@@ -18,6 +18,9 @@ defined( 'ABSPATH' ) || exit;
  */
 abstract class Provider {
 
+	/** Ledger types that are Media Library files (Context::attachment()). */
+	public const PHOTOS = array( 'attachment', 'image', 'category_image', 'logo' );
+
 	/**
 	 * Loaded content, see content().
 	 *
@@ -536,14 +539,14 @@ abstract class Provider {
 	/**
 	 * The name of a demo item the site's own people use now, or '' to remove it. Asked before each removal, after
 	 * everything the demo put in it is gone: a space with a member's post, a menu with the owner's link, a page the
-	 * owner edited. Such an item stays as the owner's own and is named in the report. An override may take the demo's
-	 * own parts out of it, unless it is only asked. Before a removal the sample content is still there: do not count it.
+	 * owner edited, a photo on it. Such an item stays as the owner's own and is named in the report. An override may take
+	 * the demo's own parts out of it, unless it is only asked; for a type it does not know it asks this method. Before a removal the sample content is still there: do not count it.
 	 *
 	 * @param object $row Ledger row.
 	 * @param bool   $ask Only asking, for the list before a removal: change nothing.
 	 */
 	public function kept_for_owner( object $row, bool $ask = false ): string { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.Found, Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed -- overrides use it.
-		return '';
+		return in_array( $row->object_type, self::PHOTOS, true ) && self::photo_in_use( (int) $row->object_id ) ? __( 'photos on your pages', 'wbcom-demo-installer' ) : '';
 	}
 
 	/**
@@ -558,7 +561,8 @@ abstract class Provider {
 	}
 
 	/**
-	 * Whether a demo photo is on a page or post written or edited since the build.
+	 * Whether a demo photo is on a page or post written or edited since the build, or on anything else added since
+	 * then, such as the owner's own product.
 	 *
 	 * @param int $id Attachment id.
 	 */
@@ -572,9 +576,10 @@ abstract class Provider {
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery
 		return (bool) $wpdb->get_var(
 			$wpdb->prepare(
-				"SELECT 1 FROM %i p LEFT JOIN %i m ON m.post_id = p.ID AND m.meta_key = '_thumbnail_id' WHERE p.post_type IN ( 'page', 'post' ) AND p.post_status <> 'trash' AND p.post_modified_gmt > %s AND ( p.post_content LIKE %s OR m.meta_value = %s ) LIMIT 1",
+				"SELECT 1 FROM %i p LEFT JOIN %i m ON m.post_id = p.ID AND m.meta_key = '_thumbnail_id' WHERE p.post_status <> 'trash' AND ( ( p.post_type IN ( 'page', 'post' ) AND p.post_modified_gmt > %s ) OR ( p.post_type NOT IN ( 'page', 'post', 'revision', 'attachment' ) AND p.post_date_gmt > %s ) ) AND ( p.post_content LIKE %s OR m.meta_value = %s ) LIMIT 1",
 				$wpdb->posts,
 				$wpdb->postmeta,
+				$built,
 				$built,
 				'%/' . $wpdb->esc_like( $file ) . '%',
 				(string) $id
