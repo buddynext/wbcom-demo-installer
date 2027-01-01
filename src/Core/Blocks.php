@@ -327,7 +327,7 @@ final class Blocks {
 	 */
 	public static function head( string $title, string $text, string $label = '', string $url = '' ): string {
 		// No margin under the words: BuddyX gives a group 24px, and the link, level with the group's end, dropped below them.
-		$words = '<!-- wp:group {"style":{"spacing":{"blockGap":"8px","margin":{"bottom":"0"}}},"layout":{"type":"constrained","contentSize":"800px","justifyContent":"left"}} --><div class="wp-block-group" style="margin-bottom:0">'
+		$words = '<!-- wp:group {"style":{"spacing":{"blockGap":"8px","margin":{"bottom":"0"}}},"layout":{"type":"constrained","contentSize":"800px","justifyContent":"' . self::start() . '"}} --><div class="wp-block-group" style="margin-bottom:0">'
 			. self::heading( $title, 2, false, true )
 			. '<!-- wp:paragraph {"style":{"spacing":{"margin":{"top":"8px","bottom":"0"}}}} --><p style="margin-top:8px;margin-bottom:0">' . self::text( $text ) . '</p><!-- /wp:paragraph --></div><!-- /wp:group -->';
 		$link  = '' === $label || '' === $url ? '' : '<!-- wp:paragraph {"style":{"typography":{"fontWeight":"600"},"spacing":{"margin":{"top":"0","bottom":"0"}}}} --><p style="margin-top:0;margin-bottom:0;font-weight:600"><a href="' . esc_url( $url ) . '">' . self::text( $label ) . '</a></p><!-- /wp:paragraph -->';
@@ -351,7 +351,7 @@ final class Blocks {
 	 * @param string $inner Inner blocks.
 	 */
 	public static function narrow( string $inner ): string {
-		return '<!-- wp:group {"layout":{"type":"constrained","contentSize":"800px","justifyContent":"left"}} --><div class="wp-block-group">' . $inner . '</div><!-- /wp:group -->';
+		return '<!-- wp:group {"layout":{"type":"constrained","contentSize":"800px","justifyContent":"' . self::start() . '"}} --><div class="wp-block-group">' . $inner . '</div><!-- /wp:group -->';
 	}
 
 	/**
@@ -415,6 +415,13 @@ final class Blocks {
 	}
 
 	/**
+	 * The side a line starts on, for a block's layout: WordPress takes left and right as they are, in every language.
+	 */
+	private static function start(): string {
+		return is_rtl() ? 'right' : 'left';
+	}
+
+	/**
 	 * Core cover block: a photo with a dark overlay and the hero text over it, the full width of the page
 	 * (BuddyX, BuddyX Pro and Reign support wide alignments; other themes keep it in their content column). The text
 	 * keeps to a 1140px content width. Wide and low, it shows the upper part of the photo, where faces are. No margin: the section after it brings its own space.
@@ -433,7 +440,7 @@ final class Blocks {
 			// the cover's layout; the group's children keep their own width on every theme. The cover's own layout is 1140px
 			// too, or Reign caps the group at its narrower content width and the text sits indented from the page.
 			// The words themselves stop at 800px, a comfortable line to read.
-			'<!-- wp:group {"layout":{"type":"constrained","contentSize":"800px","justifyContent":"left"}} --><div class="wp-block-group">' . $inner . '</div><!-- /wp:group -->',
+			'<!-- wp:group {"layout":{"type":"constrained","contentSize":"800px","justifyContent":"' . self::start() . '"}} --><div class="wp-block-group">' . $inner . '</div><!-- /wp:group -->',
 			$height
 		);
 	}

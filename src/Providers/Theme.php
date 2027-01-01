@@ -216,8 +216,9 @@ final class Theme extends Provider {
 		)[ $theme ] ?? '';
 		// Empty, or the text Reign saves by itself when it is switched on.
 		if ( '' !== $line && in_array( (string) get_theme_mod( $line, '' ), array( '', '&copy; [current_year] - [site_title] | Theme by [theme_author]' ), true ) ) {
-			$privacy = 'Reign' === $theme ? get_the_privacy_policy_link() : ''; // BuddyX and BuddyX Pro print it themselves.
-			Snapshot::write( 'theme_mod:' . $line, $privacy ? '<span>&copy; [current_year] [site_title]</span><span class="wbcom-footer-dot"> &middot; </span>' . $privacy : '&copy; [current_year] [site_title]' ); // The themes fill in the year and name.
+			// BuddyX and BuddyX Pro print the Privacy Policy link themselves; Reign does for its tag, which a copy older than 8.2.1's second zip would print as it is.
+			$privacy = 'Reign' === $theme && function_exists( 'reign_footer_privacy_link' ) ? '[privacy_policy]' : '';
+			Snapshot::write( 'theme_mod:' . $line, '<span>&copy; [current_year] [site_title]</span>' . $privacy ); // The themes fill in the year and name.
 		}
 		if ( 'BuddyX' === $theme && '' === (string) get_theme_mod( 'site_logo_size', '' ) ) {
 			Snapshot::write( 'theme_mod:site_logo_size', 'compact' ); // BuddyX 5.3.3 and later; an older copy ignores it.

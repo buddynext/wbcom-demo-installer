@@ -103,6 +103,7 @@ Yes. Nothing you kept depends on it. If sample content is still on the site, uni
 * Fix      - Store demos with BuddyNext: each WCFM and Dokan store shows its owner's photo; it was a placeholder icon.
 * Fix      - Store demos: two sellers had reviewed their own products.
 * Improve  - WCFM demo: each store has the reviews and stars of its products; it showed five grey stars.
+* Fix      - Right-to-left sites: the words on photos and in page sections start at the page's edge.
 * Fix      - Store demo: the footer has a line about the shop and links to every product category, and See all products has room above it.
 * Fix      - A sample photo's post in the community feed has the photo's own date, so its comments are no longer older than the post.
 * Improve  - Ask the Assistant changes a display setting (items per page, columns, layout, a color) at once and shows the old value, the new value and where it is. Every other change waits until you confirm it twice.
