@@ -59,7 +59,6 @@ final class Engine {
 			'highlights'  => array_slice( array_filter( array_map( static fn( $h ) => $text( $h, 120 ), (array) ( $raw['highlights'] ?? array() ) ) ), 0, 6 ),
 			'named'       => $named, // Items the idea promised by name, by product.
 			'parts'       => array_values( array_filter( array_map( 'sanitize_key', array_filter( (array) ( $raw['parts'] ?? array() ), 'is_string' ) ), static fn( string $id ): bool => null !== Registry::get( $id ) ) ), // What the owner asked for, in their order.
-			'access'      => 'members' === ( $raw['access'] ?? '' ) ? 'members' : '',
 			'language'    => (string) ( $all[ get_locale() ]['english_name'] ?? 'English' ),
 			// Where photos come from: the installer's own library unless the owner chose an open image source.
 			'photos'      => \WbcomDemo\Ai\Photos::source( (string) ( $raw['photos'] ?? '' ) ),
@@ -335,8 +334,14 @@ final class Engine {
 		if ( ! $products ) {
 			return new \WP_Error( 'wbcom_demo_nothing', __( 'Choose at least one product.', 'wbcom-demo-installer' ), array( 'status' => 400 ) );
 		}
+		// The owner's answer, kept apart from the AI's brief: it holds whether or not the AI can still be reached.
+		$access = 'members' === ( $brief['access'] ?? '' ) ? 'members' : '';
+		if ( '' !== $access && ! in_array( 'buddynext', $products, true ) ) {
+			return new \WP_Error( 'wbcom_demo_access', __( 'A members-only site needs BuddyNext, which closes the pages to visitors. Add BuddyNext, or choose a site anyone can look around.', 'wbcom-demo-installer' ), array( 'status' => 400 ) );
+		}
 		$demo = Demos::builds( $demo, $products ) ? $demo : '';
 		$state->set( 'status', State::BUILDING )
+			->set( 'access', $access )
 			->set( 'build_id', wp_generate_uuid4() )
 			->set( 'recipe', sanitize_key( $recipe ) )
 			->set( 'include', $products )
@@ -400,8 +405,8 @@ final class Engine {
 			// Still WordPress's default: the site keeps the time of its place, or an evening event is on the next day in the calendar.
 			Snapshot::write( 'timezone_string', $brief['timezone'] );
 		}
-		if ( 'members' === ( $brief['access'] ?? '' ) && in_array( 'buddynext', $products, true ) ) {
-			Snapshot::write( 'buddynext_private_community', 1 ); // The owner's answer: BuddyNext closes every product's pages to guests.
+		if ( '' !== $access ) {
+			Snapshot::write( 'buddynext_private_community', 1, true ); // BuddyNext closes every product's pages to guests. A product setting: it goes back last, once the content is gone.
 		}
 		$ctx   = new Context( $state );
 		$queue = array();
@@ -666,7 +671,7 @@ final class Engine {
 				'url'   => (string) ( ! empty( $link['page_id'] ) ? get_permalink( (int) $link['page_id'] ) : ( $link['url'] ?? '' ) ),
 			);
 		}
-		if ( 'members' === ( $brief['access'] ?? '' ) ) {
+		if ( 'members' === $state->get( 'access' ) ) {
 			$out[] = array(
 				'label' => __( 'Only members see what is inside', 'wbcom-demo-installer' ),
 				'url'   => get_option( 'buddynext_private_community' ) ? admin_url( 'admin.php?page=buddynext-settings' ) : '',

@@ -35,9 +35,11 @@ final class Ideas {
 		}
 		if ( null === $u ) {
 			$u = Understand::read( $description );
-			$u = is_wp_error( $u ) ? array() : $u; // The ideas can still come from the words alone.
+			if ( is_wp_error( $u ) ) {
+				return $u; // Not guessed: what is refused, and who may see the site, are read here.
+			}
 		}
-		if ( ! empty( $u['refuse'] ) || ( $u && ! $u['readable'] ) ) {
+		if ( $u['refuse'] || ! $u['readable'] ) {
 			return self::none();
 		}
 		$answer = Assistant::json( self::system(), self::prompt( mb_substr( $description, 0, 600 ), $u ), self::schema(), 6000 ); // Three ideas, each with its palette, amounts and tips: 3000 cut some off mid-answer.

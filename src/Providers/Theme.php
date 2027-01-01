@@ -396,7 +396,7 @@ final class Theme extends Provider {
 		}
 		$pages  = Registry::get( 'pages' );
 		$pages  = $pages instanceof Pages && $ctx->includes( 'pages' ) ? $pages : null;
-		$closed = $hero && 'members' === ( ( (array) $ctx->state->get( 'brief' ) )['access'] ?? '' ) && $ctx->includes( 'buddynext' );
+		$closed = $hero && 'members' === $ctx->state->get( 'access' );
 		if ( $closed ) {
 			// Everything inside is closed to visitors: they get a welcome page that says what is there, not a row of locked boxes.
 			$inside = array();

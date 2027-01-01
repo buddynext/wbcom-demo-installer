@@ -464,6 +464,29 @@ final class Finisher {
 	}
 
 	/**
+	 * Whether anyone other than a sample person has registered since the build began.
+	 *
+	 * @param string $since Start of the build, UTC.
+	 */
+	private static function joined( string $since ): bool {
+		$found = new \WP_User_Query(
+			array(
+				'date_query'  => array( array( 'after' => $since ) ),
+				'meta_query'  => array( // phpcs:ignore WordPress.DB.SlowDBQuery -- once, at the end of a removal.
+					array(
+						'key'     => People::FLAG,
+						'compare' => 'NOT EXISTS',
+					),
+				),
+				'fields'      => 'ID',
+				'number'      => 1,
+				'count_total' => false,
+			)
+		);
+		return (bool) $found->get_results();
+	}
+
+	/**
 	 * Wrap up: hand over kept setup, restore the look if asked, verify, report.
 	 *
 	 * @param State               $state State.
@@ -481,6 +504,11 @@ final class Finisher {
 		if ( 'all' === $f['mode'] ) {
 			// Product settings go back only once nothing chosen is left: a retry may still need them on.
 			if ( ! Ledger::next_batch( $f['remove'], array(), 1 ) ) {
+				if ( 'members' === $state->get( 'access' ) && self::joined( (string) $state->get( 'started_at' ) ) ) {
+					// People joined a closed site: removing the demo does not open their profiles and posts to everyone.
+					Snapshot::keep( array( 'buddynext_private_community' ) );
+					$f['yours']['BuddyNext'][] = __( 'The members-only setting, because people have joined. You can open the site in the BuddyNext settings.', 'wbcom-demo-installer' );
+				}
 				$kept_options = array_merge( $kept_options, Snapshot::restore( true ) );
 				delete_option( Setup::TIPS ); // The plan's tips belong to the demo that is gone.
 				self::remove_switching( $state );

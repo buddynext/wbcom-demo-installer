@@ -271,6 +271,9 @@ final class Snapshot {
 		}
 		if ( str_starts_with( $name, 'theme_mod:' ) ) {
 			null === $value ? remove_theme_mod( substr( $name, 10 ) ) : set_theme_mod( substr( $name, 10 ), $value );
+			if ( class_exists( '\Reign_Theme_Structure' ) && method_exists( '\Reign_Theme_Structure', 'clear_inline_css_cache' ) ) {
+				\Reign_Theme_Structure::instance()->clear_inline_css_cache(); // Reign keeps its colours for a day and only the Customizer clears them.
+			}
 			return;
 		}
 		null === $value ? delete_option( $name ) : update_option( $name, $value );
