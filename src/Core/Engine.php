@@ -50,6 +50,10 @@ final class Engine {
 		foreach ( array_slice( (array) ( $raw['named'] ?? array() ), 0, 10, true ) as $id => $names ) {
 			$named[ sanitize_key( (string) $id ) ] = array_values( array_filter( array_map( static fn( $n ) => $text( $n, 50 ), array_slice( (array) $names, 0, 6 ) ) ) );
 		}
+		$when = array();
+		foreach ( array_slice( (array) ( $raw['when'] ?? array() ), 0, 6, true ) as $name => $facts ) {
+			$when[ $text( $name, 50 ) ] = $text( $facts, 40 );
+		}
 		return array(
 			'description' => $text( $raw['description'] ?? '', 600 ),
 			'name'        => $text( $raw['name'] ?? '', 60 ),
@@ -58,6 +62,7 @@ final class Engine {
 			'tone'        => $text( $raw['tone'] ?? '', 60 ),
 			'highlights'  => array_slice( array_filter( array_map( static fn( $h ) => $text( $h, 120 ), (array) ( $raw['highlights'] ?? array() ) ) ), 0, 6 ),
 			'named'       => $named, // Items the idea promised by name, by product.
+			'when'        => $when, // When and where a promised event happens, by its name (Ideas::schema()).
 			'parts'       => array_values( array_filter( array_map( 'sanitize_key', array_filter( (array) ( $raw['parts'] ?? array() ), 'is_string' ) ), static fn( string $id ): bool => null !== Registry::get( $id ) ) ), // What the owner asked for, in their order.
 			'language'    => (string) ( $all[ get_locale() ]['english_name'] ?? 'English' ),
 			// Where photos come from: the installer's own library unless the owner chose an open image source.

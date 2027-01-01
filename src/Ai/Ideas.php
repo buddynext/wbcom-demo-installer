@@ -205,7 +205,7 @@ final class Ideas {
 								'items'       => array(
 									'type'                 => 'object',
 									'additionalProperties' => false,
-									'required'             => array( 'product', 'name', 'about' ),
+									'required'             => array( 'product', 'name', 'about', 'when' ),
 									'properties'           => array(
 										'product' => array(
 											'type' => 'string',
@@ -215,6 +215,10 @@ final class Ideas {
 										'about'   => array(
 											'type'        => 'string',
 											'description' => 'What it is, in a few words, without repeating the name. At most 70 characters.',
+										),
+										'when'    => array(
+											'type'        => 'string',
+											'description' => 'For an event only, else empty. Four words that agree with its name and "about": "weekly" or "once", the weekday as mon tue wed thu fri sat sun, the start as HH:MM (24 hours), "online" or "venue". Example: "weekly tue 18:30 venue".',
 										),
 									),
 								),
@@ -280,6 +284,7 @@ final class Ideas {
 			// What the owner is promised: a line to read, and the name the build gives that product's item (Pack).
 			$lines = array();
 			$named = array();
+			$when  = array();
 			foreach ( array_slice( (array) ( $idea['highlights'] ?? array() ), 0, 6 ) as $h ) {
 				$pid   = is_array( $h ) ? (string) ( $h['product'] ?? '' ) : '';
 				$title = is_array( $h ) ? $clean( $h['name'] ?? '', 50 ) : '';
@@ -287,6 +292,7 @@ final class Ideas {
 					continue;
 				}
 				$named[ $pid ][] = $title;
+				$when[ $title ]  = $clean( $h['when'] ?? '', 40 );
 				$about           = $clean( $h['about'] ?? '', 68 );
 				$lines[]         = '' !== $about ? $title . ': ' . $about : $title;
 			}
@@ -315,6 +321,7 @@ final class Ideas {
 				'why'        => $why,
 				'highlights' => $lines,
 				'named'      => $named,
+				'when'       => array_filter( $when ),
 				'parts'      => $asked,
 				'access'     => (string) ( $u['access'] ?? '' ),
 			) + $plan;

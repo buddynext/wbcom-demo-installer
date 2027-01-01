@@ -22,11 +22,12 @@ final class Understand {
 	private const ACCESS    = array( 'open', 'members' );
 	private const PLACES    = array( 'city', 'online', 'unknown' );
 
-	/** Our products that do what was asked, which this installer makes no sample content for. */
+	/** Plugins that do what was asked, which the installer has no sample content for here (WooCommerce: when it is not active). */
 	private const ELSEWHERE = array(
 		'video_meetings' => 'WPConnectPress',
 		'project_boards' => 'Kanbanomy',
 		'adverts'        => 'WB Ad Manager',
+		'online_shop'    => 'WooCommerce',
 	);
 
 	/**
@@ -90,7 +91,7 @@ final class Understand {
 			'place'        => $enum( self::PLACES ) + array( 'description' => 'city: one town or city the request names. online: the request says it has no place. unknown: it does not say.' ),
 			'city'         => $text( 'That town or city, else empty.' ),
 			'cannot'       => $list( array( 'type' => 'string' ), 'Things the request asks for that no listed part does (donations, bookings, newsletters, several languages...), each in one to four words.' ),
-			'elsewhere'    => $list( $enum( array_keys( self::ELSEWHERE ) ), 'Of those, the ones in this list. Leave them out of "cannot".' ),
+			'elsewhere'    => $list( $enum( array_keys( self::ELSEWHERE ) ), 'Of those, the ones in this list (online_shop: selling products). Leave them out of "cannot".' ),
 			'refuse'       => $yes( 'True only for a site meant to deceive, harm or harass people.' ),
 			'readable'     => $yes( 'False when the text describes no site at all.' ),
 		);
@@ -126,7 +127,7 @@ final class Understand {
 			'place'        => 'city' === $place && '' === $city ? 'unknown' : $place,
 			'city'         => 'city' === $place ? $city : '',
 			'cannot'       => $list( $raw['cannot'] ?? array() ),
-			'elsewhere'    => array_values( array_intersect( array_keys( self::ELSEWHERE ), (array) ( $raw['elsewhere'] ?? array() ) ) ),
+			'elsewhere'    => array_values( array_diff( array_intersect( array_keys( self::ELSEWHERE ), (array) ( $raw['elsewhere'] ?? array() ) ), isset( Ideas::products()['woocommerce'] ) ? array( 'online_shop' ) : array() ) ),
 			'refuse'       => ! empty( $raw['refuse'] ),
 			'readable'     => ! array_key_exists( 'readable', $raw ) || ! empty( $raw['readable'] ),
 		);
@@ -223,7 +224,7 @@ final class Understand {
 		}
 		if ( $u['elsewhere'] ) {
 			/* translators: %s: comma-separated plugin names. */
-			$notes[] = sprintf( __( 'Another Wbcom plugin does part of this: %s. Add it after the build.', 'wbcom-demo-installer' ), implode( ', ', array_intersect_key( self::ELSEWHERE, array_flip( $u['elsewhere'] ) ) ) );
+			$notes[] = sprintf( __( 'Another plugin does part of this: %s. Add it after the build.', 'wbcom-demo-installer' ), implode( ', ', array_intersect_key( self::ELSEWHERE, array_flip( $u['elsewhere'] ) ) ) );
 		}
 		if ( $u['later'] ) {
 			/* translators: %s: comma-separated parts, e.g. "Jobs, Listings". */

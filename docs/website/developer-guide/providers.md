@@ -34,6 +34,7 @@ Registering a provider with the id of a built-in one replaces it.
 | `menu_items()`, `front_page()` | no | Pages for the demo menu and the home page; menu pages get the theme's no-sidebar layout. |
 | `home()` | no | The product's part of the demo home page: `hero`, `stats`, `sections`, `more`, and `lead` for when it is the site's main product. `lead` has `opening` (block markup shown first, in place of the photo and the numbers), `sections` (in place of the usual ones) and `skip` (ids of products to leave off the page). |
 | `how_to_start()` | no | How a visitor gets going with the product, for a home page layout that shows steps: title, one line, then the steps. |
+| `ai_promised( $content, $brief )` | no | Which of the product's own sample items take the names an AI idea promised, when it matters (Eventonomy: plain events, not online or sold out ones). |
 | `guide()` | no | Steps for the "Try the demo" page: `member` and `owner` lists of `[ text, url ]` (empty url for a step without a link) and `accounts` as `[ user id, what this account shows ]` for the one-click switch cards. Step text lives in `content/<id>.php` under `guide`; use `People::user_id( $role )` for the accounts. |
 | `handover()`, `late_types()`, `verify()` | no | Kept items handed to the owner, removal order, extra checks after Finish. |
 | `order()` | no | Build order; a provider that needs another product's content runs after it. |

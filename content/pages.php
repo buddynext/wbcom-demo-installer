@@ -127,9 +127,9 @@ return array(
 			'category' => 'news',
 			'title'    => 'New spaces for remote workers and founders',
 			'image'    => 'photos/laptop-in-close-up.jpg',
-			'excerpt'  => 'Two new spaces open this month, chosen by your votes on the roadmap. Here is what each one is for.',
+			'excerpt'  => 'Two new spaces open this month, the two you asked for most. Here is what each one is for.',
 			'body'     => array(
-				array( '', 'You voted, and two new spaces open this month. Both were among the top ideas on the community roadmap.' ),
+				array( '', 'You asked, and two new spaces open this month. Both came up again and again in your suggestions.' ),
 				array( 'Remote work', 'For everyone who works away from an office: routines, tools, and finding people in your time zone to co-work with.' ),
 				array( 'Founders', 'For people building a business: early customers, pricing, hiring the first person and the hard weeks in between.' ),
 				array( 'How to join', 'Open the Spaces page, pick the space and choose Join. Say hello in the welcome thread so the hosts know you are there.' ),

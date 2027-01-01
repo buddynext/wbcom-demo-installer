@@ -457,8 +457,8 @@ final class Theme extends Provider {
 		} elseif ( ! empty( $layout['steps'] ) && $pages ) {
 			$sections = $closed ? array_merge( $sections, array( $pages->join_steps( true ) ) ) : array_merge( array( $pages->join_steps( true ) ), $sections );
 		}
-		// A page people read to the end: four sections at most (five with the steps), what the site is about first. The menu has the rest.
-		foreach ( array_slice( array_merge( $sections, $people ), 0, $layout ? 4 + (int) ! empty( $layout['steps'] ) : null ) as $section ) {
+		// A page people read to the end, on a phone too: three sections (and the steps), or every part the owner asked for. The menu has the rest.
+		foreach ( array_slice( array_merge( $sections, $people ), 0, $layout ? max( 3, count( $first ) ) + (int) ! empty( $layout['steps'] ) : null ) as $section ) {
 			$band  = ! $band; // Every second one is a band.
 			$body .= Blocks::section( (string) $section, $band );
 		}

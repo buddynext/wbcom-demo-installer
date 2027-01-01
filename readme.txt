@@ -124,6 +124,10 @@ Yes. Nothing you kept depends on it. If sample content is still on the site, uni
 * Fix      - LifterLMS demo: no page numbers under the three courses on the home page.
 * Improve  - AI builds: the AI gets a short writing guide for each product and one for the whole site, so jobs, courses, places and posts read like a real site of that kind.
 * Fix      - AI builds: every item named under "Your site will have" is on the finished site under that name, and sample events about other subjects are replaced, with a photo that fits.
+* Fix      - AI builds: an event named under "Your site will have" is on the day and at the time that line says, online or at a venue, and every event has a photo.
+* Fix      - AI builds: no sample text talks about a part your site does not have, such as a roadmap.
+* Fix      - The AI turning down a request is explained in plain words; it showed a technical error.
+* Fix      - Eventonomy's emails no longer keep the demo's name as their sender after Remove everything.
 * Fix      - AI builds: events carry the town, country and time zone of your site. They were in US cities on US time, and an evening event could show on the next day in the calendar.
 * Improve  - AI builds: when your site still has the default UTC time, its timezone is set to that of the place you described. Remove everything puts it back.
 * Improve  - AI builds: the Review step says how long the build takes with the AI, and the button that installs or activates missing products sits beside your idea.

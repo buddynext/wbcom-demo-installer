@@ -178,9 +178,102 @@ final class Eventonomy extends Provider {
 			if ( isset( $brief['renamed'], $row['organizer'] ) && '' !== (string) ( $brief['name'] ?? '' ) && ! in_array( $row['organizer'], $brief['renamed'], true ) ) {
 				$row['organizer'] = $brief['name'];
 			}
-			$content['events'][ $n ] = self::on_its_day( $row );
+			$content['events'][ $n ] = self::on_its_day( self::as_promised( $row, $brief ) );
 		}
 		return $content;
+	}
+
+	/**
+	 * {@inheritDoc}
+	 *
+	 * Plain events only: a name given to one that is online, sold out, on paid tickets or on a fixed repeat would carry that along.
+	 *
+	 * @param array<int|string,mixed> $content Content, in the product's own shape.
+	 * @param array<string,mixed>     $brief   The idea the owner picked.
+	 */
+	public function ai_promised( array $content, array $brief ): array {
+		$plain = array_filter(
+			(array) ( $content['events'] ?? array() ),
+			static fn( $row ): bool => is_array( $row ) && ! array_intersect_key( $row, array_flip( array( 'is_virtual', 'recurring', 'sell_out', 'tickets', 'asks_questions', 'registration_mode', 'country' ) ) )
+		);
+		$names = (array) ( $brief['named'][ $this->id() ] ?? array() );
+		$rows  = array_slice( \WbcomDemo\Ai\Pack::names( $this, array( 'events' => $plain ) ), 0, count( $names ) );
+		return array_combine( $rows, array_slice( $names, 0, count( $rows ) ) );
+	}
+
+	/** Marks the home page's events list that starts after the event its opening shows. */
+	private const AFTER_NEXT = 'wdi-after-next';
+
+	/**
+	 * Before that list is drawn: leave out the next event, which the page's opening shows. Without this plugin it is only shown twice.
+	 *
+	 * @param string|null         $html  Drawn already.
+	 * @param array<string,mixed> $block Parsed block.
+	 * @return string|null
+	 */
+	public static function list_after_next( $html, $block ) {
+		if ( 'eventonomy/events-list' !== ( $block['blockName'] ?? '' ) || self::AFTER_NEXT !== ( $block['attrs']['className'] ?? '' ) ) {
+			return $html;
+		}
+		$skip = static function ( array $args ) use ( &$skip ): array {
+			remove_filter( 'evnm_events_query_args', $skip ); // This list's own query only.
+			$next = evnm( \Eventonomy\Contracts\EventRepositoryInterface::class )->query( array( 'per_page' => 2 ) + $args )['items'] ?? array();
+			return count( $next ) > 1 ? array( 'exclude' => array( (int) $next[0]['id'] ) ) + $args : $args;
+		};
+		add_filter( 'evnm_events_query_args', $skip );
+		return $html;
+	}
+
+	/**
+	 * A promised event happens as its line on the idea screen said: that weekday and time, online or at a venue, once or weekly.
+	 *
+	 * @param array<string,mixed> $row   Event.
+	 * @param array<string,mixed> $brief The idea the owner picked.
+	 * @return array<string,mixed>
+	 */
+	public static function as_promised( array $row, array $brief ): array {
+		$title = (string) ( $row['title'] ?? '' );
+		if ( '' === $title || ! in_array( $title, (array) ( $brief['named']['eventonomy'] ?? array() ), true ) ) {
+			return $row;
+		}
+		$row['promise'] = (string) current( array_filter( array_merge( (array) ( $brief['highlights'] ?? array() ), array( $title ) ), static fn( string $line ): bool => str_starts_with( $line, $title ) ) );
+		$facts          = strtolower( (string) ( $brief['when'][ $title ] ?? '' ) );
+		if ( preg_match( '/\b([01]?\d|2[0-3]):([0-5]\d)\b/', $facts, $at ) && preg_match( '/^(\d\d):(\d\d)-(\d\d):(\d\d)$/', (string) ( $row['time'] ?? '' ), $t ) ) {
+			$start       = (int) $at[1] * 60 + (int) $at[2];
+			$end         = ( $start + min( 120, ( (int) $t[3] * 60 + (int) $t[4] - (int) $t[1] * 60 - (int) $t[2] + 1440 ) % 1440 ) ) % 1440;
+			$row['time'] = sprintf( '%02d:%02d-%02d:%02d', intdiv( $start, 60 ), $start % 60, intdiv( $end, 60 ), $end % 60 );
+		}
+		$on = preg_match( '/\b(sun|mon|tue|wed|thu|fri|sat)/', $facts, $d ) ? array_search( $d[1], array( 'sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat' ), true ) : false;
+		if ( false !== $on ) {
+			$row['day'] = self::next_on( 2, (int) $on ); // In the coming week, where the owner looks for it first.
+		}
+		if ( str_contains( $facts, 'weekly' ) ) {
+			$row['recurring'] = true;
+		}
+		if ( str_contains( $facts, 'online' ) ) {
+			$row = array_merge(
+				$row,
+				array(
+					'is_virtual' => true,
+					'join_url'   => 'https://meet.example.com/' . sanitize_title( $title ),
+					'venue'      => '',
+					'city'       => '',
+				)
+			);
+		}
+		return $row;
+	}
+
+	/**
+	 * The first such weekday from a day on; for an event that is over, the last one before it.
+	 *
+	 * @param int $day Days from today.
+	 * @param int $on  Weekday, 0 for Sunday.
+	 */
+	private static function next_on( int $day, int $on ): int {
+		// time-ok: works out a weekday in the site's timezone, the one the event is made in; nothing is shown.
+		$ahead = ( $on - (int) wp_date( 'w', time() + $day * DAY_IN_SECONDS ) + 7 ) % 7;
+		return $day + ( $day < 0 && $ahead ? $ahead - 7 : $ahead );
 	}
 
 	/**
@@ -571,7 +664,16 @@ final class Eventonomy extends Provider {
 					55
 				),
 				'sections' => array(
-					Blocks::head( (string) $h['coming'][0], (string) $h['coming'][1] ) . Blocks::dynamic( 'eventonomy/events-list', $list ),
+					// "Load more" would count from the event left out, so the link to the events page takes its place.
+					Blocks::head( (string) $h['coming'][0], (string) $h['coming'][1], (string) $h['all'], $events )
+						. Blocks::dynamic(
+							'eventonomy/events-list',
+							$list + array(
+								'showCount'    => false,
+								'showLoadMore' => false,
+								'className'    => self::AFTER_NEXT,
+							)
+						),
 				),
 			),
 		);
@@ -596,13 +698,10 @@ final class Eventonomy extends Provider {
 				$days[ mb_strtolower( $wp_locale->get_weekday( $n ) ) ] = $n;
 			}
 		}
-		foreach ( array( $row['title'] ?? '', $row['description'] ?? '' ) as $text ) {
+		foreach ( array( $row['title'] ?? '', $row['promise'] ?? '', $row['description'] ?? '' ) as $text ) {
 			$said = array_unique( array_intersect_key( $days, array_flip( (array) preg_split( '/s?[^\p{L}]+|s$/u', mb_strtolower( (string) $text ) ) ) ) );
 			if ( 1 === count( $said ) ) {
-				// time-ok: works out a weekday in the site's timezone, the one the event is made in; nothing is shown.
-				$on         = (int) wp_date( 'w', time() + (int) $row['day'] * DAY_IN_SECONDS );
-				$ahead      = ( reset( $said ) - $on + 7 ) % 7;
-				$row['day'] = (int) $row['day'] + ( $row['day'] < 0 && $ahead ? $ahead - 7 : $ahead );
+				$row['day'] = self::next_on( (int) $row['day'], (int) reset( $said ) );
 				break;
 			}
 		}
@@ -614,7 +713,7 @@ final class Eventonomy extends Provider {
 			array( 'afternoon|lunch', 720, 1019, 840 ),
 			array( 'evening|night|dusk|sunset', 1020, 1439, 1110 ),
 		) as list( $words, $from, $to, $at ) ) {
-			if ( preg_match( '/\b(' . $words . ')\b/i', (string) ( $row['title'] ?? '' ) ) && ( $start < $from || $start > $to ) ) {
+			if ( preg_match( '/\b(' . $words . ')\b/i', (string) ( $row['promise'] ?? $row['title'] ?? '' ) ) && ( $start < $from || $start > $to ) ) {
 				$row['time'] = sprintf( '%02d:%02d-%02d:%02d', intdiv( $at, 60 ), $at % 60, intdiv( $at + $long, 60 ), ( $at + $long ) % 60 );
 				break;
 			}

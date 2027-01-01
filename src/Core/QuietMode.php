@@ -52,6 +52,24 @@ final class QuietMode {
 		add_filter( 'buddynext_notification_should_send', array( self::class, 'only_sample_recipients' ), 999, 2 );
 		add_filter( 'learnomy_suppress_notifications', array( self::class, 'suppress_unless_sample' ), 999, 3 );
 		add_filter( 'wb_gam_before_evaluate', array( self::class, 'points_for_sample_only' ), 999, 2 );
+		add_filter( 'pre_update_option_evnm_settings', array( self::class, 'without_defaults' ), 999, 2 );
+	}
+
+	/**
+	 * Eventonomy fills in every default when its settings are saved, with the site's name of that moment as the sender of its
+	 * emails: a demo's name would stay there. Defaults it did not have stored before are left out, so they keep following the site.
+	 *
+	 * @param mixed $value Settings to save.
+	 * @param mixed $old   Settings stored now.
+	 * @return mixed
+	 */
+	public static function without_defaults( $value, $old ) {
+		if ( ! is_array( $value ) || ! class_exists( '\Eventonomy\Core\Settings' ) ) {
+			return $value;
+		}
+		$defaults = \Eventonomy\Core\Settings::defaults();
+		$had      = (array) ( Snapshot::before( 'evnm_settings' ) ?? $old );
+		return array_filter( $value, static fn( $v, $key ): bool => array_key_exists( $key, $had ) || ! array_key_exists( $key, $defaults ) || $v !== $defaults[ $key ], ARRAY_FILTER_USE_BOTH );
 	}
 
 	/**

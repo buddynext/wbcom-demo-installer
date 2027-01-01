@@ -304,6 +304,18 @@ abstract class Provider {
 	}
 
 	/**
+	 * The product's own sample items that take the names the idea promised, when it matters which ones do. Without it the AI
+	 * gives each name to the item it suits.
+	 *
+	 * @param array<int|string,mixed> $content Content, in the product's own shape.
+	 * @param array<string,mixed>     $brief   The idea the owner picked.
+	 * @return array<string,string> Name in the sample => promised name.
+	 */
+	public function ai_promised( array $content, array $brief ): array { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter -- for the products that need it.
+		return array();
+	}
+
+	/**
 	 * Before the product seeds its own demo (AbilityDemo): what the sample people need for it, such as a role.
 	 *
 	 * @param Context $ctx Context.
