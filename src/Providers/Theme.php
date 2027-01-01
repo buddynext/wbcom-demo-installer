@@ -212,7 +212,9 @@ final class Theme extends Provider {
 			Snapshot::write( 'theme_mod:' . $line, '&copy; [current_year] [site_title]' . ( $privacy ? ' &middot; ' . $privacy : '' ) ); // The themes fill in the year and name.
 		}
 		if ( 'BuddyX Pro' === $theme && '' === (string) get_theme_mod( 'site_header_button_style', '' ) ) {
-			Snapshot::write( 'theme_mod:site_header_button_style', 'text-button' );
+			// On a phone the buttons share a line with the name, which this theme keeps at 24px: a long word would break in two.
+			$longest = max( array_map( 'mb_strlen', explode( ' ', wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES ) ) ) );
+			Snapshot::write( 'theme_mod:site_header_button_style', $longest > 8 && ! get_theme_mod( 'custom_logo' ) ? 'only-text' : 'text-button' );
 		}
 	}
 
@@ -380,7 +382,12 @@ final class Theme extends Provider {
 		if ( '' !== $opening || $layout ) {
 			$parts = array_filter( $parts, static fn( array $x ): bool => ! in_array( $x[0]->id(), (array) ( $own['skip'] ?? array() ), true ) );
 		}
+		$asked = (array) ( ( (array) $ctx->state->get( 'brief' ) )['parts'] ?? array() );
+		$first = array();
 		foreach ( $parts as list( $p, $part ) ) {
+			if ( in_array( $p->id(), $asked, true ) ) {
+				$first = array_merge( $first, array_slice( array_values( (array) ( $part['sections'] ?? array() ) ), 0, 1 ) );
+			}
 			if ( $p->community() ) {
 				$crowd  = array_merge( $crowd, (array) ( $part['stats'] ?? array() ) );
 				$people = array_merge( $people, (array) ( $part['sections'] ?? array() ) );
@@ -421,6 +428,10 @@ final class Theme extends Provider {
 			$sections = array_merge( $people, $sections ); // The members section opens a community demo's page.
 			$people   = array();
 		}
+		if ( $layout && $first && ! $closed ) { // Everything the owner asked for is on the page before anything shows a second section.
+			$sections = array_merge( $first, array_diff( array_merge( $sections, $people ), $first ) );
+			$people   = array();
+		}
 		$numbers = '';
 		$body    = '';
 		$band    = '' !== $opening; // Whether the section above is drawn as a band.
@@ -446,8 +457,8 @@ final class Theme extends Provider {
 		} elseif ( ! empty( $layout['steps'] ) && $pages ) {
 			$sections = $closed ? array_merge( $sections, array( $pages->join_steps( true ) ) ) : array_merge( array( $pages->join_steps( true ) ), $sections );
 		}
-		// A page people read to the end: six sections at most, the first ones being what the site is about. The menu has the rest.
-		foreach ( array_slice( array_merge( $sections, $people ), 0, $layout ? 6 : null ) as $section ) {
+		// A page people read to the end: four sections at most (five with the steps), what the site is about first. The menu has the rest.
+		foreach ( array_slice( array_merge( $sections, $people ), 0, $layout ? 4 + (int) ! empty( $layout['steps'] ) : null ) as $section ) {
 			$band  = ! $band; // Every second one is a band.
 			$body .= Blocks::section( (string) $section, $band );
 		}
@@ -1053,9 +1064,14 @@ final class Theme extends Provider {
 	private function footer( Context $ctx ): void {
 		global $wp_registered_sidebars;
 		$sidebars = (array) get_option( 'sidebars_widgets', array() );
-		$areas    = array_values(
+		$footer   = (array) apply_filters( 'wbcom_demo_footer_areas', array( 'footer-1', 'footer-2', 'footer-3', 'footer-4', 'footer-widget-area' ), get_template() );
+		foreach ( array_intersect( $footer, array_keys( $sidebars ) ) as $area ) {
+			// A widget deleted while another theme was on comes back in the list when this one returns: nothing shows there.
+			$sidebars[ $area ] = array_values( array_filter( (array) $sidebars[ $area ], static fn( $w ): bool => ! preg_match( '/^(.+)-(\d+)$/', (string) $w, $m ) || isset( ( (array) get_option( 'widget_' . $m[1] ) )[ (int) $m[2] ] ) ) );
+		}
+		$areas = array_values(
 			array_filter(
-				(array) apply_filters( 'wbcom_demo_footer_areas', array( 'footer-1', 'footer-2', 'footer-3', 'footer-4', 'footer-widget-area' ), get_template() ),
+				$footer,
 				static fn( $a ) => isset( $wp_registered_sidebars[ $a ] ) && empty( $sidebars[ $a ] )
 			)
 		);

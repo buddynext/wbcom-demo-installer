@@ -17,7 +17,7 @@ final class Looks {
 	/**
 	 * The data in content/looks.php, loaded once.
 	 *
-	 * @return array{colours:array<string,array{label:string,reign:string,bx?:string,bxp?:string}>,type:array<string,array{label:string,body:string,heading:string}>,sets:array<string,string[]>}
+	 * @return array{colours:array<string,array{label:string,reign:string,bx?:string,bxp?:string,dark?:string}>,type:array<string,array{label:string,body:string,heading:string}>,sets:array<string,string[]>}
 	 */
 	public static function data(): array {
 		static $data = null;
@@ -151,11 +151,13 @@ final class Looks {
 		list( $c, $t ) = explode( '+', $style );
 		$theme         = self::theme();
 		$slug          = $data['colours'][ $c ][ $theme ];
-		if ( isset( $data['colours'][ $c ]['dark'] ) ) {
-			Snapshot::write( 'theme_mod:site_color_mode', 'dark' );
-		}
 		if ( 'reign' !== $theme ) {
 			self::apply_preset( $theme, $slug );
+		}
+		if ( isset( $data['colours'][ $c ]['dark'] ) ) {
+			Snapshot::write( 'theme_mod:site_color_mode', 'dark' ); // After the preset, which says light.
+		}
+		if ( 'reign' !== $theme ) {
 			return;
 		}
 		Snapshot::write( 'theme_mod:reign_color_scheme', $slug );

@@ -58,7 +58,7 @@ return array(
 			// the theme dark: the products keep dark text on it, and the visitor's light switch does too.
 			'reign' => 'reign_indigo',
 			'bx'    => 'cool',
-			'bxp'   => 'indigo',
+			'bxp'   => 'cobalt',
 			'dark'  => '#23262f', // The page in dark mode, for the picker's preview.
 		),
 	),
