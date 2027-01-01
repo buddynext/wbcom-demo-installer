@@ -22,7 +22,7 @@ return array(
 	'spaces'     => array(
 		array(
 			'slug'     => 'say-hello',
-			'image'    => 'photos/coffee-and-friends.jpg',
+			'image'    => 'photos/creative-studio-portrait.jpg',
 			'name'     => 'Say Hello',
 			'type'     => 'open',
 			'category' => 'introductions',
@@ -247,7 +247,7 @@ return array(
 			'space'  => 'photo-walks',
 			'title'  => 'City walk, October',
 			'desc'   => 'Best frames from the October photo walk.',
-			'images' => array( 'photos/coffee-and-friends.jpg', 'photos/cafe-friends.jpg' ),
+			'images' => array( 'photos/street-lights-on-a-busy-night-in-midtown.jpg', 'photos/art-gallery.jpg' ),
 		),
 		array(
 			'space'  => 'design-critique',

@@ -74,7 +74,7 @@ Yes. Nothing you kept depends on it. If sample content is still on the site, uni
 * New      - Colour looks on BuddyX and BuddyX Pro, not only on Reign. The Night look uses the theme's own dark mode.
 * Improve  - Each demo's home page opens with what its main product does: job search beside the newest roles, places on a map, a month of events, courses with prices, sellers to hire, or what members are posting. The photo and the row of numbers that every demo shared are gone.
 * Improve  - The home page of an events site opens with who meets and what they do, and the next event as a card over its photo (the card needs Eventonomy 2.2.3). Visitors can join or browse from there.
-* Improve  - On BuddyX and BuddyX Pro a site without a logo gets a placeholder one in its main color, beside the name and in the footer. It is the browser tab's icon on Reign too. Your own logo takes its place.
+* Improve  - A site without a logo gets a placeholder one in its main color, beside the name, in the footer and as the browser tab's icon. Your own logo takes its place.
 * Improve  - When another product leads the home page, the community is one section: four members, the latest posts and the spaces. The last section invites visitors to join.
 * Improve  - About and Join open with the words beside a photo and a join button, and the member who is quoted on About has a face.
 * Improve  - A directory opens with its search and three places; the map comes after the categories.

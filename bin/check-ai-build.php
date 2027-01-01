@@ -128,6 +128,7 @@ $tests  = array(
 	'an AI that does not answer is asked twice, not in halves' => array( 20, 20 ) === $tries && array( 'jetonomy' ) === $off->get( 'ai_sampled' ),
 	'a name of another product is not used again, a text that mentions it may' => array( 'Help' => 'Race Day', 'Say' => 'Pacing Talk' ) === Pack::own_names( array( 'News' => 'pacing talk', 'Help' => 'Race Day', 'Say' => 'Pacing Talk' ), array( 'News', 'Help' ), array( 'Pacing Talk' ) ),
 	'the sign-in links leave room for the whole site name on a phone' => array( 'text-button', 'only-text', '', '' ) === array_map( $style, array( 'Leeds Run', 'First Mile Bristol', 'The Back of the Pack', 'Streetwalkers Club' ) ),
+	'beside the placeholder logo they leave it too' => array( 'text-button', 'only-text', '', '' ) === array_map( static fn( $n ) => $style( $n, true ), array( 'Elm', 'Leeds Run', 'Harbour Makers', 'Side Project Circle' ) ),
 	'a promised name goes to a plain event, never one that is online or full' => array( 'Jazz' => 'Saturday First 5K', 'Food' => 'Tuesday Run-Walk', 'Games' => 'Pacing Talk' ) === $given,
 	'a promised morning run is on its day, in the morning, at its venue' => array( 'Sat', '09:00-11:00', false, false, 'Roof' ) === $at( 1, 'Saturday First 5K' ),
 	'a promised weekly evening repeats, in the evening' => array( 'Tue', '18:30-19:30', true, false, 'Park' ) === $at( 3, 'Tuesday Run-Walk' ),

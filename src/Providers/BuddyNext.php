@@ -1305,8 +1305,8 @@ final class BuddyNext extends Provider {
 				)
 			);
 			$own      = $this->opening( $ctx, $h, $buttons, $heading, $section, $more[0] );
-			if ( ! $sampled && ! Theme::can_lead( $this, $ctx->state ) ) {
-				// Another product leads the page: the community is one section there, who is in it, what they say and where.
+			if ( ! $sampled ) {
+				// Without an opening of its own the community is one section: who is in it, what they say and where.
 				$faces   = self::faces( $ctx, count( $ctx->people() ) >= 8 ? 4 : 0 ); // The first four open services sites as sellers.
 				$talk    = Blocks::dynamic(
 					'buddynext/community-activity',

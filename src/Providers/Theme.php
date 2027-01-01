@@ -227,7 +227,7 @@ final class Theme extends Provider {
 		}
 		if ( in_array( $theme, array( 'BuddyX', 'BuddyX Pro' ), true ) && '' === (string) get_theme_mod( 'site_header_button_style', '' ) ) {
 			// BuddyX shows icons on phones whatever the style is; BuddyX Pro keeps the buttons beside the name.
-			$style = 'BuddyX' === $theme || get_theme_mod( 'custom_logo' ) ? 'text-button' : self::button_style( wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES ) );
+			$style = 'BuddyX' === $theme || get_theme_mod( 'custom_logo' ) ? 'text-button' : self::button_style( wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES ), true );
 			if ( '' !== $style ) {
 				Snapshot::write( 'theme_mod:site_header_button_style', $style );
 			}
@@ -236,16 +236,19 @@ final class Theme extends Provider {
 
 	/**
 	 * BuddyX Pro's sign-in links that leave the site's name whole on a phone: it has two lines there, of about 8 letters
-	 * beside two buttons, 10 beside plain words, and more beside icons, the theme's default.
+	 * beside two buttons, 10 beside plain words, and more beside icons, the theme's default. The placeholder logo beside it
+	 * takes the room of 4 letters.
 	 *
 	 * @param string $name Site name.
+	 * @param bool   $mark Whether the placeholder logo stands beside it.
 	 * @return string The theme's setting, '' for its default.
 	 */
-	public static function button_style( string $name ): string {
+	public static function button_style( string $name, bool $mark = false ): string {
 		foreach ( array(
 			8  => 'text-button',
 			10 => 'only-text',
 		) as $room => $style ) {
+			$room -= $mark ? 4 : 0;
 			$lines = explode( "\n", wordwrap( $name, $room, "\n" ) );
 			if ( count( $lines ) <= 2 && max( array_map( 'mb_strlen', $lines ) ) <= $room ) {
 				return $style;
@@ -280,13 +283,14 @@ final class Theme extends Provider {
 
 	/**
 	 * A placeholder logo beside the name until the owner adds theirs: a sign of what the site is about (media/brand/marks), in
-	 * the site's main colour. Also the browser tab's icon. Reign shows a logo or the name, never both: there it is only the icon.
+	 * the site's main colour. Also the browser tab's icon, and only that on a Reign before 8.2.1's second zip, which shows a logo or the name.
 	 *
 	 * @param Context $ctx Context.
 	 */
 	private function mark( Context $ctx ): void {
 		$theme  = self::theme_family();
-		$header = in_array( $theme, array( 'BuddyX', 'BuddyX Pro' ), true ) && ! get_theme_mod( 'custom_logo' );
+		$beside = in_array( $theme, array( 'BuddyX', 'BuddyX Pro' ), true ) || ( 'Reign' === $theme && function_exists( 'reign_shows_logo_and_title' ) );
+		$header = $beside && ! get_theme_mod( 'custom_logo' );
 		$icon   = ! get_option( 'site_icon' );
 		$src    = WBCOM_DEMO_DIR . 'media/brand/marks/' . sanitize_key( (string) $ctx->state->get( 'recipe' ) ) . '.png';
 		if ( ( ! $header && ! $icon ) || ! is_readable( $src ) || ! function_exists( 'imagefilter' ) ) {
@@ -307,10 +311,13 @@ final class Theme extends Provider {
 			return;
 		}
 		update_post_meta( $id, self::MARK_META, 1 );
+		update_post_meta( $id, '_wp_attachment_image_alt', '' ); // WordPress then reads the logo's link as the site's name.
 		if ( $header ) {
 			Snapshot::write( 'theme_mod:custom_logo', $id );
 			if ( 'BuddyX Pro' === $theme && in_array( (string) get_theme_mod( 'logo_size', '' ), array( '', '150px' ), true ) ) {
 				Snapshot::write( 'theme_mod:logo_size', self::MARK_SIZE );
+			} elseif ( 'Reign' === $theme ) {
+				self::show_name( true );
 			}
 		}
 		if ( $icon ) {
@@ -328,7 +335,7 @@ final class Theme extends Provider {
 	}
 
 	/**
-	 * BuddyX and BuddyX Pro: show or hide the name beside the logo. Reign shows one or the other by itself.
+	 * Show or hide the name beside the logo. Without a logo, Reign shows the name by itself.
 	 *
 	 * @param bool $show Show it.
 	 */
@@ -338,6 +345,8 @@ final class Theme extends Provider {
 			Snapshot::write( 'theme_mod:display_header_text', $show );
 		} elseif ( 'BuddyX Pro' === $theme ) {
 			Snapshot::write( 'theme_mod:header_textcolor', $show ? '' : 'blank' ); // WordPress's own "Display Site Title and Tagline".
+		} elseif ( 'Reign' === $theme ) {
+			Snapshot::write( 'theme_mod:reign_logo_with_title', $show ? 1 : 0 );
 		}
 	}
 
@@ -366,6 +375,8 @@ final class Theme extends Provider {
 			set_theme_mod( 'display_header_text', ! $has );
 		} elseif ( 'BuddyX Pro' === $theme ) {
 			$has ? set_theme_mod( 'header_textcolor', 'blank' ) : remove_theme_mod( 'header_textcolor' );
+		} elseif ( 'Reign' === $theme ) {
+			remove_theme_mod( 'reign_logo_with_title' );
 		}
 	}
 
