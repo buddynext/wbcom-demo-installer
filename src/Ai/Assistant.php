@@ -120,22 +120,41 @@ final class Assistant {
 			}
 		}
 		if ( is_wp_error( $text ) ) {
-			// A model that declines sends an answer without content, which the connector reports as a broken response.
-			if ( preg_match( '/missing the "content" key|\brefusal\b|PROHIBITED_CONTENT|finish.?reason.{0,20}SAFETY/i', $text->get_error_message() ) ) {
-				return new \WP_Error( 'wbcom_demo_ai_declined', __( 'The AI will not help with this request. Change the description, or pick a starting point yourself.', 'wbcom-demo-installer' ), array( 'status' => 422 ) );
-			}
-			if ( preg_match( '/token.?limit/i', $text->get_error_message() ) ) { // The same request would end the same way: a caller can ask for less.
-				return new \WP_Error( 'wbcom_demo_ai_long', __( 'The AI answer was too long for one request.', 'wbcom-demo-installer' ), array( 'status' => 502 ) );
-			}
-			/* translators: %s: error from the AI connector. */
-			return new \WP_Error( 'wbcom_demo_ai_failed', sprintf( __( 'The AI connector did not answer: %s', 'wbcom-demo-installer' ), $text->get_error_message() ), array( 'status' => 502 ) );
+			return self::failure( $text->get_error_message() );
 		}
 		// Some models wrap JSON in a code fence even when asked not to.
 		$text = trim( (string) preg_replace( '/^```(?:json)?\s*|\s*```$/', '', trim( (string) $text ) ) );
 		$data = json_decode( $text, true );
 		if ( ! is_array( $data ) ) {
-			return new \WP_Error( 'wbcom_demo_ai_shape', __( 'The AI answer could not be read. Try again, or pick a starting point yourself.', 'wbcom-demo-installer' ), array( 'status' => 502 ) );
+			return self::unreadable();
 		}
 		return $data;
+	}
+
+	/**
+	 * What a connector's error means for the build.
+	 *
+	 * @param string $message Its message.
+	 */
+	public static function failure( string $message ): \WP_Error {
+		// A model that declines sends an answer without content, which the connector reports as a broken response.
+		if ( preg_match( '/missing the "content" key|\brefusal\b|PROHIBITED_CONTENT|finish.?reason.{0,20}SAFETY/i', $message ) ) {
+			return new \WP_Error( 'wbcom_demo_ai_declined', __( 'The AI will not help with this request. Change the description, or pick a starting point yourself.', 'wbcom-demo-installer' ), array( 'status' => 422 ) );
+		}
+		if ( preg_match( '/token.?limit/i', $message ) ) { // The same request would end the same way: a caller can ask for less.
+			return new \WP_Error( 'wbcom_demo_ai_long', __( 'The AI answer was too long for one request.', 'wbcom-demo-installer' ), array( 'status' => 502 ) );
+		}
+		if ( preg_match( '/schema_enforcement_failed|^Unexpected .{1,40} API response/i', $message ) ) { // It did answer, in a form the connector cannot read.
+			return self::unreadable();
+		}
+		/* translators: %s: error from the AI connector. */
+		return new \WP_Error( 'wbcom_demo_ai_failed', sprintf( __( 'The AI connector did not answer: %s', 'wbcom-demo-installer' ), $message ), array( 'status' => 502 ) );
+	}
+
+	/**
+	 * The error for an answer that came but cannot be used: a caller can ask again for less.
+	 */
+	private static function unreadable(): \WP_Error {
+		return new \WP_Error( 'wbcom_demo_ai_shape', __( 'The AI answer could not be read. Try again, or pick a starting point yourself.', 'wbcom-demo-installer' ), array( 'status' => 502 ) );
 	}
 }

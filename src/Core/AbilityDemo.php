@@ -259,7 +259,8 @@ final class AbilityDemo {
 			}
 		}
 		$notes = (array) $ctx->state->get( 'notes' );
-		foreach ( array_filter( (array) ( $result['notes'] ?? array() ), 'is_string' ) as $note ) {
+		// From the first call only: later ones find the demo this build is making, and call it an earlier one.
+		foreach ( 1 === $calls ? array_filter( (array) ( $result['notes'] ?? array() ), 'is_string' ) : array() as $note ) {
 			$notes[] = $p->label() . ': ' . $note;
 		}
 		$ctx->state->set( 'notes', array_values( array_unique( $notes ) ) );

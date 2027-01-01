@@ -252,7 +252,7 @@ final class Eventonomy extends Provider {
 		}
 		$on = preg_match( '/\b(sun|mon|tue|wed|thu|fri|sat)/', $facts, $d ) ? array_search( $d[1], array( 'sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat' ), true ) : false;
 		if ( false !== $on ) {
-			$row['day'] = self::next_on( 2, (int) $on ); // In the coming week, where the owner looks for it first.
+			$row['day'] = self::in_month( self::next_on( 2, (int) $on ), $title ); // In the coming week, where the owner looks for it first.
 		}
 		if ( str_contains( $facts, 'weekly' ) ) {
 			$row['recurring'] = true;
@@ -269,6 +269,36 @@ final class Eventonomy extends Provider {
 			);
 		}
 		return $row;
+	}
+
+	/**
+	 * An event whose name gives its place in the month ("First Saturday Walk") moves on, week by week, to such a day.
+	 *
+	 * @param int    $day  Days from today, on the right weekday.
+	 * @param string $name Event name.
+	 */
+	private static function in_month( int $day, string $name ): int {
+		if ( ! preg_match( '/\b(first|second|third|fourth|last)\s+(?:sun|mon|tues|wednes|thurs|fri|satur)day\b/i', $name, $m ) ) {
+			return $day;
+		}
+		$nth = array_search(
+			strtolower( $m[1] ),
+			array(
+				1 => 'first',
+				'second',
+				'third',
+				'fourth',
+			),
+			true
+		);
+		for ( $week = 0; $week < 6; $week++ ) {
+			// time-ok: works out a day of the month in the site's timezone, as next_on(); nothing is shown.
+			list( $date, $days ) = array_map( 'intval', explode( ' ', wp_date( 'j t', time() + ( $day + 7 * $week ) * DAY_IN_SECONDS ) ) );
+			if ( $nth ? (int) ceil( $date / 7 ) === $nth : $date + 7 > $days ) {
+				return $day + 7 * $week;
+			}
+		}
+		return $day;
 	}
 
 	/**

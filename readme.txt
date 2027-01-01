@@ -138,6 +138,12 @@ Yes. Nothing you kept depends on it. If sample content is still on the site, uni
 * Improve  - AI builds: the Review step says how long the build takes with the AI, and the button that installs or activates missing products sits beside your idea.
 * Fix      - BuddyX demos: the name shows once in the header, the menu has room for its links, and the logo reads in dark mode.
 * Fix      - Start my real site puts your own site name and tagline back after an AI build too. A name you typed yourself stays.
+* Fix      - After Start my real site the pages no longer quote a sample member or say the demo's name, and About has no empty list of blog posts. A page you edited keeps your words.
+* Fix      - Members-only demos: members who are signed in no longer see buttons to create an account or log in; the buttons open the community.
+* Fix      - A demo on a site whose footer already has widgets: its text is readable. It could be dark on dark.
+* Fix      - AI builds: an event called First Saturday or Last Friday is on that day of the month.
+* Fix      - AI builds: when the AI's answer arrives in a form that cannot be read, the Assistant asks again in smaller parts and explains it in plain words.
+* Fix      - The finish screen no longer says that an earlier demo was removed when there was none.
 * Improve  - Ask the Assistant can change the design of BuddyX and BuddyX Pro 5.3.3: colors, fonts, logo, menus and page layouts.
 * Dev      - New ability `wbcom-demo/get-writing-guide` and filter `wbcom_demo_ai_guide`.
 * Dev      - `wp wbcom-demo build` says when a product named in --include is left out.

@@ -442,8 +442,9 @@ final class Theme extends Provider {
 			$opening         = '';
 			$layout['steps'] = true;
 			$shape           = 'own' === $shape ? 'photo' : $shape;
-			$join            = $pages ? $pages->join_button() : array( __( 'Create your account', 'wbcom-demo-installer' ), wp_registration_url() );
-			$hero['buttons'] = array( $join, array( __( 'Log in', 'wbcom-demo-installer' ), wp_login_url( (string) ( $hero['buttons'][0][1] ?? home_url( '/' ) ) ) ) );
+			$join            = $pages ? $pages->join_button() : array( __( 'Join in', 'wbcom-demo-installer' ), wp_registration_url() );
+			// Both fit everyone: signed-in members go straight in, visitors sign up or log in first.
+			$hero['buttons'] = array( $join, array( __( 'Members area', 'wbcom-demo-installer' ), (string) ( $hero['buttons'][0][1] ?? home_url( '/' ) ) ) );
 			$hero['cta']     = $join;
 		}
 		$stats = $by_crowd ? array_merge( $crowd, $stats ) : array_merge( $stats, $crowd ); // The lead's numbers first.
@@ -523,17 +524,40 @@ final class Theme extends Provider {
 	 * the Wbcom Essential stats counter older versions swapped in, and so does every count marked SAMPLE_COUNT (a
 	 * category tile's "4 products"); the hero, sections and closing stay. Runs only on our own home page, and
 	 * never touches a page the owner edited past recognition (no match, no change).
+	 * The other pages lose what quoted a sample person, and get the site's own name where the demo's stood.
+	 *
+	 * @param string[] $renamed The demo's name and the site's own, when that came back.
 	 */
-	public static function drop_home_numbers(): void {
+	public static function drop_home_numbers( array $renamed = array() ): void {
 		$id   = (int) get_option( 'page_on_front' );
 		$data = $id ? get_post_meta( $id, self::HOME_META, true ) : '';
-		if ( ! is_array( $data ) ) {
-			return;
+		if ( is_array( $data ) ) {
+			self::without_samples( $id, (string) ( $data['parts']['stats'] ?? '' ), $renamed );
 		}
+		foreach ( Pages::PAGES as $key ) {
+			$page = Pages::demo_page( $key );
+			if ( $page ) {
+				self::without_samples( $page, '', $renamed );
+			}
+		}
+	}
+
+	/**
+	 * Take out of one of the demo's own pages what only the sample content filled.
+	 *
+	 * @param int      $id      Page.
+	 * @param string   $numbers Its numbers row, '' for none.
+	 * @param string[] $renamed See drop_home_numbers().
+	 */
+	private static function without_samples( int $id, string $numbers, array $renamed ): void {
 		$content = (string) get_post_field( 'post_content', $id );
-		$out     = ! empty( $data['parts']['stats'] ) ? str_replace( (string) $data['parts']['stats'], '', $content ) : $content;
-		$blocks  = parse_blocks( $out );
-		$drop    = static function ( array $blocks ) use ( &$drop ): array {
+		$out     = '' !== $numbers ? str_replace( $numbers, '', $content ) : $content;
+		if ( $renamed && '' === self::edited_title( $id ) ) { // A page the owner edited keeps their words.
+			$out = str_replace( $renamed[0], $renamed[1], $out );
+		}
+		$blocks = parse_blocks( $out );
+		$home   = (int) get_option( 'page_on_front' ) === $id;
+		$drop   = static function ( array $blocks ) use ( &$drop, $home ): array {
 			$kept = array();
 			foreach ( $blocks as $b ) {
 				if ( isset( self::PICKED[ $b['blockName'] ] ) ) {
@@ -557,7 +581,7 @@ final class Theme extends Provider {
 				if ( self::person_gone( $b ) ) {
 					continue;
 				}
-				if ( str_contains( (string) ( $b['attrs']['className'] ?? '' ), Blocks::SECTION ) && self::is_empty_section( $b ) ) {
+				if ( str_contains( (string) ( $b['attrs']['className'] ?? '' ), Blocks::SECTION ) && self::is_empty_section( $b, $home ) ) {
 					continue; // A heading over nothing: its products have nothing to show until the owner adds some.
 				}
 				if ( $b['innerBlocks'] ) {
@@ -586,7 +610,7 @@ final class Theme extends Provider {
 			}
 			return $kept;
 		};
-		$kept    = $drop( $blocks );
+		$kept   = $drop( $blocks );
 		if ( serialize_blocks( $kept ) !== serialize_blocks( $blocks ) ) {
 			$out = serialize_blocks( $kept );
 		}
@@ -631,13 +655,14 @@ final class Theme extends Provider {
 	 * never empty, nor is the page's opening: it carries the page title.
 	 *
 	 * @param array<string,mixed> $section Parsed block.
+	 * @param bool                $home    On the home page a person's card is what its section is there for; elsewhere it is one part of it.
 	 */
-	private static function is_empty_section( array $section ): bool {
+	private static function is_empty_section( array $section, bool $home ): bool {
 		$own   = array();
 		$title = false;
-		$find  = static function ( array $blocks ) use ( &$find, &$own, &$title ): void {
+		$find  = static function ( array $blocks ) use ( &$find, &$own, &$title, $home ): void {
 			foreach ( $blocks as $b ) {
-				if ( $b['blockName'] && ( 'core/query' === $b['blockName'] || ! str_starts_with( $b['blockName'], 'core/' ) || null !== self::person_of( $b ) ) ) {
+				if ( $b['blockName'] && ( 'core/query' === $b['blockName'] || ! str_starts_with( $b['blockName'], 'core/' ) || ( $home && null !== self::person_of( $b ) ) ) ) {
 					$own[] = $b;
 				}
 				$title = $title || ( 'core/heading' === $b['blockName'] && 1 === ( $b['attrs']['level'] ?? 2 ) );
@@ -650,7 +675,14 @@ final class Theme extends Provider {
 		}
 		// This runs in a REST request, which Learnomy takes for the editor's preview: an empty block returned its hint.
 		add_filter( 'learnomy_is_editor_preview', '__return_false', 999 );
-		$shown = array_filter( $own, static fn( array $b ): bool => ! self::person_gone( $b ) && ( '' !== trim( wp_strip_all_tags( render_block( $b ) ) ) || str_contains( render_block( $b ), '<img' ) ) );
+		$shown = array_filter(
+			$own,
+			static function ( array $b ): bool {
+				$html = self::person_gone( $b ) ? '' : render_block( $b );
+				// A list of posts without a link is its own "No posts found" line.
+				return 'wbcom-essential/post-carousel' === $b['blockName'] ? str_contains( $html, '<a ' ) : ( '' !== trim( wp_strip_all_tags( $html ) ) || str_contains( $html, '<img' ) );
+			}
+		);
 		remove_filter( 'learnomy_is_editor_preview', '__return_false', 999 );
 		return $own && ! $shown;
 	}
@@ -1121,8 +1153,9 @@ final class Theme extends Provider {
 				static fn( $a ) => isset( $wp_registered_sidebars[ $a ] ) && empty( $sidebars[ $a ] )
 			)
 		);
+		$dark  = self::dark_footer( $ctx ); // Also for a footer that is full: the look changed the colour of its text.
 		if ( ! $areas ) {
-			return;
+			return; // shortcut: the white site name kept from an older demo's dark footer is lost on a light one; the owner can edit that widget.
 		}
 		$place = static function ( int $k, string $widget ) use ( &$sidebars, $areas ): void {
 			// One column per area; a theme with a single footer area (Reign) gets them side by side.
@@ -1136,7 +1169,6 @@ final class Theme extends Provider {
 		$line   = $pages instanceof Pages && $ctx->includes( 'pages' ) && ( 'community' === $ctx->state->get( 'lead' ) || '' === get_bloginfo( 'description' ) ) ? $pages->footer_line() : ''; // Another site shows its tagline, when it has one.
 		$blocks = (array) get_option( 'widget_block', array() );
 		$b      = $next( $blocks );
-		$dark   = self::dark_footer( $ctx );
 		// On the dark footer a logo drawn for a light page would not read: the name stands there instead.
 		$white                  = $dark ? ',"style":{"color":{"text":"#ffffff"}}' : '';
 		$who                    = get_theme_mod( 'custom_logo' ) && ! $dark ? '<!-- wp:site-logo {"width":140,"style":{"spacing":{"margin":{"bottom":"16px"}}}} /-->' : '<!-- wp:site-title {"level":3,"isLink":false' . $white . '} /-->';
@@ -1201,7 +1233,18 @@ final class Theme extends Provider {
 		$theme = self::theme_family();
 		$look  = \WbcomDemo\Core\Looks::all()[ (string) $ctx->state->get( 'style' ) ] ?? null;
 		$light = 'light' === ( \WbcomDemo\Core\Layouts::all()[ (string) $ctx->state->get( 'layout' ) ]['footer'] ?? '' );
-		if ( $light || ! $look || ! in_array( $theme, array( 'Reign', 'BuddyX', 'BuddyX Pro' ), true ) ) {
+		if ( ! $look || ! in_array( $theme, array( 'Reign', 'BuddyX', 'BuddyX Pro' ), true ) ) {
+			return false;
+		}
+		if ( $light ) {
+			// The look's text colours are for a light page: a dark footer from before would hide them.
+			$page = (string) get_theme_mod( 'site_copyright_background_color', '' );
+			if ( 'BuddyX' === $theme && '' !== $page ) {
+				Snapshot::write( 'theme_mod:background_setting', array( 'background-color' => $page ) + (array) get_theme_mod( 'background_setting', array() ) );
+				Snapshot::write( 'theme_mod:site_copyright_border_color', $page );
+			} elseif ( 'BuddyX Pro' === $theme && '' !== $page ) {
+				Snapshot::write( 'theme_mod:site_footer_background_color', $page );
+			}
 			return false;
 		}
 		$back = self::shade( $look[1] );

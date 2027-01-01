@@ -199,6 +199,7 @@ final class Finisher {
 		// so deleting them cannot be mistaken for an owner change. Product settings wait until complete():
 		// removing content can need them (BuddyPress deletes groups only while Groups is active).
 		$kept_options = 'all' === $mode ? Snapshot::restore( false ) : array();
+		$name         = (string) get_option( 'blogname' );
 		if ( 'keep' === $mode ) {
 			// Their real site carries their own name and logo, not the demo's or the AI idea's; a name they typed stays.
 			$brand = '' !== (string) $state->get( 'brand' ) ? \WbcomDemo\Providers\Theme::BRAND : array();
@@ -224,6 +225,7 @@ final class Finisher {
 					'waiting'      => array(),
 					'removed'      => 0,
 					'kept_options' => $kept_options,
+					'renamed'      => '' !== $name && get_option( 'blogname' ) !== $name ? array( $name, (string) get_option( 'blogname' ) ) : array(), // The pages say the site's own name too.
 					'total'        => self::count_keys( $sel['remove'] ),
 				)
 			)
@@ -518,7 +520,7 @@ final class Finisher {
 			Snapshot::keep( array( 'buddynext_private_community' ) ); // Their real site now: removing a later demo does not open it.
 		}
 		if ( 'all' !== $f['mode'] && $f['remove'] ) {
-			\WbcomDemo\Providers\Theme::drop_home_numbers(); // The kept home page no longer claims the sample's 20 members.
+			\WbcomDemo\Providers\Theme::drop_home_numbers( (array) ( $f['renamed'] ?? array() ) ); // The kept pages no longer claim the sample's 20 members, or quote one.
 		}
 		$issues = array();
 		foreach ( Registry::all() as $id => $p ) {

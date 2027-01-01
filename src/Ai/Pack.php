@@ -694,7 +694,7 @@ final class Pack {
 			. 'one-word category stays one or two words). The originals come from a general demo: when one is about something this '
 			. 'site would not have, such as a jazz night on a running club\'s site, replace its subject, and every name in it, with '
 			. 'something this site really would have. Invented names of clubs, companies and organizers are about the old subject too: rename them. '
-			. 'A text with "when" is about something on that weekday, month and time, in that place: never let it say another day, time of day or season, or online for something at a venue. When it names a promised event, the text is about exactly that event. Different texts stay different: never give two ids the same new '
+			. 'A text with "when" is about something on that weekday, month and time, in that place: never let it say another day, time of day or season, or online for something at a venue. When it names a promised event, the text is about exactly that event. Signed-in members read the pages too: a button never says to create an account, sign up or log in. Write the site\'s name in full or leave it out, never a part of it. Different texts stay different: never give two ids the same new '
 			. 'text, and give each place, street or neighbourhood its own (a site in one city has many). Keep every token like {@3}, %s or %1$s exactly as it appears, '
 			. 'in the same text. Add hashtags only to texts that already have hashtags. Write as the real members of this site would: specific, warm, believable, varied voices, '
 			. 'no marketing tone, no emoji, no links, no prices or numbers that were not in the original, no real people\'s '

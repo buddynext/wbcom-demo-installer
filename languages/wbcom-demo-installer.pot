@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2027-01-01T13:13:58+00:00\n"
+"POT-Creation-Date: 2027-01-01T14:11:35+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: wbcom-demo-installer\n"
@@ -288,7 +288,7 @@ msgstr ""
 
 #. translators: %s: error from the AI connector.
 #: src/Ai/Ask.php:129
-#: src/Ai/Assistant.php:131
+#: src/Ai/Assistant.php:151
 #, php-format
 msgid "The AI connector did not answer: %s"
 msgstr ""
@@ -305,15 +305,15 @@ msgstr ""
 msgid "Confirm it first."
 msgstr ""
 
-#: src/Ai/Assistant.php:125
+#: src/Ai/Assistant.php:142
 msgid "The AI will not help with this request. Change the description, or pick a starting point yourself."
 msgstr ""
 
-#: src/Ai/Assistant.php:128
+#: src/Ai/Assistant.php:145
 msgid "The AI answer was too long for one request."
 msgstr ""
 
-#: src/Ai/Assistant.php:137
+#: src/Ai/Assistant.php:158
 msgid "The AI answer could not be read. Try again, or pick a starting point yourself."
 msgstr ""
 
@@ -385,12 +385,12 @@ msgid "The AI did not suggest a site this installer can build. Try describing it
 msgstr ""
 
 #. translators: 1: product name, 2: reason.
-#: src/Ai/Pack.php:285
+#: src/Ai/Pack.php:289
 #, php-format
 msgid "%1$s: some texts are still our samples. Edit them, or build the demo again. Reason: %2$s"
 msgstr ""
 
-#: src/Ai/Pack.php:375
+#: src/Ai/Pack.php:379
 msgid "The AI text did not pass the check."
 msgstr ""
 
@@ -537,7 +537,7 @@ msgid "Courses"
 msgstr ""
 
 #: src/Ai/Understand.php:284
-#: src/Providers/Eventonomy.php:769
+#: src/Providers/Eventonomy.php:798
 #: assets/js/wizard.js:407
 msgid "Events"
 msgstr ""
@@ -731,11 +731,11 @@ msgstr ""
 msgid "There is no demo to finish."
 msgstr ""
 
-#: src/Core/Finisher.php:363
+#: src/Core/Finisher.php:365
 msgid "Nothing is waiting to be removed."
 msgstr ""
 
-#: src/Core/Finisher.php:510
+#: src/Core/Finisher.php:512
 msgid "The members-only setting, because people have joined. You can open the site in the BuddyNext settings."
 msgstr ""
 
@@ -942,7 +942,7 @@ msgstr ""
 
 #: src/Core/Recipes.php:27
 #: src/Providers/BuddyPress.php:841
-#: src/Providers/Theme.php:1031
+#: src/Providers/Theme.php:1084
 #: assets/js/wizard.js:405
 msgid "Community"
 msgstr ""
@@ -997,7 +997,7 @@ msgstr ""
 
 #: src/Providers/BuddyNext.php:87
 #: src/Providers/CareerBoard.php:132
-#: src/Providers/Eventonomy.php:290
+#: src/Providers/Eventonomy.php:319
 #: src/Providers/Jetonomy.php:86
 #: src/Providers/Learnomy.php:166
 #: src/Providers/Listora.php:129
@@ -1188,39 +1188,39 @@ msgid "Stores"
 msgstr ""
 
 #. translators: %d: events
-#: src/Providers/Eventonomy.php:300
+#: src/Providers/Eventonomy.php:329
 #, php-format
 msgid "%d events, online and in person, with venues, organizers and RSVPs"
 msgstr ""
 
 #. translators: 1: upcoming events, 2: past events
-#: src/Providers/Eventonomy.php:307
+#: src/Providers/Eventonomy.php:336
 #, php-format
 msgid "%1$d upcoming and %2$d past events, online and in person, with venues, organizers and RSVPs"
 msgstr ""
 
-#: src/Providers/Eventonomy.php:345
+#: src/Providers/Eventonomy.php:374
 msgid "event categories"
 msgstr ""
 
-#: src/Providers/Eventonomy.php:346
-#: src/Providers/Eventonomy.php:652
+#: src/Providers/Eventonomy.php:375
+#: src/Providers/Eventonomy.php:681
 msgid "venues"
 msgstr ""
 
-#: src/Providers/Eventonomy.php:347
+#: src/Providers/Eventonomy.php:376
 msgid "organizers"
 msgstr ""
 
-#: src/Providers/Eventonomy.php:348
+#: src/Providers/Eventonomy.php:377
 msgid "events"
 msgstr ""
 
-#: src/Providers/Eventonomy.php:349
+#: src/Providers/Eventonomy.php:378
 msgid "event images"
 msgstr ""
 
-#: src/Providers/Eventonomy.php:651
+#: src/Providers/Eventonomy.php:680
 msgid "upcoming events"
 msgstr ""
 
@@ -1697,6 +1697,11 @@ msgstr ""
 msgid "Latest posts"
 msgstr ""
 
+#: src/Providers/Pages.php:340
+#: src/Providers/Theme.php:445
+msgid "Join in"
+msgstr ""
+
 #: src/Providers/PeepSo.php:89
 msgid "A stream of member posts and link shares, with comments and reactions"
 msgstr ""
@@ -1831,65 +1836,61 @@ msgstr ""
 msgid "home page photo"
 msgstr ""
 
-#: src/Providers/Theme.php:440
+#: src/Providers/Theme.php:438
 msgid "What is inside"
 msgstr ""
 
 #: src/Providers/Theme.php:447
-msgid "Create your account"
+msgid "Members area"
 msgstr ""
 
-#: src/Providers/Theme.php:448
-msgid "Log in"
-msgstr ""
-
-#: src/Providers/Theme.php:500
-#: src/Providers/Theme.php:815
+#: src/Providers/Theme.php:499
+#: src/Providers/Theme.php:845
 #: assets/js/wizard.js:1180
 msgid "Home"
 msgstr ""
 
-#: src/Providers/Theme.php:720
-#: src/Providers/Theme.php:839
+#: src/Providers/Theme.php:750
+#: src/Providers/Theme.php:869
 msgid "Try the demo"
 msgstr ""
 
-#: src/Providers/Theme.php:777
+#: src/Providers/Theme.php:807
 msgid "Menu"
 msgstr ""
 
-#: src/Providers/Theme.php:786
+#: src/Providers/Theme.php:816
 msgid "Main menu"
 msgstr ""
 
 #. translators: %d: number
-#: src/Providers/Theme.php:792
+#: src/Providers/Theme.php:822
 #, php-format
 msgid "Main menu %d"
 msgstr ""
 
-#: src/Providers/Theme.php:828
+#: src/Providers/Theme.php:858
 msgid "More"
 msgstr ""
 
-#: src/Providers/Theme.php:879
+#: src/Providers/Theme.php:932
 msgid "Side panel, members"
 msgstr ""
 
-#: src/Providers/Theme.php:880
+#: src/Providers/Theme.php:933
 msgid "Side panel, visitors"
 msgstr ""
 
-#: src/Providers/Theme.php:1032
+#: src/Providers/Theme.php:1085
 msgid "Explore"
 msgstr ""
 
-#: src/Providers/Theme.php:1033
+#: src/Providers/Theme.php:1086
 msgid "About"
 msgstr ""
 
 #. translators: %s: name of the group of links, such as Community
-#: src/Providers/Theme.php:1156
+#: src/Providers/Theme.php:1209
 #, php-format
 msgid "Footer: %s"
 msgstr ""

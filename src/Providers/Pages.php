@@ -26,7 +26,7 @@ defined( 'ABSPATH' ) || exit;
  */
 final class Pages extends Provider {
 
-	private const PAGES = array( 'about', 'join', 'faq', 'blog' );
+	public const PAGES = array( 'about', 'join', 'faq', 'blog' );
 
 	/**
 	 * {@inheritDoc}
@@ -248,15 +248,15 @@ final class Pages extends Provider {
 			? Blocks::cover( $photo, ( $bare ? Blocks::heading( $title, 1, true ) : '' ) . Blocks::paragraph( $intro ) )
 			: Blocks::section( Blocks::paragraph( $intro ) );
 		// The same way out at the bottom of both: the other page's photo, one line and the sign-up button.
-		$close  = static function ( int $photo ) use ( $c ): string {
-			$inner = Blocks::heading( (string) $c['join']['closing'], 2, (bool) $photo, true ) . Blocks::button( (string) $c['join']['button'], wp_registration_url() );
+		$close  = function ( int $photo ) use ( $c ): string {
+			$inner = Blocks::heading( (string) $c['join']['closing'], 2, (bool) $photo, true ) . Blocks::button( ...$this->join_button() );
 			return $photo ? Blocks::cover( $photo, $inner, 280 ) : Blocks::section( $inner );
 		};
 		$quoted = get_userdata( $ctx->person( (int) $about['quote'][1] ) );
 		$blocks = array(
 			'about' => array(
 				$hero( (int) $image, (string) $about['title'], (string) ( Demos::all()[ (string) $ctx->state->get( 'demo_id' ) ]['about'] ?? $about['intro'] ) ),
-				Blocks::section( Blocks::cards( $cols ) . Blocks::quote( $about['quote'][0], $quoted ? $quoted->display_name : '' ) ),
+				Blocks::section( Blocks::cards( $cols ) . ( $quoted ? Blocks::of_person( (int) $quoted->ID, Blocks::quote( $about['quote'][0], $quoted->display_name ) ) : '' ) ),
 				// One row of three: no carousel arrows over the cards.
 				Blocks::section( Blocks::head( __( 'From the blog', 'wbcom-demo-installer' ), (string) $c['blog']['intro'] ) . self::posts_block( $all, 'grid', 3 ), true ),
 				$close( (int) $join_image ),
@@ -330,12 +330,16 @@ final class Pages extends Provider {
 	}
 
 	/**
-	 * The sign-up button.
+	 * The sign-up button. Members see it as well, and its link takes them into the community, so it never asks for an account.
 	 *
 	 * @return array{0:string,1:string} Label, link.
 	 */
 	public function join_button(): array {
-		return array( (string) $this->content()['join']['button'], wp_registration_url() );
+		$label = (string) $this->content()['join']['button'];
+		if ( 'shop' !== ( new State() )->get( 'niche' ) && preg_match( '/account|sign.?up|register|log.?in/i', $label ) ) {
+			$label = __( 'Join in', 'wbcom-demo-installer' ); // The AI's own words for it.
+		}
+		return array( $label, wp_registration_url() );
 	}
 
 	/**

@@ -148,6 +148,26 @@ $tests['home picture'] = true;
 if ( $lead( 'Eventonomy', array( 'lead' => 'community' ) ) || ! $lead( 'BuddyNext', array( 'lead' => 'community' ) ) ) {
 	$bad[] = 'home picture picked for a product the page does not open with';
 }
+// "First Saturday" is on one: the day found is that weekday, in the first seven days of its month.
+$month = static function ( int $day, string $name ): int {
+	return ( new ReflectionMethod( WbcomDemo\Providers\Eventonomy::class, 'in_month' ) )->invoke( null, $day, $name );
+};
+$tests['in month'] = true;
+foreach ( range( 2, 8 ) as $day ) {
+	$date  = static fn( string $name ): array => array_map( 'intval', explode( ' ', wp_date( 'w j t', time() + $month( $day, $name ) * DAY_IN_SECONDS ) ) );
+	$w     = (int) wp_date( 'w', time() + $day * DAY_IN_SECONDS );
+	$first = $date( 'First Saturday Chai' );
+	$last  = $date( 'Last Friday Social' );
+	if ( $first[0] !== $w || $first[1] > 7 || $last[0] !== $w || $last[1] + 7 <= $last[2] || $month( $day, 'Saturday First 5K' ) !== $day ) {
+		$bad[] = "a first or last weekday of the month, from day $day";
+	}
+}
+require_once ABSPATH . '/src/Ai/Assistant.php';
+$tests['failure'] = true;
+$kind = static fn( string $message ): string => WbcomDemo\Ai\Assistant::failure( $message )->get_error_code();
+if ( array( 'wbcom_demo_ai_shape', 'wbcom_demo_ai_declined', 'wbcom_demo_ai_long', 'wbcom_demo_ai_failed' ) !== array_map( $kind, array( 'Unexpected Anthropic API response: Invalid "stop_reason" key: Invalid stop reason "schema_enforcement_failed".', 'Unexpected Anthropic API response: missing the "content" key', 'Token limit reached', 'cURL error 28' ) ) ) {
+	$bad[] = 'what an error of the AI connector means';
+}
 // The writer's name is above every post; in the text the AI takes it for somebody else.
 $people          = array_column( require ABSPATH . '/content/people.php', 'name' );
 $tests['writer'] = true;
