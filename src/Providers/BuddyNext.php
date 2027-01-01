@@ -76,6 +76,13 @@ final class BuddyNext extends Provider {
 	/**
 	 * {@inheritDoc}
 	 */
+	public function ai_names(): array {
+		return array( 'spaces', 'name' );
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
 	public function pro_label(): string {
 		return defined( 'BUDDYNEXTPRO_VERSION' ) ? __( 'Pro add-on active', 'wbcom-demo-installer' ) : '';
 	}

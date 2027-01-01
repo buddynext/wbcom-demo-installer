@@ -88,7 +88,48 @@ final class Pack {
 			self::$maps = State::BUILDING === $state->get( 'status' ) ? (array) $state->get( 'ai_maps' ) : array();
 		}
 		$map = (array) ( self::$maps[ $id ] ?? array() );
-		return $map ? self::swap( $content, $map ) : $content;
+		if ( ! $map ) {
+			return $content;
+		}
+		$content  = self::swap( $content, $map );
+		$provider = null !== $profile ? Registry::get( $id ) : null;
+		return $provider ? $provider->ai_fit( $content, (array) ( self::$seeding ?? new State() )->get( 'brief' ) ) : $content;
+	}
+
+	/**
+	 * The names of a provider's main items that visitors can see, in order: those an idea's promised names can replace.
+	 *
+	 * @param Provider                $provider Provider.
+	 * @param array<int|string,mixed> $content  Its content, in our shape or the product's own.
+	 * @return string[]
+	 */
+	public static function names( Provider $provider, array $content ): array {
+		$keys = $provider->ai_names();
+		$list = (string) array_shift( $keys );
+		if ( ! $keys ) {
+			return array();
+		}
+		$rows = array_is_list( $content ) ? $content : (array) ( $content[ $list ] ?? array() );
+		if ( ! $rows ) {
+			foreach ( array_filter( $content, 'is_array' ) as $groups ) { // Jetonomy's spaces sit inside its categories.
+				foreach ( array_filter( $groups, 'is_array' ) as $group ) {
+					$rows = array_merge( $rows, (array) ( $group[ $list ] ?? array() ) );
+				}
+			}
+		}
+		$out = array();
+		foreach ( $rows as $row ) {
+			if ( ! is_array( $row ) || ! in_array( $row['status'] ?? 'published', array( 'published', 'publish' ), true ) || 'public' !== ( $row['visibility'] ?? 'public' ) || (int) ( $row['day'] ?? 0 ) < 0 ) {
+				continue;
+			}
+			foreach ( $keys as $key ) {
+				if ( is_string( $row[ $key ] ?? null ) && '' !== $row[ $key ] ) {
+					$out[] = $row[ $key ];
+					break;
+				}
+			}
+		}
+		return array_values( array_unique( $out ) );
 	}
 
 	/**
@@ -114,7 +155,7 @@ final class Pack {
 		if ( ! $part ) {
 			return '';
 		}
-		$map = self::ask( $provider, $part, $state );
+		$map = self::ask( $provider, $part, $state, self::names( $provider, self::curated( $provider ) ) );
 		if ( is_string( $map ) ) {
 			return $map;
 		}
@@ -157,10 +198,14 @@ final class Pack {
 		$maps  = (array) $state->get( 'ai_maps' );
 		$known = (array) ( $maps[ $id ] ?? array() );
 		$found = array();
-		self::collect( $content, array_merge( self::SKIP_KEYS, $provider->ai_skip_keys() ), array_flip( $provider->ai_keep() ), '', $found );
+		$brief = (array) $state->get( 'brief' );
+		// Here a category is the name visitors read, not a slug; the site's town is set by ai_fit() and never reworded.
+		$skip  = array_merge( array_diff( self::SKIP_KEYS, array( 'category' ) ), $provider->ai_skip_keys() );
+		$names = self::names( $provider, $content );
+		self::collect( $provider->ai_fit( $content, $brief ), $skip, array_flip( array_merge( $provider->ai_keep(), array( (string) ( $brief['city'] ?? '' ) ) ) ), '', $found );
 		$todo = array_values( array_filter( $found, static fn( array $t ): bool => ! isset( $known[ $t['text'] ] ) && ! in_array( $t['text'], $known, true ) ) );
 		foreach ( self::split( $todo ) as $part ) {
-			$map = self::ask( $provider, $part, $state, false );
+			$map = self::ask( $provider, $part, $state, $names, false );
 			if ( is_string( $map ) ) {
 				$state->set( 'notes', array_values( array_unique( array_merge( (array) $state->get( 'notes' ), array( $provider->label() . ': ' . $map ) ) ) ) );
 				return; // The product's own text is used for the rest.
@@ -178,28 +223,42 @@ final class Pack {
 	 * @param Provider                                   $provider Provider.
 	 * @param array<int,array{text:string,photo:string}> $part     Texts, by index.
 	 * @param State                                      $state    Build state.
-	 * @param bool                                       $swap     Whether these texts' photos can be replaced; a product's own cannot.
+	 * @param string[]                                   $names    Texts that name the product's main items (names()).
+	 * @param bool                                       $swap     Whether these texts' photos can be replaced; for a product's own, the AI picks one of ours.
 	 * @return array<string,string>|string
 	 */
-	private static function ask( Provider $provider, array $part, State $state, bool $swap = true ) {
+	private static function ask( Provider $provider, array $part, State $state, array $names = array(), bool $swap = true ) {
 		$brief = (array) $state->get( 'brief' );
+		$known = (array) ( ( (array) $state->get( 'ai_maps' ) )[ $provider->id() ] ?? array() );
 		if ( ! $swap ) {
-			unset( $brief['photos'] ); // No search words, and the text keeps fitting the product's own picture.
+			unset( $brief['photos'] ); // No search words: see $library.
 		}
-		$replace = '' !== (string) ( $brief['photos'] ?? '' );
-		$items   = array();
+		// The names the idea promised that no item has yet, and the items here that can take one.
+		$names    = array_values( array_intersect( array_column( $part, 'text' ), $names ) );
+		$promised = $names ? array_values( array_diff( (array) ( $brief['named'][ $provider->id() ] ?? array() ), $known ) ) : array();
+		$replace  = '' !== (string) ( $brief['photos'] ?? '' );
+		$pick     = array(); // Photo of a product's own row => the first item beside it, which chooses the new one.
+		$items    = array();
 		foreach ( $part as $n => $item ) {
+			$photo = $item['photo'];
+			if ( ! $swap && '' !== $photo ) {
+				$first = ! isset( $pick[ $photo ] ) && ! isset( $known[ $photo ] );
+				$pick += $first ? array( $photo => $n ) : array();
+				$photo = $first ? 'choose' : '';
+			}
 			$items[] = array_filter(
 				array(
 					'id'    => 't' . $n,
 					'text'  => $item['text'],
 					// A photo that is replaced is only flagged: its file name would lead the AI to describe the old picture.
-					'photo' => $replace && '' !== $item['photo'] ? 'yes' : $item['photo'],
+					'photo' => $replace && '' !== $photo ? 'yes' : $photo,
+					'item'  => $promised && in_array( $item['text'], $names, true ) ? 'name' : '',
 				)
 			);
 		}
-		$ask    = static fn() => Assistant::json( self::system( $brief ), self::prompt( $provider, $brief, $items ), self::schema( '' !== (string) ( $brief['photos'] ?? '' ) ), 8000 );
-		$answer = $ask();
+		$library = $pick ? array_map( 'basename', (array) glob( WBCOM_DEMO_DIR . 'media/photos/*.jpg' ) ) : array();
+		$ask     = static fn() => Assistant::json( self::system( $brief, (bool) $library ), self::prompt( $provider, $brief, $items, $promised, $library ), self::schema( $replace || $library ), 8000 );
+		$answer  = $ask();
 		if ( is_wp_error( $answer ) ) {
 			$answer = $ask(); // Once more: a model can fail its output format on one try and pass on the next.
 		}
@@ -207,20 +266,34 @@ final class Pack {
 			return $answer->get_error_message();
 		}
 		// New texts this product already uses, so a later chunk cannot reuse one for a different original.
-		$map = self::check( $part, $answer, array_flip( (array) ( ( (array) $state->get( 'ai_maps' ) )[ $provider->id() ] ?? array() ) ) );
+		$map = self::check( $part, $answer, array_flip( $known ), $promised );
 		if ( count( $map ) < 0.6 * count( $part ) ) {
 			return __( 'the AI text did not pass the check, so the sample text was used', 'wbcom-demo-installer' );
 		}
-		if ( '' !== (string) ( $brief['photos'] ?? '' ) ) {
+		// A promised name the AI gave to no item goes to the next one that can take it: the owner was told it will be there.
+		foreach ( array_diff( $promised, $map ) as $name ) {
+			foreach ( $names as $old ) {
+				if ( ! in_array( $map[ $old ] ?? '', $promised, true ) ) {
+					$map[ $old ] = $name;
+					break;
+				}
+			}
+		}
+		if ( $replace || $library ) {
 			$queries = array();
 			foreach ( (array) ( $answer['items'] ?? array() ) as $row ) {
 				$n    = is_array( $row ) ? (int) substr( (string) ( $row['id'] ?? '' ), 1 ) : -1;
 				$file = (string) ( $part[ $n ]['photo'] ?? '' );
 				if ( '' !== $file && is_string( $row['image'] ?? null ) ) {
-					$queries[ $file ] = $row['image'];
+					$queries[ $file ] = $queries[ $file ] ?? $row['image'];
 				}
 			}
-			Photos::want( $queries, $state );
+			if ( $replace ) {
+				Photos::want( $queries, $state );
+			}
+			foreach ( $library ? array_intersect( array_intersect_key( $queries, $pick ), $library ) : array() as $file => $ours ) {
+				$map[ $file ] = WBCOM_DEMO_DIR . 'media/photos/' . $ours; // Eventonomy takes a full path in place of its own file name.
+			}
 		}
 		return $map;
 	}
@@ -237,22 +310,30 @@ final class Pack {
 		if ( ! $provider ) {
 			return array();
 		}
-		$file = WBCOM_DEMO_DIR . 'content/' . $id . '.php';
+		$content = self::curated( $provider );
+		$skip    = array_merge( self::SKIP_KEYS, $provider->ai_skip_keys() );
+		$keep    = array_flip( $provider->ai_keep() );
+		$found   = array();
+		self::collect( $content, $skip, $keep, '', $found );
+		return array_values( $found );
+	}
+
+	/**
+	 * A provider's curated content, before any rewriting: only the home section when the product seeds its own demo.
+	 *
+	 * @param Provider $provider Provider.
+	 * @return array<int|string,mixed>
+	 */
+	private static function curated( Provider $provider ): array {
+		$file = WBCOM_DEMO_DIR . 'content/' . $provider->id() . '.php';
 		if ( ! is_readable( $file ) ) {
 			return array();
 		}
 		self::$raw = true;
 		/** This filter is documented in src/Core/Provider.php */
-		$content   = (array) apply_filters( 'wbcom_demo_content', (array) require $file, $id );
+		$content   = (array) apply_filters( 'wbcom_demo_content', (array) require $file, $provider->id() );
 		self::$raw = false;
-		if ( '' !== \WbcomDemo\Core\AbilityDemo::ns( $provider ) ) {
-			$content = array( 'home' => $content['home'] ?? array() ); // The product writes the rest itself.
-		}
-		$skip  = array_merge( self::SKIP_KEYS, $provider->ai_skip_keys() );
-		$keep  = array_flip( $provider->ai_keep() );
-		$found = array();
-		self::collect( $content, $skip, $keep, '', $found );
-		return array_values( $found );
+		return '' !== \WbcomDemo\Core\AbilityDemo::ns( $provider ) ? array( 'home' => $content['home'] ?? array() ) : $content;
 	}
 
 	/**
@@ -369,9 +450,10 @@ final class Pack {
 	 * @param array<int,array{text:string,photo:string}> $part   Texts sent, by index.
 	 * @param array<string,mixed>                        $answer Decoded answer.
 	 * @param array<string,string>                       $taken  New text => original, already used.
+	 * @param string[]                                   $names  Names the idea promised: used as they are, however long the original was.
 	 * @return array<string,string> Original => new.
 	 */
-	public static function check( array $part, array $answer, array $taken = array() ): array {
+	public static function check( array $part, array $answer, array $taken = array(), array $names = array() ): array {
 		$back = array();
 		foreach ( (array) ( $answer['items'] ?? array() ) as $row ) {
 			if ( is_array( $row ) && isset( $row['id'], $row['text'] ) && is_string( $row['text'] ) ) {
@@ -388,7 +470,7 @@ final class Pack {
 			// Plain text only (content is created as the admin, who may post HTML), line breaks kept.
 			$new = trim( implode( "\n", array_map( 'sanitize_text_field', explode( "\n", wp_strip_all_tags( $new ) ) ) ) );
 			$max = max( 40, (int) ( mb_strlen( $old ) * 2.5 ) );
-			if ( '' === $new || mb_strlen( $new ) > min( $max, 3000 ) ) {
+			if ( '' === $new || ( mb_strlen( $new ) > min( $max, 3000 ) && ! in_array( $new, $names, true ) ) ) {
 				continue;
 			}
 			// Mention tokens ({@3}) and printf placeholders (%s, %1$s) must survive exactly.
@@ -426,13 +508,16 @@ final class Pack {
 	/**
 	 * Instructions.
 	 *
-	 * @param array<string,mixed> $brief The idea the owner picked.
+	 * @param array<string,mixed> $brief  The idea the owner picked.
+	 * @param bool                $choose Whether the AI chooses each item's photo from our library.
 	 */
-	private static function system( array $brief ): string {
+	private static function system( array $brief, bool $choose = false ): string {
 		return 'You rewrite the sample content of a demo website so it fits one specific site. You receive short texts '
 			. 'with ids: names, titles, descriptions, posts, replies and bios. Return every id with its new text. Keep each '
 			. 'text\'s role and length close to the original (a title stays a short title, a reply stays a short reply, a '
-			. 'one-word category stays one or two words). Different texts stay different: never give two ids the same new '
+			. 'one-word category stays one or two words). The originals come from a general demo: when one is about something this '
+			. 'site would not have, such as a jazz night on a running club\'s site, replace its subject, and every name in it, with '
+			. 'something this site really would have. Different texts stay different: never give two ids the same new '
 			. 'text, and give each place, street or neighbourhood its own (a site in one city has many). Keep every token like {@3}, %s or %1$s exactly as it appears, '
 			. 'in the same text. Add hashtags only to texts that already have hashtags. Write as the real members of this site would: specific, warm, believable, varied voices, '
 			. 'no marketing tone, no emoji, no links, no prices or numbers that were not in the original, no real people\'s '
@@ -440,7 +525,9 @@ final class Pack {
 			. ( '' !== (string) ( $brief['photos'] ?? '' )
 				? ' For every item that has a photo, also give "image": 2 to 5 plain English search words for a stock photo that fits '
 					. 'the new text and shows what this site is about; name the site\'s main subject in most of them (a place, object, activity or scene; no named people, brands or logos).'
-				: ' When an item has a photo, the new text must still fit what that photo shows (the file name describes it).' )
+				: ( $choose
+					? ' For every item whose photo is "choose", also give "image": the file name from the list of pictures that fits that item and the texts after it best. Use one twice only when no other fits.'
+					: ' When an item has a photo, the new text must still fit what that photo shows (the file name describes it).' ) )
 			. ( '' !== Guides::get( 'site' ) ? "\n\nAbout the whole site: " . Guides::get( 'site' ) : '' );
 	}
 
@@ -450,9 +537,18 @@ final class Pack {
 	 * @param Provider                        $provider Provider.
 	 * @param array<string,mixed>             $brief    Brief.
 	 * @param array<int,array<string,string>> $items    Texts with ids.
+	 * @param string[]                        $promised Names items here must get.
+	 * @param string[]                        $library  Picture files to choose from.
 	 */
-	private static function prompt( Provider $provider, array $brief, array $items ): string {
+	private static function prompt( Provider $provider, array $brief, array $items, array $promised = array(), array $library = array() ): string {
 		$guide = Guides::get( $provider->id() );
+		$guide = '' !== $guide ? "\n\nWhat good content is here: " . $guide : '';
+		if ( $promised ) {
+			$guide .= "\n\nThe owner was promised these by name: \"" . implode( '", "', $promised ) . '". Give each to one id marked "item": "name", the one it suits best, as exactly that text, and write the texts that follow it about that.';
+		}
+		if ( $library ) {
+			$guide .= "\n\nPictures to choose from: " . implode( ', ', $library );
+		}
 		return sprintf(
 			"The site: %s, \"%s\".\nAbout it: %s\nWho it is for: %s\nTone: %s\nWhat it has: %s\n\nThese texts are the sample content for %s (%s). Rewrite each one for this site.%s\n\n%s",
 			(string) ( $brief['name'] ?? '' ),
@@ -463,7 +559,7 @@ final class Pack {
 			implode( '; ', (array) ( $brief['highlights'] ?? array() ) ),
 			$provider->label(),
 			wp_strip_all_tags( $provider->summary() ),
-			'' !== $guide ? "\n\nWhat good content is here: " . $guide : '',
+			$guide,
 			(string) wp_json_encode( $items, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT )
 		);
 	}
@@ -482,7 +578,7 @@ final class Pack {
 		if ( $photos ) {
 			$props['image'] = array(
 				'type'        => 'string',
-				'description' => 'Only for items with a photo: search words for a matching stock photo.',
+				'description' => 'Only for items with a photo, as the instructions say.',
 			);
 		}
 		return array(

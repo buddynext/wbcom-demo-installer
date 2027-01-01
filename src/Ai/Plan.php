@@ -73,7 +73,21 @@ final class Plan {
 	 * @return array<string,mixed>
 	 */
 	public static function schema(): array {
-		$props  = array();
+		// Where the site is, so its events and dates fit the place (Eventonomy::ai_fit, Engine::start_build).
+		$props  = array(
+			'city'     => array(
+				'type'        => 'string',
+				'description' => 'The one town or city this site is for, as written in an address, e.g. "Leeds". Empty when it has no single one.',
+			),
+			'country'  => array(
+				'type'        => 'string',
+				'description' => 'Two-letter ISO 3166 code of the site\'s country, e.g. "GB". Empty when it has no single one.',
+			),
+			'timezone' => array(
+				'type'        => 'string',
+				'description' => 'IANA time zone of that place, e.g. "Europe/London". Empty when it has no single one.',
+			),
+		);
 		$styles = array_keys( Looks::all() );
 		if ( $styles ) {
 			$props['style'] = array(
@@ -119,15 +133,19 @@ final class Plan {
 	 * Keep only what exists, within each product's limits. Used on the AI answer and on what the wizard sends back.
 	 *
 	 * @param array<string,mixed> $raw Idea or brief: style, amounts, setup (list form from the AI, keyed form from the wizard).
-	 * @return array{style:string,amounts:array<string,array<string,int>>,setup:array<string,array<int,array{section:string,label:string,tip:string}>>}
+	 * @return array{style:string,city:string,country:string,timezone:string,amounts:array<string,array<string,int>>,setup:array<string,array<int,array{section:string,label:string,tip:string}>>}
 	 */
 	public static function clean( array $raw ): array {
 		$products = self::products();
-		$style    = (string) ( $raw['style'] ?? '' );
+		$text     = static fn( string $key ): string => trim( sanitize_text_field( is_scalar( $raw[ $key ] ?? '' ) ? (string) ( $raw[ $key ] ?? '' ) : '' ) );
+		$style    = $text( 'style' );
 		$out      = array(
-			'style'   => isset( Looks::all()[ $style ] ) ? $style : '',
-			'amounts' => array(),
-			'setup'   => array(),
+			'style'    => isset( Looks::all()[ $style ] ) ? $style : '',
+			'city'     => mb_substr( $text( 'city' ), 0, 60 ),
+			'country'  => preg_match( '/^[A-Z]{2}$/', strtoupper( $text( 'country' ) ) ) ? strtoupper( $text( 'country' ) ) : '',
+			'timezone' => in_array( $text( 'timezone' ), timezone_identifiers_list(), true ) ? $text( 'timezone' ) : '',
+			'amounts'  => array(),
+			'setup'    => array(),
 		);
 		foreach ( self::pairs( $raw['amounts'] ?? array(), 'kind', 'count' ) as list( $id, $kind, $count ) ) {
 			$k = $products[ $id ]['kinds'][ $kind ] ?? null;

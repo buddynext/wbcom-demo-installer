@@ -438,6 +438,27 @@ abstract class Provider {
 	}
 
 	/**
+	 * Where this product's main items and their names are in its content: the list's key, then the key or index of the
+	 * name in a row. An AI idea can promise an item of this product by name, and the build gives one exactly that name.
+	 *
+	 * @return array<int,string|int> Empty when an idea cannot name one.
+	 */
+	public function ai_names(): array {
+		return array();
+	}
+
+	/**
+	 * Fit the sample content a product passed for its own demo to an AI build, after its text was rewritten.
+	 *
+	 * @param array<int|string,mixed> $content Content, in the product's own shape.
+	 * @param array<string,mixed>     $brief   The idea the owner picked.
+	 * @return array<int|string,mixed>
+	 */
+	public function ai_fit( array $content, array $brief ): array { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed -- for the products that need it.
+		return $content;
+	}
+
+	/**
 	 * Settings that present this product at its best in a demo, applied before its content.
 	 * Option name => value; an array value is merged into an array option; "transient:<name>" => null
 	 * clears a one-time activation redirect. "Start my real site" keeps

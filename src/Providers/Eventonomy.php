@@ -149,6 +149,38 @@ final class Eventonomy extends Provider {
 	/**
 	 * {@inheritDoc}
 	 */
+	public function ai_names(): array {
+		return array( 'events', 'title', 0 );
+	}
+
+	/**
+	 * {@inheritDoc}
+	 *
+	 * @param array<int|string,mixed> $content Content, in the product's own shape.
+	 * @param array<string,mixed>     $brief   The idea the owner picked.
+	 * @return array<int|string,mixed>
+	 */
+	public function ai_fit( array $content, array $brief ): array {
+		// Eventonomy's sample events are spread over US cities; the owner's site has one place, and its own time zone.
+		$zone = (string) ( $brief['timezone'] ?? '' );
+		$zone = '' !== $zone ? $zone : wp_timezone_string();
+		foreach ( (array) ( $content['events'] ?? array() ) as $n => $row ) {
+			if ( ! is_array( $row ) ) {
+				continue;
+			}
+			$row['timezone'] = in_array( $zone, timezone_identifiers_list(), true ) ? $zone : 'UTC';
+			$row['country']  = (string) ( $brief['country'] ?? '' );
+			if ( '' !== (string) ( $brief['city'] ?? '' ) && '' !== (string) ( $row['city'] ?? '' ) ) {
+				$row['city'] = $brief['city'];
+			}
+			$content['events'][ $n ] = $row;
+		}
+		return $content;
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
 	public function pro_label(): string {
 		return defined( 'EVENTONOMY_PRO_VERSION' ) ? __( 'Pro add-on active', 'wbcom-demo-installer' ) : '';
 	}

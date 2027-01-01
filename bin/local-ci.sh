@@ -13,6 +13,9 @@ find . -name '*.php' -not -path './vendor/*' -not -path './dist/*' -print0 | xar
 step "photo credits"
 php bin/check-photos.php || fail=1
 
+step "AI build"
+php bin/check-ai-build.php || fail=1
+
 step "phpcs"
 phpcs --standard=phpcs.xml.dist -q || fail=1
 

@@ -75,7 +75,7 @@ final class Ideas {
 			. 'starting points and products can build; never invent products, plugins, pages or features. Each idea is a '
 			. 'believable, specific site a real owner could launch: a clear audience, a name that sounds like a real '
 			. 'community or business (no "demo", "sample" or "test"), and highlights naming the actual spaces, courses, '
-			. 'events, listings, jobs or services it would have. When the site is for one place, the description names that town or region. BuddyNext, MediaVerse and Jetonomy are always part of '
+			. 'events, listings, jobs or services it would have: the build makes one item under exactly the name you give, so use the name an owner would type as its title, and only for products of that idea. When the site is for one place, the description names that town or region. BuddyNext, MediaVerse and Jetonomy are always part of '
 			. 'every idea, and Wbcom Essential adds its About, Join, FAQ and Blog pages and blog posts to every idea. Make the three ideas clearly different from each other. No links, no prices unless asked, no '
 			. 'emoji. Write every text value in the language given. When set up choices are listed, pick a style, '
 			. 'amounts and setup tips for each idea from those lists only.';
@@ -131,7 +131,8 @@ final class Ideas {
 	public static function schema(): array {
 		$recipes  = array_values( array_diff( array_keys( Recipes::all() ), array( 'everything' ) ) );
 		$products = array_keys( self::products() );
-		$plan     = Plan::schema(); // Palette, amounts and setup tips, when this site offers them.
+		$named    = array_values( array_filter( $products, static fn( $id ) => (bool) Registry::get( $id )?->ai_names() ) );
+		$plan     = Plan::schema(); // Place, palette, amounts and setup tips, when this site offers them.
 		// Only keywords every connector accepts (Anthropic rejects minItems above 1, and length limits vary):
 		// counts and lengths are enforced in check(), and the prompt states them.
 		$text = static fn( int $max ): array => array(
@@ -184,7 +185,22 @@ final class Ideas {
 							'highlights' => array(
 								'type'        => 'array',
 								'description' => 'Up to 6 concrete things the site will have.',
-								'items'       => $text( 120 ),
+								'items'       => array(
+									'type'                 => 'object',
+									'additionalProperties' => false,
+									'required'             => array( 'product', 'name', 'about' ),
+									'properties'           => array(
+										'product' => array(
+											'type' => 'string',
+											'enum' => $named,
+										),
+										'name'    => $text( 50 ),
+										'about'   => array(
+											'type'        => 'string',
+											'description' => 'What it is, in a few words, without repeating the name. At most 70 characters.',
+										),
+									),
+								),
 							),
 						),
 					),
@@ -241,6 +257,25 @@ final class Ideas {
 					$why[ $pid ] = $clean( $w['reason'] ?? '', 160 );
 				}
 			}
+			// What the owner is promised: a line to read, and the name the build gives that product's item (Pack).
+			$lines = array();
+			$named = array();
+			foreach ( array_slice( (array) ( $idea['highlights'] ?? array() ), 0, 6 ) as $h ) {
+				$pid   = is_array( $h ) ? (string) ( $h['product'] ?? '' ) : '';
+				$title = is_array( $h ) ? $clean( $h['name'] ?? '', 50 ) : '';
+				if ( '' === $title || ! in_array( $pid, $ids, true ) || ! Registry::get( $pid )?->ai_names() || in_array( $title, $named[ $pid ] ?? array(), true ) ) {
+					continue;
+				}
+				$named[ $pid ][] = $title;
+				$about           = $clean( $h['about'] ?? '', 68 );
+				$lines[]         = '' !== $about ? $title . ': ' . $about : $title;
+			}
+			$plan = self::only( Plan::clean( $idea ), $ids );
+			foreach ( $plan['amounts'] as $pid => $kinds ) {
+				// Room for each of them on top of what the product always makes; clean() keeps it under the product's limit.
+				$plan['amounts'][ $pid ] = array_map( static fn( int $n ): int => $n + count( $named[ $pid ] ?? array() ), $kinds );
+			}
+			$plan  = self::only( Plan::clean( $plan ), $ids );
 			$out[] = array(
 				'name'       => $name,
 				'tagline'    => $clean( $idea['tagline'] ?? '', 120 ),
@@ -250,8 +285,9 @@ final class Ideas {
 				'products'   => $ids,
 				'missing'    => array_values( array_filter( $ids, static fn( $id ) => 'active' !== $products[ $id ]['state'] ) ),
 				'why'        => $why,
-				'highlights' => array_values( array_filter( array_map( static fn( $h ) => $clean( $h, 120 ), array_slice( (array) ( $idea['highlights'] ?? array() ), 0, 6 ) ) ) ),
-			) + self::only( Plan::clean( $idea ), $ids );
+				'highlights' => $lines,
+				'named'      => $named,
+			) + $plan;
 		}
 		return $out;
 	}

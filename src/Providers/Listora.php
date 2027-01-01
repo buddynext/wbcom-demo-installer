@@ -118,6 +118,13 @@ final class Listora extends Provider {
 	/**
 	 * {@inheritDoc}
 	 */
+	public function ai_names(): array {
+		return array( 'listings', 'title', 1 );
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
 	public function pro_label(): string {
 		return defined( 'WB_LISTORA_PRO_VERSION' ) ? __( 'Pro add-on active', 'wbcom-demo-installer' ) : '';
 	}

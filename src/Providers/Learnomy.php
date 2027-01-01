@@ -129,6 +129,39 @@ final class Learnomy extends Provider {
 	/**
 	 * {@inheritDoc}
 	 */
+	public function ai_names(): array {
+		return array( 'courses', 'title' );
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
+	public function ai_skip_keys(): array {
+		return array( 'topics' ); // Learnomy's own words for choosing courses, never shown.
+	}
+
+	/**
+	 * {@inheritDoc}
+	 *
+	 * @param array<int|string,mixed> $content Content, in the product's own shape.
+	 * @param array<string,mixed>     $brief   The idea the owner picked.
+	 * @return array<int|string,mixed>
+	 */
+	public function ai_fit( array $content, array $brief ): array {
+		// Learnomy adds the courses whose topics share most words with the site's description: the promised ones come first.
+		$named = (array) ( $brief['named'][ $this->id() ] ?? array() );
+		$words = mb_strtolower( (string) preg_replace( '/[^\p{L}\p{N}]+/u', ' ', ( $brief['description'] ?? '' ) . ' ' . ( $brief['audience'] ?? '' ) ) );
+		foreach ( $content as $n => $row ) {
+			if ( is_array( $row ) && in_array( $row['title'] ?? '', $named, true ) ) {
+				$content[ $n ]['topics'] = $words;
+			}
+		}
+		return $content;
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
 	public function pro_label(): string {
 		return defined( 'LEARNOMY_PRO_VERSION' ) ? __( 'Pro add-on active', 'wbcom-demo-installer' ) : '';
 	}

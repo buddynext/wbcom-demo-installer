@@ -19,7 +19,7 @@ Wbcom Assistant builds a complete sample site either way. Both ways give you the
 | **Photos** | The Assistant's own photo library | Our photo library by default. On **Review** you can switch to Openverse (free, no account) or Pixabay (your own free key) to get photos that match your site |
 | **What it needs** | Nothing extra | WordPress 7.0 or later and an AI connector under **Settings > Connectors** (Anthropic, Google or OpenAI) with your own key |
 | **Cost** | Free | Free from us. The AI requests are billed to your own AI account |
-| **Time** | A few minutes | A few minutes more, while the text is written |
+| **Time** | A few minutes | About a minute more for each product, while the text is written. **Review** shows the estimate |
 | **What leaves your site** | Nothing | Your description, the site language, the list of Wbcom products and the sample text being rewritten go to your AI connector. No user data, passwords or keys are sent |
 | **Removing it** | One step removes it all | The same |
 
@@ -41,13 +41,14 @@ The text is the same on every site that picks this demo. It is there to show the
 3. Choose **Suggest 3 site ideas**, then **Use this idea** on the one you like. The next steps open with its choices made. You can change any of them.
 4. Choose **Build my demo**.
 
-The Assistant then writes the text for every product on the site, including the products that build their own sample content, such as courses, events and places. Every piece of text passes the Assistant's checks before it is used. It must keep its place, its length and its links. Two different items never get the same new name, so categories and places stay distinct.
+The Assistant then writes the text for every product on the site, including the products that build their own sample content, such as courses, events and places. Every piece of text passes the Assistant's checks before it is used. It must keep its place, its length and its links. Two different items never get the same new name, so categories and places stay distinct. Everything named under **Your site will have** is made under exactly that name.
 
 ## What to expect from AI
 
 - **Some text can stay as our sample text.** If a part of the AI's answer does not pass the checks, that part keeps our own text, and the build carries on. The ready screen names which product it was. A build never fails because of AI.
 - **Photos are there to show the layout.** The sample photos show what each section can look like; you add your own when you make the site real. If you want photos closer to your topic for the demo itself, choose Openverse or Pixabay on **Review**.
-- **Numbers, dates, prices and map locations are not rewritten.** Places keep their sample map pins, and times show in your site's timezone. Set your timezone under **Settings > General** before you build.
+- **Numbers, dates, prices and map locations are not rewritten.** Places keep their sample map pins.
+- **Events use your place.** When your description names a town or region, events get its town, country and time zone. If your site still has the default UTC, its timezone is set to that place too. If it has a timezone already, it stays as it is. You can change it under **Settings > General**.
 - **Each idea is new.** Asking again gives different ideas, and building the same idea twice gives different wording.
 
 ## Which should I use?

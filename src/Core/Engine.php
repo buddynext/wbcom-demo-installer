@@ -43,9 +43,13 @@ final class Engine {
 	 * @return array<string,mixed>
 	 */
 	private static function brief( array $raw ): array {
-		$text = static fn( $v, int $max ): string => mb_substr( trim( sanitize_text_field( is_scalar( $v ) ? (string) $v : '' ) ), 0, $max );
+		$text  = static fn( $v, int $max ): string => mb_substr( trim( sanitize_text_field( is_scalar( $v ) ? (string) $v : '' ) ), 0, $max );
 		require_once ABSPATH . 'wp-admin/includes/translation-install.php';
-		$all  = 'en_US' === get_locale() ? array() : wp_get_available_translations();
+		$all   = 'en_US' === get_locale() ? array() : wp_get_available_translations();
+		$named = array();
+		foreach ( array_slice( (array) ( $raw['named'] ?? array() ), 0, 10, true ) as $id => $names ) {
+			$named[ sanitize_key( (string) $id ) ] = array_values( array_filter( array_map( static fn( $n ) => $text( $n, 50 ), array_slice( (array) $names, 0, 6 ) ) ) );
+		}
 		return array(
 			'description' => $text( $raw['description'] ?? '', 600 ),
 			'name'        => $text( $raw['name'] ?? '', 60 ),
@@ -53,6 +57,7 @@ final class Engine {
 			'audience'    => $text( $raw['audience'] ?? '', 160 ),
 			'tone'        => $text( $raw['tone'] ?? '', 60 ),
 			'highlights'  => array_slice( array_filter( array_map( static fn( $h ) => $text( $h, 120 ), (array) ( $raw['highlights'] ?? array() ) ) ), 0, 6 ),
+			'named'       => $named, // Items the idea promised by name, by product.
 			'language'    => (string) ( $all[ get_locale() ]['english_name'] ?? 'English' ),
 			// Where photos come from: the installer's own library unless the owner chose an open image source.
 			'photos'      => \WbcomDemo\Ai\Photos::source( (string) ( $raw['photos'] ?? '' ) ),
@@ -385,6 +390,10 @@ final class Engine {
 		unset( $brief['style'] );
 		$brief = $brief && \WbcomDemo\Ai\Assistant::available() ? self::brief( $brief ) : array();
 		$state->set( 'brief', $brief )->set( 'ai_maps', array() );
+		if ( '' !== ( $brief['timezone'] ?? '' ) && ! get_option( 'timezone_string' ) && ! (float) get_option( 'gmt_offset' ) ) {
+			// Still WordPress's default: the site keeps the time of its place, or an evening event is on the next day in the calendar.
+			Snapshot::write( 'timezone_string', $brief['timezone'] );
+		}
 		$ctx   = new Context( $state );
 		$queue = array();
 		if ( $brief ) {

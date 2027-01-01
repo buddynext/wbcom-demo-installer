@@ -202,8 +202,15 @@
 			${ group( __( 'Plugins your Reign add-ons are built for', 'wbcom-demo-installer' ), cat.filter( ( c ) => ( c.needed_by || [] ).length ) ) }
 			${ group( __( 'Add more products', 'wbcom-demo-installer' ), cat.filter( ( c ) => ! c.core && ! c.update && 'plugin' === c.type && ! ( c.needed_by || [] ).length ) ) }
 			${ group( __( 'Theme', 'wbcom-demo-installer' ), cat.filter( ( c ) => 'theme' === c.type && ! c.update ) ) }
-			<div class="wdi-install__foot"><span class="wdi-muted wdi-small">${ esc( __( 'Always the latest release: free products from their official release, paid ones through your licence.', 'wbcom-demo-installer' ) ) }</span><span class="wdi-spacer"></span><button type="button" class="wdi-btn${ lead ? ' wdi-btn--primary' : '' }" data-go="install" ${ todo.length && ! busy ? '' : 'disabled' }>${ esc( todo.length ? sprintf( todo.some( ( c ) => 'outdated' === c.state ) ? /* translators: %d: number of products. */ _n( 'Install and update %d product', 'Install and update %d products', todo.length, 'wbcom-demo-installer' ) : ( todo.every( ( c ) => 'inactive' === c.state ) ? /* translators: %d: number of products. */ _n( 'Activate %d product', 'Activate %d products', todo.length, 'wbcom-demo-installer' ) : /* translators: %d: number of products. */ _n( 'Install and activate %d product', 'Install and activate %d products', todo.length, 'wbcom-demo-installer' ) ), todo.length ) : __( 'Install selected', 'wbcom-demo-installer' ) ) }</button></div>
+			<div class="wdi-install__foot"><span class="wdi-muted wdi-small">${ esc( __( 'Always the latest release: free products from their official release, paid ones through your licence.', 'wbcom-demo-installer' ) ) }</span><span class="wdi-spacer"></span>${ installButton( lead && ! S.brief ) }</div>
 		</div>`;
+	}
+
+	// The one install action for the ticked products.
+	function installButton( primary ) {
+		const todo = ( S.site.catalog || [] ).filter( ( c ) => S.pick.has( c.id ) && 'active' !== c.state );
+		const busy = Object.values( S.installing ).includes( 'busy' );
+		return `<button type="button" class="wdi-btn${ primary ? ' wdi-btn--primary' : '' }" data-go="install" ${ todo.length && ! busy ? '' : 'disabled' }>${ esc( todo.length ? sprintf( todo.some( ( c ) => 'outdated' === c.state ) ? /* translators: %d: number of products. */ _n( 'Install and update %d product', 'Install and update %d products', todo.length, 'wbcom-demo-installer' ) : ( todo.every( ( c ) => 'inactive' === c.state ) ? /* translators: %d: number of products. */ _n( 'Activate %d product', 'Activate %d products', todo.length, 'wbcom-demo-installer' ) : /* translators: %d: number of products. */ _n( 'Install and activate %d product', 'Install and activate %d products', todo.length, 'wbcom-demo-installer' ) ), todo.length ) : __( 'Install selected', 'wbcom-demo-installer' ) ) }</button>`;
 	}
 
 	// The verb for a set of products: installed but switched off only needs Activate, never "Install".
@@ -320,7 +327,7 @@
 			${ planBits( b ) }
 			${ photoChoice() }
 			<h3>${ esc( __( 'When you choose Build', 'wbcom-demo-installer' ) ) }</h3>
-			<ol><li>${ esc( sprintf( /* translators: %s: AI connector names. */ __( 'Your AI connector (%s) writes the text for this site, product by product: people\'s bios, spaces, posts, discussions, courses, events, pages and blog posts. Each product shows on the progress screen as it is written.', 'wbcom-demo-installer' ), ( S.site.ai.connectors || [] ).join( ', ' ) ) ) }</li><li>${ esc( S.photos ? __( 'Matching photos are found and downloaded, then the demo is built with that text and those photos, in the counts below.', 'wbcom-demo-installer' ) : __( 'The demo is built with that text and photos from the installer\'s library, in the counts below.', 'wbcom-demo-installer' ) ) }</li><li>${ esc( __( 'A product whose text does not pass our check uses the sample text, and the build carries on. Finish demo removes everything, as with any demo.', 'wbcom-demo-installer' ) ) }</li></ol>
+			<ol><li>${ esc( sprintf( /* translators: %s: AI connector names. */ __( 'Your AI connector (%s) writes the text for this site, product by product: people\'s bios, spaces, posts, discussions, courses, events, pages and blog posts. Each product shows on the progress screen as it is written.', 'wbcom-demo-installer' ), ( S.site.ai.connectors || [] ).join( ', ' ) ) ) }</li><li>${ esc( S.photos ? __( 'Matching photos are found and downloaded, then the demo is built with that text and those photos, in the amounts listed above.', 'wbcom-demo-installer' ) : __( 'The demo is built with that text and photos from the installer\'s library, in the amounts listed above.', 'wbcom-demo-installer' ) ) }</li><li>${ esc( __( 'A product whose text does not pass our check uses the sample text, and the build carries on. Finish demo removes everything, as with any demo.', 'wbcom-demo-installer' ) ) }</li></ol>
 		</div>`;
 	}
 
@@ -330,7 +337,7 @@
 		}
 		const active = products().map( ( p ) => p.id );
 		const missing = S.brief.products.filter( ( id ) => ! active.includes( id ) );
-		return `<div class="wdi-callout wdi-callout--success">${ ic( 'check' ) }<div><b>${ esc( S.brief.name ) }</b>: ${ esc( missing.length ? sprintf( /* translators: %d: number of products. */ _n( 'this idea needs %d more product. It is ticked below: install it, then continue.', 'this idea needs %d more products. They are ticked below: install them, then continue.', missing.length, 'wbcom-demo-installer' ), missing.length ) : __( 'everything this idea needs is active.', 'wbcom-demo-installer' ) ) } ${ missing.length ? '' : `<button type="button" class="wdi-btn wdi-btn--primary" data-go="start">${ esc( __( 'Continue with this idea', 'wbcom-demo-installer' ) ) }${ ic( 'right' ) }</button>` } <button type="button" class="wdi-link" data-go="forget-idea">${ esc( __( 'Use no idea', 'wbcom-demo-installer' ) ) }</button></div></div>`;
+		return `<div class="wdi-callout wdi-callout--success">${ ic( 'check' ) }<div><b>${ esc( S.brief.name ) }</b>: ${ esc( missing.length ? sprintf( /* translators: %d: number of products. */ _n( 'this idea needs %d more product. It is ticked below: install it, then continue.', 'this idea needs %d more products. They are ticked below: install them, then continue.', missing.length, 'wbcom-demo-installer' ), missing.length ) : __( 'everything this idea needs is active.', 'wbcom-demo-installer' ) ) } ${ missing.length ? installButton( true ) : `<button type="button" class="wdi-btn wdi-btn--primary" data-go="start">${ esc( __( 'Continue with this idea', 'wbcom-demo-installer' ) ) }${ ic( 'right' ) }</button>` } <button type="button" class="wdi-link" data-go="forget-idea">${ esc( __( 'Use no idea', 'wbcom-demo-installer' ) ) }</button></div></div>`;
 	}
 
 	function viewCheck() {
@@ -360,7 +367,7 @@
 			__( "Let's see what you have", 'wbcom-demo-installer' ),
 			__( 'We only read your site on this step. Nothing changes until you click Build.', 'wbcom-demo-installer' ),
 			`<ul class="wdi-checks">${ rows.join( '' ) }</ul>${ files }${ mem }${ linksCallout() }${ live }${ other }${ none }${ addonNote }${ want }${ ideaBanner() }${ ! S.brief && ( S.site.ai || {} ).available ? aiBar( 'check' ) : '' }${ panel }`,
-			foot( null, 'start', { skip: __( 'Skip, I will add my own content', 'wbcom-demo-installer' ), disabled: !! s.uploads || ( ! Object.keys( s.recipes ).length && ! ( s.demos || [] ).length ), quiet: ! Object.keys( s.recipes ).length ? ticked.length > 0 : addonTicked.length > 0 } ) // Continue stays quiet while Install leads.
+			foot( null, 'start', { skip: __( 'Skip, I will add my own content', 'wbcom-demo-installer' ), disabled: !! s.uploads || ( ! Object.keys( s.recipes ).length && ! ( s.demos || [] ).length ), quiet: ! Object.keys( s.recipes ).length ? ticked.length > 0 : addonTicked.length > 0 || ( !! S.brief && ticked.length > 0 ) } ) // Continue stays quiet while Install leads.
 		);
 	}
 
@@ -685,6 +692,8 @@
 	function viewReview() {
 		const t = totals();
 		const n = Object.values( t ).reduce( ( a, b ) => a + b, 0 );
+		// An AI build also waits for the text: about a minute for each product and one for the whole site.
+		const minutes = Math.max( 1, Math.round( n / 300 ) ) + ( S.brief ? S.include.size + 1 : 0 );
 		const rows = [ `<tr><td>${ esc( __( 'Whole site', 'wbcom-demo-installer' ) ) }</td><td class="wdi-num">${ esc( sprintf( /* translators: placeholders are counts, product names or theme names. */ __( '%d sample people', 'wbcom-demo-installer' ), S.site.people ) ) }${ 'demo' === S.look ? esc( ', ' + ( hasLogo() ? __( 'home page, menu and logo', 'wbcom-demo-installer' ) : __( 'home page and menu', 'wbcom-demo-installer' ) ) ) : '' }</td></tr>` ]
 			.concat( products().filter( ( p ) => S.include.has( p.id ) ).map( ( p ) => {
 				// The amounts the AI plan set win over the product's default dry run, so this matches what is built.
@@ -704,7 +713,7 @@
 				<label class="wdi-field"><span>${ esc( __( 'Tagline', 'wbcom-demo-installer' ) ) }</span><input type="text" id="wdi-tagline" maxlength="140" value="${ esc( identity().tagline ) }"></label>
 				<p class="wdi-muted wdi-small">${ esc( identity().brand ? __( 'The header shows the logo of this demo. Type your own site name to show that instead. Your current name, tagline and logo come back when you finish the demo.', 'wbcom-demo-installer' ) : __( 'The header shows this name. Remove everything puts your current name and tagline back.', 'wbcom-demo-installer' ) ) }</p>
 			</div>
-			<div class="wdi-assure"><div>${ ic( 'mail' ) }<span><b>${ esc( __( 'Nothing is emailed.', 'wbcom-demo-installer' ) ) }</b> ${ esc( __( 'Sample people never get mail, now or later.', 'wbcom-demo-installer' ) ) }</span></div><div>${ ic( 'shield' ) }<span><b>${ esc( __( 'Your own users and content', 'wbcom-demo-installer' ) ) }</b> ${ esc( sprintf( /* translators: placeholders are counts, product names or theme names. */ _n( '(%1$s user, %2$s posts and pages, with the pages your plugins made) are not changed.', '(%1$s users, %2$s posts and pages, with the pages your plugins made) are not changed.', S.site.users, 'wbcom-demo-installer' ), fmt( S.site.users ), fmt( S.site.posts ) ) ) }</span></div><div>${ ic( 'clock' ) }<span><b>${ esc( sprintf( /* translators: placeholders are counts, product names or theme names. */ _n( 'About %d minute.', 'About %d minutes.', Math.max( 1, Math.round( n / 300 ) ), 'wbcom-demo-installer' ), Math.max( 1, Math.round( n / 300 ) ) ) ) }</b> ${ esc( __( 'Dates are spread over the last two months.', 'wbcom-demo-installer' ) ) }</span></div></div>`,
+			<div class="wdi-assure"><div>${ ic( 'mail' ) }<span><b>${ esc( __( 'Nothing is emailed.', 'wbcom-demo-installer' ) ) }</b> ${ esc( __( 'Sample people never get mail, now or later.', 'wbcom-demo-installer' ) ) }</span></div><div>${ ic( 'shield' ) }<span><b>${ esc( __( 'Your own users and content', 'wbcom-demo-installer' ) ) }</b> ${ esc( sprintf( /* translators: placeholders are counts, product names or theme names. */ _n( '(%1$s user, %2$s posts and pages, with the pages your plugins made) are not changed.', '(%1$s users, %2$s posts and pages, with the pages your plugins made) are not changed.', S.site.users, 'wbcom-demo-installer' ), fmt( S.site.users ), fmt( S.site.posts ) ) ) }</span></div><div>${ ic( 'clock' ) }<span><b>${ esc( sprintf( /* translators: placeholders are counts, product names or theme names. */ _n( 'About %d minute.', 'About %d minutes.', minutes, 'wbcom-demo-installer' ), minutes ) ) }</b> ${ esc( __( 'Dates are spread over the last two months.', 'wbcom-demo-installer' ) ) }</span></div></div>`,
 			( S.site.live && S.site.live.length ? `<label class="wdi-consent"><input type="checkbox" id="wdi-consent" ${ S.consent ? 'checked' : '' }> <span>${ esc( sprintf( /* translators: %s: what the site already has. */ __( 'This site already has %s. I understand the demo is made for a fresh site, and I want sample content added here.', 'wbcom-demo-installer' ), S.site.live.join( ', ' ) ) ) }</span></label>` : '' ) +
 			foot( 'look', 'build', { label: __( 'Build my demo', 'wbcom-demo-installer' ), disabled: S.site.live && S.site.live.length && ! S.consent } )
 		);
