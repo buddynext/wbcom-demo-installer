@@ -4,6 +4,7 @@
 	<file>.</file>
 	<!-- Command line check with stand-ins for plugin classes, which would count as duplicates. -->
 	<exclude-pattern>/bin/check-requests\.php$</exclude-pattern>
+	<exclude-pattern>/bin/check-snapshot\.php$</exclude-pattern>
 	<exclude-pattern>/vendor/*</exclude-pattern>
 	<exclude-pattern>/libs/*</exclude-pattern>
 	<exclude-pattern>/node_modules/*</exclude-pattern>

@@ -55,6 +55,7 @@ Checks for every A row:
 | C5 | Home page layouts: `bin/check-layouts.php` | Every layout builds, in order, with nothing empty |
 | C6 | What the AI understood: `bin/check-requests.php` | Each request gets its parts, at most three questions, and none when it is clear |
 | C7 | Members only: `wp eval-file bin/check-access.php --user=1`, on a throwaway site only | Closed during the demo; the owner's setting is back after Finish, unless people registered |
+| C8 | Theme switch: `bin/check-snapshot.php` | Theme settings go back to the theme the demo was built on, not the active one |
 
 ## D. Finish modes
 

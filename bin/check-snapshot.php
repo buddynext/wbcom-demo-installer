@@ -1,0 +1,36 @@
+<?php
+/**
+ * Theme settings go back to the theme they were written to, also after a theme switch: php bin/check-snapshot.php
+ *
+ * @package WbcomDemo
+ */
+
+// phpcs:disable -- command line tool, WordPress is not loaded.
+define( 'ABSPATH', dirname( __DIR__ ) );
+$options = array( 'stylesheet' => 'one', 'theme_mods_one' => array( 'style' => 'mine' ), 'theme_mods_two' => array( 'style' => 'owner', 'size' => 'big' ) );
+function get_option( $k, $d = false ) { return $GLOBALS['options'][ $k ] ?? $d; }
+function update_option( $k, $v ) { $GLOBALS['options'][ $k ] = $v; }
+function delete_option( $k ) { unset( $GLOBALS['options'][ $k ] ); }
+function get_stylesheet() { return get_option( 'stylesheet' ); }
+function get_theme_mod( $k, $d = false ) { return get_option( 'theme_mods_' . get_stylesheet(), array() )[ $k ] ?? $d; }
+function set_theme_mod( $k, $v ) { $GLOBALS['options'][ 'theme_mods_' . get_stylesheet() ][ $k ] = $v; }
+function remove_theme_mod( $k ) { unset( $GLOBALS['options'][ 'theme_mods_' . get_stylesheet() ][ $k ] ); }
+function wp_get_theme( $t ) { return new class( $t ) { public function __construct( private $t ) {} public function exists() { return 'gone' !== $this->t; } }; }
+require ABSPATH . '/src/Core/Snapshot.php';
+use WbcomDemo\Core\Snapshot;
+Snapshot::write( 'theme_mod:style', 'demo' );
+Snapshot::write( 'theme_mod:size', 'compact' );
+Snapshot::write( 'blogname', 'Demo' );
+update_option( 'stylesheet', 'two' );
+$kept = Snapshot::restore();
+$ok   = array() === $kept && array( 'style' => 'mine' ) === get_option( 'theme_mods_one' ) && array( 'style' => 'owner', 'size' => 'big' ) === get_option( 'theme_mods_two' ) && false === get_option( 'blogname' ) && false === get_option( 'wbcom_demo_snapshot' );
+// The same theme, as before.
+Snapshot::write( 'theme_mod:size', 'compact' );
+$ok = $ok && 'compact' === get_theme_mod( 'size' ) && array() === Snapshot::restore() && 'big' === get_theme_mod( 'size' );
+// A theme deleted since has nothing to put back, and nothing to report.
+update_option( 'stylesheet', 'gone' );
+Snapshot::write( 'theme_mod:style', 'demo' );
+update_option( 'stylesheet', 'two' );
+$ok = $ok && array() === Snapshot::restore();
+echo $ok ? "theme settings go back to their own theme\n" : 'FAIL ' . json_encode( array( $kept, $options ) ) . "\n";
+exit( $ok ? 0 : 1 );

@@ -85,6 +85,7 @@ Yes. Nothing you kept depends on it. If sample content is still on the site, uni
 * Fix      - Removing a demo keeps a space, forum or event that your members posted in, started a topic in or signed up for (events need Eventonomy 2.2.3), and names it in the report. Those posts were deleted with it.
 * Fix      - Removing a demo keeps a menu you added links to, and a page or post you edited. They were deleted.
 * Fix      - Removing a demo keeps a product, course, event or other sample photo that you use on your own page, post or product, in a product gallery and on a draft too. It was deleted.
+* Fix      - Remove everything puts the theme settings back on the theme the demo was built on, also when you switched themes since. The old theme kept the demo's look.
 * Fix      - Remove everything also takes the demo's Home page when you removed part of the demo before. It stayed.
 * Fix      - Let me choose removes the sample people once nothing they made stays, and says so before a choice ends the demo.
 * Fix      - WP Sell Services: the sample people's wallet rows go with them, and each service category has its own icon.
