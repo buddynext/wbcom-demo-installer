@@ -6,7 +6,8 @@
  * - hero: 'own' (the main product's first screen: its search, next event or feed beside the words), 'split' (the words
  *   beside a photo) or 'photo' (the words on a photo across the page). Without a fitting photo: 'own', else words only.
  * - steps: how to take part, in three cards. numbers: a row of counts, when there are at least three.
- * - closing: 'photo' or 'band'. footer: 'dark' or 'light'.
+ * - closing: 'photo' or 'band'. footer: 'columns', 'light', 'compact' or 'statement' (Providers\Theme::footer_kind()); a
+ *   statement asks people to join on every page, so the pages above it have no closing part.
  * - looks: colour and type sets it goes with (content/looks.php), the first the theme has.
  * - for: what it suits, for the AI. English, like every instruction to it.
  *
@@ -20,7 +21,7 @@ return array(
 		'feed'    => array(
 			'hero'    => 'own',
 			'closing' => 'photo',
-			'footer'  => 'dark',
+			'footer'  => 'statement',
 			'looks'   => array( 'sky+sans' ),
 			'for'     => 'an online community whose posts are the attraction',
 		),
@@ -28,7 +29,7 @@ return array(
 			'hero'    => 'photo',
 			'steps'   => true,
 			'closing' => 'band',
-			'footer'  => 'dark',
+			'footer'  => 'columns',
 			'looks'   => array( 'emerald+sans', 'rose+sans' ),
 			'for'     => 'a group that meets in person, where newcomers need to feel welcome',
 		),
@@ -36,7 +37,7 @@ return array(
 			'hero'    => 'split',
 			'numbers' => true,
 			'closing' => 'band',
-			'footer'  => 'light',
+			'footer'  => 'columns',
 			'looks'   => array( 'ink+system', 'indigo+sans', 'sky+sans' ),
 			'for'     => 'a professional network, association or graduates',
 		),
@@ -45,7 +46,7 @@ return array(
 		'next'       => array(
 			'hero'    => 'own',
 			'closing' => 'photo',
-			'footer'  => 'dark',
+			'footer'  => 'columns',
 			'looks'   => array( 'sky+sans' ),
 			'for'     => 'regular meetups, where the next date matters most',
 		),
@@ -53,7 +54,7 @@ return array(
 			'hero'    => 'photo',
 			'numbers' => true,
 			'closing' => 'band',
-			'footer'  => 'dark',
+			'footer'  => 'columns',
 			'looks'   => array( 'night+sans', 'indigo+sans', 'ink+system' ),
 			'for'     => 'one big event with a programme, or concerts and nightlife',
 		),
@@ -61,7 +62,7 @@ return array(
 			'hero'    => 'split',
 			'steps'   => true,
 			'closing' => 'photo',
-			'footer'  => 'light',
+			'footer'  => 'columns',
 			'looks'   => array( 'emerald+sans', 'rose+sans' ),
 			'for'     => 'a club or studio people join and keep coming back to',
 		),
@@ -70,7 +71,7 @@ return array(
 		'catalog' => array(
 			'hero'    => 'own',
 			'closing' => 'photo',
-			'footer'  => 'dark',
+			'footer'  => 'light',
 			'looks'   => array( 'indigo+editorial', 'sky+sans' ),
 			'for'     => 'many courses by several teachers, found by searching',
 		),
@@ -86,7 +87,7 @@ return array(
 			'hero'    => 'photo',
 			'numbers' => true,
 			'closing' => 'band',
-			'footer'  => 'dark',
+			'footer'  => 'light',
 			'looks'   => array( 'ink+editorial' ),
 			'for'     => 'serious professional training',
 		),
@@ -95,7 +96,7 @@ return array(
 		'board'    => array(
 			'hero'    => 'own',
 			'closing' => 'photo',
-			'footer'  => 'dark',
+			'footer'  => 'compact',
 			'looks'   => array( 'sky+sans' ),
 			'for'     => 'a busy board where people search at once',
 		),
@@ -103,7 +104,7 @@ return array(
 			'hero'    => 'split',
 			'numbers' => true,
 			'closing' => 'band',
-			'footer'  => 'light',
+			'footer'  => 'compact',
 			'looks'   => array( 'indigo+sans', 'rose+sans' ),
 			'for'     => 'one profession that also meets and talks there',
 		),
@@ -111,7 +112,7 @@ return array(
 			'hero'    => 'photo',
 			'steps'   => true,
 			'closing' => 'band',
-			'footer'  => 'dark',
+			'footer'  => 'compact',
 			'looks'   => array( 'ink+system' ),
 			'for'     => 'local work or one trade, for people new to job sites',
 		),
@@ -120,14 +121,14 @@ return array(
 		'finder' => array(
 			'hero'    => 'own',
 			'closing' => 'photo',
-			'footer'  => 'dark',
+			'footer'  => 'light',
 			'looks'   => array( 'sky+sans' ),
 			'for'     => 'finding a place or a professional quickly',
 		),
 		'guide'  => array(
 			'hero'    => 'photo',
 			'closing' => 'band',
-			'footer'  => 'dark',
+			'footer'  => 'light',
 			'looks'   => array( 'rose+sans', 'emerald+sans' ),
 			'for'     => 'food, travel or things to do, browsed for pleasure',
 		),
@@ -144,7 +145,7 @@ return array(
 		'market' => array(
 			'hero'    => 'own',
 			'closing' => 'photo',
-			'footer'  => 'dark',
+			'footer'  => 'light',
 			'looks'   => array( 'emerald+sans', 'sky+sans' ),
 			'for'     => 'many kinds of services found by searching',
 		),
@@ -160,7 +161,7 @@ return array(
 			'hero'    => 'photo',
 			'numbers' => true,
 			'closing' => 'band',
-			'footer'  => 'dark',
+			'footer'  => 'light',
 			'looks'   => array( 'indigo+sans', 'rose+sans' ),
 			'for'     => 'practical help from local people',
 		),
@@ -170,7 +171,7 @@ return array(
 			'hero'    => 'photo',
 			'numbers' => true,
 			'closing' => 'band',
-			'footer'  => 'dark',
+			'footer'  => 'columns',
 			'looks'   => array( 'sky+sans' ),
 			'for'     => 'a site with no single subject',
 		),

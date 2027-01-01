@@ -74,7 +74,8 @@ Yes. Nothing you kept depends on it. If sample content is still on the site, uni
 * New      - Colour looks on BuddyX and BuddyX Pro, not only on Reign. The Night look uses the theme's own dark mode.
 * Improve  - Each demo's home page opens with what its main product does: job search beside the newest roles, places on a map, a month of events, courses with prices, sellers to hire, or what members are posting. The photo and the row of numbers that every demo shared are gone.
 * Improve  - The home page of an events site opens with who meets and what they do, and the next event as a card over its photo (the card needs Eventonomy 2.2.3). Visitors can join or browse from there.
-* Improve  - A site without a logo gets a placeholder one in its main color, beside the name, in the footer and as the browser tab's icon. Your own logo takes its place.
+* Improve  - A site without a logo gets a placeholder one in its main color, beside the name, in the footer and as the browser tab's icon. Your own logo takes its place in the header; the footer then shows the site's name.
+* Improve  - The footer comes in four designs, chosen for your kind of site: link columns, a light one, a single row, or one large sentence with a Join button. It says what the site is about, and you edit it under Appearance > Widgets (needs BuddyX or BuddyX Pro 5.3.3, or Reign 8.2.1). Footer widgets you already have stay.
 * Improve  - When another product leads the home page, the community is one section: four members, the latest posts and the spaces. The last section invites visitors to join.
 * Improve  - About and Join open with the words beside a photo and a join button, and the member who is quoted on About has a face.
 * Improve  - A directory opens with its search and three places; the map comes after the categories.
@@ -102,7 +103,6 @@ Yes. Nothing you kept depends on it. If sample content is still on the site, uni
 * Fix      - Store demos with BuddyNext: each WCFM and Dokan store shows its owner's photo; it was a placeholder icon.
 * Fix      - Store demos: two sellers had reviewed their own products.
 * Improve  - WCFM demo: each store has the reviews and stars of its products; it showed five grey stars.
-* Fix      - The footer has no column with only the site's name, on a site without a tagline.
 * Fix      - Store demo: the footer has a line about the shop and links to every product category, and See all products has room above it.
 * Fix      - A sample photo's post in the community feed has the photo's own date, so its comments are no longer older than the post.
 * Improve  - Ask the Assistant changes a display setting (items per page, columns, layout, a color) at once and shows the old value, the new value and where it is. Every other change waits until you confirm it twice.

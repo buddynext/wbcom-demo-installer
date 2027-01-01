@@ -249,7 +249,12 @@ final class Pages extends Provider {
 			return Blocks::section( $photo ? Blocks::split( $words, Blocks::image( $photo, '4/3' ), 50, true ) : $words, (bool) $photo );
 		};
 		// The same way out at the bottom of both: the other page's photo, one line and the sign-up button.
-		$close  = function ( int $photo ): string {
+		// Not above a footer that asks them to join by itself.
+		$joins  = 'statement' === Theme::footer_kind( $ctx );
+		$close  = function ( int $photo ) use ( $joins ): string {
+			if ( $joins ) {
+				return '';
+			}
 			$inner = Blocks::heading( $this->closing(), 2, (bool) $photo, true ) . Blocks::button( ...$this->join_button() );
 			return $photo ? Blocks::cover( $photo, $inner, 280 ) : Blocks::section( $inner );
 		};
@@ -371,11 +376,10 @@ final class Pages extends Provider {
 	}
 
 	/**
-	 * One line about the site for the footer: the first sentence of the About page's opening.
+	 * What the site is about, in one line for the footer: the community's, unless the AI wrote this site's.
 	 */
 	public function footer_line(): string {
-		$intro = (string) ( $this->content()['about']['intro'] ?? '' );
-		return (string) preg_replace( '/(?<=[.!?])\s.*$/s', '', $intro );
+		return (string) ( $this->content()['footer'] ?? '' );
 	}
 
 	/**

@@ -217,7 +217,7 @@ final class Theme extends Provider {
 		// Empty, or the text Reign saves by itself when it is switched on.
 		if ( '' !== $line && in_array( (string) get_theme_mod( $line, '' ), array( '', '&copy; [current_year] - [site_title] | Theme by [theme_author]' ), true ) ) {
 			$privacy = 'Reign' === $theme ? get_the_privacy_policy_link() : ''; // BuddyX and BuddyX Pro print it themselves.
-			Snapshot::write( 'theme_mod:' . $line, '&copy; [current_year] [site_title]' . ( $privacy ? ' &middot; ' . $privacy : '' ) ); // The themes fill in the year and name.
+			Snapshot::write( 'theme_mod:' . $line, $privacy ? '<span>&copy; [current_year] [site_title]</span><span class="wbcom-footer-dot"> &middot; </span>' . $privacy : '&copy; [current_year] [site_title]' ); // The themes fill in the year and name.
 		}
 		if ( 'BuddyX' === $theme && '' === (string) get_theme_mod( 'site_logo_size', '' ) ) {
 			Snapshot::write( 'theme_mod:site_logo_size', 'compact' ); // BuddyX 5.3.3 and later; an older copy ignores it.
@@ -359,6 +359,9 @@ final class Theme extends Provider {
 		$theme  = self::theme_family();
 		$name   = (array) ( $after[ self::NAME[ $theme ] ?? '' ] ?? array() );
 		$status = ( new State() )->get( 'status' );
+		if ( ( $before['custom_logo'] ?? '' ) !== ( $after['custom_logo'] ?? '' ) && in_array( $status, array( State::BUILT, State::IDLE ), true ) ) {
+			self::footer_brand_changed();
+		}
 		if ( $logo( $before ) === $has || ! in_array( $name['font-size'] ?? '', self::NAME_SIZES, true )
 			|| ! in_array( $status, array( State::BUILT, State::IDLE ), true ) ) {
 			return; // Not the name this plugin set as the logo, or a build or removal is writing.
@@ -558,7 +561,7 @@ final class Theme extends Provider {
 			$band  = ! $band; // Every second one is a band.
 			$body .= Blocks::section( (string) $section, $band );
 		}
-		if ( $hero && ! empty( $hero['buttons'] ) ) {
+		if ( $hero && ! empty( $hero['buttons'] ) && 'statement' !== self::footer_kind( $ctx ) ) { // That footer is the page's last word.
 			$cta   = ! empty( $hero['cta'] ) ? $hero['cta'] : $hero['buttons'][0];
 			$over  = $photo && 'band' !== ( $layout['closing'] ?? '' );
 			$last  = Blocks::heading( (string) ( $hero['closing'] ?? $hero['title'] ), 2, $over, true ) . Blocks::buttons( array( $cta ) );
@@ -610,6 +613,33 @@ final class Theme extends Provider {
 			$page = Pages::demo_page( $key );
 			if ( $page ) {
 				self::without_samples( $page, '', $renamed );
+			}
+		}
+		self::footer_without_samples( $renamed );
+	}
+
+	/**
+	 * The footer we made, once the demo ends: the site's own name where the demo's stood, and no link to a page or a
+	 * category that went with the samples. A menu does that by itself; the footer's links are blocks.
+	 *
+	 * @param string[] $renamed See drop_home_numbers().
+	 */
+	private static function footer_without_samples( array $renamed ): void {
+		foreach ( (array) get_option( 'widget_block', array() ) as $k => $w ) {
+			$text = is_array( $w ) ? (string) ( $w['content'] ?? '' ) : '';
+			if ( ! str_contains( $text, 'wbcom-footer' ) && ! str_contains( $text, 'needs-' ) ) {
+				continue;
+			}
+			$text = $renamed ? str_replace( $renamed[0], $renamed[1], $text ) : $text;
+			$text = (string) preg_replace_callback(
+				'#<!-- wp:list-item \{"className":"needs-(page|term)-(\d+)"\} -->.*?<!-- /wp:list-item -->#s',
+				static fn( array $m ): string => ( 'page' === $m[1] ? 'publish' === get_post_status( (int) $m[2] ) : (bool) term_exists( (int) $m[2] ) ) ? $m[0] : '',
+				$text
+			);
+			// A list left without links goes with its title.
+			$text = (string) preg_replace( '#<!-- wp:heading (?:(?!<!-- ).)*<!-- /wp:heading --><!-- wp:list --><ul class="wp-block-list"></ul><!-- /wp:list -->#s', '', $text );
+			if ( $text !== $w['content'] ) {
+				Snapshot::amend( 'widget_block', $k, array( 'content' => $text ) + $w );
 			}
 		}
 	}
@@ -1212,14 +1242,11 @@ final class Theme extends Provider {
 	}
 
 	/**
-	 * The footer: the site logo and tagline, then a short menu per group of the main menu (Community, Explore, About),
-	 * About with Join, FAQ and Blog. Block and menu widgets in the theme's empty footer areas (Reign has one, BuddyX
-	 * four), written through Snapshot so Remove everything puts the owner's widgets back. The copyright line under
-	 * it is the theme's own.
+	 * The theme's footer areas, and those of them without a widget.
 	 *
-	 * @param Context $ctx Context.
+	 * @return array{0:string[],1:string[],2:array<string,mixed>} All, the empty ones, and the widgets by area.
 	 */
-	private function footer( Context $ctx ): void {
+	private static function footer_areas(): array {
 		global $wp_registered_sidebars;
 		$sidebars = (array) get_option( 'sidebars_widgets', array() );
 		$footer   = (array) apply_filters( 'wbcom_demo_footer_areas', array( 'footer-1', 'footer-2', 'footer-3', 'footer-4', 'footer-widget-area' ), get_template() );
@@ -1227,91 +1254,205 @@ final class Theme extends Provider {
 			// A widget deleted while another theme was on comes back in the list when this one returns: nothing shows there.
 			$sidebars[ $area ] = array_values( array_filter( (array) $sidebars[ $area ], static fn( $w ): bool => ! preg_match( '/^(.+)-(\d+)$/', (string) $w, $m ) || isset( ( (array) get_option( 'widget_' . $m[1] ) )[ (int) $m[2] ] ) ) );
 		}
-		$areas = array_values(
-			array_filter(
-				$footer,
-				static fn( $a ) => isset( $wp_registered_sidebars[ $a ] ) && empty( $sidebars[ $a ] )
-			)
-		);
+		$footer = array_values( array_filter( $footer, static fn( $a ): bool => isset( $wp_registered_sidebars[ $a ] ) ) );
+		return array( $footer, array_values( array_filter( $footer, static fn( $a ): bool => empty( $sidebars[ $a ] ) ) ), $sidebars );
+	}
+
+	/**
+	 * Which footer this site gets: 'columns', 'light', 'compact' or 'statement', from its layout, else from its starting point.
+	 * '' when the owner has widgets in a footer area: then only simple columns fit beside them. Asked before the footer is
+	 * made, by the pages that end differently above a statement.
+	 *
+	 * @param Context $ctx Context.
+	 */
+	public static function footer_kind( Context $ctx ): string {
+		list( $all, $empty ) = self::footer_areas();
+		if ( ! $all || $all !== $empty ) {
+			return '';
+		}
+		$layouts = \WbcomDemo\Core\Layouts::all();
+		$kind    = (string) ( $layouts[ (string) $ctx->state->get( 'layout' ) ]['footer'] ?? '' );
+		if ( 'statement' === $kind && ! $ctx->includes( 'pages' ) ) {
+			return 'columns'; // No Join page to send people to.
+		}
+		if ( '' !== $kind ) {
+			return $kind;
+		}
+		return array(
+			'learning'  => 'light',
+			'directory' => 'light',
+			'services'  => 'light',
+			'shop'      => 'light',
+			'jobs'      => 'compact',
+		)[ self::subject( $ctx->state ) ] ?? 'columns';
+	}
+
+	/**
+	 * What the site is mostly about, from its main product: a starting point with a line in content/footers.php.
+	 *
+	 * @param State $state Build state.
+	 */
+	private static function subject( State $state ): string {
+		return match ( self::main_product( $state ) ) {
+			'buddynext', 'buddypress', 'peepso', 'jetonomy', 'mediaverse' => 'community',
+			'eventonomy' => 'events',
+			'learnomy', 'learndash', 'lifterlms', 'sensei', 'tutorlms' => 'learning',
+			'careerboard', 'jobmanager' => 'jobs',
+			'listora', 'geodirectory' => 'directory',
+			'sellservices', 'woosellservices' => 'services',
+			'woocommerce', 'dokan', 'wcfm', 'wcvendors' => 'shop',
+			default => 'everything',
+		};
+	}
+
+	/**
+	 * The footer: who the site is, its links in groups, and the theme's own copyright line under it. One block widget in the
+	 * theme's first footer area, in one of four designs (the themes style .wbcom-footer), edited under Appearance > Widgets.
+	 * Written through Snapshot, so Remove everything puts the owner's widgets back.
+	 *
+	 * @param Context $ctx Context.
+	 */
+	private function footer( Context $ctx ): void {
+		list( $footer, $areas, $sidebars ) = self::footer_areas();
+		$kind                              = self::footer_kind( $ctx );
+		$blocks                            = (array) get_option( 'widget_block', array() );
 		// The column with the site's name that an earlier demo left: it stays the only one, on the tone it was made for.
 		$kept = '';
 		foreach ( array_merge( array(), ...array_values( array_intersect_key( $sidebars, array_flip( $footer ) ) ) ) as $w ) {
-			$text  = str_starts_with( (string) $w, 'block-' ) ? (string) ( ( (array) get_option( 'widget_block' ) )[ (int) substr( $w, 6 ) ]['content'] ?? '' ) : '';
-			$kept .= preg_match( '/^<!-- wp:site-(title \{"level":3,"isLink":false|logo \{"width":(?:140|48))/', $text ) ? $text : '';
+			$text  = str_starts_with( (string) $w, 'block-' ) ? (string) ( $blocks[ (int) substr( $w, 6 ) ]['content'] ?? '' ) : '';
+			$kept .= preg_match( '/^<!-- wp:(group \{"className":"wbcom-footer|site-title \{"level":3,"isLink":false|site-logo \{"width":(?:140|48))/', $text ) ? $text : '';
 		}
 		// Also for a footer that is full: the look changed the colour of its text.
-		$dark = self::footer_colours( $ctx, '' === $kept ? '' : ( str_contains( $kept, '#ffffff' ) ? 'dark' : 'light' ) );
+		$tone = '' === $kind ? '' : ( 'light' === $kind ? 'light' : 'dark' );
+		$dark = self::footer_colours( $ctx, '' === $kept ? $tone : ( str_contains( $kept, '#ffffff' ) ? 'dark' : 'light' ) );
 		if ( ! $areas || '' !== $kept ) {
 			return;
 		}
-		$place = static function ( int $k, string $widget ) use ( &$sidebars, $areas ): void {
-			// One column per area; a theme with a single footer area (Reign) gets them side by side.
-			$area              = $areas[ min( $k, count( $areas ) - 1 ) ];
-			$sidebars[ $area ] = array_merge( (array) ( $sidebars[ $area ] ?? array() ), array( $widget ) );
-		};
-		$next  = static fn( array $w ): int => max( 1, (int) max( array_merge( array( 0 ), array_filter( array_keys( $w ), 'is_int' ) ) ) + 1 );
-
-		// 1. Who this site is: the logo the demo set (or the owner's), and the tagline.
-		$pages  = Registry::get( 'pages' );
-		$line   = $pages instanceof Pages && $ctx->includes( 'pages' ) && ( 'community' === $ctx->state->get( 'lead' ) || '' === get_bloginfo( 'description' ) ) ? $pages->footer_line() : ''; // Another site shows its tagline, when it has one.
-		$blocks = (array) get_option( 'widget_block', array() );
-		$b      = $next( $blocks );
-		// On the dark footer a logo drawn for a light page would not read: the name stands there instead.
-		$white                  = $dark ? ',"style":{"color":{"text":"#ffffff"}}' : '';
-		$logo                   = (int) get_theme_mod( 'custom_logo' );
-		$mark                   = self::is_mark( $logo );
-		$who                    = $logo && ! $dark && ! $mark ? '<!-- wp:site-logo {"width":140,"style":{"spacing":{"margin":{"bottom":"16px"}}}} /-->' : '<!-- wp:site-title {"level":3,"isLink":false' . $white . '} /-->';
-		$who                    = ( $mark ? '<!-- wp:site-logo {"width":48,"style":{"spacing":{"margin":{"bottom":"12px"}}}} /-->' . "\n" : '' ) . $who; // A coloured sign reads on light and dark.
-		$blocks[ $b ]           = array( 'content' => $who . "\n" . ( '' === $line ? '<!-- wp:site-tagline' . ( $dark ? ' {"style":{"color":{"text":"#d9e0e8"}}}' : '' ) . ' /-->' : ( $dark ? '<!-- wp:paragraph {"style":{"color":{"text":"#d9e0e8"}}} --><p class="has-text-color" style="color:#d9e0e8">' . esc_html( $line ) . '</p><!-- /wp:paragraph -->' : Blocks::paragraph( $line ) ) ) );
+		$groups = $this->footer_groups( $ctx );
+		if ( count( $groups ) < 2 && in_array( $kind, array( 'columns', 'light' ), true ) ) {
+			$kind = 'compact'; // One short list does not fill columns.
+		}
+		$brand = self::footer_brand( (int) get_theme_mod( 'custom_logo' ), $dark );
+		$about = $this->footer_about( $ctx, $dark );
+		$lists = array_map( static fn( array $g ): string => Blocks::heading( $g[0], 3, $dark, true ) . Blocks::links( $g[1] ), array_values( $groups ) );
+		$areas = '' === $kind ? $areas : array( $areas[0] );
+		if ( '' === $kind ) {
+			$parts = array_merge( array( '<!-- wp:group {"className":"wbcom-footer-who"} --><div class="wp-block-group wbcom-footer-who">' . $brand . $about . '</div><!-- /wp:group -->' ), $lists );
+		} elseif ( 'columns' === $kind ) {
+			$parts = array( Blocks::columns( array_merge( array( $brand . $about ), $lists ) ) );
+		} elseif ( 'light' === $kind ) {
+			$parts = array( Blocks::columns( array( $brand, $about ) ) . Blocks::columns( $lists ) );
+		} elseif ( 'compact' === $kind ) {
+			$each  = (int) ceil( 6 / max( 1, count( $groups ) ) );
+			$parts = array( $brand . Blocks::links( array_slice( array_merge( ...array_map( static fn( array $g ): array => array_slice( $g[1], 0, $each ), array_values( $groups ) ) ), 0, 6 ) ) );
+		} else {
+			$pages = Registry::get( 'pages' );
+			$join  = $pages instanceof Pages && $ctx->includes( 'pages' ) ? Blocks::buttons( array( $pages->join_button() ) ) : '';
+			$parts = array( Blocks::columns( array_merge( array( $brand . Blocks::heading( $this->footer_statement( $ctx ), 2, $dark, true ) . $join ), $lists ) ) );
+		}
+		$next = max( 1, (int) max( array_merge( array( 0 ), array_filter( array_keys( $blocks ), 'is_int' ) ) ) + 1 );
+		foreach ( $parts as $k => $part ) {
+			$area              = $areas[ min( $k, count( $areas ) - 1 ) ]; // A theme with a single footer area (Reign) gets them side by side.
+			$blocks[ $next ]   = array( 'content' => '' === $kind ? $part : sprintf( '<!-- wp:group {"className":"wbcom-footer is-%1$s"} --><div class="wp-block-group wbcom-footer is-%1$s">%2$s</div><!-- /wp:group -->', $kind, $part ) );
+			$sidebars[ $area ] = array_merge( (array) ( $sidebars[ $area ] ?? array() ), array( 'block-' . $next ) );
+			++$next;
+		}
 		$blocks['_multiwidget'] = 1;
-		$column                 = 0;
-		if ( '' !== $line || '' !== get_bloginfo( 'description' ) || get_theme_mod( 'custom_logo' ) ) { // Not a column with only the site's name.
-			$place( $column++, 'block-' . $b );
-		}
-
-		// 2. The menu's groups as columns.
-		$widgets = (array) get_option( 'widget_nav_menu', array() );
-		$main    = static fn( array $items ): array => array_values( array_filter( $items, static fn( array $item ): bool => empty( $item['minor'] ) ) ); // The short list keeps the main links.
-		$groups  = array_filter( array_map( $main, $this->grouped( $ctx ) ) );
-		$titles  = self::groups();
-		if ( 1 === count( $groups['explore'] ?? array() ) ) { // One product: its own column, with what its home page opening offers.
-			$item              = $groups['explore'][0];
-			$titles['explore'] = (string) $item['title'];
-			$offer             = Registry::get( $item['from'] )?->home( $ctx )['hero'] ?? array();
-			$links             = array_map(
-				static fn( array $b ): array => array(
-					'title' => (string) $b[0],
-					'url'   => (string) $b[1],
-					'from'  => $item['from'],
-				),
-				(array) ( $offer['links'] ?? $offer['buttons'] ?? array() )
-			);
-			if ( $links ) {
-				$groups['explore'] = $links;
-			}
-			$groups = array( 'explore' => $groups['explore'] ) + $groups;
-		}
-		if ( array( 'woocommerce' ) === array_column( $groups['explore'] ?? array(), 'from' ) ) {
-			$groups['explore'] = array_merge( $groups['explore'], WooCommerce::category_links() );
-		}
-		foreach ( $groups as $key => $items ) {
-			$title = $titles[ $key ];
-			/* translators: %s: name of the group of links, such as Community */
-			$menu_id = $this->new_menu( $ctx, sprintf( __( 'Footer: %s', 'wbcom-demo-installer' ), $title ), array_slice( $items, 0, 5 ) );
-			if ( ! $menu_id ) {
-				continue;
-			}
-			$w             = $next( $widgets );
-			$widgets[ $w ] = array(
-				'title'    => $title,
-				'nav_menu' => $menu_id,
-			);
-			$place( $column++, 'nav_menu-' . $w );
-		}
-		$widgets['_multiwidget'] = 1;
-		Snapshot::write( 'widget_nav_menu', $widgets );
 		Snapshot::write( 'widget_block', $blocks );
 		Snapshot::write( 'sidebars_widgets', $sidebars );
+	}
+
+	/**
+	 * The footer's links: the groups of the main menu, each with its title.
+	 *
+	 * @param Context $ctx Context.
+	 * @return array<string,array{0:string,1:array<int,array{0:string,1:string,2?:string}>}> Title, then the links for Blocks::links().
+	 */
+	private function footer_groups( Context $ctx ): array {
+		$main = static fn( array $items ): array => array_values( array_filter( $items, static fn( array $item ): bool => empty( $item['minor'] ) ) ); // The short list keeps the main links.
+		// The class names the page or category a link needs: gone when the demo ends, the link goes too (footer_without_samples()).
+		$pair   = static fn( array $item ): array => ! empty( $item['page_id'] )
+			? array( (string) $item['title'], (string) get_permalink( (int) $item['page_id'] ), 'needs-page-' . (int) $item['page_id'] )
+			: array( (string) $item['title'], (string) ( $item['url'] ?? '' ), ! empty( $item['term_id'] ) ? 'needs-term-' . (int) $item['term_id'] : '' );
+		$groups = array_filter( array_map( $main, $this->grouped( $ctx ) ) );
+		$titles = self::groups();
+		$from   = array_column( $groups['explore'] ?? array(), 'from' );
+		$lists  = array_map( static fn( array $items ): array => array_map( $pair, $items ), $groups );
+		if ( 1 === count( $from ) ) { // One product: its own column, with what its home page opening offers.
+			$titles['explore'] = $lists['explore'][0][0];
+			$offer             = Registry::get( $from[0] )?->home( $ctx )['hero'] ?? array();
+			$lists             = array( 'explore' => ( $offer['links'] ?? $offer['buttons'] ?? array() ) ? array_values( $offer['links'] ?? $offer['buttons'] ) : $lists['explore'] ) + $lists;
+		}
+		if ( array( 'woocommerce' ) === $from ) {
+			$lists['explore'] = array_merge( $lists['explore'], array_map( $pair, WooCommerce::category_links() ) );
+		}
+		$out = array();
+		foreach ( $lists as $key => $links ) {
+			$links = array_filter( $links, static fn( array $l ): bool => '' !== (string) $l[1] );
+			if ( $links ) {
+				$out[ $key ] = array( (string) $titles[ $key ], array_slice( array_values( $links ), 0, 5 ) );
+			}
+		}
+		return $out;
+	}
+
+	/**
+	 * What the site is about, under its name: what the AI wrote for it, else the words for its subject.
+	 *
+	 * @param Context $ctx  Context.
+	 * @param bool    $dark Whether the footer is dark.
+	 */
+	private function footer_about( Context $ctx, bool $dark ): string {
+		$ready = require WBCOM_DEMO_DIR . 'content/footers.php';
+		$pages = Registry::get( 'pages' );
+		$text  = $pages instanceof Pages && $ctx->includes( 'pages' ) ? $pages->footer_line() : '';
+		$text  = '' === $text || $ready['community'] === $text ? (string) $ready[ self::subject( $ctx->state ) ] : $text;
+		return $dark ? '<!-- wp:paragraph {"style":{"color":{"text":"#d9e0e8"}}} --><p class="has-text-color" style="color:#d9e0e8">' . esc_html( $text ) . '</p><!-- /wp:paragraph -->' : Blocks::paragraph( $text );
+	}
+
+	/**
+	 * The one large sentence of a statement footer: the tagline when it is short enough to be large, else the line about the site.
+	 *
+	 * @param Context $ctx Context.
+	 */
+	private function footer_statement( Context $ctx ): string {
+		$line = wp_specialchars_decode( get_bloginfo( 'description' ), ENT_QUOTES );
+		return '' !== $line && mb_strlen( $line ) <= 90 ? $line : wp_specialchars_decode( wp_strip_all_tags( $this->footer_about( $ctx, false ) ), ENT_QUOTES );
+	}
+
+	/**
+	 * The name in the footer, with our placeholder logo, which reads on every colour. The owner's own logo may not (it is made for
+	 * their header, and a light footer is dark in dark mode), so with one the name stands alone.
+	 *
+	 * @param int  $logo The theme's custom logo, 0 for none.
+	 * @param bool $dark Whether the footer is dark.
+	 */
+	private static function footer_brand( int $logo, bool $dark ): string {
+		$name = '<!-- wp:site-title {"level":0,"isLink":false' . ( $dark ? ',"style":{"color":{"text":"#ffffff"}}' : '' ) . '} /-->';
+		if ( self::is_mark( $logo ) ) {
+			$name = '<!-- wp:site-logo {"width":40} /-->' . $name;
+		}
+		return '<!-- wp:group {"className":"wbcom-footer-brand"} --><div class="wp-block-group wbcom-footer-brand">' . $name . '</div><!-- /wp:group -->';
+	}
+
+	/**
+	 * The owner adds, changes or removes their logo: the placeholder leaves the footer, or comes back. A footer they edited stays.
+	 */
+	private static function footer_brand_changed(): void {
+		foreach ( (array) get_option( 'widget_block', array() ) as $k => $w ) {
+			if ( ! is_array( $w ) || ! str_contains( (string) ( $w['content'] ?? '' ), 'wbcom-footer-brand' ) ) {
+				continue;
+			}
+			$text = (string) preg_replace_callback(
+				'#<!-- wp:group \{"className":"wbcom-footer-brand"\} -->.*?<!-- /wp:group -->#s',
+				static fn( array $m ): string => preg_match( '#-brand"><!-- wp:site-(logo|title) [^>]+/-->(<!-- wp:site-title [^>]+/-->)?</div>#', $m[0] )
+					? self::footer_brand( (int) get_theme_mod( 'custom_logo' ), str_contains( (string) $w['content'], '#ffffff' ) ) : $m[0],
+				$w['content']
+			);
+			if ( $text !== $w['content'] ) {
+				Snapshot::amend( 'widget_block', $k, array( 'content' => $text ) + $w );
+			}
+		}
 	}
 
 	/**
@@ -1319,7 +1460,7 @@ final class Theme extends Provider {
 	 * colour, or dark text on the page's own colour.
 	 *
 	 * @param Context $ctx  Context.
-	 * @param string  $tone 'dark' or 'light', '' for what the layout says.
+	 * @param string  $tone 'light', else dark.
 	 * @return bool Whether the footer is dark now. False too on a theme without these settings.
 	 */
 	private static function footer_colours( Context $ctx, string $tone ): bool {
@@ -1328,7 +1469,6 @@ final class Theme extends Provider {
 		if ( ! $look || ! in_array( $theme, array( 'Reign', 'BuddyX', 'BuddyX Pro' ), true ) ) {
 			return false;
 		}
-		$tone                                = '' !== $tone ? $tone : (string) ( \WbcomDemo\Core\Layouts::all()[ (string) $ctx->state->get( 'layout' ) ]['footer'] ?? '' );
 		$dark                                = 'light' !== $tone || array_sum( array_map( 'hexdec', str_split( str_pad( ltrim( $look[2], '#' ), 6, '0' ), 2 ) ) ) < 600; // Dark text needs a light page.
 		list( $back, $title, $text, $hover ) = $dark ? array( self::shade( $look[1] ), '#ffffff', '#d9e0e8', '#ffffff' ) : array( $look[2], '#0f172a', '#334155', '#0f172a' );
 		if ( 'Reign' === $theme ) {

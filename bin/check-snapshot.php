@@ -32,5 +32,12 @@ update_option( 'stylesheet', 'gone' );
 Snapshot::write( 'theme_mod:style', 'demo' );
 update_option( 'stylesheet', 'two' );
 $ok = $ok && array() === Snapshot::restore();
+// A footer block changed later is still the demo's; the owner's own block, and one of the demo's they edited, stay.
+update_option( 'blocks', array( 2 => 'mine' ) );
+Snapshot::write( 'blocks', array( 2 => 'mine', 3 => 'footer', 4 => 'other' ) );
+Snapshot::amend( 'blocks', 3, 'footer without the mark' );
+update_option( 'blocks', array( 2 => 'mine', 3 => 'footer without the mark', 4 => 'edited', 5 => 'new' ) );
+Snapshot::amend( 'blocks', 4, 'edited, and amended' );
+$ok = $ok && array( 'blocks' ) === Snapshot::restore() && array( 2 => 'mine', 4 => 'edited, and amended', 5 => 'new' ) === get_option( 'blocks' );
 echo $ok ? "theme settings go back to their own theme\n" : 'FAIL ' . json_encode( array( $kept, $options ) ) . "\n";
 exit( $ok ? 0 : 1 );

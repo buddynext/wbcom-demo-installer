@@ -190,6 +190,20 @@ final class Blocks {
 	}
 
 	/**
+	 * Core list block of links.
+	 *
+	 * @param array<int,array{0:string,1:string,2?:string}> $links Label, URL and a class for the item.
+	 */
+	public static function links( array $links ): string {
+		$items = '';
+		foreach ( $links as $l ) {
+			$css    = (string) ( $l[2] ?? '' );
+			$items .= ( $css ? '<!-- wp:list-item {"className":"' . $css . '"} --><li class="' . $css . '">' : '<!-- wp:list-item --><li>' ) . '<a href="' . esc_url( $l[1] ) . '">' . self::text( $l[0] ) . '</a></li><!-- /wp:list-item -->';
+		}
+		return '<!-- wp:list --><ul class="wp-block-list">' . $items . '</ul><!-- /wp:list -->';
+	}
+
+	/**
 	 * Core shortcode block, for a product's own server-rendered output (search, listings, map).
 	 *
 	 * @param string $code Shortcode with its brackets.

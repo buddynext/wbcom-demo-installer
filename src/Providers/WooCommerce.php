@@ -470,8 +470,9 @@ final class WooCommerce extends Provider {
 		);
 		return array_map(
 			static fn( \WP_Term $t ): array => array(
-				'title' => html_entity_decode( $t->name ),
-				'url'   => (string) get_term_link( $t ),
+				'title'   => html_entity_decode( $t->name ),
+				'url'     => (string) get_term_link( $t ),
+				'term_id' => (int) $t->term_id,
 			),
 			is_array( $terms ) ? $terms : array()
 		);

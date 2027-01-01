@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2027-01-01T16:04:37+00:00\n"
+"POT-Creation-Date: 2027-01-01T17:02:17+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: wbcom-demo-installer\n"
@@ -958,7 +958,7 @@ msgstr ""
 
 #: src/Core/Recipes.php:27
 #: src/Providers/BuddyPress.php:841
-#: src/Providers/Theme.php:1156
+#: src/Providers/Theme.php:1194
 #: assets/js/wizard.js:405
 msgid "Community"
 msgstr ""
@@ -1183,7 +1183,7 @@ msgstr ""
 
 #: src/Providers/Dokan.php:103
 #: src/Providers/WCFM.php:130
-#: src/Providers/WooCommerce.php:726
+#: src/Providers/WooCommerce.php:727
 msgid "stores"
 msgstr ""
 
@@ -1705,16 +1705,16 @@ msgstr ""
 msgid "blog post images"
 msgstr ""
 
-#: src/Providers/Pages.php:263
+#: src/Providers/Pages.php:268
 msgid "From the blog"
 msgstr ""
 
-#: src/Providers/Pages.php:291
+#: src/Providers/Pages.php:296
 msgid "Latest posts"
 msgstr ""
 
-#: src/Providers/Pages.php:342
-#: src/Providers/Theme.php:509
+#: src/Providers/Pages.php:347
+#: src/Providers/Theme.php:520
 msgid "Join in"
 msgstr ""
 
@@ -1852,63 +1852,57 @@ msgstr ""
 msgid "home page photo"
 msgstr ""
 
-#: src/Providers/Theme.php:502
+#: src/Providers/Theme.php:513
 msgid "What is inside"
 msgstr ""
 
-#: src/Providers/Theme.php:511
+#: src/Providers/Theme.php:522
 msgid "Members area"
 msgstr ""
 
-#: src/Providers/Theme.php:563
-#: src/Providers/Theme.php:909
+#: src/Providers/Theme.php:574
+#: src/Providers/Theme.php:947
 #: assets/js/wizard.js:1180
 msgid "Home"
 msgstr ""
 
-#: src/Providers/Theme.php:814
-#: src/Providers/Theme.php:933
+#: src/Providers/Theme.php:852
+#: src/Providers/Theme.php:971
 msgid "Try the demo"
 msgstr ""
 
-#: src/Providers/Theme.php:871
+#: src/Providers/Theme.php:909
 msgid "Menu"
 msgstr ""
 
-#: src/Providers/Theme.php:880
+#: src/Providers/Theme.php:918
 msgid "Main menu"
 msgstr ""
 
 #. translators: %d: number
-#: src/Providers/Theme.php:886
+#: src/Providers/Theme.php:924
 #, php-format
 msgid "Main menu %d"
 msgstr ""
 
-#: src/Providers/Theme.php:922
+#: src/Providers/Theme.php:960
 msgid "More"
 msgstr ""
 
-#: src/Providers/Theme.php:996
+#: src/Providers/Theme.php:1034
 msgid "Side panel, members"
 msgstr ""
 
-#: src/Providers/Theme.php:997
+#: src/Providers/Theme.php:1035
 msgid "Side panel, visitors"
 msgstr ""
 
-#: src/Providers/Theme.php:1157
+#: src/Providers/Theme.php:1195
 msgid "Explore"
 msgstr ""
 
-#: src/Providers/Theme.php:1158
+#: src/Providers/Theme.php:1196
 msgid "About"
-msgstr ""
-
-#. translators: %s: name of the group of links, such as Community
-#: src/Providers/Theme.php:1292
-#, php-format
-msgid "Footer: %s"
 msgstr ""
 
 #. translators: 1: courses, 2: categories
@@ -1962,7 +1956,7 @@ msgid "Nothing was changed: the store already has a payment method, or its demo 
 msgstr ""
 
 #: src/Providers/WooCommerce.php:205
-#: src/Providers/WooCommerce.php:568
+#: src/Providers/WooCommerce.php:569
 msgid "products"
 msgstr ""
 
@@ -1971,7 +1965,7 @@ msgid "product photos"
 msgstr ""
 
 #: src/Providers/WooCommerce.php:211
-#: src/Providers/WooCommerce.php:569
+#: src/Providers/WooCommerce.php:570
 msgid "product categories"
 msgstr ""
 
@@ -1984,7 +1978,7 @@ msgid "WooCommerce did not save it."
 msgstr ""
 
 #. translators: %d: number of products.
-#: src/Providers/WooCommerce.php:549
+#: src/Providers/WooCommerce.php:550
 #: assets/js/wizard.js:644
 #, php-format,js-format
 msgid "%d product"
@@ -1992,11 +1986,11 @@ msgid_plural "%d products"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Providers/WooCommerce.php:578
+#: src/Providers/WooCommerce.php:579
 msgid "customer reviews"
 msgstr ""
 
-#: src/Providers/WooCommerce.php:687
+#: src/Providers/WooCommerce.php:688
 msgid "New products are on their way. Check back soon."
 msgstr ""
 

@@ -34,6 +34,7 @@ return array(
 		'button'  => 'Join in', // Members see it too, and it takes them to the community: never "create an account".
 		'closing' => 'Your seat is ready. Come and say hello.',
 	),
+	'footer'     => ( require __DIR__ . '/footers.php' )['community'], // What the site is about, in one line.
 	'faq'        => array(
 		'title' => 'Questions and answers',
 		'menu'  => 'FAQ',

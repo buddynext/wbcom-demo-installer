@@ -46,6 +46,25 @@ final class Snapshot {
 	}
 
 	/**
+	 * Change one entry of an array the demo wrote, later. Still the demo's own for restore(), unless the owner changed that
+	 * entry; what they did to the others stays theirs.
+	 *
+	 * @param string     $name  Option name, as passed to write().
+	 * @param int|string $key   Entry.
+	 * @param mixed      $value New value.
+	 */
+	public static function amend( string $name, $key, $value ): void {
+		$snap = self::load();
+		$all  = (array) get_option( $name, array() );
+		if ( isset( $snap[ $name ]['written'][ $key ] ) && self::normalise( $snap[ $name ]['written'][ $key ] ) === self::normalise( $all[ $key ] ?? null ) ) {
+			$snap[ $name ]['written'][ $key ] = $value;
+			update_option( self::OPTION, $snap, false );
+		}
+		$all[ $key ] = $value;
+		update_option( $name, $all );
+	}
+
+	/**
 	 * The value a setting had before the demo first wrote it, or null when the demo has not written it.
 	 *
 	 * @param string $name Setting name, as passed to write().
