@@ -11,6 +11,7 @@ On WordPress 6.9 and later the Assistant registers its actions on the WordPress 
 |---|---|---|
 | `wbcom-demo/list-demos` | Lists the demos for the active theme and what each still needs | GET |
 | `wbcom-demo/list-recipes` | Lists the starting points your active products can build | GET |
+| `wbcom-demo/get-writing-guide` | Says what good content is for this site and for each active product | GET |
 | `wbcom-demo/get-status` | Says whether a demo is on the site and how far a build is | GET |
 | `wbcom-demo/preview-build` | Counts what a build would add. Creates nothing | GET |
 | `wbcom-demo/preview-finish` | Lists what a finish would remove and keep. Removes nothing | GET |
@@ -21,6 +22,10 @@ On WordPress 6.9 and later the Assistant registers its actions on the WordPress 
 | `wbcom-demo/install-product` | Installs and switches on one product a demo needs | POST |
 
 Each address is `/wp-json/wp-abilities/v1/abilities/<action>/run`. GET takes its input as `input[name]=value`; POST takes `{"input": {...}}`.
+
+## Write content that fits
+
+Read `get-writing-guide` before you write or change courses, jobs, listings, events, services, posts or pages. It returns one guide for the whole `site` and one for each active product, in English. The Assistant's own AI builds follow the same guides.
 
 ## Build a demo
 

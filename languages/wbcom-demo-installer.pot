@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2027-01-01T03:41:50+00:00\n"
+"POT-Creation-Date: 2027-01-01T03:49:11+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: wbcom-demo-installer\n"
@@ -164,108 +164,116 @@ msgid "Lists the starting points (community, learning, events and so on) that th
 msgstr ""
 
 #: src/Ai/Abilities.php:160
-msgid "Get the demo's status"
+msgid "Get the writing guide"
 msgstr ""
 
 #: src/Ai/Abilities.php:161
+msgid "Says what good content is for this site and for each active product, in English. Read it before you write or change courses, jobs, listings, events, services, posts or pages here."
+msgstr ""
+
+#: src/Ai/Abilities.php:179
+msgid "Get the demo's status"
+msgstr ""
+
+#: src/Ai/Abilities.php:180
 msgid "Says whether a demo is on this site, how far a build or a finish is, what it made, and any problem."
 msgstr ""
 
-#: src/Ai/Abilities.php:168
+#: src/Ai/Abilities.php:187
 msgid "Preview a build"
 msgstr ""
 
-#: src/Ai/Abilities.php:169
+#: src/Ai/Abilities.php:188
 msgid "Counts what a demo or a starting point would add to this site, and says what stands in the way. Nothing is created."
 msgstr ""
 
-#: src/Ai/Abilities.php:175
+#: src/Ai/Abilities.php:194
 msgid "What this site already has. When it is not empty, the owner must agree before a build."
 msgstr ""
 
-#: src/Ai/Abilities.php:183
+#: src/Ai/Abilities.php:202
 msgid "Preview a finish"
 msgstr ""
 
-#: src/Ai/Abilities.php:184
+#: src/Ai/Abilities.php:203
 msgid "Lists what finishing the demo would remove and what would stay, including items the owner or a member uses now. Nothing is removed."
 msgstr ""
 
-#: src/Ai/Abilities.php:193
+#: src/Ai/Abilities.php:212
 msgid "Whether the sample people go too."
 msgstr ""
 
-#: src/Ai/Abilities.php:201
+#: src/Ai/Abilities.php:220
 msgid "Check the last finish"
 msgstr ""
 
-#: src/Ai/Abilities.php:202
+#: src/Ai/Abilities.php:221
 msgid "Reports the last finish: how many items were removed, what is left or waits for a product, and any issue."
 msgstr ""
 
-#: src/Ai/Abilities.php:221
+#: src/Ai/Abilities.php:240
 msgid "Build a demo"
 msgstr ""
 
-#: src/Ai/Abilities.php:222
+#: src/Ai/Abilities.php:241
 msgid "Starts building a demo: sample people, content, pages, a menu and a home page. Run preview-build first and show the owner the counts. It only starts here: call advance-build until status is built."
 msgstr ""
 
-#: src/Ai/Abilities.php:225
+#: src/Ai/Abilities.php:244
 msgid "true only when the owner agreed to add sample content to a site that already has members or content. Otherwise false."
 msgstr ""
 
-#: src/Ai/Abilities.php:229
+#: src/Ai/Abilities.php:248
 msgid "keep leaves the site's colors, logo and home page as they are."
 msgstr ""
 
-#: src/Ai/Abilities.php:242
+#: src/Ai/Abilities.php:261
 msgid "Run the next step"
 msgstr ""
 
-#: src/Ai/Abilities.php:243
+#: src/Ai/Abilities.php:262
 msgid "Runs one step of the build or the finish that was started, and returns the progress. Call it again while status is building or finishing."
 msgstr ""
 
-#: src/Ai/Abilities.php:251
+#: src/Ai/Abilities.php:270
 msgid "Finish the demo"
 msgstr ""
 
-#: src/Ai/Abilities.php:252
+#: src/Ai/Abilities.php:271
 msgid "Starts removing the demo's own items. This cannot be undone. Run preview-finish first and show the owner what goes. It only starts here: call advance-build until status is idle or built, then verify-demo."
 msgstr ""
 
-#: src/Ai/Abilities.php:257
+#: src/Ai/Abilities.php:276
 msgid "true only after the owner saw the preview and agreed."
 msgstr ""
 
-#: src/Ai/Abilities.php:271
+#: src/Ai/Abilities.php:290
 msgid "Install a product"
 msgstr ""
 
-#: src/Ai/Abilities.php:272
+#: src/Ai/Abilities.php:291
 msgid "Downloads, installs and switches on one product a demo needs, by an id from list-demos. One product per call; it is ready on the next call."
 msgstr ""
 
 #. translators: %s: product ids.
-#: src/Ai/Abilities.php:318
+#: src/Ai/Abilities.php:337
 #, php-format
 msgid "Left out, because they are not active: %s"
 msgstr ""
 
-#: src/Ai/Abilities.php:321
+#: src/Ai/Abilities.php:340
 msgid "PHP has less than 256 MB of memory on this site. A step can stop."
 msgstr ""
 
-#: src/Ai/Abilities.php:404
+#: src/Ai/Abilities.php:423
 msgid "This demo still needs something. list-demos says what."
 msgstr ""
 
-#: src/Ai/Abilities.php:412
+#: src/Ai/Abilities.php:431
 msgid "There is no demo with that id for the active theme."
 msgstr ""
 
-#: src/Ai/Abilities.php:417
+#: src/Ai/Abilities.php:436
 msgid "Give a demo id from list-demos, or a starting point id from list-recipes."
 msgstr ""
 

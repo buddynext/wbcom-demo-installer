@@ -440,7 +440,8 @@ final class Pack {
 			. ( '' !== (string) ( $brief['photos'] ?? '' )
 				? ' For every item that has a photo, also give "image": 2 to 5 plain English search words for a stock photo that fits '
 					. 'the new text and shows what this site is about; name the site\'s main subject in most of them (a place, object, activity or scene; no named people, brands or logos).'
-				: ' When an item has a photo, the new text must still fit what that photo shows (the file name describes it).' );
+				: ' When an item has a photo, the new text must still fit what that photo shows (the file name describes it).' )
+			. ( '' !== Guides::get( 'site' ) ? "\n\nAbout the whole site: " . Guides::get( 'site' ) : '' );
 	}
 
 	/**
@@ -451,8 +452,9 @@ final class Pack {
 	 * @param array<int,array<string,string>> $items    Texts with ids.
 	 */
 	private static function prompt( Provider $provider, array $brief, array $items ): string {
+		$guide = Guides::get( $provider->id() );
 		return sprintf(
-			"The site: %s, \"%s\".\nAbout it: %s\nWho it is for: %s\nTone: %s\nWhat it has: %s\n\nThese texts are the sample content for %s (%s). Rewrite each one for this site.\n\n%s",
+			"The site: %s, \"%s\".\nAbout it: %s\nWho it is for: %s\nTone: %s\nWhat it has: %s\n\nThese texts are the sample content for %s (%s). Rewrite each one for this site.%s\n\n%s",
 			(string) ( $brief['name'] ?? '' ),
 			(string) ( $brief['tagline'] ?? '' ),
 			(string) ( $brief['description'] ?? '' ),
@@ -461,6 +463,7 @@ final class Pack {
 			implode( '; ', (array) ( $brief['highlights'] ?? array() ) ),
 			$provider->label(),
 			wp_strip_all_tags( $provider->summary() ),
+			'' !== $guide ? "\n\nWhat good content is here: " . $guide : '',
 			(string) wp_json_encode( $items, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT )
 		);
 	}
