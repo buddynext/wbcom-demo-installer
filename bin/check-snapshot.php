@@ -38,6 +38,17 @@ Snapshot::write( 'tagline', 'Demo line' );
 delete_option( 'offer' );
 update_option( 'tagline', 'My own line' );
 $ok = $ok && array( 'tagline' ) === Snapshot::restore() && false === get_option( 'offer' ) && 'My own line' === get_option( 'tagline' );
+// A site that showed its latest posts goes back to them, unless the owner chose a home page of their own, new or one picked long ago.
+foreach ( array( array( 7, 'posts', false ), array( 9, 'page', 9 ), array( 5, 'page', 5, 5 ) ) as $case ) {
+	list( $chosen, $show, $page ) = $case;
+	update_option( 'show_on_front', 'posts' );
+	isset( $case[3] ) ? update_option( 'page_on_front', $case[3] ) : delete_option( 'page_on_front' );
+	Snapshot::write( 'show_on_front', 'page' );
+	Snapshot::write( 'page_on_front', 7 );
+	update_option( 'page_on_front', $chosen );
+	Snapshot::restore();
+	$ok = $ok && $show === get_option( 'show_on_front' ) && $page === get_option( 'page_on_front' );
+}
 // A footer block changed later is still the demo's; the owner's own block, and one of the demo's they edited, stay.
 update_option( 'blocks', array( 2 => 'mine' ) );
 Snapshot::write( 'blocks', array( 2 => 'mine', 3 => 'footer', 4 => 'other' ) );

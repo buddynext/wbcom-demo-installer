@@ -97,6 +97,9 @@ final class Snapshot {
 	public static function restore( ?bool $settings = null, array $only = array() ): array {
 		$kept = array();
 		$snap = self::load();
+		// The owner's own home page needs "a static page" on, the same value the demo wrote: it stays with the page.
+		$front = isset( $snap['page_on_front']['written'] ) ? (string) get_option( 'page_on_front' ) : '';
+		$owns  = (int) $front > 0 && (string) $snap['page_on_front']['written'] !== $front && 'page' === get_option( 'show_on_front' );
 		foreach ( $snap as $name => $entry ) {
 			if ( null !== $settings && is_array( $entry ) && ! empty( $entry['setting'] ) !== $settings ) {
 				continue;
@@ -114,6 +117,9 @@ final class Snapshot {
 			}
 			// The same for a profile field the owner deleted, or BuddyNext switched off.
 			if ( preg_match( '/^bn_field_options:(\d+)$/', (string) $name, $m ) && ! self::field( (int) $m[1] ) ) {
+				continue;
+			}
+			if ( $owns && 'show_on_front' === $name ) {
 				continue;
 			}
 			$theme = (string) ( $entry['theme'] ?? '' ); // A theme's settings go back to that theme, whichever is active now.
