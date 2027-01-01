@@ -1407,7 +1407,7 @@ final class Theme extends Provider {
 		$pages = Registry::get( 'pages' );
 		$text  = $pages instanceof Pages && $ctx->includes( 'pages' ) ? $pages->footer_line() : '';
 		$text  = '' === $text || $ready['community'] === $text ? (string) $ready[ self::subject( $ctx->state ) ] : $text;
-		return $dark ? '<!-- wp:paragraph {"style":{"color":{"text":"#d9e0e8"}}} --><p class="has-text-color" style="color:#d9e0e8">' . esc_html( $text ) . '</p><!-- /wp:paragraph -->' : Blocks::paragraph( $text );
+		return $dark ? '<!-- wp:paragraph {"style":{"color":{"text":"#d9e0e8"}}} --><p class="has-text-color" style="color:#d9e0e8">' . Blocks::text( $text ) . '</p><!-- /wp:paragraph -->' : Blocks::paragraph( $text );
 	}
 
 	/**
@@ -1470,7 +1470,7 @@ final class Theme extends Provider {
 			return false;
 		}
 		$dark                                = 'light' !== $tone || array_sum( array_map( 'hexdec', str_split( str_pad( ltrim( $look[2], '#' ), 6, '0' ), 2 ) ) ) < 600; // Dark text needs a light page.
-		list( $back, $title, $text, $hover ) = $dark ? array( self::shade( $look[1] ), '#ffffff', '#d9e0e8', '#ffffff' ) : array( $look[2], '#0f172a', '#334155', '#0f172a' );
+		list( $back, $title, $text, $hover ) = $dark ? array( self::shade( $look[1] ), '#ffffff', '#d9e0e8', '#ffffff' ) : array( self::mix( $look[1], $look[2], 0.07 ), '#0f172a', '#334155', '#0f172a' ); // The tint of the home page's bands.
 		if ( 'Reign' === $theme ) {
 			$pre = (string) get_theme_mod( 'reign_color_scheme', 'reign_clean' ) . '-reign_footer_';
 			$set = array(
@@ -1513,10 +1513,22 @@ final class Theme extends Provider {
 	 * @param string $hex Colour, #rrggbb.
 	 */
 	public static function shade( string $hex ): string {
-		$rgb = array_map( 'hexdec', str_split( str_pad( ltrim( $hex, '#' ), 6, '0' ), 2 ) );
+		return self::mix( $hex, '#0b1220', 0.4 );
+	}
+
+	/**
+	 * A share of one colour over another.
+	 *
+	 * @param string $over  Colour, #rrggbb.
+	 * @param string $base  The colour under it.
+	 * @param float  $share Share of the first, 0 to 1.
+	 */
+	private static function mix( string $over, string $base, float $share ): string {
+		$rgb = static fn( string $hex ): array => array_map( 'hexdec', str_split( str_pad( ltrim( $hex, '#' ), 6, '0' ), 2 ) );
+		$top = $rgb( $over );
 		$out = '#';
-		foreach ( array( 11, 18, 32 ) as $i => $base ) {
-			$out .= sprintf( '%02x', (int) round( 0.4 * $rgb[ $i ] + 0.6 * $base ) );
+		foreach ( $rgb( $base ) as $i => $under ) {
+			$out .= sprintf( '%02x', (int) round( $share * $top[ $i ] + ( 1 - $share ) * $under ) );
 		}
 		return $out;
 	}

@@ -33,7 +33,7 @@ final class Blocks {
 	 *
 	 * @param string $text Text.
 	 */
-	private static function text( string $text ): string {
+	public static function text( string $text ): string {
 		return str_replace( array( '[', ']' ), array( '&#91;', '&#93;' ), esc_html( $text ) );
 	}
 
