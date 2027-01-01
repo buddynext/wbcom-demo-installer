@@ -20,6 +20,11 @@ final class Blocks {
 	public const SECTION = 'wdi-section';
 
 	/**
+	 * Class of a group that belongs to one person, followed by the user id.
+	 */
+	public const PERSON = 'wbcom-demo-person-';
+
+	/**
 	 * Escaped text that can never run as a shortcode: names and descriptions can come from members (a group's
 	 * description), and the page content is rendered through do_shortcode().
 	 *
@@ -290,7 +295,7 @@ final class Blocks {
 	 * @param string $text  Line under it.
 	 */
 	public static function intro( string $title, string $text ): string {
-		return self::heading( $title, 1 )
+		return self::heading( $title, 1, false, true )
 			. '<!-- wp:paragraph {"style":{"spacing":{"margin":{"bottom":"24px"}}}} --><p style="margin-bottom:24px">' . self::text( $text ) . '</p><!-- /wp:paragraph -->';
 	}
 
@@ -301,6 +306,18 @@ final class Blocks {
 	 */
 	public static function narrow( string $inner ): string {
 		return '<!-- wp:group {"layout":{"type":"constrained","contentSize":"800px","justifyContent":"left"}} --><div class="wp-block-group">' . $inner . '</div><!-- /wp:group -->';
+	}
+
+	/**
+	 * Core group holding what belongs to one sample person (a seller's store): it leaves the home page with them
+	 * (Theme::drop_home_numbers()).
+	 *
+	 * @param int    $user  User id.
+	 * @param string $inner Inner blocks.
+	 */
+	public static function of_person( int $user, string $inner ): string {
+		$class = self::PERSON . $user;
+		return '<!-- wp:group {"className":"' . $class . '","layout":{"type":"default"}} --><div class="wp-block-group ' . $class . '">' . $inner . '</div><!-- /wp:group -->';
 	}
 
 	/**

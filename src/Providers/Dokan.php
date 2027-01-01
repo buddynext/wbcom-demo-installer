@@ -258,6 +258,7 @@ final class Dokan extends Provider {
 				continue;
 			}
 			$stores[] = array(
+				'user'   => (int) $id,
 				'name'   => (string) $vendor->get_shop_name(),
 				'url'    => (string) $vendor->get_shop_url(),
 				'about'  => (string) ( $vendor->get_shop_info()['vendor_biography'] ?? '' ),

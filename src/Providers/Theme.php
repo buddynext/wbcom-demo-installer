@@ -36,7 +36,7 @@ final class Theme extends Provider {
 	/**
 	 * What a demo's brand changes on the site (names as Snapshot::write() takes them).
 	 */
-	public const BRAND = array( 'blogname', 'blogdescription', 'site_icon', 'theme_mod:custom_logo', 'theme_mod:reign_dark_mode_logo' );
+	public const BRAND = array( 'blogname', 'blogdescription', 'site_icon', 'theme_mod:custom_logo', 'theme_mod:reign_dark_mode_logo', 'theme_mod:dark_mode_logo', 'theme_mod:display_header_text', 'theme_mod:header_textcolor' );
 
 	/** Post meta on the designed home page: the products and site it was made for (see made_for()). */
 	private const FOR_META = '_wbcom_demo_for';
@@ -44,10 +44,11 @@ final class Theme extends Provider {
 	/** Class on a home page count that came from the sample (a category tile's "4 products"), removed on keep. */
 	public const SAMPLE_COUNT = 'wdi-sample-count';
 
-	/** Blocks the home page fills with sample ids, and the source each shows once the sample is gone. */
+	/** Blocks the home page fills with sample ids, and the source each shows once the sample is gone (empty: it has no such setting). */
 	private const PICKED = array(
 		'learnomy/course-grid'       => 'latest',
 		'buddynext/members-showcase' => 'newest',
+		'llms/courses'               => '',
 	);
 
 	/** Blocks that show one person by id: they go when that person does. */
@@ -170,10 +171,20 @@ final class Theme extends Provider {
 				Snapshot::write( $setting, $id );
 			}
 		}
-		if ( 'Reign' === self::theme_family() ) {
-			$dark = $ctx->attachment( 'brand/' . $slug . '-logo-dark.png', $admin, $this->id(), 'setup' );
-			if ( $dark ) {
-				Snapshot::write( 'theme_mod:reign_dark_mode_logo', (string) wp_get_attachment_url( $dark ) );
+		$theme = self::theme_family();
+		if ( ! in_array( $theme, array( 'Reign', 'BuddyX', 'BuddyX Pro' ), true ) ) {
+			return;
+		}
+		$dark = $ctx->attachment( 'brand/' . $slug . '-logo-dark.png', $admin, $this->id(), 'setup' );
+		if ( $dark ) {
+			Snapshot::write( 'Reign' === $theme ? 'theme_mod:reign_dark_mode_logo' : 'theme_mod:dark_mode_logo', (string) wp_get_attachment_url( $dark ) );
+		}
+		// The logo carries the name. BuddyX and BuddyX Pro print the site title beside it too, which left no room for the menu.
+		if ( 'Reign' !== $theme && get_theme_mod( 'custom_logo' ) ) {
+			if ( 'BuddyX' === $theme ) {
+				Snapshot::write( 'theme_mod:display_header_text', false );
+			} else {
+				Snapshot::write( 'theme_mod:header_textcolor', 'blank' ); // WordPress's own "Display Site Title and Tagline", unticked.
 			}
 		}
 	}
@@ -359,18 +370,19 @@ final class Theme extends Provider {
 						array_diff_key(
 							$b['attrs'],
 							array(
+								'id'      => 1,
 								'ids'     => 1,
 								'userIds' => 1,
 							)
 						),
-						array( 'source' => self::PICKED[ $b['blockName'] ] )
+						array_filter( array( 'source' => self::PICKED[ $b['blockName'] ] ) )
 					);
 				}
 				if ( ( 'wbcom-essential/stats-counter' === $b['blockName'] && 'wdihomestats' === ( $b['attrs']['uniqueId'] ?? '' ) )
 					|| ( 'core/paragraph' === $b['blockName'] && self::SAMPLE_COUNT === ( $b['attrs']['className'] ?? '' ) ) ) {
 					continue;
 				}
-				if ( in_array( $b['blockName'], self::ONE_PERSON, true ) && ! get_userdata( (int) ( $b['attrs']['userId'] ?? 0 ) ) ) {
+				if ( self::person_gone( $b ) ) {
 					continue;
 				}
 				if ( str_contains( (string) ( $b['attrs']['className'] ?? '' ), Blocks::SECTION ) && self::is_empty_section( $b ) ) {
@@ -421,6 +433,28 @@ final class Theme extends Provider {
 	}
 
 	/**
+	 * The one person a block is about: a member or seller card, or a group made with Blocks::of_person(). Null for any other.
+	 *
+	 * @param array<string,mixed> $b Parsed block.
+	 */
+	private static function person_of( array $b ): ?int {
+		if ( in_array( $b['blockName'], self::ONE_PERSON, true ) ) {
+			return (int) ( $b['attrs']['userId'] ?? 0 );
+		}
+		return 1 === preg_match( '/\b' . Blocks::PERSON . '(\d+)\b/', (string) ( $b['attrs']['className'] ?? '' ), $m ) ? (int) $m[1] : null;
+	}
+
+	/**
+	 * Whether a block is about a person who is no longer on the site.
+	 *
+	 * @param array<string,mixed> $b Parsed block.
+	 */
+	private static function person_gone( array $b ): bool {
+		$id = self::person_of( $b );
+		return null !== $id && ! get_userdata( $id );
+	}
+
+	/**
 	 * Whether every product block and list of posts in a page section prints nothing. A section of other core blocks only is
 	 * never empty, nor is the page's opening: it carries the page title.
 	 *
@@ -431,7 +465,7 @@ final class Theme extends Provider {
 		$title = false;
 		$find  = static function ( array $blocks ) use ( &$find, &$own, &$title ): void {
 			foreach ( $blocks as $b ) {
-				if ( $b['blockName'] && ( 'core/query' === $b['blockName'] || ! str_starts_with( $b['blockName'], 'core/' ) ) ) {
+				if ( $b['blockName'] && ( 'core/query' === $b['blockName'] || ! str_starts_with( $b['blockName'], 'core/' ) || null !== self::person_of( $b ) ) ) {
 					$own[] = $b;
 				}
 				$title = $title || ( 'core/heading' === $b['blockName'] && 1 === ( $b['attrs']['level'] ?? 2 ) );
@@ -444,7 +478,7 @@ final class Theme extends Provider {
 		}
 		// This runs in a REST request, which Learnomy takes for the editor's preview: an empty block returned its hint.
 		add_filter( 'learnomy_is_editor_preview', '__return_false', 999 );
-		$shown = array_filter( $own, static fn( array $b ): bool => '' !== trim( wp_strip_all_tags( render_block( $b ) ) ) || str_contains( render_block( $b ), '<img' ) );
+		$shown = array_filter( $own, static fn( array $b ): bool => ! self::person_gone( $b ) && ( '' !== trim( wp_strip_all_tags( render_block( $b ) ) ) || str_contains( render_block( $b ), '<img' ) ) );
 		remove_filter( 'learnomy_is_editor_preview', '__return_false', 999 );
 		return $own && ! $shown;
 	}

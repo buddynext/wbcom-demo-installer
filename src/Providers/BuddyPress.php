@@ -915,6 +915,7 @@ final class BuddyPress extends Provider {
 			'accentColor' => 'var(--reign-colors-theme, var(--wp--preset--color--primary, #2563eb))',
 		);
 		$popular   = '';
+		$feed      = '';
 		$section   = Blocks::head( (string) $h['people'][0], (string) $h['people'][1], $activity ? (string) $h['join'] : '', $activity )
 			. ( $essential
 				? Blocks::dynamic(
@@ -930,8 +931,9 @@ final class BuddyPress extends Provider {
 					)
 				)
 				: Blocks::people( $people ) );
+		$members   = $section;
 		if ( $essential && $activity && Blocks::has( 'wbcom-essential/activity-feed' ) ) {
-			$section .= Blocks::heading( (string) $h['feed'], 3 ) . Blocks::dynamic(
+			$feed     = Blocks::dynamic(
 				'wbcom-essential/activity-feed',
 				array(
 					'uniqueId'         => 'wdihomefeed',
@@ -943,6 +945,7 @@ final class BuddyPress extends Provider {
 					'showMediaPreview' => false,
 				) + $look
 			);
+			$section .= Blocks::heading( (string) $h['feed'], 3 ) . $feed;
 		}
 		$stats   = array( array( count( $ctx->people() ), __( 'members', 'wbcom-demo-installer' ) ) );
 		$buttons = $activity ? array( array( (string) $h['join'], $activity ) ) : array();
@@ -994,6 +997,11 @@ final class BuddyPress extends Provider {
 			),
 			'stats'    => $stats,
 			'sections' => array_values( array_filter( array( $section, $popular ) ) ),
+			// A community opens with what members are sharing, beside what it is.
+			'lead'     => $feed ? array(
+				'opening'  => Blocks::split( Blocks::intro( (string) $h['title'], (string) $h['text'] ) . ( $buttons ? Blocks::buttons( $buttons ) : '' ), $feed, 40 ),
+				'sections' => array_values( array_filter( array( $popular, $members ) ) ),
+			) : array(),
 		);
 	}
 }

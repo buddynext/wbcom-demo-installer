@@ -579,6 +579,12 @@ final class WooCommerce extends Provider {
 				),
 			),
 			'sections' => $sections,
+			// A shop opens with what is on the shelf: its best products, then the categories.
+			'lead'     => $products ? array(
+				'skip'     => array( 'mediaverse' ),
+				'opening'  => Blocks::intro( (string) $h['title'], (string) $h['text'] ) . self::top_rated( 4 ) . ( $buttons ? Blocks::buttons( $buttons, 24 ) : '' ),
+				'sections' => $cards ? array( $sections[0] ) : array(),
+			) : array(),
 		);
 	}
 
@@ -688,7 +694,7 @@ final class WooCommerce extends Provider {
 	 * The copy is the marketplace's content 'home' entry.
 	 *
 	 * @param array<string,mixed>                                              $h          Home copy.
-	 * @param array<int,array{name:string,url:string,about:string,banner:int}> $stores     Stores.
+	 * @param array<int,array{user:int,name:string,url:string,about:string,banner:int}> $stores     Stores.
 	 * @param string                                                           $stores_url Store list page link, or ''.
 	 * @param string                                                           $sell       Seller sign-up link, or ''.
 	 * @return array<string,mixed>
@@ -703,7 +709,7 @@ final class WooCommerce extends Provider {
 		foreach ( array_chunk( $stores, 4 ) as $row ) {
 			$cards .= Blocks::columns(
 				array_map(
-					static fn( array $s ): string => ( $s['banner'] ? Blocks::image( $s['banner'] ) : '' ) . Blocks::link_heading( $s['name'], $s['url'] ) . Blocks::paragraph( wp_strip_all_tags( $s['about'] ) ),
+					static fn( array $s ): string => Blocks::of_person( $s['user'], ( $s['banner'] ? Blocks::image( $s['banner'] ) : '' ) . Blocks::link_heading( $s['name'], $s['url'] ) . Blocks::paragraph( wp_strip_all_tags( $s['about'] ) ) ),
 					$row
 				)
 			);
@@ -720,6 +726,11 @@ final class WooCommerce extends Provider {
 			'stats'    => array( array( count( $stores ), __( 'stores', 'wbcom-demo-installer' ) ) ),
 			'sections' => array(
 				Blocks::head( (string) $h['meet'][0], (string) $h['meet'][1], $stores_url ? (string) $h['all'] : '', $stores_url ) . $cards,
+			),
+			// A marketplace opens with its sellers; the shop's own sections follow.
+			'lead'     => array(
+				'skip'    => array( 'mediaverse' ),
+				'opening' => Blocks::split( Blocks::heading( (string) $h['title'], 1, false, true ), Blocks::paragraph( (string) $h['text'] ) . ( $buttons ? Blocks::buttons( $buttons ) : '' ) ) . $cards,
 			),
 		);
 	}

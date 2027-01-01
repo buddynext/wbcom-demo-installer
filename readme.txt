@@ -113,7 +113,10 @@ Yes. Nothing you kept depends on it. If sample content is still on the site, uni
 * Improve  - Ask the Assistant works with WP Sell Services 2.1.1, ConnectPress 1.4.1, Kanbanomy 1.3.1, Product Roadmap 1.8.3 and WB Ad Manager 3.2.2: their set-up, settings and totals; MediaShield needs 1.4.7.
 * Improve  - Ask the Assistant: a page it makes is always a draft, with its headings written for your site and a picture from your Media Library when one fits.
 * Fix      - Ask the Assistant: a link to a settings screen in an answer can be clicked; it was printed as code. Links to other sites stay plain text.
+* Fix      - Store demos: after Start my real site the home page no longer lists the sample sellers' stores, whose links led nowhere.
+* Fix      - LifterLMS demo: no page numbers under the three courses on the home page.
 * Improve  - AI builds: the AI gets a short writing guide for each product and one for the whole site, so jobs, courses, places and posts read like a real site of that kind.
+* Fix      - BuddyX demos: the name shows once in the header, the menu has room for its links, and the logo reads in dark mode.
 * Fix      - Start my real site puts your own site name and tagline back after an AI build too. A name you typed yourself stays.
 * Improve  - Ask the Assistant can change the design of BuddyX and BuddyX Pro 5.3.3: colors, fonts, logo, menus and page layouts.
 * Dev      - New ability `wbcom-demo/get-writing-guide` and filter `wbcom_demo_ai_guide`.

@@ -262,6 +262,7 @@ final class WCVendors extends Provider {
 		$stores = array();
 		foreach ( Ledger::ids( $this->id(), 'store' ) as $id ) {
 			$stores[] = array(
+				'user'   => (int) $id,
 				'name'   => (string) \WCV_Vendors::get_vendor_shop_name( (int) $id ),
 				'url'    => (string) \WCV_Vendors::get_vendor_shop_page( (int) $id ),
 				'about'  => (string) get_user_meta( (int) $id, 'pv_shop_description', true ),

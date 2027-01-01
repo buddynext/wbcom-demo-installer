@@ -493,9 +493,10 @@ final class TutorLMS extends Provider {
 		);
 		$topics    = taxonomy_exists( 'course-category' ) ? LearnDash::course_topics( 'course-category' ) : array();
 
+		$list     = Blocks::query( $type, 3 );
 		$sections = array();
 		if ( $courses ) {
-			$sections[] = Blocks::head( (string) $h['featured'][0], (string) $h['featured'][1], $catalog ? (string) $h['all'] : '', $catalog ) . Blocks::query( $type, 3 );
+			$sections[] = Blocks::head( (string) $h['featured'][0], (string) $h['featured'][1], $catalog ? (string) $h['all'] : '', $catalog ) . $list;
 		}
 		if ( $topics ) {
 			$sections[] = Blocks::head( (string) $h['cats'][0], (string) $h['cats'][1] ) . Blocks::cards( $topics );
@@ -510,6 +511,7 @@ final class TutorLMS extends Provider {
 			),
 			'stats'    => $stats,
 			'sections' => $sections,
+			'lead'     => $courses ? LearnDash::course_lead( $h, $buttons, $list, $topics ) : array(),
 		);
 	}
 

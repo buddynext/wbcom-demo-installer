@@ -446,6 +446,7 @@ final class WCFM extends Provider {
 		foreach ( Ledger::ids( $this->id(), 'store' ) as $id ) {
 			$profile  = (array) get_user_meta( (int) $id, 'wcfmmp_profile_settings', true );
 			$stores[] = array(
+				'user'   => (int) $id,
 				'name'   => (string) ( $profile['store_name'] ?? get_user_meta( (int) $id, 'store_name', true ) ),
 				'url'    => (string) wcfmmp_get_store_url( (int) $id ),
 				'about'  => (string) ( $profile['shop_description'] ?? '' ),
