@@ -159,6 +159,10 @@ final class Pack {
 		}
 		// The pages and a home page opening show the site's subject, so the AI picks their photos too; elsewhere the text is about the photo.
 		$ours = 'pages' === $id || '' !== \WbcomDemo\Core\AbilityDemo::ns( $provider );
+		if ( $ours && 'pages' !== $id && ! \WbcomDemo\Providers\Theme::can_lead( $provider, $state ) ) {
+			// Its home picture is not on the page: picking one would only keep that photo from an item that is.
+			$part = array_map( static fn( array $t ): array => array( 'photo' => '' ) + $t, $part );
+		}
 		self::ask( $provider, $part, $state, self::names( $provider, self::curated( $provider ) ), $ours ? self::product_pictures( $state ) : null, 'photos/' );
 		$provider->forget_content(); // WP-CLI runs every step in one process: the next read must see the pack.
 	}

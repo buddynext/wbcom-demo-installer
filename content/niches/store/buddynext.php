@@ -153,7 +153,7 @@ return array(
 	'posts'      => array(
 		array( 2, 'say-hello', 'Welcome to the store community! Say hello below: who you are, what you love from the shelves, and what you wish we stocked. {@10} and I read every reply.' ),
 		array( 0, 'style-and-fit', 'Restocked the grey hoodie in every size this morning. The medium sold out in a day last time, so do not wait. #restock #hoodie' ),
-		array( 16, 'say-hello', 'Hi all, Chloe from Lyon. Came for the striped tee, stayed for the plant advice. Mine is already pushing out babies.' ),
+		array( 16, 'say-hello', 'Hi all, hello from Lyon. Came for the striped tee, stayed for the plant advice. Mine is already pushing out babies.' ),
 		array( 1, 'sizing-help', 'I am 1.65 m and usually wear a small. The striped tee in small fits loose in a good way, so no need to size down. #sizing' ),
 		array( 4, 'out-and-about', 'Took the camera backpack on a three-day hike. Two lenses, a laptop and snacks, and my shoulders survived. #hiking #gear' ),
 		array( 13, '', 'Gift-wrapped six candles for a client thank-you. The kraft wrap and twine from the store made them look like I tried very hard. #giftwrap' ),
@@ -192,7 +192,7 @@ return array(
 		array( 11, '', 'Cycled 90 km along the coast with the backpack. Rain cover held up, laptop stayed dry. #cycling' ),
 		array( 15, '', 'Small business lesson: our best customers came from the review section, not ads. Ask for reviews. #smallbusiness' ),
 		array( 1, 'plant-care', 'My spider plant went pale, so I moved it a metre back from the window. Green again in a week. #plantcare' ),
-		array( 8, 'say-hello', 'Lucia here, I run Maple Thread Books. Happy to recommend a read for any mood.' ),
+		array( 8, 'say-hello', 'Hello! I run Maple Thread Books. Happy to recommend a read for any mood.' ),
 	),
 	'comments'   => array(
 		'Love this, adding it to my wish list.',

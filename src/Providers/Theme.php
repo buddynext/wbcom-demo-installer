@@ -366,11 +366,9 @@ final class Theme extends Provider {
 		}
 		// A community demo: the community's hero, numbers and members first. A build that is no gallery demo (an AI
 		// idea, the owner's own mix) is one when no other product brings a hero: nothing else could lead the page.
-		$lead_as  = (string) $ctx->state->get( 'lead' );
-		$by_crowd = 'community' === $lead_as || ( '' === (string) $ctx->state->get( 'demo_id' )
-			&& ( 'community' === $ctx->state->get( 'recipe' ) || ! array_filter( $parts, static fn( array $x ): bool => ! $x[0]->community() && ! empty( $x[1]['hero'] ) ) ) );
+		$by_crowd = self::community_first( $ctx->state ) || ( '' === (string) $ctx->state->get( 'demo_id' ) && ! array_filter( $parts, static fn( array $x ): bool => ! $x[0]->community() && ! empty( $x[1]['hero'] ) ) );
 		// The starting point says what the site is about: an events idea opens with its events, whatever else it has.
-		$main = self::main_product( $ctx );
+		$main = self::main_product( $ctx->state );
 		foreach ( $by_crowd ? array() : $parts as $n => list( $p, $part ) ) {
 			if ( $main === $p->id() && ! empty( $part['hero'] ) ) {
 				$hero = $part['hero'];
@@ -803,7 +801,7 @@ final class Theme extends Provider {
 		require_once ABSPATH . 'wp-admin/includes/screen.php';
 		// As a real site has it: Home, the product the demo is about, the community, every other product, the site's own
 		// pages. Past four products the first three stay and the rest go under More, so the row fits beside the logo.
-		$main   = self::main_product( $ctx );
+		$main   = self::main_product( $ctx->state );
 		$groups = $this->grouped( $ctx );
 		$lead   = array();
 		if ( 'explore' === self::group_of( $main ) && Registry::get( $main ) ) {
@@ -854,11 +852,34 @@ final class Theme extends Provider {
 	/**
 	 * The product the site is about: the gallery demo's, else the one the starting point is named for.
 	 *
-	 * @param Context $ctx Context.
+	 * @param State $state Build state.
 	 */
-	private static function main_product( Context $ctx ): string {
-		$demo = (string) $ctx->state->get( 'demo_id' );
-		return \WbcomDemo\Core\Demos::main( '' !== $demo ? $demo : (string) $ctx->state->get( 'recipe' ) );
+	private static function main_product( State $state ): string {
+		$demo = (string) $state->get( 'demo_id' );
+		return \WbcomDemo\Core\Demos::main( '' !== $demo ? $demo : (string) $state->get( 'recipe' ) );
+	}
+
+	/**
+	 * Whether the site is about its community, so the home page opens with the members.
+	 *
+	 * @param State $state Build state.
+	 */
+	private static function community_first( State $state ): bool {
+		return 'community' === (string) $state->get( 'lead' ) || ( '' === (string) $state->get( 'demo_id' ) && 'community' === $state->get( 'recipe' ) );
+	}
+
+	/**
+	 * Whether the home page can open with this product: only then is its home picture shown.
+	 *
+	 * @param Provider $provider Provider.
+	 * @param State    $state    Build state.
+	 */
+	public static function can_lead( Provider $provider, State $state ): bool {
+		if ( self::community_first( $state ) ) {
+			return $provider->community();
+		}
+		$main = self::main_product( $state );
+		return $main === $provider->id() || ! in_array( $main, (array) $state->get( 'include' ), true );
 	}
 
 	/**

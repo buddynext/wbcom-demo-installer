@@ -149,7 +149,7 @@ return array(
 	'posts'      => array(
 		array( 2, 'say-hello', 'Welcome, everyone! Drop a hello below: who you are, what you are working on, and one thing you would like to learn here. {@10} and I are around all week to answer questions.' ),
 		array( 0, 'design-critique', 'Shipped a new prototype today. Spent way too long on the empty states but it was worth it. #design #ux' ),
-		array( 16, 'say-hello', 'Hi all, Chloe here. Junior dev in Lyon, six months into my first job. Mostly here to learn and ask the questions I am too shy to ask at work.' ),
+		array( 16, 'say-hello', 'Hi all! Junior dev in Lyon, six months into my first job. Mostly here to learn and ask the questions I am too shy to ask at work.' ),
 		array( 1, 'frontend-guild', 'Finally got dark mode pixel-perfect across the whole app. The trick was moving every colour to tokens first, thanks to {@0} for the review. #frontend #css #accessibility' ),
 		array( 4, 'trail-runners', 'Weekend trail was brutal: 1,200m of climbing in the fog. Legs gone, soul restored. #running #outdoors' ),
 		array( 13, '', 'Packaging project wrapped. The client wanted gold foil on everything. We met in the middle: gold foil on one thing. #branding' ),
@@ -188,7 +188,7 @@ return array(
 		array( 11, '', 'Rode 90km along the coast today. Saw two dolphins and one very confused kangaroo. #cycling' ),
 		array( 15, '', 'Pricing lesson from bakeries: nobody reads the plans page, they ask their friend at the next bakery. #startups' ),
 		array( 1, 'web-performance', 'Shaved 300ms off our largest contentful paint by preloading the hero image. One line of HTML. #webperf' ),
-		array( 8, 'say-hello', 'Lucia here, UX writer in Milan. Happy to look at any button labels you are unsure about.' ),
+		array( 8, 'say-hello', 'UX writer in Milan here. Happy to look at any button labels you are unsure about.' ),
 	),
 	'comments'   => array(
 		'This is great, love the direction.',

@@ -136,5 +136,29 @@ $tests  = array(
 	'a promised name is used however short the original was' => array( 'Jazz' => $long ) === Pack::check( $part, $answer, array(), array( $long ) ) && ! Pack::check( $part, $answer ),
 );
 $bad    = array_keys( array_filter( $tests, static fn( $ok ) => ! $ok ) );
+// A home picture is picked only for a product the home page can open with.
+$lead = static function ( string $id, array $about ) use ( $make ): bool {
+	$st = ( new ReflectionClass( WbcomDemo\Core\State::class ) )->newInstanceWithoutConstructor();
+	foreach ( $about + array( 'include' => array( 'buddynext', 'eventonomy' ) ) as $k => $v ) {
+		$st->set( $k, $v );
+	}
+	return WbcomDemo\Providers\Theme::can_lead( $make( $id ), $st );
+};
+$tests['home picture'] = true;
+if ( $lead( 'Eventonomy', array( 'lead' => 'community' ) ) || ! $lead( 'BuddyNext', array( 'lead' => 'community' ) ) ) {
+	$bad[] = 'home picture picked for a product the page does not open with';
+}
+// The writer's name is above every post; in the text the AI takes it for somebody else.
+$people          = array_column( require ABSPATH . '/content/people.php', 'name' );
+$tests['writer'] = true;
+foreach ( array( 'content/buddynext.php', 'content/niches/store/buddynext.php' ) as $file ) {
+	preg_match_all( "/array\( (\d+), '[a-z-]+', (['\"])(.+?)\\2 \)/", (string) file_get_contents( ABSPATH . '/' . $file ), $posts, PREG_SET_ORDER );
+	foreach ( $posts as $p ) {
+		if ( isset( $people[ (int) $p[1] ] ) && preg_match( '/\b' . strtok( $people[ (int) $p[1] ], ' ' ) . '\b/', $p[3] ) ) {
+			$bad[] = "$file: a post names its own writer: $p[3]";
+		}
+	}
+	$posts || $bad[] = "$file: no posts found";
+}
 echo $bad ? 'FAIL ' . implode( "\nFAIL ", $bad ) . "\n" : count( $tests ) . " AI build checks pass\n";
 exit( $bad ? 1 : 0 );
