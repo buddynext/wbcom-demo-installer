@@ -40,6 +40,7 @@ return array(
 		'host'    => 'Host an event',
 		'closing' => 'Have something worth gathering for? Host your own event.',
 		'coming'  => array( 'Coming up', 'The next events on the calendar, with tickets, venues and who is going.' ),
+		'next'    => 'Next up',
 		'all'     => 'See every event',
 	),
 	'guide'  => array(

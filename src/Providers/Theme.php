@@ -50,6 +50,9 @@ final class Theme extends Provider {
 		'buddynext/members-showcase' => 'newest',
 	);
 
+	/** Blocks that show one person by id: they go when that person does. */
+	private const ONE_PERSON = array( 'buddynext/member-card', 'wpss/seller-card' );
+
 	/**
 	 * {@inheritDoc}
 	 */
@@ -367,6 +370,12 @@ final class Theme extends Provider {
 					|| ( 'core/paragraph' === $b['blockName'] && self::SAMPLE_COUNT === ( $b['attrs']['className'] ?? '' ) ) ) {
 					continue;
 				}
+				if ( in_array( $b['blockName'], self::ONE_PERSON, true ) && ! get_userdata( (int) ( $b['attrs']['userId'] ?? 0 ) ) ) {
+					continue;
+				}
+				if ( str_contains( (string) ( $b['attrs']['className'] ?? '' ), Blocks::SECTION ) && self::is_empty_section( $b ) ) {
+					continue; // A heading over nothing: its products have nothing to show until the owner adds some.
+				}
 				if ( $b['innerBlocks'] ) {
 					// A block's own HTML has one null slot per inner block: rebuild both lists together.
 					$inner   = array();
@@ -385,9 +394,9 @@ final class Theme extends Provider {
 					}
 					$b['innerBlocks']  = $inner;
 					$b['innerContent'] = $content;
-				}
-				if ( str_contains( (string) ( $b['attrs']['className'] ?? '' ), Blocks::SECTION ) && self::is_empty_section( $b ) ) {
-					continue; // A heading over nothing: its products have nothing to show until the owner adds some.
+					if ( ! $inner && in_array( $b['blockName'], array( 'core/columns', 'core/column' ), true ) ) {
+						continue;
+					}
 				}
 				$kept[] = $b;
 			}
@@ -412,21 +421,27 @@ final class Theme extends Provider {
 	}
 
 	/**
-	 * Whether every product block of a page section prints nothing. A section of core blocks only is never empty.
+	 * Whether every product block of a page section prints nothing. A section of core blocks only is never empty, nor is the
+	 * page's opening: it carries the page title.
 	 *
 	 * @param array<string,mixed> $section Parsed block.
 	 */
 	private static function is_empty_section( array $section ): bool {
-		$own  = array();
-		$find = static function ( array $blocks ) use ( &$find, &$own ): void {
+		$own   = array();
+		$title = false;
+		$find  = static function ( array $blocks ) use ( &$find, &$own, &$title ): void {
 			foreach ( $blocks as $b ) {
 				if ( $b['blockName'] && ! str_starts_with( $b['blockName'], 'core/' ) ) {
 					$own[] = $b;
 				}
+				$title = $title || ( 'core/heading' === $b['blockName'] && 1 === ( $b['attrs']['level'] ?? 2 ) );
 				$find( $b['innerBlocks'] );
 			}
 		};
 		$find( $section['innerBlocks'] );
+		if ( $title ) {
+			return false;
+		}
 		// This runs in a REST request, which Learnomy takes for the editor's preview: an empty block returned its hint.
 		add_filter( 'learnomy_is_editor_preview', '__return_false', 999 );
 		$shown = array_filter( $own, static fn( array $b ): bool => '' !== trim( wp_strip_all_tags( render_block( $b ) ) ) || str_contains( render_block( $b ), '<img' ) );

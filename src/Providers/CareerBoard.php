@@ -530,7 +530,7 @@ final class CareerBoard extends Provider {
 			'lead'     => array(
 				'skip'     => array( 'mediaverse' ), // A photo gallery says nothing about jobs.
 				'opening'  => Blocks::split(
-					Blocks::heading( (string) $h['title'], 1 ) . Blocks::paragraph( (string) $h['text'] )
+					Blocks::intro( (string) $h['title'], (string) $h['text'] )
 						. Blocks::dynamic( 'wp-career-board/job-search-hero', array( 'layout' => 'vertical' ) ),
 					Blocks::card(
 						Blocks::dynamic(

@@ -550,6 +550,23 @@ final class Listora extends Provider {
 			'sections' => array(
 				Blocks::dynamic( 'listora/listing-featured', $featured ),
 			),
+			// A directory opens with its map: the search over it, every place on it.
+			'lead'     => array(
+				'skip'     => array( 'mediaverse' ),
+				'opening'  => Blocks::intro( (string) $h['title'], (string) $h['text'] )
+					. Blocks::dynamic(
+						'listora/listing-search',
+						array(
+							'showTypeFilter'  => false,
+							'showMoreFilters' => false,
+						)
+					)
+					. Blocks::dynamic( 'listora/listing-map', array( 'height' => '420px' ) ),
+				'sections' => array(
+					Blocks::head( (string) $h['topics'][0], (string) $h['topics'][1] ) . Blocks::dynamic( 'listora/listing-categories', $cats ),
+					Blocks::dynamic( 'listora/listing-featured', $featured ),
+				),
+			),
 			// Search over the categories: one clean bar, its filters are on the directory page.
 			'more'     => array(
 				Blocks::head( (string) $h['cats'][0], (string) $h['cats'][1] )

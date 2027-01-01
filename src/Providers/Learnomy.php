@@ -871,6 +871,16 @@ final class Learnomy extends Provider {
 			'sections' => array(
 				Blocks::head( (string) $h['courses'][0], (string) $h['courses'][1], (string) $h['all'], $catalog ) . Blocks::dynamic( 'learnomy/course-grid', $courses ),
 			),
+			// A course site opens with its courses: what to search for, then three to start with, each with its price.
+			'lead'     => array(
+				'skip'     => array( 'mediaverse' ),
+				'opening'  => Blocks::split(
+					Blocks::heading( (string) $h['title'], 1 ),
+					Blocks::paragraph( (string) $h['text'] ) . Blocks::dynamic( 'learnomy/course-search' ),
+					50
+				) . Blocks::dynamic( 'learnomy/course-grid', $courses ),
+				'sections' => $teachers > 1 ? array( Blocks::head( (string) $h['teachers'][0], (string) $h['teachers'][1], (string) $h['all'], $catalog ) . Blocks::dynamic( 'learnomy/instructor-grid', $people ) ) : array(),
+			),
 			'more'     => $teachers > 1 ? array( Blocks::head( (string) $h['teachers'][0], (string) $h['teachers'][1] ) . Blocks::dynamic( 'learnomy/instructor-grid', $people ) ) : array(),
 		);
 	}

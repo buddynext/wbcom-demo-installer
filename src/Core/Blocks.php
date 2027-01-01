@@ -284,6 +284,26 @@ final class Blocks {
 	}
 
 	/**
+	 * The words that open a page: its title and one line under it, with room before the block that follows.
+	 *
+	 * @param string $title Title.
+	 * @param string $text  Line under it.
+	 */
+	public static function intro( string $title, string $text ): string {
+		return self::heading( $title, 1 )
+			. '<!-- wp:paragraph {"style":{"spacing":{"margin":{"bottom":"24px"}}}} --><p style="margin-bottom:24px">' . self::text( $text ) . '</p><!-- /wp:paragraph -->';
+	}
+
+	/**
+	 * Keeps a block that centres itself (a search bar) in line with the words above it.
+	 *
+	 * @param string $inner Inner blocks.
+	 */
+	public static function narrow( string $inner ): string {
+		return '<!-- wp:group {"layout":{"type":"constrained","contentSize":"800px","justifyContent":"left"}} --><div class="wp-block-group">' . $inner . '</div><!-- /wp:group -->';
+	}
+
+	/**
 	 * The site's numbers in one card: four across, two by two on phones.
 	 *
 	 * @param array<int,array{0:int,1:string}> $stats Number and label.

@@ -283,6 +283,7 @@ return array(
 		'enter'        => 'Join this space',
 		'closing'      => 'Come and say hello. The community is waiting.',
 		'people'       => array( 'Meet the members', 'Designers, developers and makers who share what they learn and help each other out.' ),
+		'now'          => array( 'Happening now', 'What the members are talking about.' ),
 		'popular'      => 'Popular spaces',
 		'popular_text' => 'Small groups inside the community, each around one thing people care about.',
 		'all_members'  => 'See all members',
