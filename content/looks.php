@@ -1,10 +1,11 @@
 <?php
 /**
- * Looks: a colour set and a type set a demo wears, offered on Reign. Checked by bin/check-looks.php
- * (every colour set names a Reign palette, and its text, button label and links read at 4.5:1).
+ * Looks: a colour set and a type set a demo wears, offered on Reign, BuddyX and BuddyX Pro. Checked by bin/check-looks.php
+ * (every colour set names a palette of the theme, and its text, button label and links read at 4.5:1).
  *
- * - colours: id => label and the Reign palette it applies (Customize > Color Options > Color Palette).
- * - type: id => label and the theme.json font family slugs for body and headings; the fonts ship with Reign,
+ * - colours: id => label and the palette it applies: Reign's Color Palette (reign), the Style Preset of BuddyX (bx)
+ *   and BuddyX Pro (bxp). A theme without that one does not offer it.
+ * - type (Reign; the others keep their own fonts): id => label and the theme.json font family slugs for body and headings; the fonts ship with Reign,
  *   so no outside font service is asked for them.
  * - sets: starting point (gallery demo id, else recipe id) => looks offered, "colour+type", the first is the default: the one that sits with the product's logo.
  *
@@ -21,30 +22,40 @@ return array(
 		'sky'      => array(
 			'label' => __( 'Sky', 'wbcom-demo-installer' ),
 			'reign' => 'reign_clean',
+			'bx'    => 'cool',
+			'bxp'   => 'cobalt',
 		),
 		'emerald'  => array(
 			'label' => __( 'Emerald', 'wbcom-demo-installer' ),
 			'reign' => 'reign_emerald',
+			'bxp'   => 'commerce',
 		),
 		'indigo'   => array(
 			'label' => __( 'Indigo', 'wbcom-demo-installer' ),
 			'reign' => 'reign_indigo',
+			'bxp'   => 'indigo',
 		),
 		'ink'      => array(
 			'label' => __( 'Ink', 'wbcom-demo-installer' ),
 			'reign' => 'reign_minimal',
+			'bx'    => 'minimal',
+			'bxp'   => 'neutral',
 		),
 		'rose'     => array(
 			'label' => __( 'Rose', 'wbcom-demo-installer' ),
 			'reign' => 'reign_dating',
+			'bx'    => 'pastel',
 		),
 		'graphite' => array(
 			'label' => __( 'Graphite', 'wbcom-demo-installer' ),
 			'reign' => 'reign_default',
+			'bx'    => 'monochrome',
+			'bxp'   => 'midnight',
 		),
 		'night'    => array(
 			'label' => __( 'Night', 'wbcom-demo-installer' ),
 			'reign' => 'reign_dark',
+			'bx'    => 'dark',
 		),
 	),
 	'type'    => array(
@@ -67,10 +78,10 @@ return array(
 	'sets'    => array(
 		'community' => array( 'sky+sans', 'emerald+sans', 'night+sans' ),
 		'learning'  => array( 'indigo+editorial', 'sky+sans', 'ink+editorial' ),
-		'events'    => array( 'emerald+sans', 'rose+sans', 'night+sans' ),
+		'events'    => array( 'emerald+sans', 'sky+sans', 'rose+sans', 'night+sans' ),
 		'jobs'      => array( 'sky+sans', 'indigo+sans', 'ink+system' ),
-		'directory' => array( 'rose+sans', 'emerald+sans', 'night+sans' ),
-		'services'  => array( 'emerald+sans', 'indigo+sans', 'ink+editorial' ),
+		'directory' => array( 'rose+sans', 'emerald+sans', 'sky+sans', 'night+sans' ),
+		'services'  => array( 'emerald+sans', 'indigo+sans', 'sky+sans', 'ink+editorial' ),
 		'shop'      => array( 'ink+editorial', 'emerald+sans', 'graphite+sans' ),
 	),
 );

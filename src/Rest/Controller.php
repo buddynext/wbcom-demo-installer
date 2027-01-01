@@ -7,6 +7,7 @@
 
 namespace WbcomDemo\Rest;
 
+use WbcomDemo\Ai\Understand;
 use WbcomDemo\Core\Engine;
 use WbcomDemo\Core\Finisher;
 use WbcomDemo\Core\Installer;
@@ -162,22 +163,40 @@ final class Controller {
 		);
 		register_rest_route(
 			self::NS,
+			'/understand',
+			array(
+				'methods'             => 'POST',
+				'permission_callback' => $auth,
+				'args'                => array( 'description' => self::description() ),
+				'callback'            => static function ( \WP_REST_Request $r ) {
+					$u = Understand::read( (string) $r['description'] );
+					if ( is_wp_error( $u ) ) {
+						return $u;
+					}
+					return $u['refuse'] || ! $u['readable'] ? \WbcomDemo\Ai\Ideas::none() : rest_ensure_response(
+						array(
+							'request'   => $u,
+							'questions' => Understand::questions( $u ),
+						) + Understand::lines( $u )
+					);
+				},
+			)
+		);
+		register_rest_route(
+			self::NS,
 			'/ideas',
 			array(
 				'methods'             => 'POST',
 				'permission_callback' => $auth,
 				'args'                => array(
-					'description' => array(
-						'type'              => 'string',
-						'required'          => true,
-						'maxLength'         => 600,
-						'validate_callback' => 'rest_validate_request_arg', // A custom sanitizer replaces core's check of the limits above.
-						'sanitize_callback' => 'sanitize_textarea_field',
-					),
+					'description' => self::description(),
+					'request'     => array( 'type' => 'object' ), // What /understand answered, checked again here.
+					'answers'     => array( 'type' => 'object' ),
 				),
 				'callback'            => static function ( \WP_REST_Request $r ) {
-					$ideas = \WbcomDemo\Ai\Ideas::suggest( (string) $r['description'] );
-					return is_wp_error( $ideas ) ? $ideas : rest_ensure_response( array( 'ideas' => $ideas ) );
+					$u     = is_array( $r['request'] ) ? Understand::answer( Understand::check( $r['request'] ), (array) $r['answers'] ) : null;
+					$ideas = \WbcomDemo\Ai\Ideas::suggest( (string) $r['description'], $u );
+					return is_wp_error( $ideas ) ? $ideas : rest_ensure_response( array( 'ideas' => $ideas ) + ( $u ? Understand::lines( $u ) : array() ) );
 				},
 			)
 		);
@@ -446,5 +465,20 @@ final class Controller {
 			return true;
 		}
 		return new \WP_Error( 'rest_forbidden', __( 'Only site administrators can set up or remove demo content.', 'wbcom-demo-installer' ), array( 'status' => is_user_logged_in() ? 403 : 401 ) );
+	}
+
+	/**
+	 * The owner's description, as an argument.
+	 *
+	 * @return array<string,mixed>
+	 */
+	private static function description(): array {
+		return array(
+			'type'              => 'string',
+			'required'          => true,
+			'maxLength'         => 600,
+			'validate_callback' => 'rest_validate_request_arg', // A custom sanitizer replaces core's check of the limits above.
+			'sanitize_callback' => 'sanitize_textarea_field',
+		);
 	}
 }

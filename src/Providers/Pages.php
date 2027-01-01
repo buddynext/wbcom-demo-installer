@@ -242,11 +242,10 @@ final class Pages extends Provider {
 		foreach ( $about['values'] as $value ) {
 			$cols[] = Blocks::heading( $value[0], 3, false, true ) . Blocks::paragraph( $value[1] );
 		}
-		// A photo hero opens About and Join. On Reign the page title moves into it (hide_title() below); BuddyX always
-		// prints the title above the content, so there the hero carries only the opening line.
-		$reign = 'Reign' === Theme::theme_family();
-		$hero  = static fn( int $photo, string $title, string $intro ): string => $photo
-			? Blocks::cover( $photo, ( $reign ? Blocks::heading( $title, 1, true ) : '' ) . Blocks::paragraph( $intro ) )
+		// A photo hero opens About and Join, with the page title in it where the theme can leave its own out (bare_page() below).
+		$bare = in_array( Theme::theme_family(), array( 'Reign', 'BuddyX', 'BuddyX Pro' ), true );
+		$hero = static fn( int $photo, string $title, string $intro ): string => $photo
+			? Blocks::cover( $photo, ( $bare ? Blocks::heading( $title, 1, true ) : '' ) . Blocks::paragraph( $intro ) )
 			: Blocks::section( Blocks::paragraph( $intro ) );
 		// The same way out at the bottom of both: the other page's photo, one line and the sign-up button.
 		$close  = static function ( int $photo ) use ( $c ): string {
@@ -264,13 +263,13 @@ final class Pages extends Provider {
 			),
 			'join'  => array(
 				$hero( (int) $join_image, (string) $c['join']['title'], (string) $c['join']['intro'] ),
-				Blocks::section( Blocks::cards( array_map( static fn( array $step ): string => Blocks::heading( $step[0], 3, false, true ) . Blocks::paragraph( $step[1] ), $c['join']['steps'] ) ) ),
+				Blocks::section( $this->join_steps() ),
 				$close( (int) $image ),
 			),
-			'faq'   => array_merge(
-				array( Blocks::paragraph( $c['faq']['intro'] ) ),
+			'faq'   => array(
 				// Plain details: themes draw their own box around each question (BuddyX does), so no card around it.
-				array_map( static fn( array $qa ): string => Blocks::details( $qa[0], $qa[1] ), $c['faq']['items'] )
+				Blocks::section( Blocks::narrow( ( $bare ? Blocks::intro( (string) $c['faq']['title'], (string) $c['faq']['intro'] ) : Blocks::paragraph( $c['faq']['intro'] ) ) . implode( '', array_map( static fn( array $qa ): string => Blocks::details( $qa[0], $qa[1] ), $c['faq']['items'] ) ) ) ),
+				$close( (int) $join_image ),
 			),
 			'blog'  => array(
 				Blocks::paragraph( $c['blog']['intro'] ),
@@ -323,10 +322,29 @@ final class Pages extends Provider {
 				continue;
 			}
 			$ctx->record( $this->id(), 'page', (int) $id, 'setup' );
-			if ( $reign && in_array( $key, array( 'about', 'join' ), true ) && ( 'about' === $key ? $image : $join_image ) ) {
-				Theme::hide_title( (int) $id ); // The hero shows it.
+			if ( $bare && ( 'faq' === $key || ( 'about' === $key && $image ) || ( 'join' === $key && $join_image ) ) ) {
+				Theme::bare_page( (int) $id ); // The page's own opening shows the title.
 			}
 		}
+	}
+
+	/**
+	 * The sign-up button.
+	 *
+	 * @return array{0:string,1:string} Label, link.
+	 */
+	public function join_button(): array {
+		return array( (string) $this->content()['join']['button'], wp_registration_url() );
+	}
+
+	/**
+	 * How to join, in three cards: on the Join page, and under its own heading on a home page whose layout has it.
+	 *
+	 * @param bool $titled Whether to put the heading above them.
+	 */
+	public function join_steps( bool $titled = false ): string {
+		$join = $this->content()['join'];
+		return ( $titled ? Blocks::head( (string) $join['title'], (string) $join['intro'] ) : '' ) . Blocks::steps( $join['steps'] );
 	}
 
 	/**

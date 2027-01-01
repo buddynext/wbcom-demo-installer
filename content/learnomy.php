@@ -191,6 +191,13 @@ return array(
 		'image'    => 'photos/open-books.jpg',
 		'browse'   => 'Browse all courses',
 		'closing'  => 'Your next skill is one lesson away.',
+		'steps'    => array(
+			'How it works',
+			'From the first lesson to a certificate, in your own time.',
+			array( 'Pick a course', 'Watch a preview lesson first, so you know it fits.' ),
+			array( 'Learn at your pace', 'Short lessons and quizzes keep their place on every device.' ),
+			array( 'Finish with a certificate', 'Pass the last quiz and download it the same day.' ),
+		),
 		'courses'  => array( 'Popular courses to start with', 'Every course has preview lessons, quizzes and a certificate when you finish.' ),
 		'all'      => 'See every course',
 		'teachers' => array( 'Learn from people who do the work', 'Instructors who teach what they use every day.' ),

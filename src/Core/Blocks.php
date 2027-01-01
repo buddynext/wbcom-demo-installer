@@ -19,6 +19,9 @@ final class Blocks {
 	/** Class of a page section this plugin made: Start my real site looks for sections that lost their content. */
 	public const SECTION = 'wdi-section';
 
+	/** Size of a page's title: 32px on a phone, 44px on a desktop. */
+	private const TITLE = 'clamp(32px, 3.2vw, 44px)';
+
 	/**
 	 * Class of a group that belongs to one person, followed by the user id.
 	 */
@@ -47,9 +50,15 @@ final class Blocks {
 	public static function heading( string $text, int $level = 2, bool $white = false, bool $flush = false ): string {
 		$style = array_filter(
 			array(
-				'color'   => $white ? array( 'text' => '#ffffff' ) : null,
+				'color'      => $white ? array( 'text' => '#ffffff' ) : null,
 				// A sub-heading inside a section opens a new group: room above it, like the gap between sections.
-				'spacing' => $flush ? array( 'margin' => array( 'top' => '0' ) ) : ( 3 === $level ? array( 'margin' => array( 'top' => '3rem' ) ) : null ),
+				'spacing'    => $flush ? array( 'margin' => array( 'top' => '0' ) ) : ( 3 === $level ? array( 'margin' => array( 'top' => '3rem' ) ) : null ),
+				// The page's own title stands well above its section headings on every theme.
+				'typography' => 1 === $level ? array(
+					'fontSize'   => self::TITLE,
+					'fontWeight' => '700',
+					'lineHeight' => '1.15',
+				) : null,
 			)
 		);
 		$json = array_filter(
@@ -58,7 +67,7 @@ final class Blocks {
 				'style' => $style ? $style : null,
 			)
 		);
-		$css  = trim( ( $white ? 'color:#ffffff;' : '' ) . ( $flush ? 'margin-top:0' : ( 3 === $level ? 'margin-top:3rem' : '' ) ), ';' );
+		$css  = trim( ( $white ? 'color:#ffffff;' : '' ) . ( $flush ? 'margin-top:0;' : ( 3 === $level ? 'margin-top:3rem;' : '' ) ) . ( 1 === $level ? 'font-size:' . self::TITLE . ';font-weight:700;line-height:1.15' : '' ), ';' );
 		return sprintf(
 			'<!-- wp:heading%1$s --><h%2$d class="wp-block-heading%3$s"%4$s>%5$s</h%2$d><!-- /wp:heading -->',
 			$json ? ' ' . wp_json_encode( $json ) : '',
@@ -83,17 +92,19 @@ final class Blocks {
 	}
 
 	/**
-	 * Core image block, a wide (21:9) banner crop.
+	 * Core image block, by default a wide (21:9) banner crop.
 	 *
-	 * @param int $id Attachment id.
+	 * @param int    $id    Attachment id.
+	 * @param string $ratio Crop.
 	 */
-	public static function image( int $id ): string {
+	public static function image( int $id, string $ratio = '21/9' ): string {
 		return sprintf(
 			// A wide crop (21:9) keeps the page photo a banner, not a screenful, on any theme width.
-			'<!-- wp:image {"id":%1$d,"aspectRatio":"21/9","scale":"cover","sizeSlug":"full","linkDestination":"none"} --><figure class="wp-block-image size-full"><img src="%2$s" alt="%3$s" class="wp-image-%1$d" style="aspect-ratio:21/9;object-fit:cover"/></figure><!-- /wp:image -->',
+			'<!-- wp:image {"id":%1$d,"aspectRatio":"%4$s","scale":"cover","sizeSlug":"full","linkDestination":"none"} --><figure class="wp-block-image size-full"><img src="%2$s" alt="%3$s" class="wp-image-%1$d" style="aspect-ratio:%4$s;object-fit:cover"/></figure><!-- /wp:image -->',
 			$id,
 			esc_url( (string) wp_get_attachment_image_url( $id, 'full' ) ),
-			esc_attr( (string) get_post_meta( $id, '_wp_attachment_image_alt', true ) )
+			esc_attr( (string) get_post_meta( $id, '_wp_attachment_image_alt', true ) ),
+			$ratio
 		);
 	}
 
@@ -346,15 +357,26 @@ final class Blocks {
 	}
 
 	/**
+	 * Steps as cards.
+	 *
+	 * @param array<int,array{0:string,1:string}> $steps Title and one line each.
+	 */
+	public static function steps( array $steps ): string {
+		return self::cards( array_map( static fn( array $step ): string => self::heading( $step[0], 3, false, true ) . self::paragraph( $step[1] ), $steps ) );
+	}
+
+	/**
 	 * Two blocks side by side, stacked on phones.
 	 *
 	 * @param string $start Inner blocks of the first column.
 	 * @param string $end   Inner blocks of the second column.
 	 * @param int    $share The first column's width in percent.
+	 * @param bool   $middle Whether the shorter one sits at the middle of the other.
 	 */
-	public static function split( string $start, string $end, int $share = 50 ): string {
-		$col = static fn( string $c, int $w ): string => '<!-- wp:column {"width":"' . $w . '%"} --><div class="wp-block-column" style="flex-basis:' . $w . '%">' . $c . '</div><!-- /wp:column -->';
-		return '<!-- wp:columns --><div class="wp-block-columns">' . $col( $start, $share ) . $col( $end, 100 - $share ) . '</div><!-- /wp:columns -->';
+	public static function split( string $start, string $end, int $share = 50, bool $middle = false ): string {
+		$at  = $middle ? '"verticalAlignment":"center",' : '';
+		$col = static fn( string $c, int $w ): string => '<!-- wp:column {' . $at . '"width":"' . $w . '%"} --><div class="wp-block-column' . ( $middle ? ' is-vertically-aligned-center' : '' ) . '" style="flex-basis:' . $w . '%">' . $c . '</div><!-- /wp:column -->';
+		return ( $middle ? '<!-- wp:columns {"verticalAlignment":"center"} --><div class="wp-block-columns are-vertically-aligned-center">' : '<!-- wp:columns --><div class="wp-block-columns">' ) . $col( $start, $share ) . $col( $end, 100 - $share ) . '</div><!-- /wp:columns -->';
 	}
 
 	/**

@@ -58,6 +58,8 @@ final class Engine {
 			'tone'        => $text( $raw['tone'] ?? '', 60 ),
 			'highlights'  => array_slice( array_filter( array_map( static fn( $h ) => $text( $h, 120 ), (array) ( $raw['highlights'] ?? array() ) ) ), 0, 6 ),
 			'named'       => $named, // Items the idea promised by name, by product.
+			'parts'       => array_values( array_filter( array_map( 'sanitize_key', array_filter( (array) ( $raw['parts'] ?? array() ), 'is_string' ) ), static fn( string $id ): bool => null !== Registry::get( $id ) ) ), // What the owner asked for, in their order.
+			'access'      => 'members' === ( $raw['access'] ?? '' ) ? 'members' : '',
 			'language'    => (string) ( $all[ get_locale() ]['english_name'] ?? 'English' ),
 			// Where photos come from: the installer's own library unless the owner chose an open image source.
 			'photos'      => \WbcomDemo\Ai\Photos::source( (string) ( $raw['photos'] ?? '' ) ),
@@ -386,13 +388,20 @@ final class Engine {
 			Snapshot::write( 'blogdescription', $tagline );
 		}
 		// The look comes with or without AI: the one the owner or the idea picked, else the starting point's default.
-		$state->set( 'style', 'demo' === $look ? Looks::pick( (string) ( $brief['style'] ?? '' ), '' !== $demo ? $demo : $recipe ) : '' );
+		// A gallery demo keeps the page it is known for; any other site gets one of its starting point's layouts.
+		$layout = '' === $demo ? Layouts::pick( (string) ( $brief['layout'] ?? '' ), $recipe, '' !== $name ? $name : (string) get_option( 'blogname' ) ) : '';
+		$style  = (string) ( $brief['style'] ?? '' );
+		$state->set( 'layout', $layout );
+		$state->set( 'style', 'demo' === $look ? Looks::pick( '' !== $style ? $style : Layouts::look( $layout ), '' !== $demo ? $demo : $recipe ) : '' );
 		unset( $brief['style'] );
 		$brief = $brief && \WbcomDemo\Ai\Assistant::available() ? self::brief( $brief ) : array();
 		$state->set( 'brief', $brief )->set( 'ai_maps', array() );
 		if ( '' !== ( $brief['timezone'] ?? '' ) && ! get_option( 'timezone_string' ) && ! (float) get_option( 'gmt_offset' ) ) {
 			// Still WordPress's default: the site keeps the time of its place, or an evening event is on the next day in the calendar.
 			Snapshot::write( 'timezone_string', $brief['timezone'] );
+		}
+		if ( 'members' === ( $brief['access'] ?? '' ) && in_array( 'buddynext', $products, true ) ) {
+			Snapshot::write( 'buddynext_private_community', 1 ); // The owner's answer: BuddyNext closes every product's pages to guests.
 		}
 		$ctx   = new Context( $state );
 		$queue = array();
@@ -641,6 +650,32 @@ final class Engine {
 	}
 
 	/**
+	 * What the owner asked for, and where it is on the finished site.
+	 *
+	 * @param State $state State.
+	 * @return array<int,array{label:string,url:string}> An empty url: it is not there.
+	 */
+	private static function asked( State $state ): array {
+		$brief = (array) $state->get( 'brief' );
+		$out   = array();
+		foreach ( (array) ( $brief['parts'] ?? array() ) as $id ) {
+			$p     = Registry::get( (string) $id );
+			$link  = $p && $p->available() && in_array( $id, (array) $state->get( 'include' ), true ) ? ( $p->menu_items()[0] ?? array() ) : array();
+			$out[] = array(
+				'label' => \WbcomDemo\Ai\Understand::label( (string) $id ),
+				'url'   => (string) ( ! empty( $link['page_id'] ) ? get_permalink( (int) $link['page_id'] ) : ( $link['url'] ?? '' ) ),
+			);
+		}
+		if ( 'members' === ( $brief['access'] ?? '' ) ) {
+			$out[] = array(
+				'label' => __( 'Only members see what is inside', 'wbcom-demo-installer' ),
+				'url'   => get_option( 'buddynext_private_community' ) ? admin_url( 'admin.php?page=buddynext-settings' ) : '',
+			);
+		}
+		return $out;
+	}
+
+	/**
 	 * Current status for the wizard and CLI.
 	 *
 	 * @return array<string,mixed>
@@ -685,6 +720,7 @@ final class Engine {
 			$label = __( 'sample content', 'wbcom-demo-installer' );
 		}
 		return array(
+			'asked'            => State::BUILT === $state->get( 'status' ) ? self::asked( $state ) : array(),
 			'status'           => $state->get( 'status' ),
 			'recipe'           => $state->get( 'recipe' ),
 			'include'          => $state->get( 'include' ),

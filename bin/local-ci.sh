@@ -15,6 +15,8 @@ php bin/check-photos.php || fail=1
 
 step "AI build"
 php bin/check-ai-build.php || fail=1
+php bin/check-layouts.php || fail=1
+php bin/check-requests.php || fail=1
 
 step "phpcs"
 phpcs --standard=phpcs.xml.dist -q || fail=1

@@ -39,6 +39,13 @@ return array(
 		'browse'  => 'Browse all events',
 		'host'    => 'Host an event',
 		'closing' => 'Have something worth gathering for? Host your own event.',
+		'steps'   => array(
+			'How it works',
+			'Three steps from the calendar to your seat.',
+			array( 'Find an event', 'Look by date, place or topic.' ),
+			array( 'Save your seat', 'Register in a minute. The ticket comes by email.' ),
+			array( 'Show up', 'Bring your ticket on your phone and meet the others.' ),
+		),
 		'coming'  => array( 'Coming up', 'The next events on the calendar, with tickets, venues and who is going.' ),
 		'next'    => 'Next up',
 		'all'     => 'See every event',

@@ -29,6 +29,15 @@ abstract class Provider {
 	private ?array $content = null;
 
 	/**
+	 * How a visitor gets going with this product, for a home page that shows steps: title, one line, then the steps.
+	 *
+	 * @return array<int,mixed> Empty when the product has none.
+	 */
+	public function how_to_start(): array {
+		return (array) ( $this->content()['home']['steps'] ?? array() );
+	}
+
+	/**
 	 * This provider's sample content: content/<id>.php, through the wbcom_demo_content filter so an add-on or a
 	 * generated content pack can replace or extend it without touching the provider.
 	 *

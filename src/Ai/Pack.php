@@ -93,7 +93,8 @@ final class Pack {
 		}
 		$content  = self::swap( $content, $map );
 		$provider = null !== $profile ? Registry::get( $id ) : null;
-		return $provider ? $provider->ai_fit( $content, (array) ( self::$seeding ?? new State() )->get( 'brief' ) ) : $content;
+		$renamed  = array_values( array_filter( $map, static fn( $new, $old ): bool => $new !== $old, ARRAY_FILTER_USE_BOTH ) );
+		return $provider ? $provider->ai_fit( $content, array( 'renamed' => $renamed ) + (array) ( self::$seeding ?? new State() )->get( 'brief' ) ) : $content;
 	}
 
 	/**
@@ -220,11 +221,11 @@ final class Pack {
 	/**
 	 * Ask the AI to rewrite one chunk; the checked map, or why it was not used.
 	 *
-	 * @param Provider                                   $provider Provider.
-	 * @param array<int,array{text:string,photo:string}> $part     Texts, by index.
-	 * @param State                                      $state    Build state.
-	 * @param string[]                                   $names    Texts that name the product's main items (names()).
-	 * @param bool                                       $swap     Whether these texts' photos can be replaced; for a product's own, the AI picks one of ours.
+	 * @param Provider                                                $provider Provider.
+	 * @param array<int,array{text:string,photo:string,when?:string}> $part     Texts, by index.
+	 * @param State                                                   $state    Build state.
+	 * @param string[]                                                $names    Texts that name the product's main items (names()).
+	 * @param bool                                                    $swap     Whether these texts' photos can be replaced; for a product's own, the AI picks one of ours.
 	 * @return array<string,string>|string
 	 */
 	private static function ask( Provider $provider, array $part, State $state, array $names = array(), bool $swap = true ) {
@@ -252,6 +253,7 @@ final class Pack {
 					'text'  => $item['text'],
 					// A photo that is replaced is only flagged: its file name would lead the AI to describe the old picture.
 					'photo' => $replace && '' !== $photo ? 'yes' : $photo,
+					'when'  => $item['when'] ?? '',
 					'item'  => $promised && in_array( $item['text'], $names, true ) ? 'name' : '',
 				)
 			);
@@ -291,8 +293,8 @@ final class Pack {
 			if ( $replace ) {
 				Photos::want( $queries, $state );
 			}
-			foreach ( $library ? array_intersect( array_intersect_key( $queries, $pick ), $library ) : array() as $file => $ours ) {
-				$map[ $file ] = WBCOM_DEMO_DIR . 'media/photos/' . $ours; // Eventonomy takes a full path in place of its own file name.
+			foreach ( $library ? array_intersect( array_intersect_key( $queries, $pick ), array_merge( $library, array( 'none' ) ) ) : array() as $file => $ours ) {
+				$map[ $file ] = 'none' === $ours ? '' : WBCOM_DEMO_DIR . 'media/photos/' . $ours; // Eventonomy takes a full path in place of its own file name.
 			}
 		}
 		return $map;
@@ -303,7 +305,7 @@ final class Pack {
 	 * beside it (so a caption still describes its picture).
 	 *
 	 * @param string $id Provider id.
-	 * @return array<int,array{text:string,photo:string}>
+	 * @return array<int,array{text:string,photo:string,when?:string}>
 	 */
 	public static function texts( string $id ): array {
 		$provider = Registry::get( $id );
@@ -339,19 +341,20 @@ final class Pack {
 	/**
 	 * Walk the content and collect human text.
 	 *
-	 * @param mixed                                         $node  Value.
-	 * @param string[]                                      $skip  Keys never rewritten.
-	 * @param array<string,int>                             $keep  Values never rewritten.
-	 * @param string                                        $photo Photo of the row this value sits in.
-	 * @param array<string,array{text:string,photo:string}> $found Text => item.
+	 * @param mixed                                                      $node  Value.
+	 * @param string[]                                                   $skip  Keys never rewritten.
+	 * @param array<string,int>                                          $keep  Values never rewritten.
+	 * @param string                                                     $photo Photo of the row this value sits in.
+	 * @param array<string,array{text:string,photo:string,when?:string}> $found Text => item.
+	 * @param string                                                     $when  The day and time of the item the text belongs to, '' for none.
 	 */
-	private static function collect( $node, array $skip, array $keep, string $photo, array &$found ): void {
+	private static function collect( $node, array $skip, array $keep, string $photo, array &$found, string $when = '' ): void {
 		if ( is_string( $node ) ) {
 			if ( ! isset( $found[ $node ] ) && ! isset( $keep[ $node ] ) && self::is_text( $node ) ) {
 				$found[ $node ] = array(
 					'text'  => $node,
 					'photo' => $photo,
-				);
+				) + ( '' !== $when ? array( 'when' => $when ) : array() );
 			}
 			return;
 		}
@@ -365,11 +368,14 @@ final class Pack {
 				break;
 			}
 		}
+		if ( is_int( $node['day'] ?? null ) && is_string( $node['time'] ?? null ) ) { // An event's texts must agree with its date.
+			$when = wp_date( 'l, F', time() + $node['day'] * DAY_IN_SECONDS ) . ', ' . $node['time'];
+		}
 		foreach ( $node as $key => $value ) {
 			if ( is_string( $key ) && in_array( $key, $skip, true ) ) {
 				continue;
 			}
-			self::collect( $value, $skip, $keep, $photo, $found );
+			self::collect( $value, $skip, $keep, $photo, $found, $when );
 		}
 	}
 
@@ -406,8 +412,8 @@ final class Pack {
 	/**
 	 * Group texts into requests of about CHUNK characters.
 	 *
-	 * @param array<int,array{text:string,photo:string}> $texts Texts.
-	 * @return array<int,array<int,array{text:string,photo:string}>> Chunks, each keyed by the text's index.
+	 * @param array<int,array{text:string,photo:string,when?:string}> $texts Texts.
+	 * @return array<int,array<int,array{text:string,photo:string,when?:string}>> Chunks, each keyed by the text's index.
 	 */
 	private static function split( array $texts ): array {
 		$parts = array();
@@ -447,10 +453,10 @@ final class Pack {
 	/**
 	 * Keep each rewritten text that is safe and still fits its place.
 	 *
-	 * @param array<int,array{text:string,photo:string}> $part   Texts sent, by index.
-	 * @param array<string,mixed>                        $answer Decoded answer.
-	 * @param array<string,string>                       $taken  New text => original, already used.
-	 * @param string[]                                   $names  Names the idea promised: used as they are, however long the original was.
+	 * @param array<int,array{text:string,photo:string,when?:string}> $part   Texts sent, by index.
+	 * @param array<string,mixed>                                     $answer Decoded answer.
+	 * @param array<string,string>                                    $taken  New text => original, already used.
+	 * @param string[]                                                $names  Names the idea promised: used as they are, however long the original was.
 	 * @return array<string,string> Original => new.
 	 */
 	public static function check( array $part, array $answer, array $taken = array(), array $names = array() ): array {
@@ -517,7 +523,8 @@ final class Pack {
 			. 'text\'s role and length close to the original (a title stays a short title, a reply stays a short reply, a '
 			. 'one-word category stays one or two words). The originals come from a general demo: when one is about something this '
 			. 'site would not have, such as a jazz night on a running club\'s site, replace its subject, and every name in it, with '
-			. 'something this site really would have. Different texts stay different: never give two ids the same new '
+			. 'something this site really would have. Invented names of clubs, companies and organizers are about the old subject too: rename them. '
+			. 'A text with "when" is about something on that weekday, month and time: never let it say another day, time of day or season. Different texts stay different: never give two ids the same new '
 			. 'text, and give each place, street or neighbourhood its own (a site in one city has many). Keep every token like {@3}, %s or %1$s exactly as it appears, '
 			. 'in the same text. Add hashtags only to texts that already have hashtags. Write as the real members of this site would: specific, warm, believable, varied voices, '
 			. 'no marketing tone, no emoji, no links, no prices or numbers that were not in the original, no real people\'s '
@@ -526,7 +533,7 @@ final class Pack {
 				? ' For every item that has a photo, also give "image": 2 to 5 plain English search words for a stock photo that fits '
 					. 'the new text and shows what this site is about; name the site\'s main subject in most of them (a place, object, activity or scene; no named people, brands or logos).'
 				: ( $choose
-					? ' For every item whose photo is "choose", also give "image": the file name from the list of pictures that fits that item and the texts after it best. Use one twice only when no other fits.'
+					? ' For every item whose photo is "choose", also give "image": the file name from the list of pictures that fits that item and the texts after it best. Use one twice only when no other fits, and answer "none" when none of them suits this site.'
 					: ' When an item has a photo, the new text must still fit what that photo shows (the file name describes it).' ) )
 			. ( '' !== Guides::get( 'site' ) ? "\n\nAbout the whole site: " . Guides::get( 'site' ) : '' );
 	}

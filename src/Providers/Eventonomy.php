@@ -11,6 +11,7 @@ use WbcomDemo\Core\Blocks;
 use WbcomDemo\Core\Context;
 use WbcomDemo\Core\Ledger;
 use WbcomDemo\Core\Provider;
+use WbcomDemo\Core\Snapshot;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -173,7 +174,11 @@ final class Eventonomy extends Provider {
 			if ( '' !== (string) ( $brief['city'] ?? '' ) && '' !== (string) ( $row['city'] ?? '' ) ) {
 				$row['city'] = $brief['city'];
 			}
-			$content['events'][ $n ] = $row;
+			// A sample organizer the AI did not rename is from another subject: the site itself runs that event.
+			if ( isset( $brief['renamed'], $row['organizer'] ) && '' !== (string) ( $brief['name'] ?? '' ) && ! in_array( $row['organizer'], $brief['renamed'], true ) ) {
+				$row['organizer'] = $brief['name'];
+			}
+			$content['events'][ $n ] = self::on_its_day( $row );
 		}
 		return $content;
 	}
@@ -549,27 +554,102 @@ final class Eventonomy extends Provider {
 			'sections' => array(
 				Blocks::head( (string) $h['coming'][0], (string) $h['coming'][1] ) . Blocks::dynamic( 'eventonomy/events-list', $list ),
 			),
-			// An events site opens with its dates: the next event beside the month.
+			// An events site opens with its next event, with its photo and button; the months are on the events page.
 			'lead'     => array(
 				'skip'     => array( 'mediaverse' ),
 				'opening'  => Blocks::split(
 					Blocks::intro( (string) $h['title'], (string) $h['text'] )
-						. Blocks::dynamic(
-							'eventonomy/upcoming',
-							array(
-								'title'  => (string) $h['next'],
-								'layout' => 'next',
-								'count'  => 1,
-							)
-						),
-					Blocks::dynamic( 'eventonomy/calendar', array( 'view' => 'month' ) ),
-					40
+						. Blocks::buttons( $host ? array( array( (string) $h['browse'], $events ), array( (string) $h['host'], $host ) ) : array( array( (string) $h['browse'], $events ) ) ),
+					Blocks::dynamic(
+						'eventonomy/upcoming',
+						array(
+							'title'  => (string) $h['next'],
+							'layout' => 'next',
+							'count'  => 1,
+						)
+					),
+					55
 				),
 				'sections' => array(
 					Blocks::head( (string) $h['coming'][0], (string) $h['coming'][1] ) . Blocks::dynamic( 'eventonomy/events-list', $list ),
 				),
 			),
 		);
+	}
+
+	/**
+	 * An event whose name says "Tuesday evening" is on a Tuesday evening: move it to the next such day (the one before, when
+	 * it is over), at a time that fits. The name decides, else the text.
+	 *
+	 * @param array<string,mixed> $row Event.
+	 * @return array<string,mixed>
+	 */
+	public static function on_its_day( array $row ): array {
+		if ( ! isset( $row['day'] ) || ! preg_match( '/^(\d\d):(\d\d)-(\d\d):(\d\d)$/', (string) ( $row['time'] ?? '' ), $t ) ) {
+			return $row;
+		}
+		global $wp_locale;
+		$days = array();
+		foreach ( array( 'sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday' ) as $n => $name ) {
+			$days[ $name ] = $n;
+			if ( $wp_locale instanceof \WP_Locale ) {
+				$days[ mb_strtolower( $wp_locale->get_weekday( $n ) ) ] = $n;
+			}
+		}
+		foreach ( array( $row['title'] ?? '', $row['description'] ?? '' ) as $text ) {
+			$said = array_unique( array_intersect_key( $days, array_flip( (array) preg_split( '/s?[^\p{L}]+|s$/u', mb_strtolower( (string) $text ) ) ) ) );
+			if ( 1 === count( $said ) ) {
+				$on         = (int) wp_date( 'w', time() + (int) $row['day'] * DAY_IN_SECONDS );
+				$ahead      = ( reset( $said ) - $on + 7 ) % 7;
+				$row['day'] = (int) $row['day'] + ( $row['day'] < 0 && $ahead ? $ahead - 7 : $ahead );
+				break;
+			}
+		}
+		$start = (int) $t[1] * 60 + (int) $t[2];
+		$long  = min( 180, ( (int) $t[3] * 60 + (int) $t[4] - $start + 1440 ) % 1440 );
+		// shortcut: English words only, add others when sites in more languages need it.
+		foreach ( array(
+			array( 'morning|breakfast|sunrise', 300, 719, 540 ),
+			array( 'afternoon|lunch', 720, 1019, 840 ),
+			array( 'evening|night|dusk|sunset', 1020, 1439, 1110 ),
+		) as list( $words, $from, $to, $at ) ) {
+			if ( preg_match( '/\b(' . $words . ')\b/i', (string) ( $row['title'] ?? '' ) ) && ( $start < $from || $start > $to ) ) {
+				$row['time'] = sprintf( '%02d:%02d-%02d:%02d', intdiv( $at, 60 ), $at % 60, intdiv( $at + $long, 60 ), ( $at + $long ) % 60 );
+				break;
+			}
+		}
+		return $row;
+	}
+
+	/**
+	 * An AI site sells tickets in its own country's money, when Eventonomy still has its default.
+	 *
+	 * @param Context $ctx Context.
+	 */
+	public function seeding( Context $ctx ): void {
+		$country = (string) ( ( (array) $ctx->state->get( 'brief' ) )['country'] ?? '' );
+		$saved   = (array) get_option( 'evnm_settings', array() );
+		if ( '' === $country || ! class_exists( '\NumberFormatter' ) || 'USD' !== ( $saved['currency'] ?? 'USD' ) ) {
+			return;
+		}
+		$code = (string) ( new \NumberFormatter( 'en_' . $country, \NumberFormatter::CURRENCY ) )->getTextAttribute( \NumberFormatter::CURRENCY_CODE );
+		if ( preg_match( '/^[A-Z]{3}$/', $code ) && 'XXX' !== $code ) {
+			Snapshot::write( 'evnm_settings', array( 'currency' => $code ) + $saved, true );
+		}
+	}
+
+	/**
+	 * Eventonomy's sample tags (nightlife, tech) belong to its own sample events, not to an AI site's.
+	 *
+	 * @param Context $ctx Context.
+	 */
+	public function seeded( Context $ctx ): void {
+		if ( ! $ctx->state->get( 'ai_maps' ) ) {
+			return;
+		}
+		foreach ( (array) ( ( (array) get_option( 'evnm_demo_seeded', array() ) )['tags'] ?? array() ) as $tag ) {
+			wp_delete_term( (int) $tag, 'evnm_event_tag' );
+		}
 	}
 
 	/**

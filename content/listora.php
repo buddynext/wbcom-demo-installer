@@ -30,6 +30,13 @@ return array(
 		'browse'   => 'Browse the directory',
 		'add'      => 'Add your listing',
 		'closing'  => 'Run a place people should know about? Add it to the directory.',
+		'steps'    => array(
+			'How it works',
+			'Listings written by the people behind them.',
+			array( 'Look around', 'Search by name or area, or start from a category.' ),
+			array( 'Add your place', 'Photos, opening hours and contact details in one form.' ),
+			array( 'Collect reviews', 'Visitors rate what you do and you can answer them.' ),
+		),
 		'cats'     => array( 'Find a place', 'Search by name or area, or pick a category to see every listing in it.' ),
 		'topics'   => array( 'Browse by category', 'Pick one to see every place in it.' ),
 		'featured' => 'Places people love',

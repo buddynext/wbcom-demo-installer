@@ -33,6 +33,13 @@ return array(
 		'browse'  => 'Browse services',
 		'sell'    => 'Start selling',
 		'closing' => 'Good at something? Turn it into a service people can buy.',
+		'steps'   => array(
+			'How it works',
+			'Agree on everything before the work starts.',
+			array( 'Choose a service', 'Compare prices, delivery dates and reviews.' ),
+			array( 'Send your brief', 'Tell the seller what you need and place the order.' ),
+			array( 'Approve the result', 'Ask for changes, or accept the work when it is right.' ),
+		),
 		'cats'    => array( 'Find a service', 'Search for what you need, or browse the services sorted by what they get done.' ),
 		'topics'  => array( 'What do you need done?', 'Every service, sorted by what it gets you.' ),
 		'popular' => array( 'Fresh services', 'The newest offers, each with a fixed price, a delivery date and the seller behind it.' ),

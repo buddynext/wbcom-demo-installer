@@ -38,6 +38,8 @@
 		pick: null, // Catalog ids ticked to install; filled from the site check.
 		describe: '', // The owner's sentence for the AI.
 		ideas: null, // Ideas the AI suggested.
+		heard: null, // What the AI understood: request, questions, understood, notes.
+		answers: {}, // The owner's answers to those questions.
 		brief: null, // The idea the owner picked; the build writes its text from it.
 		thinking: false,
 		photos: '', // Photo source for an AI build: '' (installer photos), 'openverse' or 'pixabay'.
@@ -114,6 +116,26 @@
 		</div>`;
 	}
 
+	// What was understood from the description, and what cannot come from here.
+	function heardLines() {
+		const h = S.heard;
+		if ( ! h || ! h.understood ) {
+			return '';
+		}
+		return `<div class="wdi-callout wdi-callout--info">${ SPARK }<div><b>${ esc( __( 'We understood:', 'wbcom-demo-installer' ) ) }</b> ${ esc( h.understood ) }${ h.notes.map( ( n ) => `<br>${ esc( n ) }` ).join( '' ) }</div></div>`;
+	}
+
+	// At most three questions, only about what the description left open; leaving one alone keeps our guess.
+	function viewQuestions() {
+		const qs = S.heard.questions.map( ( q ) => `<fieldset class="wdi-q"><legend>${ esc( q.text ) }</legend>${ q.options.map( ( o ) => `<label class="wdi-q__opt"><input type="radio" name="wdi-q-${ q.id }" value="${ esc( o.id ) }" ${ ( S.answers[ q.id ] ?? q.guess ) === o.id ? 'checked' : '' }><span>${ esc( o.label ) }</span></label>${ o.city ? `<input type="text" class="wdi-q__city" id="wdi-q-city" maxlength="60" value="${ esc( S.answers.city || '' ) }" aria-label="${ esc( __( 'Town or city', 'wbcom-demo-installer' ) ) }" placeholder="${ esc( __( 'Town or city', 'wbcom-demo-installer' ) ) }">` : '' }` ).join( '' ) }</fieldset>` ).join( '' );
+		return stepper( SETUP, 0 ) + card(
+			_n( 'One quick question', 'A few quick questions', S.heard.questions.length, 'wbcom-demo-installer' ),
+			sprintf( /* translators: %s: the owner's description. */ __( 'For "%s"', 'wbcom-demo-installer' ), S.describe ),
+			`${ heardLines() }<div class="wdi-qs">${ qs }</div>`,
+			`<div class="wdi-card__foot"><button type="button" class="wdi-link wdi-small" data-go="ai-open">${ esc( __( 'Change the description', 'wbcom-demo-installer' ) ) }</button><span class="wdi-spacer"></span><button type="button" class="wdi-btn wdi-btn--primary" data-go="ideas" data-answered="1" ${ S.thinking ? 'disabled' : '' }>${ S.thinking ? `<span class="wdi-spin" aria-hidden="true"></span>${ esc( __( 'Thinking of ideas…', 'wbcom-demo-installer' ) ) }` : SPARK + esc( __( 'Show 3 sites', 'wbcom-demo-installer' ) ) }</button></div>`
+		);
+	}
+
 	function viewIdeas() {
 		const names = Object.fromEntries( ( S.site.catalog || [] ).map( ( c ) => [ c.id, c.label ] ) );
 		const recipes = S.site.all_recipes || S.site.recipes;
@@ -128,7 +150,7 @@
 		return stepper( SETUP, 0 ) + card(
 			__( 'Three sites you could launch', 'wbcom-demo-installer' ),
 			sprintf( /* translators: %s: the owner's description. */ __( 'For "%s"', 'wbcom-demo-installer' ), S.describe ),
-			`<div class="wdi-ideas">${ cards }</div>`,
+			`${ heardLines() }<div class="wdi-ideas">${ cards }</div>`,
 			`<div class="wdi-card__foot"><button type="button" class="wdi-link wdi-small" data-go="ai-open">${ esc( __( 'Change the description', 'wbcom-demo-installer' ) ) }</button><button type="button" class="wdi-link wdi-small" data-go="ideas">${ esc( __( 'Suggest 3 more', 'wbcom-demo-installer' ) ) }</button><span class="wdi-spacer"></span><button type="button" class="wdi-btn" data-go="start">${ esc( __( 'Choose a starting point myself', 'wbcom-demo-installer' ) ) }</button></div>`
 		);
 	}
@@ -324,6 +346,7 @@
 		}
 		return `<div class="wdi-ideaplan"><div class="wdi-ideaplan__head">${ SPARK }<div><b>${ esc( S.name ?? b.name ) }</b><span class="wdi-muted">${ esc( S.tagline ?? b.tagline ) }</span></div></div>
 			${ b.highlights.length ? `<h3>${ esc( __( 'Your site will have', 'wbcom-demo-installer' ) ) }</h3><ul>${ b.highlights.map( ( h ) => `<li>${ esc( h ) }</li>` ).join( '' ) }</ul>` : '' }
+			${ 'members' === b.access ? `<p class="wdi-small"><b>${ esc( __( 'Members only:', 'wbcom-demo-installer' ) ) }</b> ${ esc( __( 'visitors see your home page and the sign-in page; everything inside needs an account.', 'wbcom-demo-installer' ) ) }</p>` : '' }
 			${ planBits( b ) }
 			${ photoChoice() }
 			<h3>${ esc( __( 'When you choose Build', 'wbcom-demo-installer' ) ) }</h3>
@@ -796,6 +819,7 @@
 			errors.length ? __( 'Your demo is built, with problems', 'wbcom-demo-installer' ) : ( st.demo ? sprintf( /* translators: %s: demo name, e.g. Reign LearnDash. */ __( 'Your %s demo is ready', 'wbcom-demo-installer' ), st.demo ) : __( 'Your site is ready', 'wbcom-demo-installer' ) ),
 			errors.length ? __( 'Some products could not finish their part. The list below says which and why.', 'wbcom-demo-installer' ) : sprintf( /* translators: %s: number of items. */ __( '%s sample items, set up and ready to explore. Nothing was sent to anyone.', 'wbcom-demo-installer' ), fmt( total ) ),
 			`${ waitingCallout( st.report ) }${ errors.length ? problems : '' }${ linksCallout() }${ payCallout( st ) }
+			${ ( st.asked || [] ).length ? `<div class="wdi-asked"><h2>${ esc( __( 'What you asked for', 'wbcom-demo-installer' ) ) }</h2><ul class="wdi-checks">${ st.asked.map( ( a ) => `<li><span class="wdi-checks__ic">${ ic( a.url ? 'check' : 'alert' ) }</span><div>${ a.url ? `<a class="wdi-link" href="${ esc( a.url ) }" target="_blank" rel="noopener">${ esc( a.label ) }</a>` : esc( sprintf( /* translators: %s: a part of the site, e.g. "Courses". */ __( '%s: not on the site', 'wbcom-demo-installer' ), a.label ) ) }</div></li>` ).join( '' ) }</ul></div>` : '' }
 			<div class="wdi-tiles">
 				<div class="wdi-tile"><h2>${ ic( 'eye' ) }${ esc( __( 'Look around', 'wbcom-demo-installer' ) ) }</h2><ul>${ pages.map( ( [ t, u ] ) => `<li><a class="wdi-link" href="${ esc( u ) }" target="_blank" rel="noopener">${ esc( t ) }</a></li>` ).join( '' ) }</ul></div>
 				<div class="wdi-tile"><h2>${ ic( 'palette' ) }${ esc( __( 'Make it yours', 'wbcom-demo-installer' ) ) }</h2><ul>${ edit ? `<li><a class="wdi-link" href="${ esc( edit ) }">${ esc( __( 'Edit the home page', 'wbcom-demo-installer' ) ) }</a></li>` : '' }<li><a class="wdi-link" href="${ esc( cfg.customize ) }">${ esc( __( 'Logo, colours and site name', 'wbcom-demo-installer' ) ) }</a></li>${ ( S.site.manage || [] ).map( ( m ) => `<li><a class="wdi-link" href="${ esc( m.url ) }">${ esc( sprintf( /* translators: %s: product name. */ __( 'Manage %s', 'wbcom-demo-installer' ), m.title ) ) }</a></li>` ).join( '' ) }<li><a class="wdi-link" href="${ esc( cfg.plugins ) }">${ esc( __( 'All plugins', 'wbcom-demo-installer' ) ) }</a></li></ul></div>
@@ -1145,6 +1169,7 @@
 			report: viewReport,
 			nodata: viewNoData,
 			ideas: viewIdeas,
+			questions: viewQuestions,
 			setup: viewSetup,
 			settings: viewSettings,
 		};
@@ -1466,19 +1491,36 @@
 				render();
 			}
 		} else if ( 'ideas' === to ) {
-			S.describe = ( app.querySelector( '#wdi-describe' ) || {} ).value ?? S.describe;
+			const box = app.querySelector( '#wdi-describe' );
+			S.describe = box ? box.value : S.describe;
+			if ( btn.dataset.answered ) {
+				S.answers = Object.fromEntries( S.heard.questions.map( ( q ) => [ q.id, ( app.querySelector( `input[name="wdi-q-${ q.id }"]:checked` ) || {} ).value || '' ] ) );
+				S.answers.city = ( app.querySelector( '#wdi-q-city' ) || {} ).value || '';
+			}
 			S.thinking = true;
 			S.error = '';
 			render();
 			try {
-				const res = await api( '/ideas', { description: S.describe } );
+				if ( box ) {
+					// A description sent from the box is read again; "Suggest 3 more" and the answers keep what was read.
+					S.answers = {};
+					S.heard = await api( '/understand', { description: S.describe } );
+					if ( S.heard.questions.length ) {
+						S.thinking = false;
+						go( 'questions' );
+						return;
+					}
+				}
+				const res = await api( '/ideas', Object.assign( { description: S.describe }, S.heard ? { request: S.heard.request, answers: S.answers } : {} ) );
 				S.ideas = res.ideas;
+				Object.assign( S.heard || {}, { understood: res.understood || '', notes: res.notes || [] } );
 				S.thinking = false;
 				go( 'ideas' );
 			} catch ( err ) {
 				S.thinking = false;
 				S.error = err.message;
 				S.view = 'start';
+				S.aiOpen = true;
 				render();
 				app.querySelector( '#wdi-describe' )?.focus();
 			}

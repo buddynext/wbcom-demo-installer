@@ -32,6 +32,13 @@ return array(
 		'browse'    => 'Browse jobs',
 		'post'      => 'Post a job',
 		'closing'   => 'Hiring? Post your first job in two minutes.',
+		'steps'     => array(
+			'How it works',
+			'One profile for every application.',
+			array( 'Create your profile', 'Add your experience once and keep it up to date.' ),
+			array( 'Apply in minutes', 'Send your profile and a short note to the jobs you like.' ),
+			array( 'Follow each step', 'See when an employer reads, shortlists or answers.' ),
+		),
 		'search'    => array( 'Find your next role', 'Search by title, category, location or job type.' ),
 		'featured'  => 'Featured opportunities',
 		'newest'    => 'Newest roles',

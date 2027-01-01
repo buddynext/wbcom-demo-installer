@@ -1,6 +1,6 @@
 <?php
 /**
- * Looks (content/looks.php): the colour and type set a demo wears. Reign only; empty on any other theme.
+ * Looks (content/looks.php): the colour and type set a demo wears. On Reign, BuddyX and BuddyX Pro; empty on any other.
  *
  * @package WbcomDemo
  */
@@ -17,7 +17,7 @@ final class Looks {
 	/**
 	 * The data in content/looks.php, loaded once.
 	 *
-	 * @return array{colours:array<string,array{label:string,reign:string}>,type:array<string,array{label:string,body:string,heading:string}>,sets:array<string,string[]>}
+	 * @return array{colours:array<string,array{label:string,reign:string,bx?:string,bxp?:string}>,type:array<string,array{label:string,body:string,heading:string}>,sets:array<string,string[]>}
 	 */
 	public static function data(): array {
 		static $data = null;
@@ -28,26 +28,92 @@ final class Looks {
 	}
 
 	/**
-	 * Every look this site can wear: "colour+type" => label, main colour, page background. Empty off Reign.
+	 * Every look this site can wear: "colour+type" => label, main colour, page background. Empty on a theme without palettes.
 	 *
 	 * @return array<string,array{0:string,1:string,2:string}>
 	 */
 	public static function all(): array {
-		if ( ! function_exists( 'reign_color_scheme_set' ) ) {
-			return array();
-		}
 		$data    = self::data();
-		$schemes = (array) reign_color_scheme_set();
+		$theme   = self::theme();
+		$schemes = self::palettes( $theme );
 		$out     = array();
 		foreach ( array_merge( ...array_values( $data['sets'] ) ) as $id ) {
 			list( $c, $t ) = explode( '+', $id );
-			$colours       = $schemes[ $data['colours'][ $c ]['reign'] ?? '' ] ?? null;
+			$colours       = $schemes[ $data['colours'][ $c ][ $theme ] ?? '' ] ?? null;
 			if ( $colours && isset( $data['type'][ $t ] ) ) {
-				/* translators: 1: colour set name, 2: type set name. */
-				$out[ $id ] = array( sprintf( __( '%1$s, %2$s', 'wbcom-demo-installer' ), $data['colours'][ $c ]['label'], $data['type'][ $t ]['label'] ), (string) $colours['reign_colors_theme'], (string) $colours['reign_site_body_bg_color'] );
+				$label = $data['colours'][ $c ]['label'];
+				if ( 'reign' === $theme ) {
+					/* translators: 1: colour set name, 2: type set name. */
+					$label = sprintf( __( '%1$s, %2$s', 'wbcom-demo-installer' ), $label, $data['type'][ $t ]['label'] );
+				}
+				$out[ $id ] = array( $label, $colours[0], $colours[1] );
 			}
 		}
 		return $out;
+	}
+
+	/**
+	 * Key of the active theme's palettes in content/looks.php, '' for a theme without them.
+	 */
+	private static function theme(): string {
+		return array(
+			'Reign'      => 'reign',
+			'BuddyX'     => 'bx',
+			'BuddyX Pro' => 'bxp',
+		)[ \WbcomDemo\Providers\Theme::theme_family() ] ?? '';
+	}
+
+	/**
+	 * The theme's ready-made palettes: slug => main colour, page background. Empty when this version has none.
+	 *
+	 * @param string $theme Key, see theme().
+	 * @return array<string,array{0:string,1:string}>
+	 */
+	private static function palettes( string $theme ): array {
+		$out = array();
+		if ( 'reign' === $theme && function_exists( 'reign_color_scheme_set' ) ) {
+			foreach ( (array) reign_color_scheme_set() as $slug => $p ) {
+				$out[ $slug ] = array( (string) $p['reign_colors_theme'], (string) $p['reign_site_body_bg_color'] );
+			}
+		} elseif ( in_array( $theme, array( 'bx', 'bxp' ), true ) ) {
+			foreach ( self::data()['colours'] as $colour ) {
+				$slug = (string) ( $colour[ $theme ] ?? '' );
+				$p    = '' !== $slug ? self::preset( $theme, $slug ) : array();
+				if ( ! empty( $p['site_primary_color'] ) && ! empty( $p['body_background_color'] ) ) {
+					$out[ $slug ] = array( (string) $p['site_primary_color'], (string) $p['body_background_color'] );
+				}
+			}
+		}
+		return $out;
+	}
+
+	/**
+	 * The settings a Style Preset of BuddyX or BuddyX Pro fills in, or none when this version does not say.
+	 *
+	 * @param string $theme 'bx' or 'bxp'.
+	 * @param string $slug  Preset.
+	 * @return array<string,mixed>
+	 */
+	private static function preset( string $theme, string $slug ): array {
+		$read = 'bx' === $theme ? 'buddyx_ability_palette_values' : 'buddyxpro_ability_palette_values';
+		return function_exists( $read ) ? (array) $read( $slug ) : array();
+	}
+
+	/**
+	 * Wear a Style Preset: it and the colours that come with it, as the Customizer saves them.
+	 *
+	 * @param string $theme 'bx' or 'bxp'.
+	 * @param string $slug  Preset.
+	 */
+	private static function apply_preset( string $theme, string $slug ): void {
+		Snapshot::write( 'bx' === $theme ? 'theme_mod:site_style_variation' : 'theme_mod:color_scheme_preset', $slug );
+		foreach ( self::preset( $theme, $slug ) as $setting => $value ) {
+			if ( preg_match( '/^(.+)\[color\]$/', (string) $setting, $m ) ) { // A colour kept inside a font setting.
+				$setting = $m[1];
+				$value   = array( 'color' => $value ) + (array) get_theme_mod( $setting, array() );
+			}
+			Snapshot::write( 'theme_mod:' . $setting, $value );
+		}
 	}
 
 	/**
@@ -62,7 +128,7 @@ final class Looks {
 	}
 
 	/**
-	 * The look to build: the one asked for if this site has it, else the starting point's default ('' off Reign).
+	 * The look to build: the one asked for if this site has it, else the starting point's default ('' on a theme without palettes).
 	 *
 	 * @param string $style Look asked for (wizard, AI idea or --style).
 	 * @param string $start Gallery demo id or recipe id.
@@ -83,7 +149,12 @@ final class Looks {
 		}
 		$data          = self::data();
 		list( $c, $t ) = explode( '+', $style );
-		$slug          = $data['colours'][ $c ]['reign'];
+		$theme         = self::theme();
+		$slug          = $data['colours'][ $c ][ $theme ];
+		if ( 'reign' !== $theme ) {
+			self::apply_preset( $theme, $slug );
+			return;
+		}
 		Snapshot::write( 'theme_mod:reign_color_scheme', $slug );
 		// A palette replaces a Site Skin, and a saved picker value follows the palette, as in the Customizer.
 		if ( '' !== (string) get_theme_mod( 'site_style_variation', '' ) ) {
