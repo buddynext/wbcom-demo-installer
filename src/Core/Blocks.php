@@ -58,19 +58,19 @@ final class Blocks {
 					'fontSize'   => self::TITLE,
 					'fontWeight' => '700',
 					'lineHeight' => '1.15',
-				) : null,
+				) : array( 'fontWeight' => '600' ), // BuddyX Pro's own headings are thin beside a bold title.
 			)
 		);
 		$json = array_filter(
 			array(
 				'level' => 2 === $level ? null : $level,
-				'style' => $style ? $style : null,
+				'style' => $style,
 			)
 		);
-		$css  = trim( ( $white ? 'color:#ffffff;' : '' ) . ( $flush ? 'margin-top:0;' : ( 3 === $level ? 'margin-top:3rem;' : '' ) ) . ( 1 === $level ? 'font-size:' . self::TITLE . ';font-weight:700;line-height:1.15' : '' ), ';' );
+		$css  = trim( ( $white ? 'color:#ffffff;' : '' ) . ( $flush ? 'margin-top:0;' : ( 3 === $level ? 'margin-top:3rem;' : '' ) ) . ( 1 === $level ? 'font-size:' . self::TITLE . ';font-weight:700;line-height:1.15' : 'font-weight:600' ), ';' );
 		return sprintf(
 			'<!-- wp:heading%1$s --><h%2$d class="wp-block-heading%3$s"%4$s>%5$s</h%2$d><!-- /wp:heading -->',
-			$json ? ' ' . wp_json_encode( $json ) : '',
+			' ' . wp_json_encode( $json ),
 			$level,
 			$white ? ' has-text-color' : '',
 			'' !== $css ? ' style="' . $css . '"' : '',
@@ -98,13 +98,17 @@ final class Blocks {
 	 * @param string $ratio Crop.
 	 */
 	public static function image( int $id, string $ratio = '21/9' ): string {
+		$banner = '21/9' === $ratio; // Any other crop sits beside words, with the corners of the cards around it.
 		return sprintf(
 			// A wide crop (21:9) keeps the page photo a banner, not a screenful, on any theme width.
-			'<!-- wp:image {"id":%1$d,"aspectRatio":"%4$s","scale":"cover","sizeSlug":"full","linkDestination":"none"} --><figure class="wp-block-image size-full"><img src="%2$s" alt="%3$s" class="wp-image-%1$d" style="aspect-ratio:%4$s;object-fit:cover"/></figure><!-- /wp:image -->',
+			'<!-- wp:image {"id":%1$d,"aspectRatio":"%4$s","scale":"cover","sizeSlug":"full","linkDestination":"none"%5$s} --><figure class="wp-block-image size-full%6$s"><img src="%2$s" alt="%3$s" class="wp-image-%1$d" style="%7$saspect-ratio:%4$s;object-fit:cover"/></figure><!-- /wp:image -->',
 			$id,
 			esc_url( (string) wp_get_attachment_image_url( $id, 'full' ) ),
 			esc_attr( (string) get_post_meta( $id, '_wp_attachment_image_alt', true ) ),
-			$ratio
+			$ratio,
+			$banner ? '' : ',"style":{"border":{"radius":"12px"}}',
+			$banner ? '' : ' has-custom-border',
+			$banner ? '' : 'border-radius:12px;'
 		);
 	}
 
@@ -136,11 +140,13 @@ final class Blocks {
 	 *
 	 * @param string $text Quote.
 	 * @param string $who  Who said it.
+	 * @param string $face Link of their photo, '' for none.
 	 */
-	public static function quote( string $text, string $who ): string {
+	public static function quote( string $text, string $who, string $face = '' ): string {
+		$photo = '' === $face ? '' : '<!-- wp:image {"width":"56px","height":"56px","scale":"cover","className":"is-style-rounded"} --><figure class="wp-block-image is-resized is-style-rounded"><img src="' . esc_url( $face ) . '" alt="' . esc_attr( $who ) . '" style="object-fit:cover;width:56px;height:56px"/></figure><!-- /wp:image -->';
 		return '<!-- wp:group {"style":{"spacing":{"margin":{"top":"32px"}}},"layout":{"type":"default"}} --><div class="wp-block-group" style="margin-top:32px">'
 			. self::card(
-				'<!-- wp:paragraph {"style":{"typography":{"fontSize":"20px"},"spacing":{"margin":{"bottom":"8px"}}}} --><p style="margin-bottom:8px;font-size:20px">' . self::text( $text ) . '</p><!-- /wp:paragraph -->'
+				$photo . '<!-- wp:paragraph {"style":{"typography":{"fontSize":"20px"},"spacing":{"margin":{"bottom":"8px"}}}} --><p style="margin-bottom:8px;font-size:20px">' . self::text( $text ) . '</p><!-- /wp:paragraph -->'
 				. ( '' !== $who ? '<!-- wp:paragraph {"style":{"typography":{"fontWeight":"600"},"spacing":{"margin":{"bottom":"0"}}}} --><p style="margin-bottom:0;font-weight:600">' . self::text( $who ) . '</p><!-- /wp:paragraph -->' : '' ),
 				'default'
 			) . '</div><!-- /wp:group -->';

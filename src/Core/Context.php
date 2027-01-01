@@ -155,6 +155,9 @@ final class Context {
 		if ( str_starts_with( $rel, WP_PLUGIN_DIR . '/' ) && 0 === validate_file( $rel ) ) {
 			return $rel; // A picture of a product's own demo (Provider::ai_pictures()).
 		}
+		if ( str_starts_with( $rel, get_temp_dir() . 'placeholder-logo' ) && 0 === validate_file( $rel ) ) {
+			return $rel; // Drawn during the build (Theme::mark()).
+		}
 		$rel = ltrim( $rel, '/' );
 		$hit = $this->photo( $rel );
 		return $hit ? $hit['path'] : WBCOM_DEMO_DIR . 'media/' . $rel;

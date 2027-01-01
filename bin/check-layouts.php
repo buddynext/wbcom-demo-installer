@@ -45,6 +45,9 @@ foreach ( require ABSPATH . '/content/layouts.php' as $kind => $set ) {
 			$errors[] = "$kind/$id has an unknown or missing part";
 		}
 	}
+	if ( ! is_readable( dirname( __DIR__ ) . "/media/brand/marks/$kind.png" ) ) {
+		$errors[] = "$kind has no placeholder logo in media/brand/marks";
+	}
 	$got = array();
 	for ( $i = 0; $i < 60; $i++ ) {
 		$got[ Layouts::pick( '', $kind, "Site $i" ) ] = true;

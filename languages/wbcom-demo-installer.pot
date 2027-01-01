@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2027-01-01T15:45:06+00:00\n"
+"POT-Creation-Date: 2027-01-01T16:04:37+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: wbcom-demo-installer\n"
@@ -553,7 +553,7 @@ msgid "Courses"
 msgstr ""
 
 #: src/Ai/Understand.php:303
-#: src/Providers/Eventonomy.php:810
+#: src/Providers/Eventonomy.php:813
 #: assets/js/wizard.js:407
 msgid "Events"
 msgstr ""
@@ -622,13 +622,13 @@ msgid "sample content"
 msgstr ""
 
 #. translators: %s: picture name, e.g. "Sunlit forest trail".
-#: src/Core/Context.php:256
+#: src/Core/Context.php:259
 #, php-format
 msgid "picture \"%s\""
 msgstr ""
 
 #. translators: %s: picture name, e.g. "Sunlit forest trail".
-#: src/Core/Context.php:256
+#: src/Core/Context.php:259
 msgid "the file could not be copied"
 msgstr ""
 
@@ -958,7 +958,7 @@ msgstr ""
 
 #: src/Core/Recipes.php:27
 #: src/Providers/BuddyPress.php:841
-#: src/Providers/Theme.php:1092
+#: src/Providers/Theme.php:1156
 #: assets/js/wizard.js:405
 msgid "Community"
 msgstr ""
@@ -1041,7 +1041,7 @@ msgid "spaces and sub-spaces"
 msgstr ""
 
 #: src/Providers/BuddyNext.php:140
-#: src/Providers/BuddyNext.php:1333
+#: src/Providers/BuddyNext.php:1355
 msgid "spaces"
 msgstr ""
 
@@ -1069,33 +1069,33 @@ msgstr ""
 msgid "membership plans"
 msgstr ""
 
-#: src/Providers/BuddyNext.php:1332
+#: src/Providers/BuddyNext.php:1354
 #: src/Providers/BuddyPress.php:950
 #: src/Providers/PeepSo.php:375
 msgid "members"
 msgstr ""
 
-#: src/Providers/BuddyNext.php:1431
+#: src/Providers/BuddyNext.php:1462
 msgid "Activity"
 msgstr ""
 
-#: src/Providers/BuddyNext.php:1432
+#: src/Providers/BuddyNext.php:1463
 msgid "Members"
 msgstr ""
 
-#: src/Providers/BuddyNext.php:1433
+#: src/Providers/BuddyNext.php:1464
 msgid "Spaces"
 msgstr ""
 
-#: src/Providers/BuddyNext.php:1437
+#: src/Providers/BuddyNext.php:1468
 msgid "Membership"
 msgstr ""
 
-#: src/Providers/BuddyNext.php:1450
+#: src/Providers/BuddyNext.php:1481
 msgid "Messages"
 msgstr ""
 
-#: src/Providers/BuddyNext.php:1451
+#: src/Providers/BuddyNext.php:1482
 msgid "Notifications"
 msgstr ""
 
@@ -1220,7 +1220,7 @@ msgid "event categories"
 msgstr ""
 
 #: src/Providers/Eventonomy.php:377
-#: src/Providers/Eventonomy.php:688
+#: src/Providers/Eventonomy.php:691
 msgid "venues"
 msgstr ""
 
@@ -1236,7 +1236,7 @@ msgstr ""
 msgid "event images"
 msgstr ""
 
-#: src/Providers/Eventonomy.php:687
+#: src/Providers/Eventonomy.php:690
 msgid "upcoming events"
 msgstr ""
 
@@ -1705,16 +1705,16 @@ msgstr ""
 msgid "blog post images"
 msgstr ""
 
-#: src/Providers/Pages.php:261
+#: src/Providers/Pages.php:263
 msgid "From the blog"
 msgstr ""
 
-#: src/Providers/Pages.php:289
+#: src/Providers/Pages.php:291
 msgid "Latest posts"
 msgstr ""
 
-#: src/Providers/Pages.php:340
-#: src/Providers/Theme.php:445
+#: src/Providers/Pages.php:342
+#: src/Providers/Theme.php:509
 msgid "Join in"
 msgstr ""
 
@@ -1824,89 +1824,89 @@ msgstr ""
 msgid "Sensei LMS did not enrol the student."
 msgstr ""
 
-#: src/Providers/Theme.php:92
+#: src/Providers/Theme.php:98
 msgid "Logo, home page and menu"
 msgstr ""
 
-#: src/Providers/Theme.php:111
+#: src/Providers/Theme.php:117
 msgid "Block theme"
 msgstr ""
 
-#: src/Providers/Theme.php:112
+#: src/Providers/Theme.php:118
 msgid "Classic theme"
 msgstr ""
 
-#: src/Providers/Theme.php:122
+#: src/Providers/Theme.php:128
 msgid "menu"
 msgstr ""
 
-#: src/Providers/Theme.php:124
+#: src/Providers/Theme.php:130
 msgid "Try the demo page"
 msgstr ""
 
-#: src/Providers/Theme.php:127
+#: src/Providers/Theme.php:133
 msgid "home page"
 msgstr ""
 
-#: src/Providers/Theme.php:131
+#: src/Providers/Theme.php:137
 msgid "home page photo"
 msgstr ""
 
-#: src/Providers/Theme.php:438
+#: src/Providers/Theme.php:502
 msgid "What is inside"
 msgstr ""
 
-#: src/Providers/Theme.php:447
+#: src/Providers/Theme.php:511
 msgid "Members area"
 msgstr ""
 
-#: src/Providers/Theme.php:499
-#: src/Providers/Theme.php:845
+#: src/Providers/Theme.php:563
+#: src/Providers/Theme.php:909
 #: assets/js/wizard.js:1180
 msgid "Home"
 msgstr ""
 
-#: src/Providers/Theme.php:750
-#: src/Providers/Theme.php:869
+#: src/Providers/Theme.php:814
+#: src/Providers/Theme.php:933
 msgid "Try the demo"
 msgstr ""
 
-#: src/Providers/Theme.php:807
+#: src/Providers/Theme.php:871
 msgid "Menu"
 msgstr ""
 
-#: src/Providers/Theme.php:816
+#: src/Providers/Theme.php:880
 msgid "Main menu"
 msgstr ""
 
 #. translators: %d: number
-#: src/Providers/Theme.php:822
+#: src/Providers/Theme.php:886
 #, php-format
 msgid "Main menu %d"
 msgstr ""
 
-#: src/Providers/Theme.php:858
+#: src/Providers/Theme.php:922
 msgid "More"
 msgstr ""
 
-#: src/Providers/Theme.php:932
+#: src/Providers/Theme.php:996
 msgid "Side panel, members"
 msgstr ""
 
-#: src/Providers/Theme.php:933
+#: src/Providers/Theme.php:997
 msgid "Side panel, visitors"
 msgstr ""
 
-#: src/Providers/Theme.php:1093
+#: src/Providers/Theme.php:1157
 msgid "Explore"
 msgstr ""
 
-#: src/Providers/Theme.php:1094
+#: src/Providers/Theme.php:1158
 msgid "About"
 msgstr ""
 
 #. translators: %s: name of the group of links, such as Community
-#: src/Providers/Theme.php:1224
+#: src/Providers/Theme.php:1292
 #, php-format
 msgid "Footer: %s"
 msgstr ""

@@ -1305,6 +1305,28 @@ final class BuddyNext extends Provider {
 				)
 			);
 			$own      = $this->opening( $ctx, $h, $buttons, $heading, $section, $more[0] );
+			if ( ! $sampled && ! Theme::can_lead( $this, $ctx->state ) ) {
+				// Another product leads the page: the community is one section there, who is in it, what they say and where.
+				$faces   = self::faces( $ctx, count( $ctx->people() ) >= 8 ? 4 : 0 ); // The first four open services sites as sellers.
+				$talk    = Blocks::dynamic(
+					'buddynext/community-activity',
+					array(
+						'count'         => 3,
+						'show'          => 'posts',
+						'showSpaceName' => true,
+					)
+				);
+				$where   = Blocks::dynamic(
+					'buddynext/spaces-showcase',
+					array(
+						'source' => 'popular',
+						'count'  => 3,
+						'layout' => 'list',
+					)
+				);
+				$more    = array();
+				$section = $heading . $faces . Blocks::split( $talk, $where, 58 );
+			}
 		} else {
 			$section .= Blocks::people( $people );
 			$cards    = array();
@@ -1338,6 +1360,27 @@ final class BuddyNext extends Provider {
 	}
 
 	/**
+	 * Four members, four across: BuddyNext's full member card, where the whole headline shows.
+	 *
+	 * @param Context $ctx  Build context.
+	 * @param int     $from The first of them.
+	 */
+	private static function faces( Context $ctx, int $from = 0 ): string {
+		return Blocks::columns(
+			array_map(
+				static fn( int $id ): string => Blocks::dynamic(
+					'buddynext/member-card',
+					array(
+						'userId' => $id,
+						'size'   => 'full',
+					)
+				),
+				array_slice( array_map( 'intval', array_values( $ctx->people() ) ), $from, 4 )
+			)
+		);
+	}
+
+	/**
 	 * A community opens with what is going on in it, not with a photo. The community demos differ only in theme and products, so
 	 * each opens with another part of the community: its posts, its spaces, its members, or members beside posts.
 	 *
@@ -1352,19 +1395,7 @@ final class BuddyNext extends Provider {
 	private function opening( Context $ctx, array $h, array $buttons, string $heading, string $people, string $spaces ): array {
 		$words = Blocks::intro( (string) $h['title'], (string) $h['text'] ) . ( $buttons ? Blocks::buttons( $buttons ) : '' );
 		$ids   = array_map( 'intval', array_values( $ctx->people() ) );
-		// BuddyNext's full member card, four across: the whole headline shows.
-		$cards = Blocks::columns(
-			array_map(
-				static fn( int $id ): string => Blocks::dynamic(
-					'buddynext/member-card',
-					array(
-						'userId' => $id,
-						'size'   => 'full',
-					)
-				),
-				array_slice( $ids, 0, 4 )
-			)
-		);
+		$cards = self::faces( $ctx );
 		$posts = static fn( int $count ): string => Blocks::dynamic(
 			'buddynext/community-activity',
 			array(

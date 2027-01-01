@@ -39,6 +39,7 @@ return array(
 		),
 		'cats'     => array( 'Find a place', 'Search by name or area, or pick a category to see every listing in it.' ),
 		'topics'   => array( 'Browse by category', 'Pick one to see every place in it.' ),
+		'map'      => array( 'See it on the map', 'Every place, where it really is. Move the map to look around.' ),
 		'featured' => 'Places people love',
 		'all'      => 'See all listings',
 	),

@@ -242,21 +242,23 @@ final class Pages extends Provider {
 		foreach ( $about['values'] as $value ) {
 			$cols[] = Blocks::heading( $value[0], 3, false, true ) . Blocks::paragraph( $value[1] );
 		}
-		// A photo hero opens About and Join, with the page title in it where the theme can leave its own out (bare_page() below).
+		// The words beside a photo open About and Join, with the page title in them where the theme can leave its own out (bare_page() below).
 		$bare = in_array( Theme::theme_family(), array( 'Reign', 'BuddyX', 'BuddyX Pro' ), true );
-		$hero = static fn( int $photo, string $title, string $intro ): string => $photo
-			? Blocks::cover( $photo, ( $bare ? Blocks::heading( $title, 1, true ) : '' ) . Blocks::paragraph( $intro ) )
-			: Blocks::section( Blocks::paragraph( $intro ) );
+		$hero = function ( int $photo, string $title, string $intro ) use ( $bare ): string {
+			$words = ( $bare && $photo ? Blocks::intro( $title, $intro ) : Blocks::paragraph( $intro ) ) . Blocks::buttons( array( $this->join_button() ) );
+			return Blocks::section( $photo ? Blocks::split( $words, Blocks::image( $photo, '4/3' ), 50, true ) : $words, (bool) $photo );
+		};
 		// The same way out at the bottom of both: the other page's photo, one line and the sign-up button.
-		$close  = function ( int $photo ) use ( $c ): string {
-			$inner = Blocks::heading( (string) $c['join']['closing'], 2, (bool) $photo, true ) . Blocks::button( ...$this->join_button() );
+		$close  = function ( int $photo ): string {
+			$inner = Blocks::heading( $this->closing(), 2, (bool) $photo, true ) . Blocks::button( ...$this->join_button() );
 			return $photo ? Blocks::cover( $photo, $inner, 280 ) : Blocks::section( $inner );
 		};
 		$quoted = get_userdata( $ctx->person( (int) $about['quote'][1] ) );
+		$face   = $quoted && function_exists( 'buddynext_user_avatar_url' ) ? (string) buddynext_user_avatar_url( (int) $quoted->ID, 96 ) : '';
 		$blocks = array(
 			'about' => array(
 				$hero( (int) $image, (string) $about['title'], (string) ( Demos::all()[ (string) $ctx->state->get( 'demo_id' ) ]['about'] ?? $about['intro'] ) ),
-				Blocks::section( Blocks::cards( $cols ) . ( $quoted ? Blocks::of_person( (int) $quoted->ID, Blocks::quote( $about['quote'][0], $quoted->display_name ) ) : '' ) ),
+				Blocks::section( Blocks::cards( $cols ) . ( $quoted ? Blocks::of_person( (int) $quoted->ID, Blocks::quote( $about['quote'][0], $quoted->display_name, $face ) ) : '' ) ),
 				// One row of three: no carousel arrows over the cards.
 				Blocks::section( Blocks::head( __( 'From the blog', 'wbcom-demo-installer' ), (string) $c['blog']['intro'] ) . self::posts_block( $all, 'grid', 3 ), true ),
 				$close( (int) $join_image ),
@@ -340,6 +342,13 @@ final class Pages extends Provider {
 			$label = __( 'Join in', 'wbcom-demo-installer' ); // The AI's own words for it.
 		}
 		return array( $label, self::join_url() );
+	}
+
+	/**
+	 * The last words of a page that asks people to join.
+	 */
+	public function closing(): string {
+		return (string) $this->content()['join']['closing'];
 	}
 
 	/**

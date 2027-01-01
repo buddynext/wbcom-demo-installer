@@ -657,7 +657,8 @@ final class Eventonomy extends Provider {
 		$browse = array( (string) $h['browse'], $events );
 		$pages  = Registry::get( 'pages' );
 		// A visitor can join, few can host: joining comes second when the site has members, hosting is in the footer and on the events page.
-		$second  = $pages instanceof Pages && $ctx->includes( 'buddynext' ) ? $pages->join_button() : ( $host ? array( (string) $h['host'], $host ) : array() );
+		$joins   = $pages instanceof Pages && $ctx->includes( 'buddynext' );
+		$second  = $joins ? $pages->join_button() : ( $host ? array( (string) $h['host'], $host ) : array() );
 		$buttons = array_values( array_filter( array( $browse, $second ) ) );
 		$list    = array( 'perPage' => 3 ); // One row; the block's own Load more brings the rest, so the section has no link.
 		// Eventonomy keeps events in its own tables with no public count; these are the events and venues on this site.
@@ -680,8 +681,10 @@ final class Eventonomy extends Provider {
 				'text'    => (string) $h['text'],
 				'image'   => (string) $h['image'],
 				'buttons' => $buttons,
-				'closing' => (string) $h['closing'],
-				'cta'     => $host ? array( (string) $h['host'], $host ) : array(),
+				'links'   => array_values( array_filter( array( $browse, $host ? array( (string) $h['host'], $host ) : array() ) ) ), // The footer: joining has its own link there.
+				// The last words ask what the second button offers.
+				'closing' => $joins ? $pages->closing() : (string) $h['closing'],
+				'cta'     => $second,
 			),
 			'stats'    => array(
 				array( $counts[0], __( 'upcoming events', 'wbcom-demo-installer' ) ),

@@ -48,6 +48,12 @@ final class Theme extends Provider {
 	/** Size of a site name that stands in for a logo: up to 28 characters, and longer. */
 	private const NAME_SIZES = array( '22px', '18px' );
 
+	/** Post meta on the placeholder logo (see mark()). */
+	private const MARK_META = '_wbcom_demo_mark';
+
+	/** BuddyX Pro's Logo Size for the placeholder; the owner's own logo goes back to the theme's 150px. */
+	private const MARK_SIZE = '44px';
+
 	/** Post meta on the designed home page: the products and site it was made for (see made_for()). */
 	private const FOR_META = '_wbcom_demo_for';
 
@@ -171,6 +177,7 @@ final class Theme extends Provider {
 		$slug = (string) $ctx->state->get( 'brand' );
 		if ( '' === $slug ) {
 			$this->wordmark();
+			$this->mark( $ctx );
 			return;
 		}
 		$admin = (int) get_current_user_id();
@@ -207,12 +214,16 @@ final class Theme extends Provider {
 			'BuddyX'     => 'site_copyright_text',
 			'BuddyX Pro' => 'site_copyright_text',
 		)[ $theme ] ?? '';
-		if ( '' !== $line && '' === (string) get_theme_mod( $line, '' ) ) {
+		// Empty, or the text Reign saves by itself when it is switched on.
+		if ( '' !== $line && in_array( (string) get_theme_mod( $line, '' ), array( '', '&copy; [current_year] - [site_title] | Theme by [theme_author]' ), true ) ) {
 			$privacy = 'Reign' === $theme ? get_the_privacy_policy_link() : ''; // BuddyX and BuddyX Pro print it themselves.
 			Snapshot::write( 'theme_mod:' . $line, '&copy; [current_year] [site_title]' . ( $privacy ? ' &middot; ' . $privacy : '' ) ); // The themes fill in the year and name.
 		}
 		if ( 'BuddyX' === $theme && '' === (string) get_theme_mod( 'site_logo_size', '' ) ) {
 			Snapshot::write( 'theme_mod:site_logo_size', 'compact' ); // BuddyX 5.3.3 and later; an older copy ignores it.
+		}
+		if ( 'BuddyX Pro' === $theme && '' === (string) get_theme_mod( 'site_container_width', '' ) ) {
+			Snapshot::write( 'theme_mod:site_container_width', '1170px' ); // The header and footer end where the page's sections do.
 		}
 		if ( in_array( $theme, array( 'BuddyX', 'BuddyX Pro' ), true ) && '' === (string) get_theme_mod( 'site_header_button_style', '' ) ) {
 			// BuddyX shows icons on phones whatever the style is; BuddyX Pro keeps the buttons beside the name.
@@ -268,6 +279,55 @@ final class Theme extends Provider {
 	}
 
 	/**
+	 * A placeholder logo beside the name until the owner adds theirs: a sign of what the site is about (media/brand/marks), in
+	 * the site's main colour. Also the browser tab's icon. Reign shows a logo or the name, never both: there it is only the icon.
+	 *
+	 * @param Context $ctx Context.
+	 */
+	private function mark( Context $ctx ): void {
+		$theme  = self::theme_family();
+		$header = in_array( $theme, array( 'BuddyX', 'BuddyX Pro' ), true ) && ! get_theme_mod( 'custom_logo' );
+		$icon   = ! get_option( 'site_icon' );
+		$src    = WBCOM_DEMO_DIR . 'media/brand/marks/' . sanitize_key( (string) $ctx->state->get( 'recipe' ) ) . '.png';
+		if ( ( ! $header && ! $icon ) || ! is_readable( $src ) || ! function_exists( 'imagefilter' ) ) {
+			return; // They have their own, or this server cannot colour a picture: the name stands alone, as before.
+		}
+		$look  = \WbcomDemo\Core\Looks::all()[ (string) $ctx->state->get( 'style' ) ] ?? null;
+		$image = imagecreatefrompng( $src );
+		if ( ! $image ) {
+			return;
+		}
+		// Black takes the colour, white stays white, the corners stay clear.
+		imagefilter( $image, IMG_FILTER_COLORIZE, ...array_map( 'hexdec', str_split( ltrim( (string) ( $look[1] ?? '#334155' ), '#' ), 2 ) ) );
+		imagesavealpha( $image, true );
+		$tmp = get_temp_dir() . wp_unique_filename( get_temp_dir(), 'placeholder-logo.png' );
+		$id  = imagepng( $image, $tmp ) ? $ctx->attachment( $tmp, (int) get_current_user_id(), $this->id(), 'setup' ) : 0;
+		wp_delete_file( $tmp );
+		if ( ! $id ) {
+			return;
+		}
+		update_post_meta( $id, self::MARK_META, 1 );
+		if ( $header ) {
+			Snapshot::write( 'theme_mod:custom_logo', $id );
+			if ( 'BuddyX Pro' === $theme && in_array( (string) get_theme_mod( 'logo_size', '' ), array( '', '150px' ), true ) ) {
+				Snapshot::write( 'theme_mod:logo_size', self::MARK_SIZE );
+			}
+		}
+		if ( $icon ) {
+			Snapshot::write( 'site_icon', $id );
+		}
+	}
+
+	/**
+	 * Whether the header shows our placeholder, which stands beside the name, not in its place.
+	 *
+	 * @param int $id The theme's custom logo.
+	 */
+	private static function is_mark( int $id ): bool {
+		return $id && get_post_meta( $id, self::MARK_META, true );
+	}
+
+	/**
 	 * BuddyX and BuddyX Pro: show or hide the name beside the logo. Reign shows one or the other by itself.
 	 *
 	 * @param bool $show Show it.
@@ -288,13 +348,17 @@ final class Theme extends Provider {
 	 * @param mixed $after  Theme settings now.
 	 */
 	public static function logo_changed( $before, $after ): void {
-		$has    = ! empty( $after['custom_logo'] );
+		$logo   = static fn( $mods ): bool => ! empty( $mods['custom_logo'] ) && ! self::is_mark( (int) $mods['custom_logo'] );
+		$has    = $logo( $after );
 		$theme  = self::theme_family();
 		$name   = (array) ( $after[ self::NAME[ $theme ] ?? '' ] ?? array() );
 		$status = ( new State() )->get( 'status' );
-		if ( ! empty( $before['custom_logo'] ) === $has || ! in_array( $name['font-size'] ?? '', self::NAME_SIZES, true )
+		if ( $logo( $before ) === $has || ! in_array( $name['font-size'] ?? '', self::NAME_SIZES, true )
 			|| ! in_array( $status, array( State::BUILT, State::IDLE ), true ) ) {
 			return; // Not the name this plugin set as the logo, or a build or removal is writing.
+		}
+		if ( $has && self::MARK_SIZE === ( $after['logo_size'] ?? '' ) ) {
+			State::BUILT === $status ? Snapshot::write( 'theme_mod:logo_size', '150px' ) : remove_theme_mod( 'logo_size' );
 		}
 		if ( State::BUILT === $status ) {
 			self::show_name( ! $has ); // Remove everything puts it back.
@@ -560,7 +624,7 @@ final class Theme extends Provider {
 		$drop   = static function ( array $blocks ) use ( &$drop, $home ): array {
 			$kept = array();
 			foreach ( $blocks as $b ) {
-				if ( isset( self::PICKED[ $b['blockName'] ] ) ) {
+				if ( isset( self::PICKED[ (string) $b['blockName'] ] ) ) {
 					// It listed the sample's own courses or people by id: from now on, the site's newest.
 					$b['attrs'] = array_merge(
 						array_diff_key(
@@ -1165,7 +1229,7 @@ final class Theme extends Provider {
 		$kept = '';
 		foreach ( array_merge( array(), ...array_values( array_intersect_key( $sidebars, array_flip( $footer ) ) ) ) as $w ) {
 			$text  = str_starts_with( (string) $w, 'block-' ) ? (string) ( ( (array) get_option( 'widget_block' ) )[ (int) substr( $w, 6 ) ]['content'] ?? '' ) : '';
-			$kept .= preg_match( '/^<!-- wp:site-(title \{"level":3,"isLink":false|logo \{"width":140)/', $text ) ? $text : '';
+			$kept .= preg_match( '/^<!-- wp:site-(title \{"level":3,"isLink":false|logo \{"width":(?:140|48))/', $text ) ? $text : '';
 		}
 		// Also for a footer that is full: the look changed the colour of its text.
 		$dark = self::footer_colours( $ctx, '' === $kept ? '' : ( str_contains( $kept, '#ffffff' ) ? 'dark' : 'light' ) );
@@ -1186,7 +1250,10 @@ final class Theme extends Provider {
 		$b      = $next( $blocks );
 		// On the dark footer a logo drawn for a light page would not read: the name stands there instead.
 		$white                  = $dark ? ',"style":{"color":{"text":"#ffffff"}}' : '';
-		$who                    = get_theme_mod( 'custom_logo' ) && ! $dark ? '<!-- wp:site-logo {"width":140,"style":{"spacing":{"margin":{"bottom":"16px"}}}} /-->' : '<!-- wp:site-title {"level":3,"isLink":false' . $white . '} /-->';
+		$logo                   = (int) get_theme_mod( 'custom_logo' );
+		$mark                   = self::is_mark( $logo );
+		$who                    = $logo && ! $dark && ! $mark ? '<!-- wp:site-logo {"width":140,"style":{"spacing":{"margin":{"bottom":"16px"}}}} /-->' : '<!-- wp:site-title {"level":3,"isLink":false' . $white . '} /-->';
+		$who                    = ( $mark ? '<!-- wp:site-logo {"width":48,"style":{"spacing":{"margin":{"bottom":"12px"}}}} /-->' . "\n" : '' ) . $who; // A coloured sign reads on light and dark.
 		$blocks[ $b ]           = array( 'content' => $who . "\n" . ( '' === $line ? '<!-- wp:site-tagline' . ( $dark ? ' {"style":{"color":{"text":"#d9e0e8"}}}' : '' ) . ' /-->' : ( $dark ? '<!-- wp:paragraph {"style":{"color":{"text":"#d9e0e8"}}} --><p class="has-text-color" style="color:#d9e0e8">' . esc_html( $line ) . '</p><!-- /wp:paragraph -->' : Blocks::paragraph( $line ) ) ) );
 		$blocks['_multiwidget'] = 1;
 		$column                 = 0;
@@ -1202,13 +1269,14 @@ final class Theme extends Provider {
 		if ( 1 === count( $groups['explore'] ?? array() ) ) { // One product: its own column, with what its home page opening offers.
 			$item              = $groups['explore'][0];
 			$titles['explore'] = (string) $item['title'];
+			$offer             = Registry::get( $item['from'] )?->home( $ctx )['hero'] ?? array();
 			$links             = array_map(
 				static fn( array $b ): array => array(
 					'title' => (string) $b[0],
 					'url'   => (string) $b[1],
 					'from'  => $item['from'],
 				),
-				(array) ( Registry::get( $item['from'] )?->home( $ctx )['hero']['buttons'] ?? array() )
+				(array) ( $offer['links'] ?? $offer['buttons'] ?? array() )
 			);
 			if ( $links ) {
 				$groups['explore'] = $links;
