@@ -32,6 +32,12 @@ update_option( 'stylesheet', 'gone' );
 Snapshot::write( 'theme_mod:style', 'demo' );
 update_option( 'stylesheet', 'two' );
 $ok = $ok && array() === Snapshot::restore();
+// What the theme cleared itself is as it was before the demo: nothing to report. A change the owner made is.
+Snapshot::write( 'offer', 'dismissed' );
+Snapshot::write( 'tagline', 'Demo line' );
+delete_option( 'offer' );
+update_option( 'tagline', 'My own line' );
+$ok = $ok && array( 'tagline' ) === Snapshot::restore() && false === get_option( 'offer' ) && 'My own line' === get_option( 'tagline' );
 // A footer block changed later is still the demo's; the owner's own block, and one of the demo's they edited, stay.
 update_option( 'blocks', array( 2 => 'mine' ) );
 Snapshot::write( 'blocks', array( 2 => 'mine', 3 => 'footer', 4 => 'other' ) );

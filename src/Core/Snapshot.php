@@ -124,6 +124,8 @@ final class Snapshot {
 			$before  = $entry['before'] ?? null;
 			if ( self::normalise( $current ) === self::normalise( $entry['written'] ) ) {
 				self::put( (string) $name, $before, $theme );
+			} elseif ( self::normalise( $current ) === self::normalise( $before ) ) {
+				continue; // Already as it was before the demo (BuddyX clears its own demo offer): nothing to put back or report.
 			} elseif ( is_array( $entry['written'] ) && is_array( $current ) && ( null === $before || is_array( $before ) ) ) {
 				// A settings array that other code also writes (a product adding its own keys, a theme registering menu
 				// locations): put back only the keys the demo wrote, and keep any key someone else changed.

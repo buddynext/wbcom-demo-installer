@@ -89,6 +89,7 @@ Yes. Nothing you kept depends on it. If sample content is still on the site, uni
 * Improve  - When the AI service is busy or does not take your key, the message says what to do next.
 * Improve  - Without AI, About us describes your kind of site.
 * Fix      - The build screen asks you to keep the page open. It said the build goes on without you.
+* Fix      - On BuddyX, Remove everything no longer says you changed your home page, menu or logo when you did not.
 * Fix      - On a photo, a black or dark blue main button is white with dark words, so it stands out.
 * Fix      - Without AI, a courses home page no longer opens with a company-only course that visitors cannot join.
 * Fix      - On an AI site, the line about each sample member reads right in every language and names a town only when you gave one.
