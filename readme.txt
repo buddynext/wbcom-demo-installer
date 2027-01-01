@@ -85,6 +85,10 @@ Yes. Nothing you kept depends on it. If sample content is still on the site, uni
 * Improve  - The finish screen links to Try the demo first. Ask names the page a change is for before you confirm it, and links to the page afterwards.
 * Improve  - Removing demo content asks a second time and says how many items go. Each choice has one name on every screen.
 * Improve  - Without AI, the community part of an events, courses, jobs, places or services home page is written for that kind of site and shows groups that fit any subject.
+* Improve  - When the AI cannot write your texts, the finish screen says so once, at the top, with the reason, and the home page shows texts that fit any subject.
+* Improve  - When the AI service is busy or does not take your key, the message says what to do next.
+* Improve  - Without AI, About us describes your kind of site.
+* Fix      - The build screen asks you to keep the page open. It said the build goes on without you.
 * Fix      - On a photo, a black or dark blue main button is white with dark words, so it stands out.
 * Fix      - Without AI, a courses home page no longer opens with a company-only course that visitors cannot join.
 * Fix      - On an AI site, the line about each sample member reads right in every language and names a town only when you gave one.

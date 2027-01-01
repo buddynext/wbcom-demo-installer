@@ -285,6 +285,7 @@ return array(
 		'people'       => array( 'Meet the members', 'Designers, developers and makers who share what they learn and help each other out.' ),
 		// Without AI, on a site about something else: its own line, and the groups that suit any subject.
 		'people_for'   => array(
+			'community' => 'People who share an interest, help each other out and meet up when they can.',
 			'learning'  => 'People who learn here, ask each other questions and share what they make.',
 			'events'    => 'People who come to the events, and stay in touch between them.',
 			'jobs'      => 'People who are hiring, looking for work, or happy to share advice.',

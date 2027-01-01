@@ -405,7 +405,7 @@ final class Engine {
 		$state->set( 'style', 'demo' === $look ? Looks::pick( '' !== $style ? $style : Layouts::look( $layout ), '' !== $demo ? $demo : $recipe ) : '' );
 		unset( $brief['style'] );
 		$brief = $brief && \WbcomDemo\Ai\Assistant::available() ? self::brief( $brief ) : array();
-		$state->set( 'brief', $brief )->set( 'ai_maps', array() )->set( 'ai_sampled', array() );
+		$state->set( 'brief', $brief )->set( 'ai_maps', array() )->set( 'ai_sampled', array() )->set( 'ai_wrote', array() )->set( 'ai_reason', '' );
 		if ( '' !== ( $brief['timezone'] ?? '' ) && ! get_option( 'timezone_string' ) && ! (float) get_option( 'gmt_offset' ) ) {
 			// Still WordPress's default: the site keeps the time of its place, or an evening event is on the next day in the calendar.
 			Snapshot::write( 'timezone_string', $brief['timezone'] );
@@ -748,6 +748,7 @@ final class Engine {
 			'errors'           => $state->get( 'errors' ),
 			'warnings'         => (array) $state->get( 'warnings' ),
 			'reused'           => (array) $state->get( 'reused' ),
+			'ai_note'          => \WbcomDemo\Ai\Pack::note( $state ),
 			'notes'            => (array) $state->get( 'notes' ), // What the products said about their own demo.
 			// Where to set each product up for this kind of site, from the AI plan the owner confirmed.
 			'setup'            => array_values(

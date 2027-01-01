@@ -101,7 +101,7 @@ final class Assistant {
 			return $pre;
 		}
 		if ( ! self::available() ) {
-			return new \WP_Error( 'wbcom_demo_ai_off', __( 'No AI connector is set up. Add one in Settings > Connectors.', 'wbcom-demo-installer' ), array( 'status' => 409 ) );
+			return self::off();
 		}
 		if ( function_exists( 'set_time_limit' ) ) {
 			@set_time_limit( self::TIMEOUT + 30 ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
@@ -147,8 +147,40 @@ final class Assistant {
 		if ( preg_match( '/schema_enforcement_failed|^Unexpected .{1,40} API response/i', $message ) ) { // It did answer, in a form the connector cannot read.
 			return self::unreadable();
 		}
+		return self::no_answer( $message );
+	}
+
+	/**
+	 * The error for a service that gave no answer, in words an owner can act on.
+	 *
+	 * @param string $message The connector's message.
+	 */
+	public static function no_answer( string $message ): \WP_Error {
+		$text = '';
+		if ( preg_match( '/\((401|403)\)|invalid.{0,8}api.?key|authentication|unauthorized/i', $message ) ) {
+			$text = self::bad_key();
+		} elseif ( ! preg_match( '/quota|credit|billing/i', $message ) && preg_match( '/\((408|429|5\d\d)\)|overloaded|cURL error|timed out|network error/i', $message ) ) {
+			$text = __( 'The AI service is not answering right now. Try again in a few minutes.', 'wbcom-demo-installer' );
+		}
+		if ( '' !== $text ) {
+			return new \WP_Error( 'wbcom_demo_ai_failed', $text, array( 'status' => 502 ) );
+		}
 		/* translators: %s: error from the AI connector. */
 		return new \WP_Error( 'wbcom_demo_ai_failed', sprintf( __( 'The AI connector did not answer: %s', 'wbcom-demo-installer' ), $message ), array( 'status' => 502 ) );
+	}
+
+	/**
+	 * The error when no AI can be used: none is set up, or the one that is does not work.
+	 */
+	public static function off(): \WP_Error {
+		return new \WP_Error( 'wbcom_demo_ai_off', self::overview()['connectors'] ? self::bad_key() : __( 'No AI connector is set up. Add one in Settings > Connectors.', 'wbcom-demo-installer' ), array( 'status' => 409 ) );
+	}
+
+	/**
+	 * What to do about a key the service does not take.
+	 */
+	private static function bad_key(): string {
+		return __( 'Your AI connector is not working. Check its key in Settings > Connectors.', 'wbcom-demo-installer' );
 	}
 
 	/**

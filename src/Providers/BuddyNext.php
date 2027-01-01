@@ -1227,7 +1227,7 @@ final class BuddyNext extends Provider {
 	 * {@inheritDoc}
 	 */
 	public function ai_skip_keys(): array {
-		return array( 'people_for' ); // Lines for a site without AI, by starting point.
+		return array( 'people_for' ); // Lines for a site the AI did not write, by starting point.
 	}
 
 	/**
@@ -1253,7 +1253,7 @@ final class BuddyNext extends Provider {
 			'source' => 'popular',
 			'count'  => 3,
 		);
-		$line = $ctx->state->get( 'brief' ) ? '' : (string) ( $h['people_for'][ (string) $ctx->state->get( 'recipe' ) ] ?? '' );
+		$line = $ctx->any_subject_line( $this->id(), (array) ( $h['people_for'] ?? array() ) );
 		if ( '' !== $line ) {
 			$h['people'][1] = $line;
 			$ids            = array_values( array_map( 'intval', array_intersect_key( (array) $ctx->get( $this->id(), 'spaces' ), array_flip( $h['neutral'] ) ) ) );

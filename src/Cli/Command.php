@@ -258,7 +258,7 @@ final class Command {
 		foreach ( $problems as $problem ) {
 			WP_CLI::warning( $problem );
 		}
-		foreach ( (array) ( $status['notes'] ?? array() ) as $note ) {
+		foreach ( array_filter( array_merge( array( $status['ai_note'] ), (array) ( $status['notes'] ?? array() ) ) ) as $note ) {
 			WP_CLI::log( $note );
 		}
 		if ( ! empty( $status['reused'] ) ) {

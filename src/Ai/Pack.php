@@ -204,8 +204,27 @@ final class Pack {
 	private static function learn( string $id, array $map, State $state ): void {
 		$maps        = (array) $state->get( 'ai_maps' );
 		$maps[ $id ] = array_merge( (array) ( $maps[ $id ] ?? array() ), $map );
-		$state->set( 'ai_maps', $maps )->save();
+		$state->set( 'ai_maps', $maps )->set( 'ai_wrote', array_values( array_unique( array_merge( (array) $state->get( 'ai_wrote' ), array( $id ) ) ) ) )->save();
 		self::$maps = $maps;
+	}
+
+	/**
+	 * What the owner should know when the AI did not write everything: once for the whole site, with the reason.
+	 *
+	 * @param State $state Build state.
+	 * @return string '' when it did.
+	 */
+	public static function note( State $state ): string {
+		$sampled = (array) $state->get( 'ai_sampled' );
+		if ( ! $sampled ) {
+			return '';
+		}
+		$labels = array_map( static fn( $id ): string => (string) ( Registry::get( (string) $id )?->label() ?? $id ), $sampled );
+		$what   = $state->get( 'ai_wrote' )
+			/* translators: %s: comma-separated product names. */
+			? sprintf( __( 'The AI did not write all your texts. Some are still our samples: %s.', 'wbcom-demo-installer' ), implode( ', ', $labels ) )
+			: __( 'The AI could not write your texts, so the site has our sample texts.', 'wbcom-demo-installer' );
+		return $what . ' ' . $state->get( 'ai_reason' ) . ' ' . __( 'You can edit the texts, or remove this demo and build it again.', 'wbcom-demo-installer' );
 	}
 
 	/**
@@ -288,9 +307,7 @@ final class Pack {
 			}
 			return $ok;
 		}
-		/* translators: 1: product name, 2: reason. */
-		$note = sprintf( __( '%1$s: some texts are still our samples. Edit them, or build the demo again. Reason: %2$s', 'wbcom-demo-installer' ), $provider->label(), $map->get_error_message() );
-		$state->set( 'notes', array_values( array_unique( array_merge( (array) $state->get( 'notes' ), array( $note ) ) ) ) );
+		$state->set( 'ai_reason', $map->get_error_message() );
 		$state->set( 'ai_sampled', array_values( array_unique( array_merge( (array) $state->get( 'ai_sampled' ), array( $provider->id() ) ) ) ) )->save();
 		return $answered;
 	}

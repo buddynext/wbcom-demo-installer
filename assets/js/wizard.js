@@ -749,7 +749,7 @@
 		const pct = Math.round( ( done / total ) * 100 );
 		return stepper( flow, idx ) + card(
 			label,
-			__( 'You can leave this page. It keeps going and picks up where it stopped when you come back.', 'wbcom-demo-installer' ),
+			__( 'Keep this page open until it is done. If you leave, it goes on from the same place when you come back.', 'wbcom-demo-installer' ),
 			`<div class="wdi-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${ pct }"><i style="width:${ pct }%"></i></div>
 			${ 'building' === S.view && ( st.order || [] ).length > 1 ? `<ul class="wdi-steps-list">${ st.order.map( ( p ) => {
 				const left = ( st.remaining || [] ).includes( p.id );
@@ -818,7 +818,7 @@
 		return card(
 			errors.length ? __( 'Your demo is built, with problems', 'wbcom-demo-installer' ) : ( st.demo ? sprintf( /* translators: %s: demo name, e.g. Reign LearnDash. */ __( 'Your %s demo is ready', 'wbcom-demo-installer' ), st.demo ) : __( 'Your site is ready', 'wbcom-demo-installer' ) ),
 			errors.length ? __( 'Some products could not finish their part. The list below says which and why.', 'wbcom-demo-installer' ) : sprintf( /* translators: %s: number of items. */ __( '%s sample items, set up and ready to explore. Nothing was sent to anyone.', 'wbcom-demo-installer' ), fmt( total ) ),
-			`${ waitingCallout( st.report ) }${ errors.length ? problems : '' }${ linksCallout() }${ payCallout( st ) }
+			`${ st.ai_note ? `<div class="wdi-callout wdi-callout--warning" role="status">${ ic( 'alert' ) }<div>${ esc( st.ai_note ) }</div></div>` : '' }${ waitingCallout( st.report ) }${ errors.length ? problems : '' }${ linksCallout() }${ payCallout( st ) }
 			${ ( st.asked || [] ).length ? `<div class="wdi-asked"><h2>${ esc( __( 'What you asked for', 'wbcom-demo-installer' ) ) }</h2><ul class="wdi-checks">${ st.asked.map( ( a ) => `<li><span class="wdi-checks__ic">${ ic( a.url ? 'check' : 'alert' ) }</span><div>${ a.url ? `<a class="wdi-link" href="${ esc( a.url ) }" target="_blank" rel="noopener">${ esc( a.label ) }</a>` : esc( sprintf( /* translators: %s: a part of the site, e.g. "Courses". */ __( '%s: not on the site', 'wbcom-demo-installer' ), a.label ) ) }</div></li>` ).join( '' ) }</ul></div>` : '' }
 			<div class="wdi-tiles">
 				<div class="wdi-tile"><h2>${ ic( 'eye' ) }${ esc( __( 'Look around', 'wbcom-demo-installer' ) ) }</h2><ul>${ pages.map( ( [ t, u ] ) => `<li><a class="wdi-link" href="${ esc( u ) }" target="_blank" rel="noopener">${ esc( t ) }</a></li>` ).join( '' ) }</ul></div>

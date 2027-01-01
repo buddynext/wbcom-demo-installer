@@ -458,7 +458,7 @@ final class Abilities {
 			'current'  => (string) $s['current'],
 			'busy'     => ! empty( $s['busy'] ),
 			'items'    => self::items( $s['ledger'] ),
-			'problems' => self::texts( array_merge( (array) $s['errors'], (array) $s['warnings'] ) ),
+			'problems' => self::texts( array_filter( array_merge( array( $s['ai_note'] ), (array) $s['errors'], (array) $s['warnings'] ) ) ),
 		);
 	}
 

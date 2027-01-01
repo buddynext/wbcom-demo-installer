@@ -119,6 +119,13 @@ final class Pages extends Provider {
 
 	/**
 	 * {@inheritDoc}
+	 */
+	public function ai_skip_keys(): array {
+		return array( 'intro_for' ); // Lines for a site the AI did not write, by starting point.
+	}
+
+	/**
+	 * {@inheritDoc}
 	 *
 	 * @param Context $ctx Context.
 	 */
@@ -233,6 +240,8 @@ final class Pages extends Provider {
 		$c     = $this->content();
 		$admin = (int) get_current_user_id();
 		$about = $c['about'];
+		$line  = $ctx->any_subject_line( $this->id(), $about['intro_for'] );
+		$intro = '' !== $line ? $line : $about['intro'];
 		$cats  = array_map( 'intval', (array) $ctx->state->ref( $this->id(), 'categories', array() ) );
 		$all   = array_merge( $cats, Ledger::ids( 'memberblog', 'topics' ) ); // Members' posts belong on the Blog page too.
 		// Setup, like the pages that show them: Keep setup keeps About and Join, so it keeps their pictures.
@@ -262,7 +271,7 @@ final class Pages extends Provider {
 		$face   = $quoted && function_exists( 'buddynext_user_avatar_url' ) ? (string) buddynext_user_avatar_url( (int) $quoted->ID, 96 ) : '';
 		$blocks = array(
 			'about' => array(
-				$hero( (int) $image, (string) $about['title'], (string) ( Demos::all()[ (string) $ctx->state->get( 'demo_id' ) ]['about'] ?? $about['intro'] ) ),
+				$hero( (int) $image, (string) $about['title'], (string) ( Demos::all()[ (string) $ctx->state->get( 'demo_id' ) ]['about'] ?? $intro ) ),
 				Blocks::section( Blocks::cards( $cols ) . ( $quoted ? Blocks::of_person( (int) $quoted->ID, Blocks::quote( $about['quote'][0], $quoted->display_name, $face ) ) : '' ) ),
 				// One row of three: no carousel arrows over the cards.
 				Blocks::section( Blocks::head( __( 'From the blog', 'wbcom-demo-installer' ), (string) $c['blog']['intro'] ) . self::posts_block( $all, 'grid', 3 ), true ),

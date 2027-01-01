@@ -12,15 +12,24 @@ defined( 'ABSPATH' ) || exit;
 
 return array(
 	'about'      => array(
-		'title'  => 'About us',
-		'image'  => 'photos/creative-studio-portrait.jpg',
-		'intro'  => 'We are a community of designers, developers, writers and curious people who learn faster together. Members share work in progress, ask the questions they would not ask at work, and meet up when they can.',
-		'values' => array(
+		'title'     => 'About us',
+		'image'     => 'photos/creative-studio-portrait.jpg',
+		'intro'     => 'We are a community of designers, developers, writers and curious people who learn faster together. Members share work in progress, ask the questions they would not ask at work, and meet up when they can.',
+		// Without AI, on a site about something else.
+		'intro_for' => array(
+			'community' => 'We are people who share an interest and enjoy it more together. Members ask questions, help each other out, and meet up when they can.',
+			'learning'  => 'We are people who like to learn, and who learn faster together. Members take the courses, ask each other questions and share what they make.',
+			'events'    => 'We bring people together at events, and keep them in touch between one and the next. Come along, meet the others, and carry on the conversation here.',
+			'jobs'      => 'We bring together people who are hiring and people who are looking for their next job. Companies post open roles, and members share advice about applying, interviews and work.',
+			'directory' => 'We collect the places people here like and recommend. Members add the ones they know, write about their visits, and ask each other for tips.',
+			'services'  => 'We bring together people who offer a service and people who need one. See what each person does, read what others say, and ask before you decide.',
+		),
+		'values'    => array(
 			array( 'Kind, specific feedback', 'Critique the work, not the person. Say what works, what does not, and one thing to try next.' ),
 			array( 'Learn in the open', 'Post the messy version. Half-finished ideas get the most useful replies.' ),
 			array( 'Show up for each other', 'Answer one question for every one you ask, and welcome the newest member in the room.' ),
 		),
-		'quote'  => array( 'I joined to get feedback on one prototype. Two years later this is where I learn, hire and find my people.', 2 ),
+		'quote'     => array( 'I joined to ask one question. Two years later this is where I learn, hire and find my people.', 2 ),
 	),
 	'join'       => array(
 		'title'   => 'Join the community',

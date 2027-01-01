@@ -28,6 +28,7 @@ function __( $s ) {
 function sanitize_key( $s ) {
 	return strtolower( $s );
 }
+function do_action() {}
 function is_wp_error( $x ) {
 	return $x instanceof WP_Error;
 }
@@ -116,6 +117,7 @@ $sizes  = $sent;
 $long_b = $write( $texts, static fn( $items ) => in_array( 'Text 1', array_column( $items, 'text' ), true ) ? new WP_Error( 'wbcom_demo_ai_long', 'too long' ) : null );
 $off    = $write( $texts, static fn() => new WP_Error( 'wbcom_demo_ai_failed', 'no answer' ) );
 $tries  = $sent;
+$any    = static fn( $st ) => ( new WbcomDemo\Core\Context( $st->set( 'brief', array( 'name' => 'Circle' ) ) ) )->any_subject( 'jetonomy' );
 $free   = $events->ai_fit( $rows, array( 'name' => 'Circle', 'city' => '', 'country' => '' ) )['events'][0];
 $both   = WbcomDemo\Providers\Eventonomy::on_its_day( array( 'title' => 'Cleanup Morning and Shared Lunch', 'day' => 3, 'time' => '10:00-13:00' ) );
 $found  = array();
@@ -124,8 +126,9 @@ $stock  = ( new ReflectionMethod( Pack::class, 'library' ) )->invoke( null, arra
 $style  = array( \WbcomDemo\Providers\Theme::class, 'button_style' );
 $tests  = array(
 	'an answer that is too long is asked again in halves, never the same request twice' => array( 20, 10, 5, 5, 10, 5, 5 ) === $sizes && 20 === count( $long_a->get( 'ai_maps' )['jetonomy'] ) && ! $long_a->get( 'ai_sampled' ) && ! $long_a->get( 'notes' ),
-	'only the part that still fails keeps sample text, and the finish screen says so' => 15 === count( $long_b->get( 'ai_maps' )['jetonomy'] ) && array( 'jetonomy' ) === $long_b->get( 'ai_sampled' ) && 1 === count( $long_b->get( 'notes' ) ) && ! $long_b->get( 'warnings' ),
+	'only the part that still fails keeps sample text, and the finish screen says so' => 15 === count( $long_b->get( 'ai_maps' )['jetonomy'] ) && array( 'jetonomy' ) === $long_b->get( 'ai_sampled' ) && str_starts_with( Pack::note( $long_b ), 'The AI did not write all your texts' ) && '' === Pack::note( $long_a ) && ! $long_b->get( 'warnings' ),
 	'an AI that does not answer is asked twice, not in halves' => array( 20, 20 ) === $tries && array( 'jetonomy' ) === $off->get( 'ai_sampled' ),
+	'an AI that wrote nothing: one note, and the texts that fit any subject' => str_starts_with( Pack::note( $off ), 'The AI could not write your texts' ) && $any( $off ) && ! $any( $long_b ),
 	'a name of another product is not used again, a text that mentions it may' => array( 'Help' => 'Race Day', 'Say' => 'Pacing Talk' ) === Pack::own_names( array( 'News' => 'pacing talk', 'Help' => 'Race Day', 'Say' => 'Pacing Talk' ), array( 'News', 'Help' ), array( 'Pacing Talk' ) ),
 	'the sign-in links leave room for the whole site name on a phone' => array( 'text-button', 'only-text', '', '' ) === array_map( $style, array( 'Leeds Run', 'First Mile Bristol', 'The Back of the Pack', 'Streetwalkers Club' ) ),
 	'a promised name goes to a plain event, never one that is online or full' => array( 'Jazz' => 'Saturday First 5K', 'Food' => 'Tuesday Run-Walk', 'Games' => 'Pacing Talk' ) === $given,
@@ -176,6 +179,11 @@ $tests['failure'] = true;
 $kind = static fn( string $message ): string => WbcomDemo\Ai\Assistant::failure( $message )->get_error_code();
 if ( array( 'wbcom_demo_ai_shape', 'wbcom_demo_ai_declined', 'wbcom_demo_ai_long', 'wbcom_demo_ai_failed' ) !== array_map( $kind, array( 'Unexpected Anthropic API response: Invalid "stop_reason" key: Invalid stop reason "schema_enforcement_failed".', 'Unexpected Anthropic API response: missing the "content" key', 'Token limit reached', 'cURL error 28' ) ) ) {
 	$bad[] = 'what an error of the AI connector means';
+}
+$tests['no answer'] = true;
+$words = static fn( string $message ): string => substr( WbcomDemo\Ai\Assistant::failure( $message )->get_error_message(), 0, 20 );
+if ( array( 'The AI service is no', 'The AI service is no', 'Your AI connector is', 'The AI connector did', 'The AI connector did' ) !== array_map( $words, array( 'Overloaded (529) - Overloaded', 'Network error occurred: cURL error 28: Operation timed out', 'Unauthorized (401) - invalid x-api-key', 'Bad Request (400) - Your credit balance is too low', 'Too Many Requests (429) - You exceeded your current quota' ) ) ) {
+	$bad[] = 'the next step when the AI gives no answer';
 }
 // The writer's name is above every post; in the text the AI takes it for somebody else.
 $people          = array_column( require ABSPATH . '/content/people.php', 'name' );
