@@ -143,6 +143,11 @@ Yes. Nothing you kept depends on it. If sample content is still on the site, uni
 * Fix      - A demo on a site whose footer already has widgets: its text is readable. It could be dark on dark.
 * Fix      - A second demo on a site that kept the first one has its links in the footer, and the site's name there once.
 * Fix      - On BuddyX and BuddyX Pro the event pages show their title once.
+* Improve  - AI sites: the AI reads what each picture shows, so events, groups and posts get photos that fit, and posts are about the group they are in.
+* Improve  - AI sites: a description without a subject is asked what the site is about.
+* Fix      - AI sites: the Join button opens the community's own sign-up when another product has one too.
+* Fix      - AI sites: a group's web address follows its name, and a morning event starts in the morning.
+* Fix      - AI sites: no town is made up when you named none.
 * Fix      - AI builds: an event called First Saturday or Last Friday is on that day of the month.
 * Fix      - AI builds: when the AI's answer arrives in a form that cannot be read, the Assistant asks again in smaller parts and explains it in plain words.
 * Fix      - The finish screen no longer says that an earlier demo was removed when there was none.

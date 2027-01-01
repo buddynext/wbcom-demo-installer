@@ -430,11 +430,13 @@ final class BuddyNext extends Provider {
 
 		$by  = array();
 		$all = array_merge( $c['spaces'], $c['subspaces'] );
+		$new = (array) ( ( (array) $ctx->state->get( 'ai_maps' ) )[ $this->id() ] ?? array() ); // Names the AI wrote: the address follows the name.
 		foreach ( $all as $i => $s ) {
+			$slug  = in_array( $s['name'], $new, true ) && '' !== sanitize_title( $s['name'] ) ? sanitize_title( $s['name'] ) : $s['slug'];
 			$owner = isset( $s['owner'] ) ? $ctx->person( $s['owner'] ) : $ctx->person( $i + 3 );
 			$data  = array(
 				'name'        => $s['name'],
-				'slug'        => $s['slug'],
+				'slug'        => $slug,
 				'type'        => $s['type'],
 				'description' => $s['desc'],
 			);
@@ -450,7 +452,7 @@ final class BuddyNext extends Provider {
 			// A space kept from an earlier demo is reused as is (not recorded, its look untouched);
 			// this demo only adds members and posts to it. One with another name was made for another kind of site:
 			// it stays as it is, and this demo makes its own.
-			$kept = $spaces->get_by_slug( $s['slug'] );
+			$kept = $spaces->get_by_slug( $slug );
 			if ( $kept && $kept['name'] !== $s['name'] ) {
 				$data['slug'] = Context::free_slug( $s['name'], array( $spaces, 'get_by_slug' ) );
 				$kept         = null;

@@ -47,9 +47,10 @@ The text is the same on every site that picks this demo. It is there to show the
 
 A clear description is not asked anything. Otherwise you get at most three questions, most with an answer already chosen:
 
+- **What is it about?** Asked when your description names no subject, such as "a meetup community". Type one, or leave it to see different ideas.
 - **What should visitors see first?** The home page opens with it. Everything else you asked for is on the page too.
 - **Who can use the site?** Anyone, or only members. "Only members" needs BuddyNext.
-- **Where is it?** In one town or city, or online and in many places. Events and places use the answer.
+- **Where is it?** In one town or city, or online and in many places. Events and places use the answer. Without one, sample events show a venue and no town.
 
 ### A site for members only
 

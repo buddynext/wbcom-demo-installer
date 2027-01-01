@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2027-01-01T14:32:56+00:00\n"
+"POT-Creation-Date: 2027-01-01T15:11:56+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: wbcom-demo-installer\n"
@@ -385,12 +385,12 @@ msgid "The AI did not suggest a site this installer can build. Try describing it
 msgstr ""
 
 #. translators: 1: product name, 2: reason.
-#: src/Ai/Pack.php:289
+#: src/Ai/Pack.php:292
 #, php-format
 msgid "%1$s: some texts are still our samples. Edit them, or build the demo again. Reason: %2$s"
 msgstr ""
 
-#: src/Ai/Pack.php:379
+#: src/Ai/Pack.php:400
 msgid "The AI text did not pass the check."
 msgstr ""
 
@@ -459,74 +459,90 @@ msgstr ""
 msgid "Photo by %1$s on Pixabay: %2$s"
 msgstr ""
 
-#: src/Ai/Understand.php:151
+#: src/Ai/Understand.php:153
+msgid "What is it about?"
+msgstr ""
+
+#: src/Ai/Understand.php:155
+msgid "One subject"
+msgstr ""
+
+#: src/Ai/Understand.php:155
+msgid "e.g. hiking, startups, board games"
+msgstr ""
+
+#: src/Ai/Understand.php:156
+msgid "Show me different ideas"
+msgstr ""
+
+#: src/Ai/Understand.php:164
 msgid "What should visitors see first?"
 msgstr ""
 
-#: src/Ai/Understand.php:159
+#: src/Ai/Understand.php:172
 msgid "Who can use the site?"
 msgstr ""
 
-#: src/Ai/Understand.php:161
+#: src/Ai/Understand.php:174
 msgid "Anyone can look around and join"
 msgstr ""
 
-#: src/Ai/Understand.php:162
+#: src/Ai/Understand.php:175
 #: src/Core/Engine.php:676
 msgid "Only members see what is inside"
 msgstr ""
 
-#: src/Ai/Understand.php:170
+#: src/Ai/Understand.php:183
 msgid "Where is it?"
 msgstr ""
 
-#: src/Ai/Understand.php:172
+#: src/Ai/Understand.php:185
 msgid "In one town or city"
 msgstr ""
 
-#: src/Ai/Understand.php:173
+#: src/Ai/Understand.php:186
 msgid "Online, or in many places"
 msgstr ""
 
-#: src/Ai/Understand.php:216
+#: src/Ai/Understand.php:234
 msgid "online"
 msgstr ""
 
-#: src/Ai/Understand.php:217
+#: src/Ai/Understand.php:235
 msgid "members only"
 msgstr ""
 
 #. translators: %s: comma-separated list, e.g. "donations, bookings".
-#: src/Ai/Understand.php:223
+#: src/Ai/Understand.php:241
 #, php-format
 msgid "Not possible with these products: %s. The site is built without it."
 msgstr ""
 
 #. translators: %s: comma-separated plugin names.
-#: src/Ai/Understand.php:227
+#: src/Ai/Understand.php:245
 #, php-format
 msgid "Another plugin does part of this: %s. Add it after the build."
 msgstr ""
 
 #. translators: %s: comma-separated parts, e.g. "Jobs, Listings".
-#: src/Ai/Understand.php:231
+#: src/Ai/Understand.php:249
 #, php-format
 msgid "We start with the four main parts. Add these later: %s."
 msgstr ""
 
-#: src/Ai/Understand.php:280
+#: src/Ai/Understand.php:299
 msgid "Members and groups"
 msgstr ""
 
-#: src/Ai/Understand.php:281
+#: src/Ai/Understand.php:300
 msgid "Photos and videos"
 msgstr ""
 
-#: src/Ai/Understand.php:282
+#: src/Ai/Understand.php:301
 msgid "Discussions"
 msgstr ""
 
-#: src/Ai/Understand.php:283
+#: src/Ai/Understand.php:302
 #: src/Providers/LearnDash.php:405
 #: src/Providers/Learnomy.php:956
 #: src/Providers/LifterLMS.php:611
@@ -536,13 +552,13 @@ msgstr ""
 msgid "Courses"
 msgstr ""
 
-#: src/Ai/Understand.php:284
-#: src/Providers/Eventonomy.php:799
+#: src/Ai/Understand.php:303
+#: src/Providers/Eventonomy.php:803
 #: assets/js/wizard.js:407
 msgid "Events"
 msgstr ""
 
-#: src/Ai/Understand.php:285
+#: src/Ai/Understand.php:304
 #: src/Providers/CareerBoard.php:581
 #: src/Providers/JobManager.php:127
 #: src/Providers/JobManager.php:371
@@ -550,42 +566,42 @@ msgstr ""
 msgid "Jobs"
 msgstr ""
 
-#: src/Ai/Understand.php:286
+#: src/Ai/Understand.php:305
 #: src/Core/Recipes.php:51
 #: src/Providers/Listora.php:600
 #: assets/js/wizard.js:409
 msgid "Directory"
 msgstr ""
 
-#: src/Ai/Understand.php:287
+#: src/Ai/Understand.php:306
 #: src/Providers/SellServices.php:669
 #: assets/js/wizard.js:410
 msgid "Services"
 msgstr ""
 
-#: src/Ai/Understand.php:288
+#: src/Ai/Understand.php:307
 msgid "Protected videos"
 msgstr ""
 
-#: src/Ai/Understand.php:289
+#: src/Ai/Understand.php:308
 msgid "Member blogs"
 msgstr ""
 
-#: src/Ai/Understand.php:290
+#: src/Ai/Understand.php:309
 #: src/Providers/Roadmap.php:168
 #: src/Providers/Roadmap.php:336
 msgid "Roadmap"
 msgstr ""
 
-#: src/Ai/Understand.php:291
+#: src/Ai/Understand.php:310
 msgid "Points and badges"
 msgstr ""
 
-#: src/Ai/Understand.php:292
+#: src/Ai/Understand.php:311
 msgid "Pages and blog"
 msgstr ""
 
-#: src/Ai/Understand.php:293
+#: src/Ai/Understand.php:312
 #: src/Providers/WooCommerce.php:448
 #: assets/js/wizard.js:411
 msgid "Shop"
@@ -942,7 +958,7 @@ msgstr ""
 
 #: src/Core/Recipes.php:27
 #: src/Providers/BuddyPress.php:841
-#: src/Providers/Theme.php:1089
+#: src/Providers/Theme.php:1092
 #: assets/js/wizard.js:405
 msgid "Community"
 msgstr ""
@@ -1025,7 +1041,7 @@ msgid "spaces and sub-spaces"
 msgstr ""
 
 #: src/Providers/BuddyNext.php:140
-#: src/Providers/BuddyNext.php:1331
+#: src/Providers/BuddyNext.php:1333
 msgid "spaces"
 msgstr ""
 
@@ -1053,33 +1069,33 @@ msgstr ""
 msgid "membership plans"
 msgstr ""
 
-#: src/Providers/BuddyNext.php:1330
+#: src/Providers/BuddyNext.php:1332
 #: src/Providers/BuddyPress.php:950
 #: src/Providers/PeepSo.php:375
 msgid "members"
 msgstr ""
 
-#: src/Providers/BuddyNext.php:1429
+#: src/Providers/BuddyNext.php:1431
 msgid "Activity"
 msgstr ""
 
-#: src/Providers/BuddyNext.php:1430
+#: src/Providers/BuddyNext.php:1432
 msgid "Members"
 msgstr ""
 
-#: src/Providers/BuddyNext.php:1431
+#: src/Providers/BuddyNext.php:1433
 msgid "Spaces"
 msgstr ""
 
-#: src/Providers/BuddyNext.php:1435
+#: src/Providers/BuddyNext.php:1437
 msgid "Membership"
 msgstr ""
 
-#: src/Providers/BuddyNext.php:1448
+#: src/Providers/BuddyNext.php:1450
 msgid "Messages"
 msgstr ""
 
-#: src/Providers/BuddyNext.php:1449
+#: src/Providers/BuddyNext.php:1451
 msgid "Notifications"
 msgstr ""
 
@@ -1881,16 +1897,16 @@ msgstr ""
 msgid "Side panel, visitors"
 msgstr ""
 
-#: src/Providers/Theme.php:1090
+#: src/Providers/Theme.php:1093
 msgid "Explore"
 msgstr ""
 
-#: src/Providers/Theme.php:1091
+#: src/Providers/Theme.php:1094
 msgid "About"
 msgstr ""
 
 #. translators: %s: name of the group of links, such as Community
-#: src/Providers/Theme.php:1221
+#: src/Providers/Theme.php:1224
 #, php-format
 msgid "Footer: %s"
 msgstr ""
@@ -3764,10 +3780,10 @@ msgstr ""
 msgid "The server stopped answering. Your progress is saved: click Try again to continue where it stopped."
 msgstr ""
 
-#: assets/js/wizard.js:1638
+#: assets/js/wizard.js:1639
 msgid "Paste your Pixabay API key first."
 msgstr ""
 
-#: assets/js/wizard.js:1776
+#: assets/js/wizard.js:1777
 msgid "The wizard could not load. Reload the page."
 msgstr ""

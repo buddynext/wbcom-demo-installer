@@ -54,7 +54,7 @@ namespace {
 			$got['recipe']           = Understand::recipe( $u['parts'] );
 			$got['asks_after']       = array_column( Understand::questions( $u ), 'id' );
 		}
-		$got += array( 'parts' => $u['parts'], 'access' => $u['access'], 'city' => $u['city'], 'place' => $u['place'], 'later' => $u['later'], 'notes' => count( Understand::lines( $u )['notes'] ), 'stop' => $u['refuse'] || ! $u['readable'] );
+		$got += array( 'site' => $u['site'], 'subject' => $u['subject'], 'parts' => $u['parts'], 'access' => $u['access'], 'city' => $u['city'], 'place' => $u['place'], 'later' => $u['later'], 'notes' => count( Understand::lines( $u )['notes'] ), 'stop' => $u['refuse'] || ! $u['readable'] );
 		foreach ( $case['want'] as $key => $value ) {
 			if ( $got[ $key ] !== $value ) {
 				$bad[] = "\"$request\": $key is " . json_encode( $got[ $key ] ) . ', not ' . json_encode( $value );

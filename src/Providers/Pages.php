@@ -339,7 +339,16 @@ final class Pages extends Provider {
 		if ( 'shop' !== ( new State() )->get( 'niche' ) && preg_match( '/account|sign.?up|register|log.?in/i', $label ) ) {
 			$label = __( 'Join in', 'wbcom-demo-installer' ); // The AI's own words for it.
 		}
-		return array( $label, wp_registration_url() );
+		return array( $label, self::join_url() );
+	}
+
+	/**
+	 * Where people join: BuddyNext's sign-up when the site has it. It answers wp_registration_url() on public pages only, and
+	 * during a build another active product would.
+	 */
+	public static function join_url(): string {
+		$own = in_array( 'buddynext', (array) ( new State() )->get( 'include' ), true ) && is_callable( array( '\BuddyNext\Core\PageRouter', 'signup_url' ) );
+		return $own ? (string) \BuddyNext\Core\PageRouter::signup_url() : wp_registration_url();
 	}
 
 	/**

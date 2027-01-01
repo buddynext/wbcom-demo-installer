@@ -479,5 +479,5 @@ h2.wdi-film__title { color: var(--wdi-text); margin: 0; align-self: flex-start; 
 .wdi-q__opt:has(:focus-visible) { outline: 2px solid var(--wdi-accent); outline-offset: 2px; }
 .wdi-q__opt input[type="radio"] { margin: 0; }
 .wdi-q input.wdi-q__city { display: block; inline-size: 100%; max-inline-size: 320px; min-block-size: 40px; margin-block: 0 8px; }
-.wdi-q__opt:has([value="city"]:not(:checked)) + .wdi-q__city { display: none; }
+.wdi-q__opt:has(input:not(:checked)) + .wdi-q__city { display: none; }
 .wdi-asked { margin-block-end: 16px; }

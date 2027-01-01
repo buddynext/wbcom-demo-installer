@@ -13,6 +13,10 @@ foreach ( new RecursiveIteratorIterator( new RecursiveDirectoryIterator( "$root/
 	$content .= file_get_contents( $file );
 }
 $errors = array();
+define( 'ABSPATH', $root );
+foreach ( array_diff( array_map( 'basename', glob( "$root/media/photos/*" ) ), array_keys( require "$root/content/pictures.php" ) ) as $name ) {
+	$errors[] = "content/pictures.php does not say what photos/$name shows";
+}
 foreach ( glob( "$root/media/{photos,products,avatars,covers}/*", GLOB_BRACE ) as $file ) {
 	$name = basename( dirname( $file ) ) . '/' . basename( $file );
 	if ( 'cc0' !== ( $credits[ $name ] ?? '' ) ) {
@@ -31,7 +35,6 @@ foreach ( array_unique( $used[1] ) as $name ) {
 	}
 }
 // The few Openverse searches of an AI build cover the site's subject; a shop without one searches each product.
-define( 'ABSPATH', $root );
 define( 'MB_IN_BYTES', 1048576 );
 require "$root/src/Ai/Photos.php";
 $yoga = \WbcomDemo\Ai\Photos::searches( array( 'rolled yoga mat by door', 'yoga teacher', 'quiet garden path', 'yoga mat studio' ) );

@@ -95,7 +95,7 @@ $at     = static function ( int $n, string $name ) use ( $events, $own, $brief )
 	return array( gmdate( 'D', time() + $row['day'] * 86400 ), $row['time'], ! empty( $row['recurring'] ), ! empty( $row['is_virtual'] ), $row['venue'] );
 };
 $files  = array( 'a.webp', 'b.webp', 'c.webp', 'd.webp' );
-$photos = Pack::choose( $files, array( 'a.webp' => 'run.webp', 'b.webp' => 'run.webp', 'c.webp' => 'run.webp', 'd.webp' => 'none' ), array( 'run.webp', 'brunch.jpg', 'coffee-and-friends.jpg' ) );
+$photos = Pack::choose( $files, array( 'a.webp' => 'run.webp', 'b.webp' => 'run.webp', 'c.webp' => 'run.webp', 'd.webp' => 'none' ), array( 'run.webp', 'cafe-friends.jpg', 'coffee-and-friends.jpg' ) );
 // An AI whose answers hold six texts at most, and one text it never finishes.
 $sent   = array();
 $write  = static function ( array $texts, callable $ai ) use ( $make, &$sent ): \WbcomDemo\Core\State {
@@ -116,6 +116,11 @@ $sizes  = $sent;
 $long_b = $write( $texts, static fn( $items ) => in_array( 'Text 1', array_column( $items, 'text' ), true ) ? new WP_Error( 'wbcom_demo_ai_long', 'too long' ) : null );
 $off    = $write( $texts, static fn() => new WP_Error( 'wbcom_demo_ai_failed', 'no answer' ) );
 $tries  = $sent;
+$free   = $events->ai_fit( $rows, array( 'name' => 'Circle', 'city' => '', 'country' => '' ) )['events'][0];
+$both   = WbcomDemo\Providers\Eventonomy::on_its_day( array( 'title' => 'Cleanup Morning and Shared Lunch', 'day' => 3, 'time' => '10:00-13:00' ) );
+$found  = array();
+( new ReflectionMethod( Pack::class, 'collect' ) )->invokeArgs( null, array( array( 'posts' => array( array( 4, 'trail-runners', 'A long run today.' ), array( 2, '', 'Hello to all.' ) ) ), array(), array(), '', &$found, '', array( 'trail-runners' => 'Trail Runners' ) ) );
+$stock  = ( new ReflectionMethod( Pack::class, 'library' ) )->invoke( null, array( 'startup-pitch-night.webp' ), array( 'pages' => array( 'photos/a.jpg' => 'photos/laptop-on-wood.jpg' ) ) );
 $style  = array( \WbcomDemo\Providers\Theme::class, 'button_style' );
 $tests  = array(
 	'an answer that is too long is asked again in halves, never the same request twice' => array( 20, 10, 5, 5, 10, 5, 5 ) === $sizes && 20 === count( $long_a->get( 'ai_maps' )['jetonomy'] ) && ! $long_a->get( 'ai_sampled' ) && ! $long_a->get( 'notes' ),
@@ -127,10 +132,14 @@ $tests  = array(
 	'a promised morning run is on its day, in the morning, at its venue' => array( 'Sat', '09:00-11:00', false, false, 'Roof' ) === $at( 1, 'Saturday First 5K' ),
 	'a promised weekly evening repeats, in the evening' => array( 'Tue', '18:30-19:30', true, false, 'Park' ) === $at( 3, 'Tuesday Run-Walk' ),
 	'a promised online talk is online, without a venue' => array( 'Thu', '19:00-20:00', false, true, '' ) === $at( 4, 'Pacing Talk' ),
-	'every event has a picture, the same one twice at most' => array( 'run.webp', 'run.webp', 'coffee-and-friends.jpg', 'brunch.jpg' ) === array( $photos['a.webp'], $photos['b.webp'], $photos['c.webp'], $photos['d.webp'] ),
+	'every event has a picture, the same one twice at most' => array( 'run.webp', 'run.webp', 'coffee-and-friends.jpg', 'cafe-friends.jpg' ) === array( $photos['a.webp'], $photos['b.webp'], $photos['c.webp'], $photos['d.webp'] ),
 	'only events visitors see take a promised name' => array( 'Jazz' ) === Pack::names( $events, $rows ),
 	'forum spaces are found inside their categories' => array( 'News', 'Help' ) === Pack::names( $make( 'Jetonomy' ), $spaces ),
 	'events carry the place and time zone of the site' => array( 'Leeds', 'GB', 'Europe/London' ) === array( $here[0]['city'], $here[0]['country'], $here[0]['timezone'] ),
+	'the owner named no place: no event names a town' => '' === $free['city'],
+	'a morning that ends with lunch stays in the morning' => '10:00-13:00' === $both['time'],
+	'a post knows the group it is in' => array( 'Trail Runners', null ) === array( $found['A long run today.']['in'] ?? null, $found['Hello to all.']['in'] ?? null ),
+	'the AI reads what a picture shows, and one already used comes last' => str_contains( $stock['brunch.jpg'], 'salmon' ) && str_contains( $stock['startup-pitch-night.webp'], 'speaker' ) && 'laptop-on-wood.jpg' === array_key_last( $stock ),
 	'an online event gets no town' => '' === $here[2]['city'],
 	'without a place nothing claims to be in the US' => array( '', 'UTC', 'Austin, TX' ) === array( $none['country'], $none['timezone'], $none['city'] ),
 	'a promised name is used however short the original was' => array( 'Jazz' => $long ) === Pack::check( $part, $answer, array(), array( $long ) ) && ! Pack::check( $part, $answer ),

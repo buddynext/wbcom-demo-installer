@@ -83,6 +83,7 @@ final class Understand {
 		$props = array(
 			'site'         => $text( 'What the site is, in a few words without its parts, e.g. "a community for former students". At most 90 characters.' ),
 			'parts'        => $list( $enum( array_keys( Ideas::products() ) ), 'What people do there that the request names or clearly needs, most important first.' ),
+			'subject'      => $text( 'What these people share or come for, e.g. "dogs" or "running", in one to five words. Empty when the request does not say; never guess one.' ),
 			'order_clear'  => $yes( 'Whether the request makes clear which part matters most.' ),
 			'specific'     => $yes( 'Whether the request names one particular site. False when it is so short or open that very different sites would fit.' ),
 			'closed_group' => $yes( 'Whether it is for a group that already belongs together, such as staff, graduates, a congregation or one school.' ),
@@ -117,6 +118,7 @@ final class Understand {
 		$list  = static fn( $v ): array => array_slice( array_values( array_filter( array_map( static fn( $x ): string => $text( $x, 60 ), is_array( $v ) ? $v : array() ) ) ), 0, 6 );
 		return array(
 			'site'         => $text( $raw['site'] ?? '', 90 ),
+			'subject'      => $text( $raw['subject'] ?? '', 60 ),
 			'parts'        => array_slice( $all, 0, self::MAX_PARTS ),
 			'later'        => array_values( array_unique( array_merge( array_slice( $all, self::MAX_PARTS ), array_intersect( (array) ( $raw['later'] ?? array() ), array_keys( Ideas::products() ) ) ) ) ),
 			'order_clear'  => ! empty( $raw['order_clear'] ),
@@ -137,7 +139,7 @@ final class Understand {
 	 * The questions worth asking, at most three: only what was guessed and changes the site.
 	 *
 	 * @param array<string,mixed> $u Checked answer.
-	 * @return array<int,array{id:string,text:string,options:array<int,array{id:string,label:string,city?:bool}>,guess:string}>
+	 * @return array<int,array{id:string,text:string,options:array<int,array{id:string,label:string,city?:bool,write?:string}>,guess:string}>
 	 */
 	public static function questions( array $u ): array {
 		$out    = array();
@@ -145,6 +147,17 @@ final class Understand {
 			'id'    => $id,
 			'label' => $label,
 		);
+		if ( ! $u['specific'] && '' === $u['subject'] ) {
+			$out[] = array(
+				'id'      => 'topic',
+				'text'    => __( 'What is it about?', 'wbcom-demo-installer' ),
+				'options' => array(
+					$option( 'own', __( 'One subject', 'wbcom-demo-installer' ) ) + array( 'write' => __( 'e.g. hiking, startups, board games', 'wbcom-demo-installer' ) ),
+					$option( 'any', __( 'Show me different ideas', 'wbcom-demo-installer' ) ),
+				),
+				'guess'   => 'any',
+			);
+		}
 		if ( count( $u['parts'] ) > 1 && ! $u['order_clear'] ) {
 			$out[] = array(
 				'id'      => 'first',
@@ -175,7 +188,7 @@ final class Understand {
 				'guess'   => '',
 			);
 		}
-		return $out;
+		return array_slice( $out, 0, 3 );
 	}
 
 	/**
@@ -193,6 +206,11 @@ final class Understand {
 		if ( in_array( $answers['access'] ?? '', self::ACCESS, true ) ) {
 			$u['access']       = (string) $answers['access'];
 			$u['access_clear'] = true;
+		}
+		$topic = mb_substr( trim( sanitize_text_field( is_scalar( $answers['subject'] ?? '' ) ? (string) ( $answers['subject'] ?? '' ) : '' ) ), 0, 60 );
+		if ( '' !== $topic && 'any' !== ( $answers['topic'] ?? '' ) ) {
+			$u['subject'] = $topic;
+			$u['site']    = trim( mb_substr( '' !== $u['site'] ? $u['site'] . ': ' . $topic : $topic, 0, 90 ) ); // The owner reads it back.
 		}
 		$city = mb_substr( trim( sanitize_text_field( is_scalar( $answers['city'] ?? '' ) ? (string) ( $answers['city'] ?? '' ) : '' ) ), 0, 60 );
 		if ( 'online' === ( $answers['place'] ?? '' ) || '' !== $city ) {
@@ -262,6 +280,7 @@ final class Understand {
 			'unknown' => 'not said: do not invent one',
 		);
 		return "What the owner wants, already settled with them:\n"
+			. ( '' !== $u['subject'] ? '- About: ' . $u['subject'] . ". Every idea is about this.\n" : '' )
 			. ( $u['parts'] ? '- Parts, most important first: ' . implode( ', ', $u['parts'] ) . ". Every idea has all of them, in this order.\n" : '' )
 			. '- Who may use it: ' . ( 'members' === $u['access'] ? 'only members see what is inside' : 'anyone may look around and join' ) . ".\n- Place: " . $place[ $u['place'] ] . ".\n"
 			. ( $u['cannot'] ? '- Cannot be built, never mention it: ' . implode( ', ', $u['cannot'] ) . ".\n" : '' )

@@ -127,7 +127,7 @@
 
 	// At most three questions, only about what the description left open; leaving one alone keeps our guess.
 	function viewQuestions() {
-		const qs = S.heard.questions.map( ( q ) => `<fieldset class="wdi-q"><legend>${ esc( q.text ) }</legend>${ q.options.map( ( o ) => `<label class="wdi-q__opt"><input type="radio" name="wdi-q-${ q.id }" value="${ esc( o.id ) }" ${ ( S.answers[ q.id ] ?? q.guess ) === o.id ? 'checked' : '' }><span>${ esc( o.label ) }</span></label>${ o.city ? `<input type="text" class="wdi-q__city" id="wdi-q-city" maxlength="60" value="${ esc( S.answers.city || '' ) }" aria-label="${ esc( __( 'Town or city', 'wbcom-demo-installer' ) ) }" placeholder="${ esc( __( 'Town or city', 'wbcom-demo-installer' ) ) }">` : '' }` ).join( '' ) }</fieldset>` ).join( '' );
+		const qs = S.heard.questions.map( ( q ) => `<fieldset class="wdi-q"><legend>${ esc( q.text ) }</legend>${ q.options.map( ( o ) => `<label class="wdi-q__opt"><input type="radio" name="wdi-q-${ q.id }" value="${ esc( o.id ) }" ${ ( S.answers[ q.id ] ?? q.guess ) === o.id ? 'checked' : '' }><span>${ esc( o.label ) }</span></label>${ o.city ? `<input type="text" class="wdi-q__city" id="wdi-q-city" maxlength="60" value="${ esc( S.answers.city || '' ) }" aria-label="${ esc( __( 'Town or city', 'wbcom-demo-installer' ) ) }" placeholder="${ esc( __( 'Town or city', 'wbcom-demo-installer' ) ) }">` : '' }${ o.write ? `<input type="text" class="wdi-q__city" id="wdi-q-subject" maxlength="60" value="${ esc( S.answers.subject || '' ) }" aria-label="${ esc( q.text ) }" placeholder="${ esc( o.write ) }">` : '' }` ).join( '' ) }</fieldset>` ).join( '' );
 		return stepper( SETUP, 0 ) + card(
 			_n( 'One quick question', 'A few quick questions', S.heard.questions.length, 'wbcom-demo-installer' ),
 			sprintf( /* translators: %s: the owner's description. */ __( 'For "%s"', 'wbcom-demo-installer' ), S.describe ),
@@ -1496,6 +1496,7 @@
 			if ( btn.dataset.answered ) {
 				S.answers = Object.fromEntries( S.heard.questions.map( ( q ) => [ q.id, ( app.querySelector( `input[name="wdi-q-${ q.id }"]:checked` ) || {} ).value || '' ] ) );
 				S.answers.city = ( app.querySelector( '#wdi-q-city' ) || {} ).value || '';
+				S.answers.subject = ( app.querySelector( '#wdi-q-subject' ) || {} ).value || '';
 			}
 			S.thinking = true;
 			S.error = '';

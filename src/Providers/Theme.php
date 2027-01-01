@@ -442,7 +442,7 @@ final class Theme extends Provider {
 			$opening         = '';
 			$layout['steps'] = true;
 			$shape           = 'own' === $shape ? 'photo' : $shape;
-			$join            = $pages ? $pages->join_button() : array( __( 'Join in', 'wbcom-demo-installer' ), wp_registration_url() );
+			$join            = $pages ? $pages->join_button() : array( __( 'Join in', 'wbcom-demo-installer' ), Pages::join_url() );
 			// Both fit everyone: signed-in members go straight in, visitors sign up or log in first.
 			$hero['buttons'] = array( $join, array( __( 'Members area', 'wbcom-demo-installer' ), (string) ( $hero['buttons'][0][1] ?? home_url( '/' ) ) ) );
 			$hero['cta']     = $join;

@@ -178,8 +178,8 @@ final class Eventonomy extends Provider {
 			}
 			$row['timezone'] = in_array( $zone, timezone_identifiers_list(), true ) ? $zone : 'UTC';
 			$row['country']  = (string) ( $brief['country'] ?? '' );
-			if ( '' !== (string) ( $brief['city'] ?? '' ) && '' !== (string) ( $row['city'] ?? '' ) ) {
-				$row['city'] = $brief['city'];
+			if ( isset( $brief['city'] ) && '' !== (string) ( $row['city'] ?? '' ) ) {
+				$row['city'] = $brief['city']; // Empty when the owner named no place: the venue then stands alone.
 			}
 			// A sample organizer the AI did not rename is from another subject: the site itself runs that event.
 			if ( isset( $brief['renamed'], $row['organizer'] ) && '' !== (string) ( $brief['name'] ?? '' ) && ! in_array( $row['organizer'], $brief['renamed'], true ) ) {
@@ -698,7 +698,8 @@ final class Eventonomy extends Provider {
 							'count'  => 1,
 						)
 					),
-					55
+					55,
+					true
 				),
 				'sections' => array(
 					// "Load more" would count from the event left out, so the link to the events page takes its place.
@@ -750,10 +751,13 @@ final class Eventonomy extends Provider {
 			array( 'afternoon|lunch', 720, 1019, 840 ),
 			array( 'evening|night|dusk|sunset', 1020, 1439, 1110 ),
 		) as list( $words, $from, $to, $at ) ) {
-			if ( preg_match( '/\b(' . $words . ')\b/i', (string) ( $row['promise'] ?? $row['title'] ?? '' ) ) && ( $start < $from || $start > $to ) ) {
-				$row['time'] = sprintf( '%02d:%02d-%02d:%02d', intdiv( $at, 60 ), $at % 60, intdiv( $at + $long, 60 ), ( $at + $long ) % 60 );
-				break;
+			if ( ! preg_match( '/\b(' . $words . ')\b/i', (string) ( $row['promise'] ?? $row['title'] ?? '' ) ) ) {
+				continue;
 			}
+			if ( $start < $from || $start > $to ) {
+				$row['time'] = sprintf( '%02d:%02d-%02d:%02d', intdiv( $at, 60 ), $at % 60, intdiv( $at + $long, 60 ), ( $at + $long ) % 60 );
+			}
+			break; // "Cleanup Morning and Shared Lunch" is in the morning.
 		}
 		return $row;
 	}
