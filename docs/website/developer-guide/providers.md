@@ -108,6 +108,7 @@ matching the site from before the build, and a browser check of every page it ad
 |---|---|---|
 | `wbcom_demo_register` | action | Register or replace providers. |
 | `wbcom_demo_content` | filter | Replace or extend one provider's sample content. |
+| `wbcom_demo_ai_guide` | filter | Change the writing guide the AI gets with one provider's text. It receives the guide and the provider id, or `site` for the whole site. Return an empty string to send none. A provider of your own has no guide until you return one. |
 | `wbcom_demo_recipes` | filter | Add or change starting points. |
 | `wbcom_demo_page_layout` | filter | Page meta that removes the sidebar on a product page for another theme. |
 | `wbcom_demo_menu_locations` | filter | Theme menu locations the demo menu is assigned to. |

@@ -156,6 +156,25 @@ final class Abilities {
 			}
 		);
 		self::add(
+			'get-writing-guide',
+			__( 'Get the writing guide', 'wbcom-demo-installer' ),
+			__( 'Says what good content is for this site and for each active product, in English. Read it before you write or change courses, jobs, listings, events, services, posts or pages here.', 'wbcom-demo-installer' ),
+			array(),
+			self::object(
+				array(
+					'site'     => $text,
+					'products' => self::rows(
+						array(
+							'id'    => $text,
+							'name'  => $text,
+							'guide' => $text,
+						)
+					),
+				)
+			),
+			array( Guides::class, 'here' )
+		);
+		self::add(
 			'get-status',
 			__( 'Get the demo\'s status', 'wbcom-demo-installer' ),
 			__( 'Says whether a demo is on this site, how far a build or a finish is, what it made, and any problem.', 'wbcom-demo-installer' ),
