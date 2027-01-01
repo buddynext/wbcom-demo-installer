@@ -505,7 +505,7 @@ final class Finisher {
 			// Product settings go back only once nothing chosen is left: a retry may still need them on.
 			if ( ! Ledger::next_batch( $f['remove'], array(), 1 ) ) {
 				if ( 'members' === $state->get( 'access' ) && self::joined( (string) $state->get( 'started_at' ) ) ) {
-					// People joined a closed site: removing the demo does not open their profiles and posts to everyone.
+					// People joined a closed site (members from before the build get the site's own old setting back): removing the demo does not open their profiles and posts to everyone.
 					Snapshot::keep( array( 'buddynext_private_community' ) );
 					$f['yours']['BuddyNext'][] = __( 'The members-only setting, because people have joined. You can open the site in the BuddyNext settings.', 'wbcom-demo-installer' );
 				}
@@ -514,7 +514,10 @@ final class Finisher {
 				self::remove_switching( $state );
 			}
 			self::restore_fresh_site( $state ); // Last: restoring a setting can turn it off again.
-		} elseif ( $f['remove'] ) {
+		} else {
+			Snapshot::keep( array( 'buddynext_private_community' ) ); // Their real site now: removing a later demo does not open it.
+		}
+		if ( 'all' !== $f['mode'] && $f['remove'] ) {
 			\WbcomDemo\Providers\Theme::drop_home_numbers(); // The kept home page no longer claims the sample's 20 members.
 		}
 		$issues = array();

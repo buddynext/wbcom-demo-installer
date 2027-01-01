@@ -46,7 +46,7 @@ final class Looks {
 					/* translators: 1: colour set name, 2: type set name. */
 					$label = sprintf( __( '%1$s, %2$s', 'wbcom-demo-installer' ), $label, $data['type'][ $t ]['label'] );
 				}
-				$out[ $id ] = array( $label, $colours[0], $colours[1] );
+				$out[ $id ] = array( $label, $colours[0], $data['colours'][ $c ]['dark'] ?? $colours[1] );
 			}
 		}
 		return $out;
@@ -151,6 +151,9 @@ final class Looks {
 		list( $c, $t ) = explode( '+', $style );
 		$theme         = self::theme();
 		$slug          = $data['colours'][ $c ][ $theme ];
+		if ( isset( $data['colours'][ $c ]['dark'] ) ) {
+			Snapshot::write( 'theme_mod:site_color_mode', 'dark' );
+		}
 		if ( 'reign' !== $theme ) {
 			self::apply_preset( $theme, $slug );
 			return;

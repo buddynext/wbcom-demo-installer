@@ -4,7 +4,7 @@
  *
  * Fails when a look names a colour or type set that does not exist, a colour set names a Reign palette the theme
  * does not have, a type set names a font Reign does not offer, or a palette's body text, button label or links read
- * below 4.5:1, or a button fill below 3:1 against the page (Night, the dark set, is only reported).
+ * below 4.5:1, or a button fill below 3:1 against the page.
  *
  * @package WbcomDemo
  */
@@ -16,7 +16,6 @@ defined( 'ABSPATH' ) || exit;
 	$schemes  = function_exists( 'reign_color_scheme_set' ) ? (array) reign_color_scheme_set() : array();
 	$families = function_exists( 'reign_ability_font_families' ) ? reign_ability_font_families() : array();
 	$errors   = array();
-	$notes    = array();
 
 	$lum   = static function ( string $hex ): float {
 		$hex = ltrim( $hex, '#' );
@@ -53,9 +52,7 @@ defined( 'ABSPATH' ) || exit;
 			}
 		}
 		$r = $ratio( $fill, $bg );
-		if ( $r < 3 && 'night' === $id ) {
-			$notes[] = sprintf( 'colour %s: button fill %s on page %s is %.2f:1 (advisory: the dark set)', $id, $fill, $bg, $r );
-		} elseif ( $r < 3 ) {
+		if ( $r < 3 ) {
 			$errors[] = sprintf( 'colour %s: button fill %s on page %s is %.2f:1, needs 3:1', $id, $fill, $bg, $r );
 		}
 	}
@@ -75,9 +72,6 @@ defined( 'ABSPATH' ) || exit;
 		}
 	}
 
-	foreach ( $notes as $n ) {
-		WP_CLI::log( $n );
-	}
 	if ( $errors ) {
 		WP_CLI::error( implode( "\n", $errors ) );
 	}

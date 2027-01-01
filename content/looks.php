@@ -54,8 +54,12 @@ return array(
 		),
 		'night'    => array(
 			'label' => __( 'Night', 'wbcom-demo-installer' ),
-			'reign' => 'reign_dark',
-			'bx'    => 'dark',
+			// A light palette in the theme's own dark mode, which every product follows. The themes' dark palettes turn only
+			// the theme dark: the products keep dark text on it, and the visitor's light switch does too.
+			'reign' => 'reign_indigo',
+			'bx'    => 'cool',
+			'bxp'   => 'indigo',
+			'dark'  => '#23262f', // The page in dark mode, for the picker's preview.
 		),
 	),
 	'type'    => array(
