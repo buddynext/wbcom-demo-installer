@@ -189,9 +189,13 @@ final class Blocks {
 	 * @param int    $count   How many.
 	 * @param bool   $image   Show the featured image.
 	 * @param int    $columns Columns.
+	 * @param bool   $logo    The image is a logo: small, whole and in a card with its text.
 	 */
-	public static function query( string $type, int $count, bool $image = true, int $columns = 3 ): string {
-		$query = array(
+	public static function query( string $type, int $count, bool $image = true, int $columns = 3, bool $logo = false ): string {
+		$picture = $logo ? '{"width":"56px","height":"56px","scale":"contain"}' : '{"isLink":true,"aspectRatio":"4/3"}';
+		$item    = ( $image ? '<!-- wp:post-featured-image ' . $picture . ' /-->' : '' )
+			. '<!-- wp:post-title {"level":3,"isLink":true} /--><!-- wp:post-excerpt {"excerptLength":18} /-->';
+		$query   = array(
 			'queryId' => 0,
 			'query'   => array(
 				'perPage'  => $count,
@@ -209,8 +213,7 @@ final class Blocks {
 		);
 		return '<!-- wp:query ' . wp_json_encode( $query ) . ' --><div class="wp-block-query">'
 			. '<!-- wp:post-template {"layout":{"type":"grid","columnCount":' . $columns . '}} -->'
-			. ( $image ? '<!-- wp:post-featured-image {"isLink":true,"aspectRatio":"4/3"} /-->' : '' )
-			. '<!-- wp:post-title {"level":3,"isLink":true} /--><!-- wp:post-excerpt {"excerptLength":18} /-->'
+			. ( $logo ? self::card( $item, 'default' ) : $item )
 			. '<!-- /wp:post-template --></div><!-- /wp:query -->';
 	}
 
@@ -278,6 +281,26 @@ final class Blocks {
 			. '<!-- wp:paragraph {"style":{"spacing":{"margin":{"top":"8px","bottom":"0"}}}} --><p style="margin-top:8px;margin-bottom:0">' . self::text( $text ) . '</p><!-- /wp:paragraph --></div><!-- /wp:group -->';
 		$link  = '' === $label || '' === $url ? '' : '<!-- wp:paragraph {"style":{"typography":{"fontWeight":"600"},"spacing":{"margin":{"top":"0","bottom":"0"}}}} --><p style="margin-top:0;margin-bottom:0;font-weight:600"><a href="' . esc_url( $url ) . '">' . self::text( $label ) . '</a></p><!-- /wp:paragraph -->';
 		return '<!-- wp:group {"style":{"spacing":{"margin":{"bottom":"24px"},"blockGap":"12px"}},"layout":{"type":"flex","flexWrap":"wrap","justifyContent":"space-between","verticalAlignment":"bottom"}} --><div class="wp-block-group" style="margin-bottom:24px">' . $words . $link . '</div><!-- /wp:group -->';
+	}
+
+	/**
+	 * The words that open a page: its title and one line under it, with room before the block that follows.
+	 *
+	 * @param string $title Title.
+	 * @param string $text  Line under it.
+	 */
+	public static function intro( string $title, string $text ): string {
+		return self::heading( $title, 1 )
+			. '<!-- wp:paragraph {"style":{"spacing":{"margin":{"bottom":"24px"}}}} --><p style="margin-bottom:24px">' . self::text( $text ) . '</p><!-- /wp:paragraph -->';
+	}
+
+	/**
+	 * Keeps a block that centres itself (a search bar) in line with the words above it.
+	 *
+	 * @param string $inner Inner blocks.
+	 */
+	public static function narrow( string $inner ): string {
+		return '<!-- wp:group {"layout":{"type":"constrained","contentSize":"800px","justifyContent":"left"}} --><div class="wp-block-group">' . $inner . '</div><!-- /wp:group -->';
 	}
 
 	/**

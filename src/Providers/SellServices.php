@@ -585,6 +585,28 @@ final class SellServices extends Provider {
 			'perPage'        => 3,
 			'showPagination' => false,
 		);
+		$block  = static fn( string $name, array $attrs = array() ): string => get_comment_delimited_block_content( $name, $attrs, '' );
+		// The three sellers with the most services on offer; on a tie the earliest, since the newest are in the services row.
+		$listed = get_posts(
+			array(
+				'post_type'   => 'wpss_service',
+				'numberposts' => 50,
+				'order'       => 'ASC',
+			)
+		);
+		$offers = array_count_values( array_map( 'intval', wp_list_pluck( $listed, 'post_author' ) ) );
+		arsort( $offers );
+		$sellers = array_map(
+			static fn( int $id ): string => $block(
+				'wpss/seller-card',
+				array(
+					'userId'       => $id,
+					'showServices' => false,
+					'showStats'    => false, // A new seller has no response time yet, and the row would say N/A.
+				)
+			),
+			array_slice( array_keys( $offers ), 0, 3 )
+		);
 		return array(
 			'hero'     => array(
 				'title'   => (string) $h['title'],
@@ -609,6 +631,15 @@ final class SellServices extends Provider {
 			'sections' => array(
 				Blocks::head( (string) $h['popular'][0], (string) $h['popular'][1], (string) $h['all'], $browse )
 					. get_comment_delimited_block_content( 'wpss/service-grid', $grid, '' ),
+			),
+			// A marketplace opens with its people: the search, then sellers to hire.
+			'lead'     => array(
+				'skip'     => array( 'mediaverse' ),
+				'opening'  => Blocks::intro( (string) $h['title'], (string) $h['text'] ) . Blocks::narrow( $block( 'wpss/service-search' ) ) . Blocks::columns( $sellers ),
+				'sections' => array(
+					Blocks::head( (string) $h['topics'][0], (string) $h['topics'][1], (string) $h['all'], $browse ) . $block( 'wpss/service-categories', $cats ),
+					Blocks::head( (string) $h['popular'][0], (string) $h['popular'][1] ) . $block( 'wpss/service-grid', $grid ),
+				),
 			),
 			'more'     => array(
 				Blocks::split(

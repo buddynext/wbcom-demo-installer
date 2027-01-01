@@ -517,6 +517,26 @@ final class Eventonomy extends Provider {
 			'sections' => array(
 				Blocks::head( (string) $h['coming'][0], (string) $h['coming'][1] ) . Blocks::dynamic( 'eventonomy/events-list', $list ),
 			),
+			// An events site opens with its dates: the next event beside the month.
+			'lead'     => array(
+				'skip'     => array( 'mediaverse' ),
+				'opening'  => Blocks::split(
+					Blocks::intro( (string) $h['title'], (string) $h['text'] )
+						. Blocks::dynamic(
+							'eventonomy/upcoming',
+							array(
+								'title'  => (string) $h['next'],
+								'layout' => 'next',
+								'count'  => 1,
+							)
+						),
+					Blocks::dynamic( 'eventonomy/calendar', array( 'view' => 'month' ) ),
+					40
+				),
+				'sections' => array(
+					Blocks::head( (string) $h['coming'][0], (string) $h['coming'][1] ) . Blocks::dynamic( 'eventonomy/events-list', $list ),
+				),
+			),
 		);
 	}
 

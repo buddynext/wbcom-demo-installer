@@ -1189,7 +1189,9 @@ final class BuddyNext extends Provider {
 		);
 
 		$more    = array();
-		$section = Blocks::head( (string) $h['people'][0], (string) $h['people'][1], '' !== $page( 'people' ) ? (string) $h['all_members'] : '', $page( 'people' ) );
+		$own     = array();
+		$heading = Blocks::head( (string) $h['people'][0], (string) $h['people'][1], '' !== $page( 'people' ) ? (string) $h['all_members'] : '', $page( 'people' ) );
+		$section = $heading;
 		if ( Blocks::has( 'buddynext/members-showcase' ) ) {
 			// BuddyNext's own blocks: live, server-rendered, edited in the block editor like any block.
 			$section .= Blocks::split(
@@ -1221,6 +1223,7 @@ final class BuddyNext extends Provider {
 					'layout' => 'grid',
 				)
 			);
+			$own      = $this->opening( $ctx, $h, $buttons, $heading, $section, $more[0] );
 		} else {
 			$section .= Blocks::people( $people );
 			$cards    = array();
@@ -1249,7 +1252,87 @@ final class BuddyNext extends Provider {
 				array( method_exists( $svc, 'directory_total' ) ? $svc->directory_total( 0 ) : (int) $spaces['total'], __( 'spaces', 'wbcom-demo-installer' ) ),
 			),
 			'sections' => array_merge( array( $section ), $more ),
+			'lead'     => $own,
 		);
+	}
+
+	/**
+	 * A community opens with what is going on in it, not with a photo. The community demos differ only in theme and products, so
+	 * each opens with another part of the community: its posts, its spaces, its members, or members beside posts.
+	 *
+	 * @param Context             $ctx     Build context.
+	 * @param array<string,mixed> $h       Home page texts.
+	 * @param array<int,string[]> $buttons Label and URL pairs.
+	 * @param string              $heading Heading of the members section.
+	 * @param string              $people  The members section.
+	 * @param string              $spaces  The spaces section.
+	 * @return array{opening:string,sections:string[]}
+	 */
+	private function opening( Context $ctx, array $h, array $buttons, string $heading, string $people, string $spaces ): array {
+		$words = Blocks::intro( (string) $h['title'], (string) $h['text'] ) . ( $buttons ? Blocks::buttons( $buttons ) : '' );
+		$ids   = array_map( 'intval', array_values( $ctx->people() ) );
+		// BuddyNext's full member card, four across: the whole headline shows.
+		$cards = Blocks::columns(
+			array_map(
+				static fn( int $id ): string => Blocks::dynamic(
+					'buddynext/member-card',
+					array(
+						'userId' => $id,
+						'size'   => 'full',
+					)
+				),
+				array_slice( $ids, 0, 4 )
+			)
+		);
+		$posts = static fn( int $count ): string => Blocks::dynamic(
+			'buddynext/community-activity',
+			array(
+				'count'         => $count,
+				'show'          => 'posts',
+				'showSpaceName' => true,
+			)
+		);
+		switch ( (string) $ctx->state->get( 'demo_id' ) ) {
+			case 'reign-buddynext':
+				return array(
+					'opening'  => $words . Blocks::dynamic(
+						'buddynext/spaces-showcase',
+						array(
+							'source' => 'popular',
+							'count'  => 3,
+							'layout' => 'grid',
+						)
+					),
+					'sections' => array( $people ),
+				);
+			case 'buddyx-buddynext':
+				return array(
+					'opening'  => $words . $cards,
+					'sections' => array( $spaces, Blocks::head( (string) $h['now'][0], (string) $h['now'][1] ) . $posts( 4 ) ),
+				);
+			case 'buddyxpro-buddynext':
+				return array(
+					'opening'  => $words . Blocks::split(
+						$posts( 3 ),
+						Blocks::dynamic(
+							'buddynext/members-showcase',
+							array(
+								'source'  => 'picked',
+								'userIds' => array_slice( $ids, 0, 4 ),
+								'count'   => 4,
+								'layout'  => 'list',
+							)
+						),
+						55
+					),
+					'sections' => array( $spaces ),
+				);
+			default:
+				return array(
+					'opening'  => Blocks::split( $words, $posts( 4 ), 45 ),
+					'sections' => array( $spaces, $heading . $cards ),
+				);
+		}
 	}
 
 	/**

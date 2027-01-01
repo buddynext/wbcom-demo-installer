@@ -31,6 +31,7 @@ return array(
 		'add'      => 'Add your listing',
 		'closing'  => 'Run a place people should know about? Add it to the directory.',
 		'cats'     => array( 'Find a place', 'Search by name or area, or pick a category to see every listing in it.' ),
+		'topics'   => array( 'Browse by category', 'Pick one to see every place in it.' ),
 		'featured' => 'Places people love',
 		'all'      => 'See all listings',
 	),

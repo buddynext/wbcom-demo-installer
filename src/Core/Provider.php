@@ -70,10 +70,12 @@ abstract class Provider {
 	 * - 'hero': title, text, image (a media path), buttons (label, link), closing (the heading over the last
 	 *   call to action) and cta (its button; the first button when not set) when this is the site's main product;
 	 * - 'stats': counts to show under the hero, as [ count, label ];
-	 * - 'sections': block markup, one entry per home page section, in order.
+	 * - 'sections': block markup, one entry per home page section, in order;
+	 * - 'lead': used when this is the site's main product: 'opening' (block markup of its own first screen, in place of the
+	 *   photo and the numbers), 'sections' (in place of the ones above) and 'skip' (ids of products to leave off the page).
 	 *
 	 * @param Context $ctx Context.
-	 * @return array{hero?:array{title:string,text:string,image:string,buttons:array<int,array{0:string,1:string}>,closing?:string,cta?:array{0:string,1:string}},stats?:array<int,array{0:int,1:string}>,sections?:string[],more?:string[]}
+	 * @return array{hero?:array{title:string,text:string,image:string,buttons:array<int,array{0:string,1:string}>,closing?:string,cta?:array{0:string,1:string}},stats?:array<int,array{0:int,1:string}>,sections?:string[],more?:string[],lead?:array{opening:string,sections?:string[],skip?:string[]}}
 	 */
 	public function home( Context $ctx ): array { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.Found -- the contract passes it for providers that record what they add.
 		return array();
