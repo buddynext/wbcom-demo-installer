@@ -478,8 +478,8 @@ final class Pack {
 		return (string) ( $words[ $file ] ?? str_replace( '-', ' ', pathinfo( $file, PATHINFO_FILENAME ) ) );
 	}
 
-	/** Pictures that suit most sites, for an item the AI gave none: people and tables first, then places. */
-	private const NEUTRAL = array( 'coffee-and-friends.jpg', 'cafe-friends.jpg', 'creative-studio-portrait.jpg', 'golden-city-skyline.jpg', 'abstract-light.jpg', 'sunlit-forest-trail.jpg', 'misty-forest-path.jpg', 'lake-wenatchee.jpg' );
+	/** Pictures that suit most sites, for an item the AI gave none: people and tables first, then towns and desks; no nature, which is a subject of its own. */
+	private const NEUTRAL = array( 'coffee-and-friends.jpg', 'cafe-friends.jpg', 'creative-studio-portrait.jpg', 'golden-city-skyline.jpg', 'ruler-and-laptop-on-a-desk.jpg', 'street-lights-on-a-busy-night-in-midtown.jpg', 'open-books.jpg', 'abstract-light.jpg' );
 
 	/**
 	 * One picture for every item: the one the AI picked, else a neutral one. Never none, which would leave a box with a letter.
