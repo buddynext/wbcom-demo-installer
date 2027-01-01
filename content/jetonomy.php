@@ -226,6 +226,7 @@ return array(
 		'image'   => 'photos/cafe-friends.jpg',
 		'browse'  => 'Open the forums',
 		'closing' => 'Got a question? Someone here has the answer.',
+		'general' => 'getting-started', // Forum (slug) whose topics fit a site about any subject.
 		'latest'  => array( 'Latest discussions', 'Questions, ideas and how-tos from the members, and the people who help the most.' ),
 		'recent'  => 'New topics',
 		'helpers' => 'Most helpful members',

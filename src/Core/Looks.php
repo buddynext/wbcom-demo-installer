@@ -117,6 +117,41 @@ final class Looks {
 	}
 
 	/**
+	 * The colour of this site's main buttons: the look being built, else the owner's own. '' when it is not known.
+	 */
+	private static function button(): string {
+		$look  = self::all()[ (string) ( new State() )->get( 'style' ) ] ?? null;
+		$theme = self::theme();
+		if ( $look || '' === $theme ) {
+			return (string) ( $look[1] ?? '' );
+		}
+		if ( 'reign' !== $theme ) {
+			$own = (string) get_theme_mod( 'site_buttons_background_color', '' );
+			return '' !== $own ? $own : (string) get_theme_mod( 'site_primary_color', '' );
+		}
+		$slug = (string) get_theme_mod( 'reign_color_scheme', 'reign_default' );
+		$own  = (string) get_theme_mod( $slug . '-reign_site_button_bg_color', '' );
+		return '' !== $own ? $own : (string) ( self::palettes( $theme )[ $slug ][0] ?? '' );
+	}
+
+	/**
+	 * Whether a button of this colour is lost on a darkened photo: under 1.8:1 against near-black.
+	 *
+	 * @param string|null $colour #rrggbb; null for this site's buttons.
+	 */
+	public static function lost_on_photo( ?string $colour = null ): bool {
+		$rgb = sscanf( $colour ?? self::button(), '#%2x%2x%2x' );
+		if ( 3 !== count( array_filter( (array) $rgb, 'is_int' ) ) ) {
+			return false;
+		}
+		$lum = static function ( array $c ): float {
+			$c = array_map( static fn( int $v ): float => $v <= 10 ? $v / 255 / 12.92 : ( ( $v / 255 + 0.055 ) / 1.055 ) ** 2.4, $c );
+			return 0.2126 * $c[0] + 0.7152 * $c[1] + 0.0722 * $c[2] + 0.05;
+		};
+		return $lum( $rgb ) / $lum( array( 38, 38, 38 ) ) < 1.8;
+	}
+
+	/**
 	 * The looks offered for a starting point, the default first.
 	 *
 	 * @param string $start Gallery demo id or recipe id.

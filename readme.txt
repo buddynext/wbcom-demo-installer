@@ -85,6 +85,7 @@ Yes. Nothing you kept depends on it. If sample content is still on the site, uni
 * Improve  - The finish screen links to Try the demo first. Ask names the page a change is for before you confirm it, and links to the page afterwards.
 * Improve  - Removing demo content asks a second time and says how many items go. Each choice has one name on every screen.
 * Improve  - Without AI, the community part of an events, courses, jobs, places or services home page is written for that kind of site and shows groups that fit any subject.
+* Fix      - On a photo, a black or dark blue main button is white with dark words, so it stands out.
 * Fix      - Without AI, a courses home page no longer opens with a company-only course that visitors cannot join.
 * Fix      - On an AI site, the line about each sample member reads right in every language and names a town only when you gave one.
 * Fix      - On an AI site, a renamed forum gets its web address from its new name, as groups do.

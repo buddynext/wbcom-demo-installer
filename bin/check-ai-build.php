@@ -197,6 +197,11 @@ if ( array( 'Forscherin · Leeds · Ökologie und Segeln', 'Forscherin · Ökolo
 	$bad[] = 'the line about a sample person';
 }
 in_array( 'location', $make( 'People' )->ai_skip_keys(), true ) || $bad[] = 'the AI rewrites where a sample person lives';
+// A black or navy main button turns white on a photo; a colour that stands out there, or an unknown one, stays.
+$tests['photo button'] = true;
+if ( array( true, true, false, false, false, false ) !== array_map( array( WbcomDemo\Core\Looks::class, 'lost_on_photo' ), array( '#18181b', '#1e3a8a', '#4338ca', '#0f5fe0', '#be185d', '' ) ) ) {
+	$bad[] = 'the main button on a photo';
+}
 $tests['address'] = true;
 $slug             = static fn( string $name ): string => WbcomDemo\Core\Context::named_slug( $name, 'help-and-questions', array( 'Help & Questions' => 'Feedback Requests' ) );
 if ( array( sanitize_title( 'Feedback Requests' ), 'help-and-questions' ) !== array( $slug( 'Feedback Requests' ), $slug( 'Help & Questions' ) ) ) {

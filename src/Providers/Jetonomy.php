@@ -649,6 +649,11 @@ final class Jetonomy extends Provider {
 		$h      = (array) ( $this->content()['home'] ?? array() );
 		$forums = (string) \Jetonomy\base_url();
 		$feed   = array( 'count' => 5 );
+		// Without AI the sample topics are about design and code: a site about something else shows the forum that fits any subject.
+		$start = (int) ( $ctx->get( $this->id(), 'spaces', array() )[ (string) ( $h['general'] ?? '' ) ]['id'] ?? 0 );
+		if ( $start && ! $ctx->state->get( 'brief' ) && in_array( $ctx->state->get( 'recipe' ), array( 'learning', 'events', 'jobs', 'directory', 'services' ), true ) ) {
+			$feed['spaceId'] = $start;
+		}
 		// The block in a group of its own: the feed drops the gap a theme puts above it, the leaderboard keeps it.
 		$panel = static fn( string $key, string $block ): string => Blocks::heading( (string) $h[ $key ], 3, false, true )
 			. '<!-- wp:group {"layout":{"type":"default"}} --><div class="wp-block-group">' . $block . '</div><!-- /wp:group -->';
