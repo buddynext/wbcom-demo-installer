@@ -71,6 +71,18 @@
 				}
 			],
 			"description": "Add a product or third-party plugin, and run the installer from WP-CLI."
+		},
+		{
+			"slug": "whats-new",
+			"title": "What's New",
+			"folder": "whats-new",
+			"name": "What's New",
+			"description": "What changed in each version.",
+			"pages": [
+				{
+					"slug": "1-3-1"
+				}
+			]
 		}
 	]
 }

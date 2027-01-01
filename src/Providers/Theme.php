@@ -421,8 +421,8 @@ final class Theme extends Provider {
 	}
 
 	/**
-	 * Whether every product block of a page section prints nothing. A section of core blocks only is never empty, nor is the
-	 * page's opening: it carries the page title.
+	 * Whether every product block and list of posts in a page section prints nothing. A section of other core blocks only is
+	 * never empty, nor is the page's opening: it carries the page title.
 	 *
 	 * @param array<string,mixed> $section Parsed block.
 	 */
@@ -431,7 +431,7 @@ final class Theme extends Provider {
 		$title = false;
 		$find  = static function ( array $blocks ) use ( &$find, &$own, &$title ): void {
 			foreach ( $blocks as $b ) {
-				if ( $b['blockName'] && ! str_starts_with( $b['blockName'], 'core/' ) ) {
+				if ( $b['blockName'] && ( 'core/query' === $b['blockName'] || ! str_starts_with( $b['blockName'], 'core/' ) ) ) {
 					$own[] = $b;
 				}
 				$title = $title || ( 'core/heading' === $b['blockName'] && 1 === ( $b['attrs']['level'] ?? 2 ) );

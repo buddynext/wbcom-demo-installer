@@ -1,4 +1,4 @@
-# Copyright (C) 2026 Wbcom Designs
+# Copyright (C) 2027 Wbcom Designs
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-28T20:11:42+00:00\n"
+"POT-Creation-Date: 2027-01-01T03:41:50+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: wbcom-demo-installer\n"
@@ -537,7 +537,7 @@ msgstr ""
 #: src/Core/Engine.php:736
 #: src/Providers/GeoDirectory.php:636
 #: src/Providers/Listora.php:547
-#: src/Providers/SellServices.php:606
+#: src/Providers/SellServices.php:628
 msgid "categories"
 msgstr ""
 
@@ -774,13 +774,13 @@ msgstr ""
 msgid "%1$s, %2$s"
 msgstr ""
 
-#: src/Core/Provider.php:549
+#: src/Core/Provider.php:551
 msgid "photos on your pages"
 msgstr ""
 
 #: src/Core/Recipes.php:27
 #: src/Providers/BuddyPress.php:841
-#: src/Providers/Theme.php:776
+#: src/Providers/Theme.php:800
 #: assets/js/wizard.js:375
 msgid "Community"
 msgstr ""
@@ -814,7 +814,7 @@ msgid "Employers, jobs and candidate profiles"
 msgstr ""
 
 #: src/Core/Recipes.php:51
-#: src/Providers/Listora.php:576
+#: src/Providers/Listora.php:593
 #: assets/js/wizard.js:379
 msgid "Directory"
 msgstr ""
@@ -869,7 +869,7 @@ msgid "spaces and sub-spaces"
 msgstr ""
 
 #: src/Providers/BuddyNext.php:123
-#: src/Providers/BuddyNext.php:1249
+#: src/Providers/BuddyNext.php:1252
 msgid "spaces"
 msgstr ""
 
@@ -893,29 +893,29 @@ msgstr ""
 msgid "hashtags"
 msgstr ""
 
-#: src/Providers/BuddyNext.php:1248
+#: src/Providers/BuddyNext.php:1251
 #: src/Providers/BuddyPress.php:947
 #: src/Providers/PeepSo.php:375
 msgid "members"
 msgstr ""
 
-#: src/Providers/BuddyNext.php:1261
+#: src/Providers/BuddyNext.php:1344
 msgid "Activity"
 msgstr ""
 
-#: src/Providers/BuddyNext.php:1262
+#: src/Providers/BuddyNext.php:1345
 msgid "Members"
 msgstr ""
 
-#: src/Providers/BuddyNext.php:1263
+#: src/Providers/BuddyNext.php:1346
 msgid "Spaces"
 msgstr ""
 
-#: src/Providers/BuddyNext.php:1274
+#: src/Providers/BuddyNext.php:1357
 msgid "Messages"
 msgstr ""
 
-#: src/Providers/BuddyNext.php:1275
+#: src/Providers/BuddyNext.php:1358
 msgid "Notifications"
 msgstr ""
 
@@ -984,17 +984,17 @@ msgstr ""
 msgid "company logos"
 msgstr ""
 
-#: src/Providers/CareerBoard.php:521
+#: src/Providers/CareerBoard.php:522
 #: src/Providers/JobManager.php:331
 msgid "open jobs"
 msgstr ""
 
-#: src/Providers/CareerBoard.php:522
+#: src/Providers/CareerBoard.php:523
 #: src/Providers/JobManager.php:332
 msgid "companies hiring"
 msgstr ""
 
-#: src/Providers/CareerBoard.php:542
+#: src/Providers/CareerBoard.php:574
 #: src/Providers/JobManager.php:127
 #: src/Providers/JobManager.php:362
 #: assets/js/wizard.js:378
@@ -1067,7 +1067,7 @@ msgstr ""
 msgid "upcoming events"
 msgstr ""
 
-#: src/Providers/Eventonomy.php:530
+#: src/Providers/Eventonomy.php:550
 #: assets/js/wizard.js:377
 msgid "Events"
 msgstr ""
@@ -1272,7 +1272,7 @@ msgid "Part of %s."
 msgstr ""
 
 #: src/Providers/LearnDash.php:405
-#: src/Providers/Learnomy.php:885
+#: src/Providers/Learnomy.php:895
 #: src/Providers/LifterLMS.php:592
 #: src/Providers/Sensei.php:579
 #: src/Providers/Sensei.php:583
@@ -1601,7 +1601,7 @@ msgid "service categories"
 msgstr ""
 
 #: src/Providers/SellServices.php:132
-#: src/Providers/SellServices.php:598
+#: src/Providers/SellServices.php:620
 msgid "services"
 msgstr ""
 
@@ -1617,7 +1617,7 @@ msgstr ""
 msgid "WP Sell Services keeps its audit log as a record of what the marketplace did, with no names in it."
 msgstr ""
 
-#: src/Providers/SellServices.php:631
+#: src/Providers/SellServices.php:662
 #: assets/js/wizard.js:380
 msgid "Services"
 msgstr ""
@@ -1646,81 +1646,81 @@ msgstr ""
 msgid "Sensei LMS did not enrol the student."
 msgstr ""
 
-#: src/Providers/Theme.php:78
+#: src/Providers/Theme.php:81
 msgid "Logo, home page and menu"
 msgstr ""
 
-#: src/Providers/Theme.php:97
+#: src/Providers/Theme.php:100
 msgid "Block theme"
 msgstr ""
 
-#: src/Providers/Theme.php:98
+#: src/Providers/Theme.php:101
 msgid "Classic theme"
 msgstr ""
 
-#: src/Providers/Theme.php:108
+#: src/Providers/Theme.php:111
 msgid "menu"
 msgstr ""
 
-#: src/Providers/Theme.php:110
+#: src/Providers/Theme.php:113
 msgid "Try the demo page"
 msgstr ""
 
-#: src/Providers/Theme.php:113
+#: src/Providers/Theme.php:116
 msgid "home page"
 msgstr ""
 
-#: src/Providers/Theme.php:117
+#: src/Providers/Theme.php:120
 msgid "home page photo"
 msgstr ""
 
-#: src/Providers/Theme.php:303
-#: src/Providers/Theme.php:583
+#: src/Providers/Theme.php:315
+#: src/Providers/Theme.php:607
 #: assets/js/wizard.js:1146
 msgid "Home"
 msgstr ""
 
-#: src/Providers/Theme.php:488
-#: src/Providers/Theme.php:607
+#: src/Providers/Theme.php:512
+#: src/Providers/Theme.php:631
 msgid "Try the demo"
 msgstr ""
 
-#: src/Providers/Theme.php:545
+#: src/Providers/Theme.php:569
 msgid "Menu"
 msgstr ""
 
-#: src/Providers/Theme.php:554
+#: src/Providers/Theme.php:578
 msgid "Main menu"
 msgstr ""
 
 #. translators: %d: number
-#: src/Providers/Theme.php:560
+#: src/Providers/Theme.php:584
 #, php-format
 msgid "Main menu %d"
 msgstr ""
 
-#: src/Providers/Theme.php:596
+#: src/Providers/Theme.php:620
 msgid "More"
 msgstr ""
 
-#: src/Providers/Theme.php:637
+#: src/Providers/Theme.php:661
 msgid "Side panel, members"
 msgstr ""
 
-#: src/Providers/Theme.php:638
+#: src/Providers/Theme.php:662
 msgid "Side panel, visitors"
 msgstr ""
 
-#: src/Providers/Theme.php:777
+#: src/Providers/Theme.php:801
 msgid "Explore"
 msgstr ""
 
-#: src/Providers/Theme.php:778
+#: src/Providers/Theme.php:802
 msgid "About"
 msgstr ""
 
 #. translators: %s: name of the group of links, such as Community
-#: src/Providers/Theme.php:879
+#: src/Providers/Theme.php:903
 #, php-format
 msgid "Footer: %s"
 msgstr ""
