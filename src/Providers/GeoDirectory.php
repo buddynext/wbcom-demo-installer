@@ -611,17 +611,47 @@ final class GeoDirectory extends Provider {
 	 * @param Context $ctx See parent.
 	 */
 	public function home( Context $ctx ): array {
-		$h       = (array) ( $this->content()['home'] ?? array() );
-		$archive = (string) get_post_type_archive_link( self::TYPE );
-		$add     = function_exists( 'geodir_add_listing_page_url' ) ? (string) geodir_add_listing_page_url( self::TYPE ) : '';
-		$places  = (int) ( wp_count_posts( self::TYPE )->publish ?? 0 );
-		$cats    = (int) wp_count_terms(
+		$h          = (array) ( $this->content()['home'] ?? array() );
+		$archive    = (string) get_post_type_archive_link( self::TYPE );
+		$add        = function_exists( 'geodir_add_listing_page_url' ) ? (string) geodir_add_listing_page_url( self::TYPE ) : '';
+		$places     = (int) ( wp_count_posts( self::TYPE )->publish ?? 0 );
+		$cats       = (int) wp_count_terms(
 			array(
 				'taxonomy'   => self::TYPE . 'category',
 				'hide_empty' => true,
 			)
 		);
-		$buttons = array_values( array_filter( array( $archive ? array( (string) $h['browse'], $archive ) : null, $add ? array( (string) $h['add'], $add ) : null ) ) );
+		$buttons    = array_values( array_filter( array( $archive ? array( (string) $h['browse'], $archive ) : null, $add ? array( (string) $h['add'], $add ) : null ) ) );
+		$search     = self::gd_block( 'search', array(), "[gd_search mb='3']" );
+		$categories = self::gd_block(
+			'categories',
+			array(
+				'hide_empty'  => true,
+				'design_type' => 'icon-top',
+				'icon_size'   => 'box-medium',
+			),
+			"[gd_categories post_type='0' hide_empty='true' sort_by='count' design_type='icon-top' icon_size='box-medium' mb='3']"
+		);
+		$map        = self::gd_block(
+			'map',
+			array(
+				'map_type'         => 'directory',
+				'search_filter'    => true,
+				'post_type_filter' => true,
+				'cat_filter'       => true,
+				'height'           => '425px',
+			),
+			"[gd_map map_type='directory' post_settings='true' search_filter='true' post_type_filter='true' cat_filter='true' child_collapse='true' scrollwheel='false' width='100%' height='425px' maptype='ROADMAP' mb='4']"
+		);
+		$featured   = Blocks::head( (string) $h['featured'][0], (string) $h['featured'][1], $archive ? (string) $h['all'] : '', $archive )
+			. self::gd_block(
+				'listings',
+				array(
+					'post_limit' => 6,
+					'sort_by'    => 'overall_rating_desc',
+				),
+				"[gd_listings post_type='gd_place' sort_by='overall_rating_desc' post_limit='6' layout='3' title_tag='h3' mb='3']"
+			);
 		return array(
 			'hero'     => array(
 				'title'   => (string) $h['title'],
@@ -636,31 +666,15 @@ final class GeoDirectory extends Provider {
 				array( $cats, __( 'categories', 'wbcom-demo-installer' ) ),
 			),
 			'sections' => array(
-				Blocks::head( (string) $h['cats'][0], (string) $h['cats'][1] )
-					. self::gd_block( 'search', array(), "[gd_search mb='3']" )
-					. self::gd_block(
-						'categories',
-						array(
-							'hide_empty'  => true,
-							'design_type' => 'icon-top',
-							'icon_size'   => 'box-medium',
-						),
-						"[gd_categories post_type='0' hide_empty='true' sort_by='count' design_type='icon-top' icon_size='box-medium' mb='3']"
-					),
-				Blocks::head( (string) $h['featured'][0], (string) $h['featured'][1], $archive ? (string) $h['all'] : '', $archive )
-					. self::gd_block( 'listings', array( 'post_limit' => 6 ), "[gd_listings post_type='gd_place' post_limit='6' layout='3' title_tag='h3' mb='3']" ),
-				Blocks::head( (string) $h['map'][0], (string) $h['map'][1] )
-					. self::gd_block(
-						'map',
-						array(
-							'map_type'         => 'directory',
-							'search_filter'    => true,
-							'post_type_filter' => true,
-							'cat_filter'       => true,
-							'height'           => '425px',
-						),
-						"[gd_map map_type='directory' post_settings='true' search_filter='true' post_type_filter='true' cat_filter='true' child_collapse='true' scrollwheel='false' width='100%' height='425px' maptype='ROADMAP' mb='4']"
-					),
+				Blocks::head( (string) $h['cats'][0], (string) $h['cats'][1] ) . $search . $categories,
+				$featured,
+				Blocks::head( (string) $h['map'][0], (string) $h['map'][1] ) . $map,
+			),
+			// A directory opens with the search over the map of every place.
+			'lead'     => array(
+				'skip'     => array( 'mediaverse' ),
+				'opening'  => Blocks::intro( (string) $h['title'], (string) $h['text'] ) . $search . $map,
+				'sections' => array( Blocks::head( (string) $h['cats'][0], (string) $h['cats'][1] ) . $categories, $featured ),
 			),
 		);
 	}

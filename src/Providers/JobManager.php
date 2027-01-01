@@ -348,6 +348,15 @@ final class JobManager extends Provider {
 				Blocks::head( (string) $h['latest'][0], (string) $h['latest'][1], $board ? (string) $h['all'] : '', $board )
 					. Blocks::shortcode( '[jobs per_page="4" show_filters="false" show_pagination="false" show_more="false"]' ),
 			),
+			// A job board opens with its newest roles beside what it offers.
+			'lead'     => array(
+				'skip'    => array( 'mediaverse' ),
+				'opening' => Blocks::split(
+					Blocks::intro( (string) $h['title'], (string) $h['text'] ) . ( $buttons ? Blocks::buttons( $buttons ) : '' ),
+					Blocks::shortcode( '[jobs per_page="4" show_filters="false" show_pagination="false" show_more="false"]' ),
+					42
+				),
+			),
 		);
 	}
 

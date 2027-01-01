@@ -394,6 +394,8 @@ final class PeepSo extends Provider {
 			),
 			'stats'    => $stats,
 			'sections' => array( $section ),
+			// A community opens with the people in it.
+			'lead'     => array( 'opening' => Blocks::intro( (string) $h['title'], (string) $h['text'] ) . Blocks::people( $people ) . ( $buttons ? Blocks::buttons( $buttons, 24 ) : '' ) ),
 		);
 	}
 

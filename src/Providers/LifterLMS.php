@@ -561,9 +561,27 @@ final class LifterLMS extends Provider {
 		);
 		$topics    = taxonomy_exists( 'course_cat' ) ? LearnDash::course_topics( 'course_cat' ) : array();
 
+		// By id: the block prints page numbers under its list when the site has more courses than it shows.
+		$newest   = get_posts(
+			array(
+				'post_type'   => 'course',
+				'post_status' => 'publish',
+				'numberposts' => 3,
+				'fields'      => 'ids',
+			)
+		);
+		$list     = Blocks::dynamic(
+			'llms/courses',
+			array(
+				'id'             => implode( ',', $newest ),
+				'orderby'        => 'date',
+				'order'          => 'DESC',
+				'posts_per_page' => 3,
+			)
+		);
 		$sections = array(
 			Blocks::head( (string) $h['featured'][0], (string) $h['featured'][1], $catalog ? (string) $h['all'] : '', $catalog )
-				. '<!-- wp:llms/courses {"orderby":"date","order":"DESC","posts_per_page":3} /-->',
+				. $list,
 		);
 		if ( $topics ) {
 			$sections[] = Blocks::head( (string) $h['cats'][0], (string) $h['cats'][1] ) . Blocks::cards( $topics );
@@ -578,6 +596,7 @@ final class LifterLMS extends Provider {
 			),
 			'stats'    => $stats,
 			'sections' => $sections,
+			'lead'     => LearnDash::course_lead( $h, $buttons, $list, $topics ),
 		);
 	}
 

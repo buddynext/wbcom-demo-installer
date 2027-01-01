@@ -27,7 +27,7 @@ Wbcom Assistant builds a complete sample site either way. Both ways give you the
 
 Pick the demo that matches what your site is for. You get exactly what its card describes, and you can switch products on or off on the **Products** step. Every demo is finished the same way:
 
-- A home page that opens with the demo's main product, such as job search or a map of places. Its own sections, discussions, members and a closing call to action follow. Demos built on other companies' plugins open with a photo and a row of numbers.
+- A home page that opens with the demo's main product, such as job search or a map of places. Its own sections, discussions, members and a closing call to action follow.
 - A menu and a footer with About, Join, FAQ and Blog pages.
 - 20 sample people with photos and profiles, active across every product.
 - Content dated over the last two months, so nothing reads "just now".

@@ -875,7 +875,7 @@ final class Learnomy extends Provider {
 			'lead'     => array(
 				'skip'     => array( 'mediaverse' ),
 				'opening'  => Blocks::split(
-					Blocks::heading( (string) $h['title'], 1 ),
+					Blocks::heading( (string) $h['title'], 1, false, true ),
 					Blocks::paragraph( (string) $h['text'] ) . Blocks::dynamic( 'learnomy/course-search' ),
 					50
 				) . Blocks::dynamic( 'learnomy/course-grid', $courses ),

@@ -436,9 +436,10 @@ final class LearnDash extends Provider {
 		);
 		$topics  = taxonomy_exists( 'ld_course_category' ) ? self::course_topics( 'ld_course_category' ) : array();
 
+		$list     = '<!-- wp:learndash/ld-course-list {"per_page":"3","col":3} /-->';
 		$sections = array(
 			Blocks::head( (string) $h['featured'][0], (string) $h['featured'][1], $archive ? (string) $h['all'] : '', $archive )
-				. '<!-- wp:learndash/ld-course-list {"per_page":"3","col":3} /-->',
+				. $list,
 		);
 		if ( $topics ) {
 			$sections[] = Blocks::head( (string) $h['cats'][0], (string) $h['cats'][1] ) . Blocks::cards( $topics );
@@ -453,6 +454,24 @@ final class LearnDash extends Provider {
 			),
 			'stats'    => $stats,
 			'sections' => $sections,
+			'lead'     => self::course_lead( $h, $buttons, $list, $topics ),
+		);
+	}
+
+	/**
+	 * How a course site's home page opens with any LMS: its title beside what you can do, over the courses themselves.
+	 *
+	 * @param array<string,mixed>                 $h       Home text.
+	 * @param array<int,array{0:string,1:string}> $buttons Label and link per button.
+	 * @param string                              $courses The LMS's own list of three courses.
+	 * @param string[]                            $topics  Course topics, one card each.
+	 * @return array{skip:string[],opening:string,sections:string[]}
+	 */
+	public static function course_lead( array $h, array $buttons, string $courses, array $topics ): array {
+		return array(
+			'skip'     => array( 'mediaverse' ), // A photo gallery says nothing about courses.
+			'opening'  => Blocks::split( Blocks::heading( (string) $h['title'], 1, false, true ), Blocks::paragraph( (string) $h['text'] ) . ( $buttons ? Blocks::buttons( $buttons ) : '' ) ) . $courses,
+			'sections' => $topics ? array( Blocks::head( (string) $h['cats'][0], (string) $h['cats'][1] ) . Blocks::cards( $topics ) ) : array(),
 		);
 	}
 
