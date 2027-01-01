@@ -272,7 +272,7 @@ final class Pages extends Provider {
 				$close( (int) $join_image ),
 			),
 			'blog'  => array(
-				Blocks::paragraph( $c['blog']['intro'] ),
+				Blocks::narrow( Blocks::paragraph( $c['blog']['intro'] ) ),
 				// Wbcom Essential's blocks are rendered on the server, so they never go stale in the editor; theme colours
 				// keep them matched to BuddyX, BuddyX Pro, Reign or any theme with a palette.
 				'<!-- wp:wbcom-essential/category-grid ' . wp_json_encode(

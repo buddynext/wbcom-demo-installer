@@ -599,6 +599,7 @@ final class Eventonomy extends Provider {
 		foreach ( array( $row['title'] ?? '', $row['description'] ?? '' ) as $text ) {
 			$said = array_unique( array_intersect_key( $days, array_flip( (array) preg_split( '/s?[^\p{L}]+|s$/u', mb_strtolower( (string) $text ) ) ) ) );
 			if ( 1 === count( $said ) ) {
+				// time-ok: works out a weekday in the site's timezone, the one the event is made in; nothing is shown.
 				$on         = (int) wp_date( 'w', time() + (int) $row['day'] * DAY_IN_SECONDS );
 				$ahead      = ( reset( $said ) - $on + 7 ) % 7;
 				$row['day'] = (int) $row['day'] + ( $row['day'] < 0 && $ahead ? $ahead - 7 : $ahead );

@@ -131,13 +131,19 @@ final class Blocks {
 	}
 
 	/**
-	 * Core quote block.
+	 * What a member said, in the same card as everything else: themes draw core's quote block each in their own way,
+	 * most with a stripe down the side.
 	 *
 	 * @param string $text Quote.
 	 * @param string $who  Who said it.
 	 */
 	public static function quote( string $text, string $who ): string {
-		return '<!-- wp:quote --><blockquote class="wp-block-quote">' . self::paragraph( $text ) . ( '' !== $who ? '<cite>' . self::text( $who ) . '</cite>' : '' ) . '</blockquote><!-- /wp:quote -->';
+		return '<!-- wp:group {"style":{"spacing":{"margin":{"top":"32px"}}},"layout":{"type":"default"}} --><div class="wp-block-group" style="margin-top:32px">'
+			. self::card(
+				'<!-- wp:paragraph {"style":{"typography":{"fontSize":"20px"},"spacing":{"margin":{"bottom":"8px"}}}} --><p style="margin-bottom:8px;font-size:20px">' . self::text( $text ) . '</p><!-- /wp:paragraph -->'
+				. ( '' !== $who ? '<!-- wp:paragraph {"style":{"typography":{"fontWeight":"600"},"spacing":{"margin":{"bottom":"0"}}}} --><p style="margin-bottom:0;font-weight:600">' . self::text( $who ) . '</p><!-- /wp:paragraph -->' : '' ),
+				'default'
+			) . '</div><!-- /wp:group -->';
 	}
 
 	/**
@@ -292,7 +298,7 @@ final class Blocks {
 	 * @param string $url   Link.
 	 */
 	public static function head( string $title, string $text, string $label = '', string $url = '' ): string {
-		$words = '<!-- wp:group {"style":{"spacing":{"blockGap":"8px"}},"layout":{"type":"default"}} --><div class="wp-block-group">'
+		$words = '<!-- wp:group {"style":{"spacing":{"blockGap":"8px"}},"layout":{"type":"constrained","contentSize":"800px","justifyContent":"left"}} --><div class="wp-block-group">'
 			. self::heading( $title, 2, false, true )
 			. '<!-- wp:paragraph {"style":{"spacing":{"margin":{"top":"8px","bottom":"0"}}}} --><p style="margin-top:8px;margin-bottom:0">' . self::text( $text ) . '</p><!-- /wp:paragraph --></div><!-- /wp:group -->';
 		$link  = '' === $label || '' === $url ? '' : '<!-- wp:paragraph {"style":{"typography":{"fontWeight":"600"},"spacing":{"margin":{"top":"0","bottom":"0"}}}} --><p style="margin-top:0;margin-bottom:0;font-weight:600"><a href="' . esc_url( $url ) . '">' . self::text( $label ) . '</a></p><!-- /wp:paragraph -->';
@@ -395,9 +401,10 @@ final class Blocks {
 			esc_url( $url ),
 			$id,
 			// In a group of its own: BuddyX caps a cover's direct children at its own --content-width, which overrides
-			// the cover's layout; the group's children keep to 1140px on every theme. The cover's own layout is 1140px
+			// the cover's layout; the group's children keep their own width on every theme. The cover's own layout is 1140px
 			// too, or Reign caps the group at its narrower content width and the text sits indented from the page.
-			'<!-- wp:group {"layout":{"type":"constrained","contentSize":"1140px"}} --><div class="wp-block-group">' . $inner . '</div><!-- /wp:group -->',
+			// The words themselves stop at 800px, a comfortable line to read.
+			'<!-- wp:group {"layout":{"type":"constrained","contentSize":"800px","justifyContent":"left"}} --><div class="wp-block-group">' . $inner . '</div><!-- /wp:group -->',
 			$height
 		);
 	}

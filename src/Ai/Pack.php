@@ -370,6 +370,7 @@ final class Pack {
 			}
 		}
 		if ( is_int( $node['day'] ?? null ) && is_string( $node['time'] ?? null ) ) { // An event's texts must agree with its date.
+			// time-ok: tells the AI which day the event falls on in the site's timezone; no visitor sees it.
 			$when = wp_date( 'l, F', time() + $node['day'] * DAY_IN_SECONDS ) . ', ' . $node['time'];
 		}
 		foreach ( $node as $key => $value ) {

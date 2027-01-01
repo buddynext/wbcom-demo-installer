@@ -52,6 +52,9 @@ Checks for every A row:
 | C2 | Keep my home page and menu | Front page, menu, logo untouched |
 | C3 | Remove everything after C1 | Previous front page, menu and logo back |
 | C4 | Owner changes the menu after C1, then Remove everything | Owner's menu kept, listed in the report |
+| C5 | Home page layouts: `bin/check-layouts.php` | Every layout builds, in order, with nothing empty |
+| C6 | What the AI understood: `bin/check-requests.php` | Each request gets its parts, at most three questions, and none when it is clear |
+| C7 | Members only: `wp eval-file bin/check-access.php --user=1`, on a throwaway site only | Closed during the demo; the owner's setting is back after Finish, unless people registered |
 
 ## D. Finish modes
 
