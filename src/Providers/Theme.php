@@ -226,8 +226,8 @@ final class Theme extends Provider {
 			Snapshot::write( 'theme_mod:site_container_width', '1170px' ); // The header and footer end where the page's sections do.
 		}
 		if ( in_array( $theme, array( 'BuddyX', 'BuddyX Pro' ), true ) && '' === (string) get_theme_mod( 'site_header_button_style', '' ) ) {
-			// BuddyX shows icons on phones whatever the style is; BuddyX Pro keeps the buttons beside the name.
-			$style = 'BuddyX' === $theme || get_theme_mod( 'custom_logo' ) ? 'text-button' : self::button_style( wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES ), true );
+			// BuddyX shows icons on phones whatever the style is, BuddyX Pro beside a logo and name. It keeps the buttons beside a name alone.
+			$style = 'BuddyX' === $theme || get_theme_mod( 'custom_logo' ) || function_exists( 'imagefilter' ) ? 'text-button' : self::button_style( wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES ) );
 			if ( '' !== $style ) {
 				Snapshot::write( 'theme_mod:site_header_button_style', $style );
 			}
@@ -236,19 +236,16 @@ final class Theme extends Provider {
 
 	/**
 	 * BuddyX Pro's sign-in links that leave the site's name whole on a phone: it has two lines there, of about 8 letters
-	 * beside two buttons, 10 beside plain words, and more beside icons, the theme's default. The placeholder logo beside it
-	 * takes the room of 4 letters.
+	 * beside two buttons, 10 beside plain words, and more beside icons, the theme's default.
 	 *
 	 * @param string $name Site name.
-	 * @param bool   $mark Whether the placeholder logo stands beside it.
 	 * @return string The theme's setting, '' for its default.
 	 */
-	public static function button_style( string $name, bool $mark = false ): string {
+	public static function button_style( string $name ): string {
 		foreach ( array(
 			8  => 'text-button',
 			10 => 'only-text',
 		) as $room => $style ) {
-			$room -= $mark ? 4 : 0;
 			$lines = explode( "\n", wordwrap( $name, $room, "\n" ) );
 			if ( count( $lines ) <= 2 && max( array_map( 'mb_strlen', $lines ) ) <= $room ) {
 				return $style;
