@@ -339,7 +339,7 @@ final class Blocks {
 	public static function numbers( array $stats ): string {
 		$out = '';
 		foreach ( $stats as $s ) {
-			$out .= '<!-- wp:group {"layout":{"type":"default"}} --><div class="wp-block-group">'
+			$out .= '<!-- wp:group {"style":{"spacing":{"margin":{"bottom":"0"}}},"layout":{"type":"default"}} --><div class="wp-block-group" style="margin-bottom:0">'
 				. '<!-- wp:paragraph {"align":"center","style":{"typography":{"fontSize":"2.25rem","fontWeight":"700","lineHeight":"1.1"},"spacing":{"margin":{"top":"0","bottom":"0"}}}} --><p class="has-text-align-center" style="margin-top:0;margin-bottom:0;font-size:2.25rem;font-weight:700;line-height:1.1">' . self::text( number_format_i18n( (int) $s[0] ) ) . '</p><!-- /wp:paragraph -->'
 				. '<!-- wp:paragraph {"align":"center","style":{"spacing":{"margin":{"top":"4px","bottom":"0"}}}} --><p class="has-text-align-center" style="margin-top:4px;margin-bottom:0">' . self::text( (string) $s[1] ) . '</p><!-- /wp:paragraph --></div><!-- /wp:group -->';
 		}

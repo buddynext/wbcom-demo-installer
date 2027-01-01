@@ -294,7 +294,8 @@ final class Pack {
 				Photos::want( $queries, $state );
 			}
 			foreach ( $library ? array_intersect( array_intersect_key( $queries, $pick ), array_merge( $library, array( 'none' ) ) ) : array() as $file => $ours ) {
-				$map[ $file ] = 'none' === $ours ? '' : WBCOM_DEMO_DIR . 'media/photos/' . $ours; // Eventonomy takes a full path in place of its own file name.
+				$path         = WBCOM_DEMO_DIR . 'media/photos/' . $ours; // Eventonomy takes a full path in place of its own file name.
+				$map[ $file ] = 'none' === $ours || in_array( $path, $map, true ) || in_array( $path, $known, true ) ? '' : $path; // One picture is not shown twice: the second item has none.
 			}
 		}
 		return $map;
