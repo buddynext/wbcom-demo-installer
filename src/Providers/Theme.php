@@ -257,7 +257,7 @@ final class Theme extends Provider {
 			if ( ! empty( $part['hero'] ) ) {
 				if ( $p->community() !== $by_crowd ) {
 					$fallback = $fallback ? $fallback : $part['hero'];
-				} elseif ( ! $hero ) {
+				} elseif ( ! $hero || ( empty( $parts[ $lead ][1]['lead'] ) && ! empty( $part['lead'] ) ) ) { // Jobs with their own opening go before a forum without one.
 					$hero = $part['hero'];
 					$lead = $n;
 				}

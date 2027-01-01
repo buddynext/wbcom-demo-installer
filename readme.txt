@@ -114,6 +114,8 @@ Yes. Nothing you kept depends on it. If sample content is still on the site, uni
 * Improve  - Ask the Assistant: a page it makes is always a draft, with its headings written for your site and a picture from your Media Library when one fits.
 * Fix      - Ask the Assistant: a link to a settings screen in an answer can be clicked; it was printed as code. Links to other sites stay plain text.
 * Fix      - Store demos: after Start my real site the home page no longer lists the sample sellers' stores, whose links led nowhere.
+* Fix      - Remove everything no longer announces your Hello world! post as new, so your feed and points stay as they were.
+* Fix      - Your own mix without BuddyNext: jobs, places or courses open the home page, not the forum.
 * Fix      - LifterLMS demo: no page numbers under the three courses on the home page.
 * Improve  - AI builds: the AI gets a short writing guide for each product and one for the whole site, so jobs, courses, places and posts read like a real site of that kind.
 * Fix      - BuddyX demos: the name shows once in the header, the menu has room for its links, and the logo reads in dark mode.

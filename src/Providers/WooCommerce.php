@@ -693,10 +693,10 @@ final class WooCommerce extends Provider {
 	 * section of store cards (banner, linked name, about line, four to a row) in core blocks the owner can edit.
 	 * The copy is the marketplace's content 'home' entry.
 	 *
-	 * @param array<string,mixed>                                              $h          Home copy.
+	 * @param array<string,mixed>                                                       $h          Home copy.
 	 * @param array<int,array{user:int,name:string,url:string,about:string,banner:int}> $stores     Stores.
-	 * @param string                                                           $stores_url Store list page link, or ''.
-	 * @param string                                                           $sell       Seller sign-up link, or ''.
+	 * @param string                                                                    $stores_url Store list page link, or ''.
+	 * @param string                                                                    $sell       Seller sign-up link, or ''.
 	 * @return array<string,mixed>
 	 */
 	public static function marketplace_home( array $h, array $stores, string $stores_url, string $sell ): array {
