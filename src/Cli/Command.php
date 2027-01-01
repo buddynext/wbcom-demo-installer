@@ -402,8 +402,7 @@ final class Command {
 			WP_CLI::line( "Kept your change to: $name" );
 		}
 		if ( $report['left'] || $report['failed'] || $report['issues'] ) {
-			WP_CLI::error( 'Not everything you chose was removed.', false );
-			WP_CLI::halt( 1 );
+			WP_CLI::error( 'Not everything you chose was removed.' );
 		}
 		if ( $live ) {
 			WP_CLI::success( 'The sample people and their content are gone. This is your real site now.' );

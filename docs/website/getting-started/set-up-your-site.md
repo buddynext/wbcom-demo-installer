@@ -171,6 +171,23 @@ Reign, the Reign add-ons, LearnDash, BuddyBoss Platform, PeepSo and every Pro ad
 - **An older BuddyPress, BuddyBoss Platform or BuddyNext:** the demo updates it in place and never adds a second community plugin. BuddyBoss Platform is recognised as BuddyBoss, so the BuddyBoss demos are offered.
 - **Another plugin for the same job is active:** the card names it. For example, BuddyNext is active but you picked a Reign + BuddyPress demo, or Tutor LMS is active but you picked a LifterLMS demo. This covers community, course and marketplace plugins. Pick a demo built for the plugin you run, or deactivate that plugin first. A plugin a demo installed stays active after you remove the demo, so deactivate it before you try the next one.
 
+### What do my Pro add-ons get?
+
+Activate the add-on before you build. The demo then switches on the features below and fills them.
+
+| Add-on | What the demo shows |
+|---|---|
+| BuddyNext Pro | A membership page with a free plan and two paid ones, with sample members on them |
+| Jetonomy Pro | Polls in two topics, emoji reactions, and badges on members |
+| WPMediaVerse Pro | A photo challenge that is open, a photo battle to vote on, and three shared documents |
+| Learnomy Pro | A cohort, a learning path, a team space, assignments, and lessons that open over time |
+
+- **Nobody can pay yet.** The paid plans say "This plan is not available yet" until you connect a payment account in BuddyNext.
+- **BuddyNext Pro's limits for free members apply** while memberships are on. Change them, or switch memberships off, in BuddyNext's settings.
+- **Remove everything** takes this content away and puts the switches back. A plan or challenge that one of your own members uses stays, and its switch stays on.
+- **Start my real site** keeps the switches on.
+- WP Sell Services Pro's seller plans stay off, because they charge your sellers.
+
 ### Can AI write the demo for my kind of site?
 
 Yes, if you want it. The wizard works the same without it.

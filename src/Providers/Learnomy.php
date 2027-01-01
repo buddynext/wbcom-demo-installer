@@ -11,6 +11,7 @@ use WbcomDemo\Core\Blocks;
 use WbcomDemo\Core\Context;
 use WbcomDemo\Core\Ledger;
 use WbcomDemo\Core\Provider;
+use WbcomDemo\Core\State;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -725,6 +726,10 @@ final class Learnomy extends Provider {
 		if ( ! $live ) {
 			$settings['learnomy_settings']['enable_test_gateway'] = true;
 		}
+		if ( self::pro() ) {
+			// Learnomy Pro starts with these off, and its own demo makes content only for what is on.
+			$settings['learnomy_pro_extensions'] = self::missing_from( 'learnomy_pro_extensions', array( 'assignments', 'cohorts', 'content-drip', 'learning-paths', 'notes-bookmarks', 'spaces', 'user-journey' ) );
+		}
 		if ( in_array( Theme::theme_family(), array( 'BuddyX', 'BuddyX Pro', 'Reign' ), true ) ) {
 			$settings['learnomy_settings']['container_width'] = 'none';
 		}
@@ -734,9 +739,6 @@ final class Learnomy extends Provider {
 		return $settings;
 	}
 
-	/**
-	 * {@inheritDoc}
-	 */
 	/**
 	 * {@inheritDoc}
 	 */
@@ -888,6 +890,32 @@ final class Learnomy extends Provider {
 	/**
 	 * {@inheritDoc}
 	 */
+	public function reload_after_settings(): bool {
+		return self::pro(); // An extension loads on the request after it is switched on.
+	}
+
+	/**
+	 * {@inheritDoc}
+	 *
+	 * @param Context $ctx Context.
+	 */
+	public function boot( Context $ctx ): void {
+		if ( State::BUILDING === $ctx->state->get( 'status' ) ) {
+			// Learnomy Pro makes its sample cohorts, paths and assignments twice: this set repeats the other with "Demo" in each title.
+			remove_all_actions( 'learnomy_demo_seed_pro' );
+		}
+	}
+
+	/**
+	 * Whether Learnomy Pro is active.
+	 */
+	private static function pro(): bool {
+		return defined( 'LEARNOMY_PRO_VERSION' );
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
 	public function menu_items(): array {
 		return function_exists( '\Learnomy\route_url' )
 			? array(
@@ -895,6 +923,13 @@ final class Learnomy extends Provider {
 					'title' => __( 'Courses', 'wbcom-demo-installer' ),
 					'url'   => \Learnomy\route_url( 'catalog' ),
 				),
+				...( self::pro() ? array(
+					array(
+						'title' => __( 'Learning paths', 'wbcom-demo-installer' ),
+						'url'   => \Learnomy\route_url( 'paths-catalog' ),
+						'minor' => true,
+					),
+				) : array() ),
 			)
 			: array();
 	}

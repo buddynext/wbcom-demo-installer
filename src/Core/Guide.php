@@ -105,6 +105,7 @@ final class Guide {
 			true
 		);
 		wp_register_style( 'wbcom-demo-tour', WBCOM_DEMO_URL . 'assets/css/tour.css', array(), (string) filemtime( WBCOM_DEMO_DIR . 'assets/css/tour.css' ) );
+		wp_set_script_translations( 'wbcom-demo-tour-editor', 'wbcom-demo-installer' );
 		wp_register_script(
 			'wbcom-demo-tour-view',
 			WBCOM_DEMO_URL . 'assets/js/tour.js',

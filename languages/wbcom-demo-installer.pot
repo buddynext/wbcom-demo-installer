@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2027-01-01T03:49:11+00:00\n"
+"POT-Creation-Date: 2027-01-01T05:00:23+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: wbcom-demo-installer\n"
@@ -543,7 +543,7 @@ msgid "photos for your site"
 msgstr ""
 
 #: src/Core/Engine.php:736
-#: src/Providers/GeoDirectory.php:636
+#: src/Providers/GeoDirectory.php:666
 #: src/Providers/Listora.php:547
 #: src/Providers/SellServices.php:628
 msgid "categories"
@@ -581,122 +581,122 @@ msgstr ""
 msgid "There is no demo to finish."
 msgstr ""
 
-#: src/Core/Finisher.php:362
+#: src/Core/Finisher.php:363
 msgid "Nothing is waiting to be removed."
 msgstr ""
 
-#: src/Core/Guide.php:122
+#: src/Core/Guide.php:123
 #: assets/js/tour-block.js:8
 msgid "Demo tour"
 msgstr ""
 
-#: src/Core/Guide.php:350
+#: src/Core/Guide.php:351
 msgid "Site owner"
 msgstr ""
 
-#: src/Core/Guide.php:351
+#: src/Core/Guide.php:352
 msgid "Runs the site"
 msgstr ""
 
-#: src/Core/Guide.php:377
+#: src/Core/Guide.php:378
 msgid "Pick who you want to be"
 msgstr ""
 
-#: src/Core/Guide.php:383
+#: src/Core/Guide.php:384
 msgid "One click puts you in that person's account, with their content, activity and messages already in place."
 msgstr ""
 
-#: src/Core/Guide.php:383
+#: src/Core/Guide.php:384
 msgid "Each person already has their own content, activity and messages. The buttons open the page that shows them; add the free User Switching plugin to sign in as any of them in one click."
 msgstr ""
 
-#: src/Core/Guide.php:393
+#: src/Core/Guide.php:394
 msgid "Start the tour"
 msgstr ""
 
-#: src/Core/Guide.php:396
+#: src/Core/Guide.php:397
 msgid "Open the dashboard"
 msgstr ""
 
 #. translators: %s: person's first name
-#: src/Core/Guide.php:400
+#: src/Core/Guide.php:401
 #, php-format
 msgid "Explore as %s"
 msgstr ""
 
 #. translators: %s: page title, e.g. Courses
-#: src/Core/Guide.php:406
+#: src/Core/Guide.php:407
 #, php-format
 msgid "Open %s"
 msgstr ""
 
-#: src/Core/Guide.php:407
+#: src/Core/Guide.php:408
 msgid "Open their page"
 msgstr ""
 
-#: src/Core/Guide.php:419
+#: src/Core/Guide.php:420
 msgid "You are here"
 msgstr ""
 
-#: src/Core/Guide.php:438
+#: src/Core/Guide.php:439
 msgid "Every one of these accounts is ready in your own copy"
 msgstr ""
 
-#: src/Core/Guide.php:439
+#: src/Core/Guide.php:440
 msgid "Your private demo opens in about a minute, signed in as the site owner. Nothing is charged."
 msgstr ""
 
-#: src/Core/Guide.php:441
+#: src/Core/Guide.php:442
 msgid "Launch your free demo"
 msgstr ""
 
-#: src/Core/Guide.php:459
-#: src/Core/Guide.php:461
+#: src/Core/Guide.php:460
+#: src/Core/Guide.php:462
 msgid "Guided tour"
 msgstr ""
 
-#: src/Core/Guide.php:460
+#: src/Core/Guide.php:461
 msgid "Each step opens the right screen as the right person, so you can follow the whole story in a few minutes."
 msgstr ""
 
-#: src/Core/Guide.php:460
+#: src/Core/Guide.php:461
 msgid "Each step opens the screen it is about, so you can follow the whole story in a few minutes."
 msgstr ""
 
-#: src/Core/Guide.php:505
+#: src/Core/Guide.php:506
 msgid "As a member"
 msgstr ""
 
-#: src/Core/Guide.php:519
+#: src/Core/Guide.php:520
 msgid "As the owner"
 msgstr ""
 
 #. translators: %d: step number
-#: src/Core/Guide.php:551
+#: src/Core/Guide.php:552
 #, php-format
 msgid "Step %d"
 msgstr ""
 
-#: src/Core/Guide.php:556
+#: src/Core/Guide.php:557
 #: assets/js/wizard.js:950
 msgid "Open"
 msgstr ""
 
-#: src/Core/Guide.php:581
+#: src/Core/Guide.php:582
 msgid "Everything in this demo"
 msgstr ""
 
-#: src/Core/Guide.php:582
+#: src/Core/Guide.php:583
 msgid "Each part is its own plugin, and they work together on one site."
 msgstr ""
 
 #. translators: %s: product name
-#: src/Core/Guide.php:585
+#: src/Core/Guide.php:586
 #, php-format
 msgid "What comes with %s"
 msgstr ""
 
-#: src/Core/Guide.php:586
+#: src/Core/Guide.php:587
 msgid "Everything you clicked through above ships in the plugin."
 msgstr ""
 
@@ -782,13 +782,13 @@ msgstr ""
 msgid "%1$s, %2$s"
 msgstr ""
 
-#: src/Core/Provider.php:551
+#: src/Core/Provider.php:572
 msgid "photos on your pages"
 msgstr ""
 
 #: src/Core/Recipes.php:27
 #: src/Providers/BuddyPress.php:841
-#: src/Providers/Theme.php:800
+#: src/Providers/Theme.php:834
 #: assets/js/wizard.js:375
 msgid "Community"
 msgstr ""
@@ -851,7 +851,7 @@ msgstr ""
 #: src/Providers/CareerBoard.php:125
 #: src/Providers/Eventonomy.php:153
 #: src/Providers/Jetonomy.php:79
-#: src/Providers/Learnomy.php:132
+#: src/Providers/Learnomy.php:133
 #: src/Providers/Listora.php:122
 #: src/Providers/MediaShield.php:81
 #: src/Providers/MediaVerse.php:93
@@ -868,62 +868,70 @@ msgstr ""
 msgid "Profiles for everyone, %1$d spaces, %2$d posts with comments, replies, mentions and reactions, follows, polls and direct messages"
 msgstr ""
 
-#: src/Providers/BuddyNext.php:121
+#: src/Providers/BuddyNext.php:131
 msgid "space categories"
 msgstr ""
 
-#: src/Providers/BuddyNext.php:123
+#: src/Providers/BuddyNext.php:133
 msgid "spaces and sub-spaces"
 msgstr ""
 
-#: src/Providers/BuddyNext.php:123
-#: src/Providers/BuddyNext.php:1252
+#: src/Providers/BuddyNext.php:133
+#: src/Providers/BuddyNext.php:1322
 msgid "spaces"
 msgstr ""
 
-#: src/Providers/BuddyNext.php:125
+#: src/Providers/BuddyNext.php:135
 msgid "feed posts, plus posts other products share to the feed"
 msgstr ""
 
-#: src/Providers/BuddyNext.php:126
+#: src/Providers/BuddyNext.php:136
 msgid "feed and album photos"
 msgstr ""
 
-#: src/Providers/BuddyNext.php:127
+#: src/Providers/BuddyNext.php:137
 msgid "space albums"
 msgstr ""
 
-#: src/Providers/BuddyNext.php:128
+#: src/Providers/BuddyNext.php:138
 msgid "profile pictures"
 msgstr ""
 
-#: src/Providers/BuddyNext.php:129
+#: src/Providers/BuddyNext.php:139
 msgid "hashtags"
 msgstr ""
 
-#: src/Providers/BuddyNext.php:1251
-#: src/Providers/BuddyPress.php:947
+#: src/Providers/BuddyNext.php:142
+msgid "membership plans"
+msgstr ""
+
+#: src/Providers/BuddyNext.php:1321
+#: src/Providers/BuddyPress.php:950
 #: src/Providers/PeepSo.php:375
 msgid "members"
 msgstr ""
 
-#: src/Providers/BuddyNext.php:1344
+#: src/Providers/BuddyNext.php:1414
 msgid "Activity"
 msgstr ""
 
-#: src/Providers/BuddyNext.php:1345
+#: src/Providers/BuddyNext.php:1415
 msgid "Members"
 msgstr ""
 
-#: src/Providers/BuddyNext.php:1346
+#: src/Providers/BuddyNext.php:1416
 msgid "Spaces"
 msgstr ""
 
-#: src/Providers/BuddyNext.php:1357
+#: src/Providers/BuddyNext.php:1420
+msgid "Membership"
+msgstr ""
+
+#: src/Providers/BuddyNext.php:1433
 msgid "Messages"
 msgstr ""
 
-#: src/Providers/BuddyNext.php:1358
+#: src/Providers/BuddyNext.php:1434
 msgid "Notifications"
 msgstr ""
 
@@ -940,7 +948,7 @@ msgid "feed updates and comments"
 msgstr ""
 
 #: src/Providers/BuddyPress.php:210
-#: src/Providers/BuddyPress.php:985
+#: src/Providers/BuddyPress.php:988
 msgid "groups"
 msgstr ""
 
@@ -1004,7 +1012,7 @@ msgstr ""
 
 #: src/Providers/CareerBoard.php:574
 #: src/Providers/JobManager.php:127
-#: src/Providers/JobManager.php:362
+#: src/Providers/JobManager.php:371
 #: assets/js/wizard.js:378
 msgid "Jobs"
 msgstr ""
@@ -1018,7 +1026,7 @@ msgstr ""
 
 #: src/Providers/Dokan.php:103
 #: src/Providers/WCFM.php:130
-#: src/Providers/WooCommerce.php:720
+#: src/Providers/WooCommerce.php:726
 msgid "stores"
 msgstr ""
 
@@ -1148,11 +1156,11 @@ msgstr ""
 msgid "GeoDirectory did not save it."
 msgstr ""
 
-#: src/Providers/GeoDirectory.php:635
+#: src/Providers/GeoDirectory.php:665
 msgid "places listed"
 msgstr ""
 
-#: src/Providers/GeoDirectory.php:709
+#: src/Providers/GeoDirectory.php:723
 msgid "Places"
 msgstr ""
 
@@ -1162,24 +1170,28 @@ msgstr ""
 msgid "%1$d forum categories, %2$d forum spaces, %3$d discussions with replies, accepted answers, votes and ideas"
 msgstr ""
 
-#: src/Providers/Jetonomy.php:118
+#: src/Providers/Jetonomy.php:130
 msgid "forum categories"
 msgstr ""
 
-#: src/Providers/Jetonomy.php:119
+#: src/Providers/Jetonomy.php:131
 msgid "forum spaces"
 msgstr ""
 
-#: src/Providers/Jetonomy.php:120
+#: src/Providers/Jetonomy.php:132
 msgid "forum tags"
 msgstr ""
 
-#: src/Providers/Jetonomy.php:121
-#: src/Providers/Jetonomy.php:579
+#: src/Providers/Jetonomy.php:133
+#: src/Providers/Jetonomy.php:648
 msgid "discussions"
 msgstr ""
 
-#: src/Providers/Jetonomy.php:607
+#: src/Providers/Jetonomy.php:134
+msgid "set of forum reactions, badges and polls"
+msgstr ""
+
+#: src/Providers/Jetonomy.php:676
 msgid "Forums"
 msgstr ""
 
@@ -1213,8 +1225,8 @@ msgstr ""
 
 #: src/Providers/LearnDash.php:100
 #: src/Providers/LearnDash.php:433
-#: src/Providers/Learnomy.php:168
-#: src/Providers/Learnomy.php:868
+#: src/Providers/Learnomy.php:169
+#: src/Providers/Learnomy.php:870
 #: src/Providers/LifterLMS.php:185
 #: src/Providers/LifterLMS.php:558
 #: src/Providers/Sensei.php:162
@@ -1259,7 +1271,7 @@ msgid "store currency (USD)"
 msgstr ""
 
 #: src/Providers/LearnDash.php:111
-#: src/Providers/Learnomy.php:167
+#: src/Providers/Learnomy.php:168
 #: src/Providers/Sensei.php:173
 #: src/Providers/TutorLMS.php:143
 msgid "course categories"
@@ -1280,16 +1292,16 @@ msgid "Part of %s."
 msgstr ""
 
 #: src/Providers/LearnDash.php:405
-#: src/Providers/Learnomy.php:895
-#: src/Providers/LifterLMS.php:592
-#: src/Providers/Sensei.php:579
-#: src/Providers/Sensei.php:583
-#: src/Providers/TutorLMS.php:531
+#: src/Providers/Learnomy.php:923
+#: src/Providers/LifterLMS.php:611
+#: src/Providers/Sensei.php:581
+#: src/Providers/Sensei.php:585
+#: src/Providers/TutorLMS.php:533
 msgid "Courses"
 msgstr ""
 
 #: src/Providers/LearnDash.php:435
-#: src/Providers/Learnomy.php:869
+#: src/Providers/Learnomy.php:871
 #: src/Providers/LifterLMS.php:560
 #: src/Providers/Sensei.php:544
 #: src/Providers/TutorLMS.php:484
@@ -1297,52 +1309,56 @@ msgid "students"
 msgstr ""
 
 #. translators: %s: number of courses
-#: src/Providers/LearnDash.php:484
+#: src/Providers/LearnDash.php:503
 #, php-format
 msgid "%s course"
 msgid_plural "%s courses"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Providers/Learnomy.php:125
+#: src/Providers/Learnomy.php:126
 msgid "Learnomy keeps an audit log of the removal as a security record, with the sample people removed from it."
 msgstr ""
 
 #. translators: %d: courses
-#: src/Providers/Learnomy.php:142
+#: src/Providers/Learnomy.php:143
 #, php-format
 msgid "%d courses with lessons, quizzes, instructors, enrolments, progress and reviews"
 msgstr ""
 
 #. translators: 1: courses, 2: lessons
-#: src/Providers/Learnomy.php:155
+#: src/Providers/Learnomy.php:156
 #, php-format
 msgid "%1$d courses with %2$d lessons, quizzes, instructors, enrolments, progress and reviews"
 msgstr ""
 
-#: src/Providers/Learnomy.php:169
+#: src/Providers/Learnomy.php:170
 msgid "enrolments"
 msgstr ""
 
-#: src/Providers/Learnomy.php:170
+#: src/Providers/Learnomy.php:171
 msgid "quizzes"
 msgstr ""
 
-#: src/Providers/Learnomy.php:172
+#: src/Providers/Learnomy.php:173
 #: src/Providers/LifterLMS.php:190
 msgid "course reviews"
 msgstr ""
 
-#: src/Providers/Learnomy.php:173
+#: src/Providers/Learnomy.php:174
 msgid "quiz questions"
 msgstr ""
 
-#: src/Providers/Learnomy.php:174
+#: src/Providers/Learnomy.php:175
 msgid "course images"
 msgstr ""
 
-#: src/Providers/Learnomy.php:452
+#: src/Providers/Learnomy.php:453
 msgid "Specific and doable. Nice work."
+msgstr ""
+
+#: src/Providers/Learnomy.php:928
+msgid "Learning paths"
 msgstr ""
 
 #. translators: 1: courses, 2: categories
@@ -1448,52 +1464,68 @@ msgstr ""
 msgid "%d photos with titles and tags across the sample people, 3 albums and favorites"
 msgstr ""
 
-#: src/Providers/MediaVerse.php:129
+#: src/Providers/MediaVerse.php:150
+msgid "photo challenge and battle"
+msgstr ""
+
+#: src/Providers/MediaVerse.php:151
+msgid "shared documents"
+msgstr ""
+
+#: src/Providers/MediaVerse.php:154
 msgid "media categories"
 msgstr ""
 
-#: src/Providers/MediaVerse.php:130
+#: src/Providers/MediaVerse.php:155
 msgid "media tags"
 msgstr ""
 
-#: src/Providers/MediaVerse.php:131
+#: src/Providers/MediaVerse.php:156
 msgid "photos"
 msgstr ""
 
-#: src/Providers/MediaVerse.php:132
+#: src/Providers/MediaVerse.php:157
 msgid "albums"
 msgstr ""
 
-#: src/Providers/MediaVerse.php:303
+#: src/Providers/MediaVerse.php:328
 msgid "Places I keep going back to"
 msgstr ""
 
-#: src/Providers/MediaVerse.php:303
+#: src/Providers/MediaVerse.php:328
 msgid "Landscapes from the last year of trips."
 msgstr ""
 
-#: src/Providers/MediaVerse.php:304
+#: src/Providers/MediaVerse.php:329
 msgid "Lines and light"
 msgstr ""
 
-#: src/Providers/MediaVerse.php:304
+#: src/Providers/MediaVerse.php:329
 msgid "Buildings, glass and the shapes cities make."
 msgstr ""
 
-#: src/Providers/MediaVerse.php:305
+#: src/Providers/MediaVerse.php:330
 msgid "Food we loved"
 msgstr ""
 
-#: src/Providers/MediaVerse.php:305
+#: src/Providers/MediaVerse.php:330
 msgid "Dishes worth travelling for."
 msgstr ""
 
-#: src/Providers/MediaVerse.php:472
+#: src/Providers/MediaVerse.php:478
+msgid "a photo challenge"
+msgstr ""
+
+#: src/Providers/MediaVerse.php:623
 msgid "photos shared"
 msgstr ""
 
-#: src/Providers/MediaVerse.php:506
+#: src/Providers/MediaVerse.php:657
 msgid "Media"
+msgstr ""
+
+#: src/Providers/MediaVerse.php:662
+msgid "Compete"
 msgstr ""
 
 #: src/Providers/MemberBlog.php:97
@@ -1654,81 +1686,81 @@ msgstr ""
 msgid "Sensei LMS did not enrol the student."
 msgstr ""
 
-#: src/Providers/Theme.php:81
+#: src/Providers/Theme.php:82
 msgid "Logo, home page and menu"
 msgstr ""
 
-#: src/Providers/Theme.php:100
+#: src/Providers/Theme.php:101
 msgid "Block theme"
 msgstr ""
 
-#: src/Providers/Theme.php:101
+#: src/Providers/Theme.php:102
 msgid "Classic theme"
 msgstr ""
 
-#: src/Providers/Theme.php:111
+#: src/Providers/Theme.php:112
 msgid "menu"
 msgstr ""
 
-#: src/Providers/Theme.php:113
+#: src/Providers/Theme.php:114
 msgid "Try the demo page"
 msgstr ""
 
-#: src/Providers/Theme.php:116
+#: src/Providers/Theme.php:117
 msgid "home page"
 msgstr ""
 
-#: src/Providers/Theme.php:120
+#: src/Providers/Theme.php:121
 msgid "home page photo"
 msgstr ""
 
-#: src/Providers/Theme.php:315
-#: src/Providers/Theme.php:607
+#: src/Providers/Theme.php:326
+#: src/Providers/Theme.php:641
 #: assets/js/wizard.js:1146
 msgid "Home"
 msgstr ""
 
-#: src/Providers/Theme.php:512
-#: src/Providers/Theme.php:631
+#: src/Providers/Theme.php:546
+#: src/Providers/Theme.php:665
 msgid "Try the demo"
 msgstr ""
 
-#: src/Providers/Theme.php:569
+#: src/Providers/Theme.php:603
 msgid "Menu"
 msgstr ""
 
-#: src/Providers/Theme.php:578
+#: src/Providers/Theme.php:612
 msgid "Main menu"
 msgstr ""
 
 #. translators: %d: number
-#: src/Providers/Theme.php:584
+#: src/Providers/Theme.php:618
 #, php-format
 msgid "Main menu %d"
 msgstr ""
 
-#: src/Providers/Theme.php:620
+#: src/Providers/Theme.php:654
 msgid "More"
 msgstr ""
 
-#: src/Providers/Theme.php:661
+#: src/Providers/Theme.php:695
 msgid "Side panel, members"
 msgstr ""
 
-#: src/Providers/Theme.php:662
+#: src/Providers/Theme.php:696
 msgid "Side panel, visitors"
 msgstr ""
 
-#: src/Providers/Theme.php:801
+#: src/Providers/Theme.php:835
 msgid "Explore"
 msgstr ""
 
-#: src/Providers/Theme.php:802
+#: src/Providers/Theme.php:836
 msgid "About"
 msgstr ""
 
 #. translators: %s: name of the group of links, such as Community
-#: src/Providers/Theme.php:903
+#: src/Providers/Theme.php:938
 #, php-format
 msgid "Footer: %s"
 msgstr ""
@@ -1823,7 +1855,7 @@ msgstr[1] ""
 msgid "customer reviews"
 msgstr ""
 
-#: src/Providers/WooCommerce.php:681
+#: src/Providers/WooCommerce.php:687
 msgid "New products are on their way. Check back soon."
 msgstr ""
 

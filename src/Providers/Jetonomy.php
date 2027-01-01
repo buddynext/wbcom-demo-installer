@@ -105,7 +105,19 @@ final class Jetonomy extends Provider {
 	 * {@inheritDoc}
 	 */
 	public function settings(): array {
-		return array( 'jetonomy_setup_complete' => true );
+		$settings = array( 'jetonomy_setup_complete' => true );
+		if ( has_filter( 'jetonomy_demo_seed_extra' ) ) {
+			// Jetonomy Pro starts with these off: its content would be there and never show.
+			$settings['jetonomy_pro_extensions'] = self::missing_from( 'jetonomy_pro_extensions', array( 'custom-badges', 'polls', 'reactions' ) );
+		}
+		return $settings;
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
+	public function reload_after_settings(): bool {
+		return (bool) has_filter( 'jetonomy_demo_seed_extra' ); // An extension loads on the request after it is switched on.
 	}
 
 	/**
@@ -119,7 +131,7 @@ final class Jetonomy extends Provider {
 			'space'    => array( $spaces, 'setup', __( 'forum spaces', 'wbcom-demo-installer' ) ),
 			'tag'      => array( count( $c['tags'] ), 'setup', __( 'forum tags', 'wbcom-demo-installer' ) ),
 			'post'     => array( count( $c['topics'] ), 'sample', __( 'discussions', 'wbcom-demo-installer' ) ),
-		);
+		) + ( has_filter( 'jetonomy_demo_seed_extra' ) ? array( 'extras' => array( 1, 'sample', __( 'set of forum reactions, badges and polls', 'wbcom-demo-installer' ) ) ) : array() );
 	}
 
 	/**
@@ -133,6 +145,9 @@ final class Jetonomy extends Provider {
 			$steps[] = 'topics:' . $i;
 		}
 		$steps[] = 'votes';
+		if ( has_filter( 'jetonomy_demo_seed_extra' ) ) {
+			$steps[] = 'extras';
+		}
 		return $steps;
 	}
 
@@ -148,6 +163,7 @@ final class Jetonomy extends Provider {
 			'structure' => $this->structure( $ctx ),
 			'topics'    => $this->topics( (int) $arg, $ctx ),
 			'votes'     => $this->votes( $ctx ),
+			'extras'    => $this->extras( $ctx ),
 			default     => null,
 		};
 	}
@@ -319,6 +335,8 @@ final class Jetonomy extends Provider {
 				);
 				if ( is_wp_error( $rid ) ) {
 					$ctx->warn( $this->id(), 'reply', $rid );
+				} elseif ( 0 === $r ) {
+					$ctx->set( $this->id(), 'first_replies', array_merge( (array) $ctx->get( $this->id(), 'first_replies', array() ), array( (int) $rid ) ) );
 				}
 			}
 			$active = (array) $ctx->get( $this->id(), 'active', array() );
@@ -346,6 +364,50 @@ final class Jetonomy extends Provider {
 			$active[ $sid ] = max( (string) ( $active[ $sid ] ?? '' ), $last );
 			$ctx->set( $this->id(), 'active', $active );
 		}
+	}
+
+	/**
+	 * Jetonomy Pro's own sample reactions, badges and polls, on this demo's discussions.
+	 *
+	 * @param Context $ctx Context.
+	 */
+	private function extras( Context $ctx ): void {
+		$people = $ctx->people();
+		$posts  = array_map( 'intval', Ledger::ids( $this->id(), 'post' ) );
+		if ( count( $people ) < 5 || ! $posts ) {
+			return;
+		}
+		// Jetonomy Pro gives its higher badges to people it knows by these names: here the first five sample people.
+		$names = array_merge( array( 'maya', 'theo', 'alice', 'bob', 'priya' ), array_map( static fn( int $id ): string => 'person-' . $id, array_slice( $people, 5 ) ) );
+		$polls = array();
+		foreach ( (array) ( $this->content()['polls'] ?? array() ) as $topic => $poll ) {
+			$post = isset( $posts[ $topic ] ) ? \Jetonomy\Models\Post::find( $posts[ $topic ] ) : null;
+			if ( $post ) {
+				$polls[ $posts[ $topic ] ] = $poll + array( 'created_by' => (int) $post->author_id );
+			}
+		}
+		$demo = array(
+			'posts'       => $posts,
+			'replies'     => (array) $ctx->get( $this->id(), 'first_replies', array() ),
+			'poll_topics' => $polls,
+		);
+		/** This filter is documented in Jetonomy, includes/admin/ajax/class-demo-seeder.php */
+		$made = (array) apply_filters( 'jetonomy_demo_seed_extra', array(), $people[0], array_combine( $names, $people ), $demo, gmdate( 'Y-m-d H:i:s' ) ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Jetonomy's own hook.
+		// Its sample chats are about its own demo's topics.
+		do_action( 'jetonomy_demo_cleanup', array( 'threads' => $made['threads'] ?? array() ) ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound, WooCommerce.Commenting.CommentHooks.MissingHookComment -- Jetonomy's own hook, documented there.
+		$ctx->record(
+			$this->id(),
+			'extras',
+			1,
+			'sample',
+			array(
+				'posts'   => $posts,
+				'replies' => $demo['replies'],
+				'users'   => $people,
+				'polls'   => $made['polls'] ?? array(),
+				'badges'  => $made['badges'] ?? array(),
+			)
+		);
 	}
 
 	/**
@@ -463,6 +525,13 @@ final class Jetonomy extends Provider {
 					return true;
 				}
 				return ! is_wp_error( \Jetonomy\Models\Category::delete( $id ) );
+			case 'extras':
+				if ( ! has_action( 'jetonomy_demo_cleanup' ) ) {
+					return false; // Jetonomy Pro is off: they wait for it.
+				}
+				/** This action is documented in Jetonomy, includes/admin/ajax/class-demo-seeder.php */
+				do_action( 'jetonomy_demo_cleanup', $row->meta ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Jetonomy's own hook.
+				return true;
 			case 'tag':
 				if ( \Jetonomy\Models\Tag::find( $id ) ) {
 					\Jetonomy\Models\Tag::delete_with_relations( $id );

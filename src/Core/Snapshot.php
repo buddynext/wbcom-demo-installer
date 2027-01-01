@@ -52,6 +52,17 @@ final class Snapshot {
 	}
 
 	/**
+	 * Leave these values as they are: something the owner keeps needs them.
+	 *
+	 * @param string[] $names Names.
+	 */
+	public static function keep( array $names ): void {
+		if ( $names ) {
+			update_option( self::OPTION, array_diff_key( self::load(), array_flip( $names ) ), false );
+		}
+	}
+
+	/**
 	 * Restore every value the owner has not changed since; report the ones they did.
 	 *
 	 * @param bool|null $settings Null restores everything; false only the look (logo, menu, home page, name);

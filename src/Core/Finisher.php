@@ -334,6 +334,7 @@ final class Finisher {
 				}
 				$f['removed'] -= count( AbilityDemo::$kept );
 				if ( '' !== $name && $ok ) {
+					Snapshot::keep( $p->settings_kept_with( $row ) );
 					$f['mine'][ (int) $row->id ] = $row->provider . ':' . $row->object_type; // Tracked until it has a real owner.
 				} elseif ( $ok ) {
 					$done[]        = (int) $row->id;
