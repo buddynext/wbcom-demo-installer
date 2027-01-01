@@ -318,9 +318,9 @@ abstract class Provider {
 	}
 
 	/**
-	 * Pages and menu items this product offers to the theme adapter.
+	 * Pages and menu items this product offers to the theme adapter. 'minor' keeps one out of the short footer list.
 	 *
-	 * @return array<int,array{title:string,url?:string,page_id?:int}>
+	 * @return array<int,array{title:string,url?:string,page_id?:int,minor?:bool}>
 	 */
 	public function menu_items(): array {
 		return array();
@@ -450,6 +450,17 @@ abstract class Provider {
 	}
 
 	/**
+	 * The ids a Pro product's list of switched-on extensions still misses, for settings() (which merges lists).
+	 *
+	 * @param string   $option Option with the list.
+	 * @param string[] $ids    Extensions the demo shows.
+	 * @return string[]
+	 */
+	protected static function missing_from( string $option, array $ids ): array {
+		return array_values( array_diff( $ids, (array) get_option( $option, array() ) ) );
+	}
+
+	/**
 	 * Whether this provider's settings need a fresh request before its content steps (a product that loads a
 	 * component's code only on the request after it is turned on). WP-CLI, which runs the whole build in one
 	 * process, starts a new one after such a settings step; the wizard runs each step in its own request anyway.
@@ -539,6 +550,16 @@ abstract class Provider {
 	}
 
 	/**
+	 * Settings a kept object needs: they stay on when everything else goes back.
+	 *
+	 * @param object $row Ledger row kept_for_owner() named.
+	 * @return string[]
+	 */
+	public function settings_kept_with( object $row ): array { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.Found
+		return array();
+	}
+
+	/**
 	 * The name of a demo item the site's own people use now, or '' to remove it. Asked before each removal, after
 	 * everything the demo put in it is gone: a space with a member's post, a menu with the owner's link, a page the
 	 * owner edited, a photo on it. Such an item stays as the owner's own and is named in the report. An override may take
@@ -584,7 +605,7 @@ abstract class Provider {
 				$wpdb->postmeta,
 				$built,
 				$built,
-				get_date_from_gmt( $built ),
+				get_date_from_gmt( $built ), // time-ok: compared with post_date, which WordPress stores in site time.
 				$built,
 				Ledger::table(),
 				'%/' . $wpdb->esc_like( $file ) . '%',

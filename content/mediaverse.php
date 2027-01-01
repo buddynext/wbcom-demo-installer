@@ -9,7 +9,41 @@
 defined( 'ABSPATH' ) || exit;
 
 return array(
-	'photos' => array(
+	// WPMediaVerse Pro: one open challenge, one battle being voted on, and documents in the shared library.
+	'challenge' => array(
+		'title'       => 'Best Light of the Month',
+		'description' => 'One photo, one rule: the light has to do the work. Morning, neon, candle or storm, all welcome.',
+		'theme'       => 'Light',
+		'category'    => 'Travel',
+	),
+	'battle'    => array(
+		'theme'    => 'Quiet places',
+		'category' => 'Nature',
+	),
+	'documents' => array(
+		array(
+			'file'  => 'photo-walk-checklist.txt',
+			'title' => 'Photo walk checklist',
+			'desc'  => 'What to bring, when to meet and how to share the results afterwards.',
+			'text'  => "Meet ten minutes early at the agreed spot and tell the host you have arrived.\n\nBring one lens, a charged battery, water and a light jacket.\n\nAsk people before you photograph them, and delete the picture if they say no.\n\nShare your three favourites with the group within a week.",
+			'owner' => 0,
+		),
+		array(
+			'file'  => 'feedback-guide.txt',
+			'title' => 'How to give useful feedback',
+			'desc'  => 'A one-page guide for comments that help someone do better next time.',
+			'text'  => "Say what works first, and say why it works.\n\nName one thing to change and describe what it would improve.\n\nAsk what the person was trying to do before you suggest another direction.\n\nKeep it about the work, never about the person.",
+			'owner' => 2,
+		),
+		array(
+			'file'  => 'event-host-notes.txt',
+			'title' => 'Notes for first-time event hosts',
+			'desc'  => 'How to plan, welcome people and follow up, from members who have done it.',
+			'text'  => "Pick a date three weeks away and a place people can reach easily.\n\nWrite a short welcome and introduce newcomers to two people each.\n\nFinish on time and thank everyone who helped.\n\nPost a short recap the next day with photos and the next date.",
+			'owner' => 4,
+		),
+	),
+	'photos'    => array(
 		array(
 			'file'     => 'fog-shrouded-mountain-peak.jpg',
 			'title'    => 'Peak Above the Fog',
@@ -251,7 +285,7 @@ return array(
 			'owner'    => 7,
 		),
 	),
-	'albums' => array(
+	'albums'    => array(
 		array(
 			'owner'  => 9,
 			'title'  => 'Places I keep going back to',
@@ -271,7 +305,7 @@ return array(
 			'photos' => array( 8, 10, 12 ),
 		),
 	),
-	'home'   => array(
+	'home'      => array(
 		'title'   => 'Share the moments worth keeping',
 		'text'    => 'Photos and albums from the members, with reactions, comments and a gallery that looks good on every screen.',
 		'image'   => 'photos/vintage-camera.jpg',
@@ -281,7 +315,7 @@ return array(
 		'latest'  => array( 'Photos from the members', 'Photos and albums with reactions and comments. Open the gallery to see them all or add your own.' ),
 	),
 	// "Try the demo" page: text only; the provider adds the links (Provider::guide()).
-	'guide'  => array(
+	'guide'     => array(
 		'name'       => 'MediaVerse',
 		'tab'        => 'Media',
 		'roles'      => array(

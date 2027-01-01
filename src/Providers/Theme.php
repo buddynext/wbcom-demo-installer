@@ -923,7 +923,8 @@ final class Theme extends Provider {
 
 		// 2. The menu's groups as columns.
 		$widgets = (array) get_option( 'widget_nav_menu', array() );
-		$groups  = array_filter( $this->grouped( $ctx ) );
+		$main    = static fn( array $items ): array => array_values( array_filter( $items, static fn( array $item ): bool => empty( $item['minor'] ) ) ); // The short list keeps the main links.
+		$groups  = array_filter( array_map( $main, $this->grouped( $ctx ) ) );
 		if ( isset( $groups['community'], $groups['explore'] ) && 1 === count( $groups['explore'] ) ) {
 			$groups = array( 'explore' => array_merge( $groups['explore'], $groups['community'] ) ) + $groups; // No column for one link.
 			unset( $groups['community'] );

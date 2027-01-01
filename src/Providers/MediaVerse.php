@@ -117,7 +117,28 @@ final class MediaVerse extends Provider {
 	public function settings(): array {
 		return array(
 			'mvs_setup_complete' => true,
-		);
+		) + ( self::pro() ? array(
+			// The Compete hub is off until switched on; Remove everything puts these back.
+			'mvs_competitions_enabled'        => '1',
+			'mvs_challenges_enabled'          => '1',
+			'mvs_battles_enabled'             => '1',
+			// Its first run would start a challenge of its own beside the demo's.
+			'mvs_gamification_first_run_done' => '1',
+		) : array() );
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
+	public function reload_after_settings(): bool {
+		return self::pro(); // Competitions load on the request after they are switched on.
+	}
+
+	/**
+	 * Whether WPMediaVerse Pro is active.
+	 */
+	private static function pro(): bool {
+		return class_exists( '\WPMediaVersePro\Challenges\ChallengeService' ) && class_exists( '\WPMediaVersePro\Battles\BattleService' );
 	}
 
 	/**
@@ -125,7 +146,11 @@ final class MediaVerse extends Provider {
 	 */
 	public function plan(): array {
 		$photos = $this->content()['photos'];
-		return array(
+		$pro    = self::pro() ? array(
+			'contest'  => array( 2, 'sample', __( 'photo challenge and battle', 'wbcom-demo-installer' ) ),
+			'document' => array( count( $this->content()['documents'] ), 'sample', __( 'shared documents', 'wbcom-demo-installer' ) ),
+		) : array();
+		return $pro + array(
 			'category' => array( count( array_unique( array_column( $photos, 'category' ) ) ), 'setup', __( 'media categories', 'wbcom-demo-installer' ) ),
 			'tag'      => array( count( array_unique( array_merge( ...array_column( $photos, 'tags' ) ) ) ), 'sample', __( 'media tags', 'wbcom-demo-installer' ) ),
 			'media'    => array( count( $photos ), 'sample', __( 'photos', 'wbcom-demo-installer' ) ),
@@ -139,7 +164,7 @@ final class MediaVerse extends Provider {
 	 * @param Context $ctx See parent.
 	 */
 	public function steps( Context $ctx ): array {
-		return array_merge( self::batches( 'photos', count( $this->content()['photos'] ), self::PER_STEP ), array( 'albums' ) );
+		return array_merge( self::batches( 'photos', count( $this->content()['photos'] ), self::PER_STEP ), array( 'albums' ), self::pro() ? array( 'compete', 'documents' ) : array() );
 	}
 
 	/**
@@ -165,8 +190,8 @@ final class MediaVerse extends Provider {
 	 * @throws \RuntimeException When the WPMediaVerse upload service is missing.
 	 */
 	public function run( string $step, Context $ctx ): void {
-		if ( 'albums' === $step ) {
-			$this->albums( $ctx );
+		if ( in_array( $step, array( 'albums', 'compete', 'documents' ), true ) ) {
+			$this->$step( $ctx );
 			return;
 		}
 		$offset = (int) substr( $step, 7 );
@@ -296,7 +321,7 @@ final class MediaVerse extends Provider {
 	 */
 	private function albums( Context $ctx ): void {
 		$albums = $this->service( 'albums' );
-		if ( ! $albums || ! method_exists( $albums, 'create' ) ) {
+		if ( ! $albums || ! method_exists( $albums, 'create' ) || ! method_exists( $albums, 'add_items' ) ) {
 			return;
 		}
 		$titles = array(
@@ -341,6 +366,122 @@ final class MediaVerse extends Provider {
 	}
 
 	/**
+	 * WPMediaVerse Pro: an open photo challenge with entries, and a battle members are voting on.
+	 *
+	 * @param Context $ctx Context.
+	 */
+	private function compete( Context $ctx ): void {
+		$c      = $this->content();
+		$by_cat = (array) $ctx->get( $this->id(), 'by_category', array() );
+		// One photo per person, as the challenge asks.
+		$entries = static fn( string $cat ): array => array_column( (array) ( $by_cat[ $cat ] ?? array() ), 0, 1 );
+		$people  = $ctx->people();
+
+		$challenges = new \WPMediaVersePro\Challenges\ChallengeService();
+		$id         = $challenges->create(
+			$c['challenge'] + array(
+				'start_date'      => gmdate( 'Y-m-d H:i:s', time() - 5 * DAY_IN_SECONDS ),
+				'end_date'        => gmdate( 'Y-m-d H:i:s', time() + 16 * DAY_IN_SECONDS ),
+				'voting_end_date' => gmdate( 'Y-m-d H:i:s', time() + 23 * DAY_IN_SECONDS ),
+				'cover_media_id'  => (int) current( $entries( $c['challenge']['category'] ) ),
+			),
+			get_current_user_id()
+		);
+		if ( is_wp_error( $id ) ) {
+			$ctx->warn( $this->id(), 'challenge', $id );
+		} else {
+			$ctx->record( $this->id(), 'contest', $id );
+			foreach ( $entries( $c['challenge']['category'] ) as $owner => $photo ) {
+				$challenges->submit_entry( $id, (int) $owner, (int) $photo );
+			}
+		}
+
+		$pair = array_slice( $entries( $c['battle']['category'] ), 0, 2, true );
+		if ( count( $pair ) < 2 ) {
+			return;
+		}
+		list( $one, $two ) = array_map( 'intval', array_keys( $pair ) );
+
+		$battles = new \WPMediaVersePro\Battles\BattleService();
+		$id      = $battles->create( $one, $two, $c['battle']['theme'] );
+		if ( is_wp_error( $id ) ) {
+			$ctx->warn( $this->id(), 'battle', $id );
+			return;
+		}
+		$ctx->record( $this->id(), 'contest', $id );
+		$battles->accept( $id, $two );
+		$battles->submit_media( $id, $one, (int) $pair[ $one ] );
+		$battles->submit_media( $id, $two, (int) $pair[ $two ] );
+		foreach ( array_values( array_diff( $people, array( $one, $two ) ) ) as $k => $voter ) {
+			if ( $k < 9 ) {
+				$battles->vote( $id, $voter, $k % 3 ? $one : $two );
+			}
+		}
+	}
+
+	/**
+	 * WPMediaVerse Pro: a few documents everyone can open, in the shared library.
+	 *
+	 * @param Context $ctx Context.
+	 */
+	private function documents( Context $ctx ): void {
+		$ingest = new \WPMediaVersePro\Documents\DocumentIngestService();
+		foreach ( (array) $this->content()['documents'] as $doc ) {
+			$tmp = wp_tempnam( $doc['file'] );
+			file_put_contents( $tmp, $doc['text'] . "\n" ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- a temp file, as for the photos.
+			$id = $ingest->handle(
+				array(
+					'name'     => $doc['file'],
+					'tmp_name' => $tmp,
+					'size'     => (int) filesize( $tmp ),
+				),
+				$ctx->person( $doc['owner'] ),
+				array(
+					'title'       => $doc['title'],
+					'description' => $doc['desc'],
+					'privacy'     => 'public',
+				)
+			);
+			if ( file_exists( $tmp ) ) {
+				wp_delete_file( $tmp );
+			}
+			if ( is_wp_error( $id ) ) {
+				$ctx->warn( $this->id(), 'document ' . $doc['file'], $id );
+				continue;
+			}
+			$ctx->record( $this->id(), 'document', (int) $id );
+		}
+	}
+
+	/**
+	 * {@inheritDoc}
+	 *
+	 * @param object $row Ledger row.
+	 */
+	public function settings_kept_with( object $row ): array {
+		return 'contest' === $row->object_type ? array( 'mvs_competitions_enabled', 'mvs_challenges_enabled', 'mvs_battles_enabled', 'mvs_gamification_first_run_done' ) : array();
+	}
+
+	/**
+	 * A challenge or battle one of the site's own members entered stays.
+	 *
+	 * @param object $row Ledger row.
+	 * @param bool   $ask Only asking, for the list before a removal: change nothing.
+	 */
+	public function kept_for_owner( object $row, bool $ask = false ): string {
+		if ( 'contest' !== $row->object_type || ! self::pro() ) {
+			return parent::kept_for_owner( $row, $ask );
+		}
+		$battles = new \WPMediaVersePro\Battles\BattleService();
+		foreach ( $battles->get_participant_ids( (int) $row->object_id ) as $id ) {
+			if ( get_userdata( $id ) && ! get_user_meta( $id, People::FLAG, true ) ) {
+				return (string) ( ( $battles->get( (int) $row->object_id ) ?? ( new \WPMediaVersePro\Challenges\ChallengeService() )->get( (int) $row->object_id ) )->title ?? __( 'a photo challenge', 'wbcom-demo-installer' ) );
+			}
+		}
+		return '';
+	}
+
+	/**
 	 * Remove one object.
 	 *
 	 * @param object $row Ledger row.
@@ -353,7 +494,17 @@ final class MediaVerse extends Provider {
 		if ( 'category' === $row->object_type || 'tag' === $row->object_type ) {
 			return self::remove_unused_term( $id, (string) ( $row->meta['taxonomy'] ?? '' ) );
 		}
-		if ( 'media' === $row->object_type ) {
+		if ( 'contest' === $row->object_type ) {
+			if ( ! self::pro() ) {
+				return false; // WPMediaVerse Pro is off: it waits for it.
+			}
+			// Entries, votes and the competition itself, for a challenge too; the match row is ours to take (its delete leaves it).
+			( new \WPMediaVersePro\Battles\BattleService() )->delete( $id );
+			global $wpdb;
+			$wpdb->delete( $wpdb->prefix . 'mvs_competition_matches', array( 'competition_id' => $id ), array( '%d' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			return true;
+		}
+		if ( 'media' === $row->object_type || 'document' === $row->object_type ) {
 			$repo = $this->service( 'media_repository' );
 			if ( ! $repo || ! method_exists( $repo, 'delete_cascade' ) ) {
 				return false;
@@ -506,6 +657,13 @@ final class MediaVerse extends Provider {
 					'title'   => __( 'Media', 'wbcom-demo-installer' ),
 					'page_id' => $page,
 				),
+				...( self::pro() ? array(
+					array(
+						'title' => __( 'Compete', 'wbcom-demo-installer' ),
+						'url'   => home_url( '/compete/' ), // WPMediaVerse Pro's hub is a route, not a page.
+						'minor' => true,
+					),
+				) : array() ),
 			)
 			: array();
 	}

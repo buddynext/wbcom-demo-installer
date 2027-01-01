@@ -108,7 +108,17 @@ final class BuddyNext extends Provider {
 		return array(
 			'buddynext_setup_complete'  => '1',
 			'buddynext_setup_dismissed' => 1,
-		);
+		) + ( has_filter( 'buddynext_demo_extras' ) ? array(
+			// BuddyNext Pro's memberships are off until switched on; nobody can pay until the owner connects a payment account.
+			'buddynext_features' => array( 'monetization' => true ),
+		) : array() );
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
+	public function reload_after_settings(): bool {
+		return (bool) has_filter( 'buddynext_demo_extras' ); // Memberships load on the request after they are switched on.
 	}
 
 	/**
@@ -128,6 +138,9 @@ final class BuddyNext extends Provider {
 			'profile_images' => array( 20, 'sample', __( 'profile pictures', 'wbcom-demo-installer' ) ),
 			'hashtag'        => array( count( array_filter( $this->hashtag_slugs() ) ), 'sample', __( 'hashtags', 'wbcom-demo-installer' ) ),
 		);
+		if ( has_filter( 'buddynext_demo_extras' ) ) {
+			$plan['plan'] = array( 2, 'sample', __( 'membership plans', 'wbcom-demo-installer' ) );
+		}
 		return $media ? $plan : array_diff_key( $plan, array_flip( array( 'media', 'album' ) ) );
 	}
 
@@ -142,7 +155,7 @@ final class BuddyNext extends Provider {
 		for ( $i = 0; $i < $n; $i += self::POSTS_PER_STEP ) {
 			$steps[] = 'posts:' . $i;
 		}
-		return array_merge( $steps, array( 'extras', 'media', 'social', 'hashtags' ) );
+		return array_merge( $steps, array( 'extras', 'media', 'social', 'hashtags' ), has_filter( 'buddynext_demo_extras' ) ? array( 'plans' ) : array() );
 	}
 
 	/**
@@ -212,12 +225,49 @@ final class BuddyNext extends Provider {
 			'spaces'   => $this->spaces( $ctx ),
 			'posts'    => $this->posts( (int) $arg, $ctx ),
 			'extras'   => $this->extras( $ctx ),
+			'plans'    => $this->plans( $ctx ),
 			'media'    => $this->media( $ctx ),
 			'social'   => $this->social( $ctx ),
 			'hashtags' => $this->hashtags( $ctx ),
 			'shares'   => $this->shares( $ctx ),
 			default    => null,
 		};
+	}
+
+	/**
+	 * BuddyNext Pro's own sample plans, with sample people on them, for its pricing page.
+	 *
+	 * @param Context $ctx Context.
+	 */
+	private function plans( Context $ctx ): void {
+		/** This filter is documented in BuddyNext, includes/Demo/DemoDataService.php */
+		$made = (array) apply_filters( 'buddynext_demo_extras', array(), array(), $ctx->people() ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- BuddyNext's own hook.
+		foreach ( (array) ( $made['plans'] ?? array() ) as $id ) {
+			// Each row carries the whole set: BuddyNext Pro frees a plan only once its sample members are off it.
+			$ctx->record( $this->id(), 'plan', (int) $id, 'sample', $made );
+		}
+	}
+
+	/**
+	 * Whether a real person, not a sample one, has a membership plan.
+	 *
+	 * @param int $plan_id Plan.
+	 */
+	private static function real_holder( int $plan_id ): bool {
+		$class = '\\BuddyNextPro\\Membership\\SubscriptionService';
+		if ( ! class_exists( $class ) ) {
+			return false;
+		}
+		$after = 0;
+		do {
+			$rows = ( new $class() )->access_holders_page( $plan_id, $after, 200 ); // Subscription => person.
+			foreach ( $rows as $after => $user_id ) {
+				if ( get_userdata( $user_id ) && ! get_user_meta( $user_id, People::FLAG, true ) ) {
+					return true;
+				}
+			}
+		} while ( $rows );
+		return false;
 	}
 
 	/**
@@ -664,7 +714,7 @@ final class BuddyNext extends Provider {
 		}
 
 		$albums = \BuddyNext\Media\MediaClient::albums();
-		if ( ! is_object( $albums ) || ! method_exists( $albums, 'create' ) ) {
+		if ( ! is_object( $albums ) || ! method_exists( $albums, 'create' ) || ! method_exists( $albums, 'add_items' ) ) {
 			return;
 		}
 		$space_svc = new \BuddyNext\Spaces\SpaceService();
@@ -784,7 +834,7 @@ final class BuddyNext extends Provider {
 		}
 
 		$messaging = class_exists( '\BuddyNext\Media\MediaClient' ) ? \BuddyNext\Media\MediaClient::messaging() : null;
-		if ( is_object( $messaging ) && method_exists( $messaging, 'find_or_create_conversation' ) ) {
+		if ( is_object( $messaging ) && method_exists( $messaging, 'find_or_create_conversation' ) && method_exists( $messaging, 'send_message' ) ) {
 			foreach ( $this->content()['threads'] as $t ) {
 				list( $a, $b, $messages ) = $t;
 				$a                        = $ctx->person( $a );
@@ -941,6 +991,13 @@ final class BuddyNext extends Provider {
 				$storage->delete( 'avatar', 'user', $id );
 				$storage->delete( 'cover', 'user', $id );
 				return true;
+			case 'plan':
+				if ( ! has_action( 'buddynext_demo_remove' ) ) {
+					return false; // BuddyNext Pro is off: the plan waits for it.
+				}
+				/** This action is documented in BuddyNext, includes/Demo/DemoDataService.php */
+				do_action( 'buddynext_demo_remove', $row->meta ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- BuddyNext's own hook.
+				return ! ( new \BuddyNextPro\Membership\MembershipTierService() )->get_tier( $id );
 			case 'hashtag':
 				return $this->remove_hashtag( $id, (string) ( $row->meta['slug'] ?? '' ) );
 		}
@@ -984,13 +1041,26 @@ final class BuddyNext extends Provider {
 	}
 
 	/**
-	 * A space one of the site's own members posted in or made an album in, or a category a kept space uses.
+	 * {@inheritDoc}
+	 *
+	 * @param object $row Ledger row.
+	 */
+	public function settings_kept_with( object $row ): array {
+		return 'plan' === $row->object_type ? array( 'buddynext_features' ) : array();
+	}
+
+	/**
+	 * A space one of the site's own members posted in or made an album in, a category a kept space uses, or a plan a member is on.
 	 *
 	 * @param object $row Ledger row.
 	 * @param bool   $ask Only asking, for the list before a removal: change nothing.
 	 */
 	public function kept_for_owner( object $row, bool $ask = false ): string {
 		$id = (int) $row->object_id;
+		if ( 'plan' === $row->object_type ) {
+			$tiers = '\\BuddyNextPro\\Membership\\MembershipTierService';
+			return self::real_holder( $id ) ? (string) ( ( new $tiers() )->get_tier( $id )['name'] ?? '' ) : '';
+		}
 		if ( 'space_category' === $row->object_type ) {
 			$svc    = new \BuddyNext\Spaces\SpaceCategoryService();
 			$spaces = new \BuddyNext\Spaces\SpaceService();
@@ -1339,13 +1409,19 @@ final class BuddyNext extends Provider {
 	 * Pages for the menu.
 	 */
 	public function menu_items(): array {
-		return self::page_links(
+		$links = self::page_links(
 			array(
 				'buddynext_page_activity' => __( 'Activity', 'wbcom-demo-installer' ),
 				'buddynext_page_people'   => __( 'Members', 'wbcom-demo-installer' ),
 				'buddynext_page_spaces'   => __( 'Spaces', 'wbcom-demo-installer' ),
 			)
 		);
+		if ( has_filter( 'buddynext_demo_extras' ) ) {
+			foreach ( self::page_links( array( 'buddynext_pro_page_membership' => __( 'Membership', 'wbcom-demo-installer' ) ) ) as $link ) {
+				$links[] = $link + array( 'minor' => true );
+			}
+		}
+		return $links;
 	}
 
 	/**

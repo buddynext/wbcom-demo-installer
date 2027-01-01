@@ -143,6 +143,17 @@ return array(
 		19 => array( 'Accessibility' ),
 		24 => array( 'Career', 'Remote work' ),
 	),
+	// Jetonomy Pro: a poll on a topic, by the topic's place in the list below.
+	'polls'      => array(
+		17 => array(
+			'question' => 'Which kind of meetup would you come to first?',
+			'options'  => array( 'A relaxed evening with drinks', 'A short talk and questions', 'A hands-on workshop', 'A walk around the city' ),
+		),
+		18 => array(
+			'question' => 'How long should a mentoring pair work together?',
+			'options'  => array( 'One month', 'Three months', 'As long as both want' ),
+		),
+	),
 	// [ space slug, author index, title, body, replies (their lines), accepted answer or false ].
 	'topics'     => array(
 		array( 'announcements', 10, 'Welcome to the community forums', 'This is the place for longer conversations than the feed allows. Start a discussion, ask a question, or suggest an idea. Please read the guidelines in the pinned post and be kind.', array( 'Glad to be here. The space cards make it easy to find where to post.', 'Thanks for setting this up. Is there a space for off-topic chat?', 'Yes, The Lounge in the community spaces is the place for that.', 'Read the guidelines, all clear. Looking forward to it.', 'Hello everyone, first post from me!', 'Nice and tidy. The accepted answers will save a lot of repeat questions.' ), false ),

@@ -58,6 +58,8 @@ No. They stay, and so does the place they are in:
 | Page or blog post | You edited it after the demo was built. Its photos stay too |
 | Photo, such as a product or course photo | It is on your own page, post or product |
 | Menu | You added your own link. Only the demo's links go |
+| BuddyNext Pro membership plan | A real person is on it. Memberships stay switched on |
+| WPMediaVerse Pro challenge or battle | A real person entered it. Compete stays switched on |
 
 Each one becomes yours, and the report names it. What a member did on any other sample item goes with that item, such as a reply to a sample topic, an enrollment in a sample course or an order for a sample service.
 
