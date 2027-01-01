@@ -480,6 +480,16 @@ abstract class Provider {
 	}
 
 	/**
+	 * Pictures the product ships for its own demo. In an AI build the home page and the pages can use one that shows the
+	 * site's subject.
+	 *
+	 * @return string[] Full paths, inside the plugins folder.
+	 */
+	public function ai_pictures(): array {
+		return array();
+	}
+
+	/**
 	 * Settings that present this product at its best in a demo, applied before its content.
 	 * Option name => value; an array value is merged into an array option; "transient:<name>" => null
 	 * clears a one-time activation redirect. "Start my real site" keeps

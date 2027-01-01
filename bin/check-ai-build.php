@@ -22,7 +22,42 @@ function wp_date( $format, $time ) {
 function sanitize_title( $s ) {
 	return strtolower( str_replace( ' ', '-', $s ) );
 }
+function __( $s ) {
+	return $s;
+}
+function sanitize_key( $s ) {
+	return strtolower( $s );
+}
+function is_wp_error( $x ) {
+	return $x instanceof WP_Error;
+}
+function wp_json_encode( $x, $flags = 0 ) {
+	return json_encode( $x, $flags );
+}
+function get_option( $key, $default = false ) {
+	return $GLOBALS['options'][ $key ] ?? $default;
+}
+function update_option( $key, $value ) {
+	$GLOBALS['options'][ $key ] = $value;
+}
+function apply_filters( $hook, $value, ...$args ) {
+	return 'wbcom_demo_ai_pre_json' === $hook ? $GLOBALS['ai']( $args[0] ) : $value;
+}
+class WP_Error {
+	public function __construct( private $code, private $message = '' ) {}
+	public function get_error_code() {
+		return $this->code;
+	}
+	public function get_error_message() {
+		return $this->message;
+	}
+}
 define( 'DAY_IN_SECONDS', 86400 );
+define( 'WBCOM_DEMO_DIR', ABSPATH . '/' );
+spl_autoload_register( static function ( $class ) {
+	$file = ABSPATH . '/src/' . str_replace( array( 'WbcomDemo\\', '\\' ), array( '', '/' ), $class ) . '.php';
+	is_readable( $file ) && require $file;
+} );
 foreach ( array( 'Core/Provider', 'Ai/Pack', 'Providers/Eventonomy', 'Providers/Jetonomy' ) as $class ) {
 	require ABSPATH . "/src/$class.php";
 }
@@ -61,7 +96,33 @@ $at     = static function ( int $n, string $name ) use ( $events, $own, $brief )
 };
 $files  = array( 'a.webp', 'b.webp', 'c.webp', 'd.webp' );
 $photos = Pack::choose( $files, array( 'a.webp' => 'run.webp', 'b.webp' => 'run.webp', 'c.webp' => 'run.webp', 'd.webp' => 'none' ), array( 'run.webp', 'brunch.jpg', 'coffee-and-friends.jpg' ) );
+// An AI whose answers hold six texts at most, and one text it never finishes.
+$sent   = array();
+$write  = static function ( array $texts, callable $ai ) use ( $make, &$sent ): \WbcomDemo\Core\State {
+	$sent               = array();
+	$GLOBALS['options'] = array();
+	$GLOBALS['ai']      = static function ( string $prompt ) use ( $ai, &$sent ) {
+		$items  = json_decode( substr( $prompt, strrpos( $prompt, "\n\n[" ) ), true );
+		$sent[] = count( $items );
+		return $ai( $items ) ?? array( 'items' => array_map( static fn( $i ) => array( 'id' => $i['id'], 'text' => 'New ' . $i['text'] ), $items ) );
+	};
+	$state = new \WbcomDemo\Core\State();
+	( new ReflectionMethod( Pack::class, 'ask' ) )->invoke( null, $make( 'Jetonomy' ), array_map( static fn( $t ) => array( 'text' => $t, 'photo' => '' ), $texts ), $state, array(), null );
+	return $state;
+};
+$texts  = array_map( static fn( $n ) => "Text $n", range( 1, 20 ) );
+$long_a = $write( $texts, static fn( $items ) => count( $items ) > 6 ? new WP_Error( 'wbcom_demo_ai_long', 'too long' ) : null );
+$sizes  = $sent;
+$long_b = $write( $texts, static fn( $items ) => in_array( 'Text 1', array_column( $items, 'text' ), true ) ? new WP_Error( 'wbcom_demo_ai_long', 'too long' ) : null );
+$off    = $write( $texts, static fn() => new WP_Error( 'wbcom_demo_ai_failed', 'no answer' ) );
+$tries  = $sent;
+$style  = array( \WbcomDemo\Providers\Theme::class, 'button_style' );
 $tests  = array(
+	'an answer that is too long is asked again in halves, never the same request twice' => array( 20, 10, 5, 5, 10, 5, 5 ) === $sizes && 20 === count( $long_a->get( 'ai_maps' )['jetonomy'] ) && ! $long_a->get( 'ai_sampled' ) && ! $long_a->get( 'notes' ),
+	'only the part that still fails keeps sample text, and the finish screen says so' => 15 === count( $long_b->get( 'ai_maps' )['jetonomy'] ) && array( 'jetonomy' ) === $long_b->get( 'ai_sampled' ) && 1 === count( $long_b->get( 'notes' ) ) && ! $long_b->get( 'warnings' ),
+	'an AI that does not answer is asked twice, not in halves' => array( 20, 20 ) === $tries && array( 'jetonomy' ) === $off->get( 'ai_sampled' ),
+	'a name of another product is not used again, a text that mentions it may' => array( 'Help' => 'Race Day', 'Say' => 'Pacing Talk' ) === Pack::own_names( array( 'News' => 'pacing talk', 'Help' => 'Race Day', 'Say' => 'Pacing Talk' ), array( 'News', 'Help' ), array( 'Pacing Talk' ) ),
+	'the sign-in links leave room for the whole site name on a phone' => array( 'text-button', 'only-text', '', '' ) === array_map( $style, array( 'Leeds Run', 'First Mile Bristol', 'The Back of the Pack', 'Streetwalkers Club' ) ),
 	'a promised name goes to a plain event, never one that is online or full' => array( 'Jazz' => 'Saturday First 5K', 'Food' => 'Tuesday Run-Walk', 'Games' => 'Pacing Talk' ) === $given,
 	'a promised morning run is on its day, in the morning, at its venue' => array( 'Sat', '09:00-11:00', false, false, 'Roof' ) === $at( 1, 'Saturday First 5K' ),
 	'a promised weekly evening repeats, in the evening' => array( 'Tue', '18:30-19:30', true, false, 'Park' ) === $at( 3, 'Tuesday Run-Walk' ),

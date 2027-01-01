@@ -105,6 +105,10 @@ Yes. Nothing you kept depends on it. If sample content is still on the site, uni
 * Improve  - With MediaShield and Learnomy in one demo, the film in the photography course plays as a protected video (needs Learnomy 2.5.1).
 * Fix      - The Products step shows how many courses, events and listings the demo makes; it counted an older set.
 * Improve  - The sample people teach and take the courses; Learnomy no longer adds nine people of its own (needs Learnomy 2.5.1).
+* Fix      - AI builds: when the AI's answer is too long, the Assistant asks again in smaller parts. If some texts are still our samples, the finish screen names the product, and the home page leaves out member posts about another subject.
+* Fix      - AI builds: a forum or space no longer gets the same name as an event or another product's item.
+* Improve  - AI builds: the home page and the pages can show a photo from your active products when it fits your site better.
+* Improve  - On BuddyX 5.3.3 a demo uses a slim header: a logo up to 40 pixels high, and Log in and Register as buttons. On BuddyX Pro a long site name shows in full on phones.
 * Improve  - AI builds: courses, categories and teachers fit your business (needs Learnomy 2.5.1), and when a photo cannot be downloaded the next result is tried.
 * Improve  - BuddyNext demos: sample profiles show an age on About, never the full birth date. Remove everything puts the Birth Date setting back.
 * Improve  - Before a removal, the list names each space, forum, event, page and menu that stays because you or a member uses it, and the number of items is exact (events need Eventonomy 2.2.3).

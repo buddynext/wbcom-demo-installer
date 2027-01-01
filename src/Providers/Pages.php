@@ -285,7 +285,8 @@ final class Pages extends Provider {
 						'overlayColor'       => '#111111', // Titles stay readable on bright photos.
 					)
 				) . ' /-->',
-				Blocks::section( Blocks::heading( __( 'Latest posts', 'wbcom-demo-installer' ), 2, false, true ) . self::posts_block( $all, 'grid', 9 ) ),
+				// As wide as the categories above, which fill the theme's own column.
+				'<!-- wp:group {"style":{"spacing":{"margin":{"top":"48px","bottom":"48px"}}},"layout":{"type":"default"}} --><div class="wp-block-group" style="margin-top:48px;margin-bottom:48px">' . Blocks::heading( __( 'Latest posts', 'wbcom-demo-installer' ), 2, false, true ) . self::posts_block( $all, 'grid', 9 ) . '</div><!-- /wp:group -->',
 			),
 		);
 		$titles = array(

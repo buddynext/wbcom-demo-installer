@@ -405,7 +405,7 @@ final class Engine {
 		$state->set( 'style', 'demo' === $look ? Looks::pick( '' !== $style ? $style : Layouts::look( $layout ), '' !== $demo ? $demo : $recipe ) : '' );
 		unset( $brief['style'] );
 		$brief = $brief && \WbcomDemo\Ai\Assistant::available() ? self::brief( $brief ) : array();
-		$state->set( 'brief', $brief )->set( 'ai_maps', array() );
+		$state->set( 'brief', $brief )->set( 'ai_maps', array() )->set( 'ai_sampled', array() );
 		if ( '' !== ( $brief['timezone'] ?? '' ) && ! get_option( 'timezone_string' ) && ! (float) get_option( 'gmt_offset' ) ) {
 			// Still WordPress's default: the site keeps the time of its place, or an evening event is on the next day in the calendar.
 			Snapshot::write( 'timezone_string', $brief['timezone'] );
@@ -607,13 +607,8 @@ final class Engine {
 			if ( $provider && ! in_array( $id, $failed, true ) ) {
 				try {
 					if ( str_starts_with( (string) $step, self::AI_STEP ) ) {
-						// AI never stops a build: a chunk that fails keeps the curated text and says so.
-						$why = \WbcomDemo\Ai\Pack::write( $provider, (int) substr( (string) $step, strlen( self::AI_STEP ) ), $state );
-						if ( '' !== $why ) {
-							$warnings   = (array) $state->get( 'warnings' );
-							$warnings[] = sprintf( '%s: %s', $provider->label(), $why );
-							$state->set( 'warnings', array_values( array_unique( $warnings ) ) );
-						}
+						// AI never stops a build: text that fails keeps the curated one, with a note on the finish screen.
+						\WbcomDemo\Ai\Pack::write( $provider, (int) substr( (string) $step, strlen( self::AI_STEP ) ), $state );
 					} elseif ( self::PHOTO_STEP === $step ) {
 						if ( \WbcomDemo\Ai\Photos::step( $state ) ) {
 							array_unshift( $queue, $item ); // More photos to fetch: same step next request.

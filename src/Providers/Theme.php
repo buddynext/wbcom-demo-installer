@@ -211,11 +211,36 @@ final class Theme extends Provider {
 			$privacy = 'Reign' === $theme ? get_the_privacy_policy_link() : ''; // BuddyX and BuddyX Pro print it themselves.
 			Snapshot::write( 'theme_mod:' . $line, '&copy; [current_year] [site_title]' . ( $privacy ? ' &middot; ' . $privacy : '' ) ); // The themes fill in the year and name.
 		}
-		if ( 'BuddyX Pro' === $theme && '' === (string) get_theme_mod( 'site_header_button_style', '' ) ) {
-			// On a phone the buttons share a line with the name, which this theme keeps at 24px: a long word would break in two.
-			$longest = max( array_map( 'mb_strlen', explode( ' ', wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES ) ) ) );
-			Snapshot::write( 'theme_mod:site_header_button_style', $longest > 8 && ! get_theme_mod( 'custom_logo' ) ? 'only-text' : 'text-button' );
+		if ( 'BuddyX' === $theme && '' === (string) get_theme_mod( 'site_logo_size', '' ) ) {
+			Snapshot::write( 'theme_mod:site_logo_size', 'compact' ); // BuddyX 5.3.3 and later; an older copy ignores it.
 		}
+		if ( in_array( $theme, array( 'BuddyX', 'BuddyX Pro' ), true ) && '' === (string) get_theme_mod( 'site_header_button_style', '' ) ) {
+			// BuddyX shows icons on phones whatever the style is; BuddyX Pro keeps the buttons beside the name.
+			$style = 'BuddyX' === $theme || get_theme_mod( 'custom_logo' ) ? 'text-button' : self::button_style( wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES ) );
+			if ( '' !== $style ) {
+				Snapshot::write( 'theme_mod:site_header_button_style', $style );
+			}
+		}
+	}
+
+	/**
+	 * BuddyX Pro's sign-in links that leave the site's name whole on a phone: it has two lines there, of about 8 letters
+	 * beside two buttons, 10 beside plain words, and more beside icons, the theme's default.
+	 *
+	 * @param string $name Site name.
+	 * @return string The theme's setting, '' for its default.
+	 */
+	public static function button_style( string $name ): string {
+		foreach ( array(
+			8  => 'text-button',
+			10 => 'only-text',
+		) as $room => $style ) {
+			$lines = explode( "\n", wordwrap( $name, $room, "\n" ) );
+			if ( count( $lines ) <= 2 && max( array_map( 'mb_strlen', $lines ) ) <= $room ) {
+				return $style;
+			}
+		}
+		return '';
 	}
 
 	/**

@@ -156,6 +156,13 @@ final class Eventonomy extends Provider {
 
 	/**
 	 * {@inheritDoc}
+	 */
+	public function ai_pictures(): array {
+		return (array) glob( WP_PLUGIN_DIR . '/eventonomy/assets/demo/*.webp' );
+	}
+
+	/**
+	 * {@inheritDoc}
 	 *
 	 * @param array<int|string,mixed> $content Content, in the product's own shape.
 	 * @param array<string,mixed>     $brief   The idea the owner picked.

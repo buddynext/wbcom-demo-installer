@@ -148,26 +148,57 @@ final class Pack {
 	 * @param Provider $provider Provider.
 	 * @param int      $chunk    Chunk number.
 	 * @param State    $state    Build state.
-	 * @return string Empty when the chunk was used, else why it was not (for the build's warnings).
 	 */
-	public static function write( Provider $provider, int $chunk, State $state ): string {
-		$parts = self::split( self::texts( $provider->id() ) );
-		$part  = $parts[ $chunk ] ?? array();
+	public static function write( Provider $provider, int $chunk, State $state ): void {
+		$id    = $provider->id();
+		$known = (array) ( ( (array) $state->get( 'ai_maps' ) )[ $id ] ?? array() );
+		// Without what an interrupted try of this step already wrote.
+		$part = array_filter( self::split( self::texts( $id ) )[ $chunk ] ?? array(), static fn( array $t ): bool => ! isset( $known[ $t['text'] ] ) );
 		if ( ! $part ) {
-			return '';
+			return;
 		}
 		// The pages and a home page opening show the site's subject, so the AI picks their photos too; elsewhere the text is about the photo.
-		$ours = 'pages' === $provider->id() || '' !== \WbcomDemo\Core\AbilityDemo::ns( $provider );
-		$map  = self::ask( $provider, $part, $state, self::names( $provider, self::curated( $provider ) ), $ours ? array() : null, 'photos/' );
-		if ( is_string( $map ) ) {
-			return $map;
-		}
-		$maps                    = (array) $state->get( 'ai_maps' );
-		$maps[ $provider->id() ] = array_merge( (array) ( $maps[ $provider->id() ] ?? array() ), $map );
-		$state->set( 'ai_maps', $maps );
-		self::$maps = $maps;
+		$ours = 'pages' === $id || '' !== \WbcomDemo\Core\AbilityDemo::ns( $provider );
+		self::ask( $provider, $part, $state, self::names( $provider, self::curated( $provider ) ), $ours ? self::product_pictures( $state ) : null, 'photos/' );
 		$provider->forget_content(); // WP-CLI runs every step in one process: the next read must see the pack.
-		return '';
+	}
+
+	/**
+	 * The pictures the site's products ship, for the home page and the pages: one may show the site's subject when ours do not.
+	 *
+	 * @param State $state Build state.
+	 * @return string[] Full paths.
+	 */
+	private static function product_pictures( State $state ): array {
+		$out = array();
+		foreach ( (array) $state->get( 'include' ) as $id ) {
+			$provider = Registry::get( (string) $id );
+			$out      = array_merge( $out, $provider && $provider->available() ? $provider->ai_pictures() : array() );
+		}
+		return $out;
+	}
+
+	/**
+	 * Whether some of a product's texts in this build are still the samples, because the AI did not finish them.
+	 *
+	 * @param string $id Provider id.
+	 */
+	public static function sampled( string $id ): bool {
+		return in_array( $id, (array) ( new State() )->get( 'ai_sampled' ), true );
+	}
+
+	/**
+	 * Add new texts to the build's map, saved at once: a request that is cut off later keeps them.
+	 *
+	 * @param string               $id    Provider id.
+	 * @param array<string,string> $map   Original => new.
+	 * @param State                $state Build state.
+	 */
+	private static function learn( string $id, array $map, State $state ): void {
+		$maps        = (array) $state->get( 'ai_maps' );
+		$maps[ $id ] = array_merge( (array) ( $maps[ $id ] ?? array() ), $map );
+		$state->set( 'ai_maps', $maps )->save();
+		self::$maps = $maps;
 	}
 
 	/**
@@ -214,20 +245,83 @@ final class Pack {
 		self::collect( $provider->ai_fit( self::swap( $content, array_intersect_key( $known, array_flip( $names ) ) ), $brief ), $skip, array_flip( array_merge( $provider->ai_keep(), array( (string) ( $brief['city'] ?? '' ) ) ) ), '', $found );
 		$todo = array_values( array_filter( $found, static fn( array $t ): bool => ! isset( $known[ $t['text'] ] ) && ! in_array( $t['text'], $known, true ) ) );
 		foreach ( self::split( $todo ) as $part ) {
-			$map = self::ask( $provider, $part, $state, $names, self::pictures( $content ) );
-			if ( is_string( $map ) ) {
-				$state->set( 'notes', array_values( array_unique( array_merge( (array) $state->get( 'notes' ), array( $provider->label() . ': ' . $map ) ) ) ) );
-				return; // The product's own text is used for the rest.
+			if ( ! self::ask( $provider, $part, $state, $names, self::pictures( $content ) ) ) {
+				return; // The AI does not answer: the product's own text is used for the rest.
 			}
-			$known       = array_merge( $known, $map );
-			$maps[ $id ] = $known; // Saved per chunk, so the next chunk's check sees what is taken.
-			$state->set( 'ai_maps', $maps );
-			self::$maps = $maps;
 		}
 	}
 
 	/**
-	 * Ask the AI to rewrite one chunk; the checked map, or why it was not used.
+	 * Have one chunk rewritten into the build's map. An answer that is too long or unusable is asked for again in halves;
+	 * what still fails keeps the sample text, and the finish screen says which product has some.
+	 *
+	 * @param Provider                                                $provider Provider.
+	 * @param array<int,array{text:string,photo:string,when?:string}> $part     Texts, by index.
+	 * @param State                                                   $state    Build state.
+	 * @param string[]                                                $names    See request().
+	 * @param string[]|null                                           $own      See request().
+	 * @param string                                                  $dir      See request().
+	 * @param int                                                     $halved   How often this chunk was halved.
+	 * @return bool False when the AI gave no answer at all, so asking for more is no use.
+	 */
+	private static function ask( Provider $provider, array $part, State $state, array $names, ?array $own, string $dir = '', int $halved = 0 ): bool {
+		$map = self::request( $provider, $part, $state, $names, $own, $dir );
+		if ( is_wp_error( $map ) && ! $halved && 'wbcom_demo_ai_long' !== $map->get_error_code() ) {
+			$map = self::request( $provider, $part, $state, $names, $own, $dir ); // Once more: a model can fail its output format on one try and pass on the next.
+		}
+		if ( ! is_wp_error( $map ) ) {
+			self::learn( $provider->id(), $map, $state );
+			return true;
+		}
+		$answered = in_array( $map->get_error_code(), array( 'wbcom_demo_ai_long', 'wbcom_demo_ai_shape' ), true );
+		if ( $answered && count( $part ) > 1 && $halved < 2 ) {
+			$ok = true;
+			foreach ( array_chunk( $part, (int) ceil( count( $part ) / 2 ), true ) as $half ) {
+				$ok = $ok && self::ask( $provider, $half, $state, $names, $own, $dir, $halved + 1 );
+			}
+			return $ok;
+		}
+		/* translators: 1: product name, 2: reason. */
+		$note = sprintf( __( '%1$s: some texts are still our samples. Edit them, or build the demo again. Reason: %2$s', 'wbcom-demo-installer' ), $provider->label(), $map->get_error_message() );
+		$state->set( 'notes', array_values( array_unique( array_merge( (array) $state->get( 'notes' ), array( $note ) ) ) ) );
+		$state->set( 'ai_sampled', array_values( array_unique( array_merge( (array) $state->get( 'ai_sampled' ), array( $provider->id() ) ) ) ) )->save();
+		return $answered;
+	}
+
+	/**
+	 * The names other products of this site have: promised for them, or already given to their items.
+	 *
+	 * @param string $id    Provider id.
+	 * @param State  $state Build state.
+	 * @return string[]
+	 */
+	private static function names_elsewhere( string $id, State $state ): array {
+		$named = (array) ( ( (array) $state->get( 'brief' ) )['named'] ?? array() );
+		$out   = array();
+		foreach ( (array) $state->get( 'ai_maps' ) as $other => $map ) {
+			$provider = $other !== $id ? Registry::get( (string) $other ) : null;
+			$out      = $provider ? array_merge( $out, array_values( array_intersect_key( (array) $map, array_flip( self::names( $provider, self::curated( $provider ) ) ) ) ) ) : $out;
+		}
+		$own = (array) ( $named[ $id ] ?? array() );
+		unset( $named[ $id ] );
+		return array_values( array_unique( array_diff( array_merge( $out, ...array_values( array_map( static fn( $promised ): array => array_values( (array) $promised ), $named ) ) ), $own ) ) );
+	}
+
+	/**
+	 * Leave out a new name that another product of the site already has: a forum is not called like an event.
+	 *
+	 * @param array<string,string> $map       Original => new.
+	 * @param string[]             $names     Originals that are names.
+	 * @param string[]             $elsewhere Names of other products.
+	 * @return array<string,string>
+	 */
+	public static function own_names( array $map, array $names, array $elsewhere ): array {
+		$taken = array_flip( array_map( 'mb_strtolower', $elsewhere ) );
+		return array_filter( $map, static fn( string $text, string $was ): bool => ! in_array( $was, $names, true ) || ! isset( $taken[ mb_strtolower( $text ) ] ), ARRAY_FILTER_USE_BOTH );
+	}
+
+	/**
+	 * One request to rewrite a chunk; the checked map, or why it was not used.
 	 *
 	 * @param Provider                                                $provider Provider.
 	 * @param array<int,array{text:string,photo:string,when?:string}> $part     Texts, by index.
@@ -235,9 +329,9 @@ final class Pack {
 	 * @param string[]                                                $names    Texts that name the product's main items (names()).
 	 * @param string[]|null                                           $own      The product's own pictures, when the AI picks each photo from them and ours; null keeps the photos.
 	 * @param string                                                  $dir      How this content writes the path of our photos; '' for a product's own content, which takes a full path.
-	 * @return array<string,string>|string
+	 * @return array<string,string>|\WP_Error
 	 */
-	private static function ask( Provider $provider, array $part, State $state, array $names = array(), ?array $own = null, string $dir = '' ) {
+	private static function request( Provider $provider, array $part, State $state, array $names, ?array $own, string $dir ) {
 		$brief = (array) $state->get( 'brief' );
 		$known = (array) ( ( (array) $state->get( 'ai_maps' ) )[ $provider->id() ] ?? array() );
 		$swap  = null === $own || ( '' !== $dir && '' !== (string) ( $brief['photos'] ?? '' ) ); // An open image source replaces our photos by search words; a product's own stay out of it.
@@ -268,20 +362,19 @@ final class Pack {
 				)
 			);
 		}
-		$library = $pick ? self::library( (array) $own, (array) $state->get( 'ai_maps' ), count( $pick ) ) : array();
-		$ask     = static fn() => Assistant::json( self::system( $brief, (bool) $library ), self::prompt( $provider, $brief, $items, $promised, $library ), self::schema( $replace || $library ), 8000 );
-		$answer  = $ask();
+		$paths     = array_combine( array_map( 'basename', (array) $own ), (array) $own ); // The AI sees file names only.
+		$library   = $pick ? self::library( array_keys( $paths ), (array) $state->get( 'ai_maps' ), count( $pick ) ) : array();
+		$elsewhere = $names ? self::names_elsewhere( $provider->id(), $state ) : array();
+		$answer    = Assistant::json( self::system( $brief, (bool) $library ), self::prompt( $provider, $brief, $items, $promised, $library, $elsewhere ), self::schema( $replace || $library ), 8000 );
 		if ( is_wp_error( $answer ) ) {
-			$answer = $ask(); // Once more: a model can fail its output format on one try and pass on the next.
-		}
-		if ( is_wp_error( $answer ) ) {
-			return $answer->get_error_message();
+			return $answer;
 		}
 		// New texts this product already uses, so a later chunk cannot reuse one for a different original.
 		$map = self::check( $part, $answer, array_flip( $known ), $promised );
 		if ( count( $map ) < 0.6 * count( $part ) ) {
-			return __( 'the AI text did not pass the check, so the sample text was used', 'wbcom-demo-installer' );
+			return new \WP_Error( 'wbcom_demo_ai_shape', __( 'The AI text did not pass the check.', 'wbcom-demo-installer' ) );
 		}
+		$map = self::own_names( $map, $names, $elsewhere );
 		// A promised name the AI gave to no item goes to the next one that can take it: the owner was told it will be there.
 		foreach ( array_diff( $promised, $map ) as $name ) {
 			foreach ( $names as $old ) {
@@ -305,7 +398,7 @@ final class Pack {
 			}
 			$from = '' !== $dir ? $dir : WBCOM_DEMO_DIR . 'media/photos/';
 			foreach ( $library ? self::choose( array_keys( $pick ), $queries, $library ) : array() as $file => $chosen ) {
-				$map[ $dir . $file ] = in_array( $chosen, (array) $own, true ) ? $chosen : $from . $chosen;
+				$map[ $dir . $file ] = $paths[ $chosen ] ?? $from . $chosen;
 			}
 		}
 		return $map;
@@ -619,12 +712,16 @@ final class Pack {
 	 * @param array<int,array<string,string>> $items    Texts with ids.
 	 * @param string[]                        $promised Names items here must get.
 	 * @param string[]                        $library  Picture files to choose from.
+	 * @param string[]                        $taken    Names other parts of the site have.
 	 */
-	private static function prompt( Provider $provider, array $brief, array $items, array $promised = array(), array $library = array() ): string {
+	private static function prompt( Provider $provider, array $brief, array $items, array $promised = array(), array $library = array(), array $taken = array() ): string {
 		$guide = Guides::get( $provider->id() );
 		$guide = '' !== $guide ? "\n\nWhat good content is here: " . $guide : '';
 		if ( $promised ) {
 			$guide .= "\n\nThe owner was promised these by name: \"" . implode( '", "', $promised ) . '". Give each to one id marked "item": "name", the one it suits best, as exactly that text, and write the texts that follow it about that.';
+		}
+		if ( $taken ) {
+			$guide .= "\n\nOther parts of the site already have these names, so give none of them to an item here: \"" . implode( '", "', $taken ) . '".';
 		}
 		if ( $library ) {
 			$guide .= "\n\nPictures to choose from: " . implode( ', ', $library );
@@ -649,11 +746,14 @@ final class Pack {
 	 * Which parts this site has and has not, so no text sends people to one that is missing.
 	 */
 	private static function parts(): string {
-		$has  = (array) ( new State() )->get( 'include' );
+		$has = (array) ( new State() )->get( 'include' );
+		if ( ! $has ) {
+			return '';
+		}
 		$all  = array_keys( Ideas::products() );
 		$name = static fn( array $ids ): string => implode( ', ', array_map( array( Understand::class, 'label' ), $ids ) );
 		$not  = array_diff( $all, $has, array( 'pages' ) );
-		return $has && $not ? 'Its parts: ' . $name( array_diff( array_intersect( $all, $has ), array( 'pages' ) ) ) . '. It does not have these, so no text mentions them or what people do there: ' . $name( $not ) . '.' : '';
+		return $not ? 'Its parts: ' . $name( array_diff( array_intersect( $all, $has ), array( 'pages' ) ) ) . '. It does not have these, so no text mentions them or what people do there: ' . $name( $not ) . '.' : '';
 	}
 
 	/**

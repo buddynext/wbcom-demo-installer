@@ -1271,18 +1271,20 @@ final class BuddyNext extends Provider {
 		$section = $heading;
 		if ( Blocks::has( 'buddynext/members-showcase' ) ) {
 			// BuddyNext's own blocks: live, server-rendered, edited in the block editor like any block.
-			$section .= Blocks::split(
-				Blocks::dynamic(
-					'buddynext/members-showcase',
-					array(
-						// The sample people with their portraits, by id: other products' demos add members of their own
-						// (students, instructors) who would otherwise be the newest.
-						'source'  => 'picked',
-						'userIds' => array_slice( array_map( 'intval', $ctx->people() ), 0, 6 ),
-						'count'   => 6,
-						'layout'  => 'list',
-					)
-				),
+			$sampled  = \WbcomDemo\Ai\Pack::sampled( $this->id() ); // Posts the AI did not finish are about another subject: members only.
+			$members  = Blocks::dynamic(
+				'buddynext/members-showcase',
+				array(
+					// The sample people with their portraits, by id: other products' demos add members of their own
+					// (students, instructors) who would otherwise be the newest.
+					'source'  => 'picked',
+					'userIds' => array_slice( array_map( 'intval', $ctx->people() ), 0, $sampled ? 8 : 6 ),
+					'count'   => $sampled ? 8 : 6, // Full rows of four, or beside the feed.
+					'layout'  => $sampled ? 'grid' : 'list',
+				)
+			);
+			$section .= $sampled ? $members : Blocks::split(
+				$members,
 				Blocks::dynamic(
 					'buddynext/community-activity',
 					array(
@@ -1405,6 +1407,12 @@ final class BuddyNext extends Provider {
 					'sections' => array( $spaces ),
 				);
 			default:
+				if ( \WbcomDemo\Ai\Pack::sampled( $this->id() ) ) { // No posts about another subject: see home().
+					return array(
+						'opening'  => $words . $cards,
+						'sections' => array( $spaces ),
+					);
+				}
 				return array(
 					'opening'  => Blocks::split( $words, $posts( 4 ), 45 ),
 					'sections' => array( $spaces, $heading . $cards ),

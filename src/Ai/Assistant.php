@@ -124,6 +124,9 @@ final class Assistant {
 			if ( preg_match( '/missing the "content" key|\brefusal\b|PROHIBITED_CONTENT|finish.?reason.{0,20}SAFETY/i', $text->get_error_message() ) ) {
 				return new \WP_Error( 'wbcom_demo_ai_declined', __( 'The AI will not help with this request. Change the description, or pick a starting point yourself.', 'wbcom-demo-installer' ), array( 'status' => 422 ) );
 			}
+			if ( preg_match( '/token.?limit/i', $text->get_error_message() ) ) { // The same request would end the same way: a caller can ask for less.
+				return new \WP_Error( 'wbcom_demo_ai_long', __( 'The AI answer was too long for one request.', 'wbcom-demo-installer' ), array( 'status' => 502 ) );
+			}
 			/* translators: %s: error from the AI connector. */
 			return new \WP_Error( 'wbcom_demo_ai_failed', sprintf( __( 'The AI connector did not answer: %s', 'wbcom-demo-installer' ), $text->get_error_message() ), array( 'status' => 502 ) );
 		}

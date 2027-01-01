@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2027-01-01T07:11:01+00:00\n"
+"POT-Creation-Date: 2027-01-01T13:13:58+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: wbcom-demo-installer\n"
@@ -288,7 +288,7 @@ msgstr ""
 
 #. translators: %s: error from the AI connector.
 #: src/Ai/Ask.php:129
-#: src/Ai/Assistant.php:128
+#: src/Ai/Assistant.php:131
 #, php-format
 msgid "The AI connector did not answer: %s"
 msgstr ""
@@ -309,7 +309,11 @@ msgstr ""
 msgid "The AI will not help with this request. Change the description, or pick a starting point yourself."
 msgstr ""
 
-#: src/Ai/Assistant.php:134
+#: src/Ai/Assistant.php:128
+msgid "The AI answer was too long for one request."
+msgstr ""
+
+#: src/Ai/Assistant.php:137
 msgid "The AI answer could not be read. Try again, or pick a starting point yourself."
 msgstr ""
 
@@ -380,8 +384,14 @@ msgstr ""
 msgid "The AI did not suggest a site this installer can build. Try describing it another way, or pick a starting point yourself."
 msgstr ""
 
-#: src/Ai/Pack.php:283
-msgid "the AI text did not pass the check, so the sample text was used"
+#. translators: 1: product name, 2: reason.
+#: src/Ai/Pack.php:285
+#, php-format
+msgid "%1$s: some texts are still our samples. Edit them, or build the demo again. Reason: %2$s"
+msgstr ""
+
+#: src/Ai/Pack.php:375
+msgid "The AI text did not pass the check."
 msgstr ""
 
 #: src/Ai/Photos.php:88
@@ -462,7 +472,7 @@ msgid "Anyone can look around and join"
 msgstr ""
 
 #: src/Ai/Understand.php:162
-#: src/Core/Engine.php:681
+#: src/Core/Engine.php:676
 msgid "Only members see what is inside"
 msgstr ""
 
@@ -527,7 +537,7 @@ msgid "Courses"
 msgstr ""
 
 #: src/Ai/Understand.php:284
-#: src/Providers/Eventonomy.php:762
+#: src/Providers/Eventonomy.php:769
 #: assets/js/wizard.js:407
 msgid "Events"
 msgstr ""
@@ -591,18 +601,18 @@ msgid "setup"
 msgstr ""
 
 #: src/Core/AbilityDemo.php:250
-#: src/Core/Engine.php:730
+#: src/Core/Engine.php:725
 msgid "sample content"
 msgstr ""
 
 #. translators: %s: picture name, e.g. "Sunlit forest trail".
-#: src/Core/Context.php:253
+#: src/Core/Context.php:256
 #, php-format
 msgid "picture \"%s\""
 msgstr ""
 
 #. translators: %s: picture name, e.g. "Sunlit forest trail".
-#: src/Core/Context.php:253
+#: src/Core/Context.php:256
 msgid "the file could not be copied"
 msgstr ""
 
@@ -673,42 +683,42 @@ msgid "%s: a step stopped the request twice (often the PHP memory limit), so the
 msgstr ""
 
 #. translators: %s: product name.
-#: src/Core/Engine.php:704
+#: src/Core/Engine.php:699
 #, php-format
 msgid "the text for %s"
 msgstr ""
 
-#: src/Core/Engine.php:707
+#: src/Core/Engine.php:702
 msgid "photos for your site"
 msgstr ""
 
-#: src/Core/Engine.php:791
+#: src/Core/Engine.php:786
 #: src/Providers/GeoDirectory.php:666
 #: src/Providers/Listora.php:554
 #: src/Providers/SellServices.php:635
 msgid "categories"
 msgstr ""
 
-#: src/Core/Engine.php:792
+#: src/Core/Engine.php:787
 msgid "images"
 msgstr ""
 
-#: src/Core/Engine.php:793
+#: src/Core/Engine.php:788
 #: src/Providers/Pages.php:98
 #: src/Providers/Pages.php:112
 msgid "pages"
 msgstr ""
 
-#: src/Core/Engine.php:794
+#: src/Core/Engine.php:789
 #: src/Providers/People.php:349
 msgid "accounts"
 msgstr ""
 
-#: src/Core/Engine.php:795
+#: src/Core/Engine.php:790
 msgid "store currency setting"
 msgstr ""
 
-#: src/Core/Engine.php:796
+#: src/Core/Engine.php:791
 #: src/Providers/PeepSo.php:121
 msgid "comments"
 msgstr ""
@@ -926,13 +936,13 @@ msgstr ""
 msgid "%1$s, %2$s"
 msgstr ""
 
-#: src/Core/Provider.php:614
+#: src/Core/Provider.php:624
 msgid "photos on your pages"
 msgstr ""
 
 #: src/Core/Recipes.php:27
 #: src/Providers/BuddyPress.php:841
-#: src/Providers/Theme.php:1006
+#: src/Providers/Theme.php:1031
 #: assets/js/wizard.js:405
 msgid "Community"
 msgstr ""
@@ -987,7 +997,7 @@ msgstr ""
 
 #: src/Providers/BuddyNext.php:87
 #: src/Providers/CareerBoard.php:132
-#: src/Providers/Eventonomy.php:283
+#: src/Providers/Eventonomy.php:290
 #: src/Providers/Jetonomy.php:86
 #: src/Providers/Learnomy.php:166
 #: src/Providers/Listora.php:129
@@ -1015,7 +1025,7 @@ msgid "spaces and sub-spaces"
 msgstr ""
 
 #: src/Providers/BuddyNext.php:140
-#: src/Providers/BuddyNext.php:1329
+#: src/Providers/BuddyNext.php:1331
 msgid "spaces"
 msgstr ""
 
@@ -1043,33 +1053,33 @@ msgstr ""
 msgid "membership plans"
 msgstr ""
 
-#: src/Providers/BuddyNext.php:1328
+#: src/Providers/BuddyNext.php:1330
 #: src/Providers/BuddyPress.php:950
 #: src/Providers/PeepSo.php:375
 msgid "members"
 msgstr ""
 
-#: src/Providers/BuddyNext.php:1421
+#: src/Providers/BuddyNext.php:1429
 msgid "Activity"
 msgstr ""
 
-#: src/Providers/BuddyNext.php:1422
+#: src/Providers/BuddyNext.php:1430
 msgid "Members"
 msgstr ""
 
-#: src/Providers/BuddyNext.php:1423
+#: src/Providers/BuddyNext.php:1431
 msgid "Spaces"
 msgstr ""
 
-#: src/Providers/BuddyNext.php:1427
+#: src/Providers/BuddyNext.php:1435
 msgid "Membership"
 msgstr ""
 
-#: src/Providers/BuddyNext.php:1440
+#: src/Providers/BuddyNext.php:1448
 msgid "Messages"
 msgstr ""
 
-#: src/Providers/BuddyNext.php:1441
+#: src/Providers/BuddyNext.php:1449
 msgid "Notifications"
 msgstr ""
 
@@ -1178,39 +1188,39 @@ msgid "Stores"
 msgstr ""
 
 #. translators: %d: events
-#: src/Providers/Eventonomy.php:293
+#: src/Providers/Eventonomy.php:300
 #, php-format
 msgid "%d events, online and in person, with venues, organizers and RSVPs"
 msgstr ""
 
 #. translators: 1: upcoming events, 2: past events
-#: src/Providers/Eventonomy.php:300
+#: src/Providers/Eventonomy.php:307
 #, php-format
 msgid "%1$d upcoming and %2$d past events, online and in person, with venues, organizers and RSVPs"
 msgstr ""
 
-#: src/Providers/Eventonomy.php:338
+#: src/Providers/Eventonomy.php:345
 msgid "event categories"
 msgstr ""
 
-#: src/Providers/Eventonomy.php:339
-#: src/Providers/Eventonomy.php:645
+#: src/Providers/Eventonomy.php:346
+#: src/Providers/Eventonomy.php:652
 msgid "venues"
 msgstr ""
 
-#: src/Providers/Eventonomy.php:340
+#: src/Providers/Eventonomy.php:347
 msgid "organizers"
 msgstr ""
 
-#: src/Providers/Eventonomy.php:341
+#: src/Providers/Eventonomy.php:348
 msgid "events"
 msgstr ""
 
-#: src/Providers/Eventonomy.php:342
+#: src/Providers/Eventonomy.php:349
 msgid "event images"
 msgstr ""
 
-#: src/Providers/Eventonomy.php:644
+#: src/Providers/Eventonomy.php:651
 msgid "upcoming events"
 msgstr ""
 
@@ -1683,7 +1693,7 @@ msgstr ""
 msgid "From the blog"
 msgstr ""
 
-#: src/Providers/Pages.php:288
+#: src/Providers/Pages.php:289
 msgid "Latest posts"
 msgstr ""
 
@@ -1821,65 +1831,65 @@ msgstr ""
 msgid "home page photo"
 msgstr ""
 
-#: src/Providers/Theme.php:415
+#: src/Providers/Theme.php:440
 msgid "What is inside"
 msgstr ""
 
-#: src/Providers/Theme.php:422
+#: src/Providers/Theme.php:447
 msgid "Create your account"
 msgstr ""
 
-#: src/Providers/Theme.php:423
+#: src/Providers/Theme.php:448
 msgid "Log in"
 msgstr ""
 
-#: src/Providers/Theme.php:475
-#: src/Providers/Theme.php:790
+#: src/Providers/Theme.php:500
+#: src/Providers/Theme.php:815
 #: assets/js/wizard.js:1180
 msgid "Home"
 msgstr ""
 
-#: src/Providers/Theme.php:695
-#: src/Providers/Theme.php:814
+#: src/Providers/Theme.php:720
+#: src/Providers/Theme.php:839
 msgid "Try the demo"
 msgstr ""
 
-#: src/Providers/Theme.php:752
+#: src/Providers/Theme.php:777
 msgid "Menu"
 msgstr ""
 
-#: src/Providers/Theme.php:761
+#: src/Providers/Theme.php:786
 msgid "Main menu"
 msgstr ""
 
 #. translators: %d: number
-#: src/Providers/Theme.php:767
+#: src/Providers/Theme.php:792
 #, php-format
 msgid "Main menu %d"
 msgstr ""
 
-#: src/Providers/Theme.php:803
+#: src/Providers/Theme.php:828
 msgid "More"
 msgstr ""
 
-#: src/Providers/Theme.php:854
+#: src/Providers/Theme.php:879
 msgid "Side panel, members"
 msgstr ""
 
-#: src/Providers/Theme.php:855
+#: src/Providers/Theme.php:880
 msgid "Side panel, visitors"
 msgstr ""
 
-#: src/Providers/Theme.php:1007
+#: src/Providers/Theme.php:1032
 msgid "Explore"
 msgstr ""
 
-#: src/Providers/Theme.php:1008
+#: src/Providers/Theme.php:1033
 msgid "About"
 msgstr ""
 
 #. translators: %s: name of the group of links, such as Community
-#: src/Providers/Theme.php:1131
+#: src/Providers/Theme.php:1156
 #, php-format
 msgid "Footer: %s"
 msgstr ""

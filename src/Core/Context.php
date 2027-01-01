@@ -152,6 +152,9 @@ final class Context {
 	 * @param string $rel Path under media/.
 	 */
 	public function media( string $rel ): string {
+		if ( str_starts_with( $rel, WP_PLUGIN_DIR . '/' ) && 0 === validate_file( $rel ) ) {
+			return $rel; // A picture of a product's own demo (Provider::ai_pictures()).
+		}
 		$rel = ltrim( $rel, '/' );
 		$hit = $this->photo( $rel );
 		return $hit ? $hit['path'] : WBCOM_DEMO_DIR . 'media/' . $rel;
