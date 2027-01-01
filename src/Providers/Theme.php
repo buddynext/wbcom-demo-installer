@@ -1017,6 +1017,9 @@ final class Theme extends Provider {
 					Snapshot::write( 'theme_mod:reign_' . sanitize_key( $type ) . '_single_layout', 'full_width' );
 				}
 			}
+			if ( 'eventonomy' === $p->id() && 'Reign' !== self::theme_family() ) {
+				continue; // Its own template is full width with one title; a template of BuddyX would add a second "Events".
+			}
 			$ids = $p->layout_pages();
 			foreach ( $p->menu_items() as $item ) {
 				$ids[] = ! empty( $item['page_id'] ) ? (int) $item['page_id'] : url_to_postid( strtok( (string) ( $item['url'] ?? '' ), '?' ) );
