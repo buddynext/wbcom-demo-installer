@@ -298,7 +298,8 @@ final class Blocks {
 	 * @param string $url   Link.
 	 */
 	public static function head( string $title, string $text, string $label = '', string $url = '' ): string {
-		$words = '<!-- wp:group {"style":{"spacing":{"blockGap":"8px"}},"layout":{"type":"constrained","contentSize":"800px","justifyContent":"left"}} --><div class="wp-block-group">'
+		// No margin under the words: BuddyX gives a group 24px, and the link, level with the group's end, dropped below them.
+		$words = '<!-- wp:group {"style":{"spacing":{"blockGap":"8px","margin":{"bottom":"0"}}},"layout":{"type":"constrained","contentSize":"800px","justifyContent":"left"}} --><div class="wp-block-group" style="margin-bottom:0">'
 			. self::heading( $title, 2, false, true )
 			. '<!-- wp:paragraph {"style":{"spacing":{"margin":{"top":"8px","bottom":"0"}}}} --><p style="margin-top:8px;margin-bottom:0">' . self::text( $text ) . '</p><!-- /wp:paragraph --></div><!-- /wp:group -->';
 		$link  = '' === $label || '' === $url ? '' : '<!-- wp:paragraph {"style":{"typography":{"fontWeight":"600"},"spacing":{"margin":{"top":"0","bottom":"0"}}}} --><p style="margin-top:0;margin-bottom:0;font-weight:600"><a href="' . esc_url( $url ) . '">' . self::text( $label ) . '</a></p><!-- /wp:paragraph -->';

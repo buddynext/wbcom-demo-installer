@@ -247,13 +247,13 @@ return array(
 			'space'  => 'photo-walks',
 			'title'  => 'City walk, October',
 			'desc'   => 'Best frames from the October photo walk.',
-			'images' => array( 'photos/glass-building-wall-in-soho.jpg', 'photos/coffee-and-friends.jpg', 'photos/cafe-friends.jpg' ),
+			'images' => array( 'photos/coffee-and-friends.jpg', 'photos/cafe-friends.jpg' ),
 		),
 		array(
 			'space'  => 'design-critique',
 			'title'  => 'Work in progress',
 			'desc'   => 'Screens shared for feedback this month.',
-			'images' => array( 'photos/wireframe-sketches.jpg', 'photos/laptop-on-wood.jpg', 'photos/ruler-and-laptop-on-a-desk.jpg' ),
+			'images' => array( 'photos/wireframe-sketches.jpg', 'photos/laptop-on-wood.jpg' ),
 		),
 	),
 	'threads'    => array(
