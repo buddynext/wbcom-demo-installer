@@ -189,5 +189,18 @@ foreach ( array( 'content/buddynext.php', 'content/niches/store/buddynext.php' )
 	}
 	$posts || $bad[] = "$file: no posts found";
 }
+// A member's line reads right with a town, without one, and in any language; a renamed forum or group takes its address from its name.
+$tests['bio'] = true;
+$person       = array( 'job' => 'Forscherin', 'location' => 'Lisbon, PT', 'note' => 'ökologie und Segeln' );
+$bio          = static fn( array $brief ): string => WbcomDemo\Providers\People::bio( $person, $brief );
+if ( array( 'Forscherin · Leeds · Ökologie und Segeln', 'Forscherin · Ökologie und Segeln', 'Forscherin based in Lisbon, PT. Into ökologie und Segeln.' ) !== array_map( $bio, array( array( 'city' => 'Leeds' ), array( 'city' => '' ), array( 'style' => 'night' ) ) ) ) {
+	$bad[] = 'the line about a sample person';
+}
+in_array( 'location', $make( 'People' )->ai_skip_keys(), true ) || $bad[] = 'the AI rewrites where a sample person lives';
+$tests['address'] = true;
+$slug             = static fn( string $name ): string => WbcomDemo\Core\Context::named_slug( $name, 'help-and-questions', array( 'Help & Questions' => 'Feedback Requests' ) );
+if ( array( sanitize_title( 'Feedback Requests' ), 'help-and-questions' ) !== array( $slug( 'Feedback Requests' ), $slug( 'Help & Questions' ) ) ) {
+	$bad[] = 'the address of a renamed forum';
+}
 echo $bad ? 'FAIL ' . implode( "\nFAIL ", $bad ) . "\n" : count( $tests ) . " AI build checks pass\n";
 exit( $bad ? 1 : 0 );

@@ -878,7 +878,7 @@ final class Learnomy extends Provider {
 		$catalog = (string) \Learnomy\route_url( 'catalog' );
 		// The three with the most students, by id: the block itself only offers the latest. A course sold elsewhere has no
 		// price to show, so it does not open the page.
-		$popular = array_filter( \Learnomy\Models\Course::list_published( 1, 50 ), static fn( $c ): bool => 'external' !== ( $c->pricing_model ?? '' ) );
+		$popular = array_filter( \Learnomy\Models\Course::list_published( 1, 50 ), static fn( $c ): bool => ! in_array( $c->pricing_model ?? '', array( 'closed', 'external' ), true ) );
 		usort( $popular, static fn( $a, $b ): int => (int) $b->student_count <=> (int) $a->student_count );
 		$courses  = array(
 			'source'  => 'ids',

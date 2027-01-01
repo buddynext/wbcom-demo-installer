@@ -339,6 +339,7 @@ final class BuddyNext extends Provider {
 		$profiles = new \BuddyNext\Profile\ProfileService();
 		$storage  = new \BuddyNext\Media\ImageStorageService();
 		$avatars  = new \BuddyNext\Profile\AvatarService();
+		$brief    = (array) $ctx->state->get( 'brief' );
 		self::show_age(); // Before any birth date is saved, so the full date is never shown.
 		foreach ( array_slice( $ctx->people(), $offset, 10 ) as $user_id ) {
 			$p = $ctx->profile( $user_id );
@@ -349,12 +350,12 @@ final class BuddyNext extends Provider {
 				$user_id,
 				array(
 					'headline'        => $p['headline'],
-					'bio'             => sprintf( '%s based in %s. Into %s.', $p['job'], $p['location'], $p['note'] ),
-					'location'        => $p['location'],
+					'bio'             => People::bio( $p, $brief ),
+					'location'        => People::place( $p, $brief ),
 					'birth_date'      => $p['born'] ?? '',
 					'work_title'      => $p['job'],
 					'work_company'    => $this->content()['companies'][ $p['index'] % count( $this->content()['companies'] ) ],
-					'work_location'   => $p['location'],
+					'work_location'   => People::place( $p, $brief ),
 					'work_current'    => '1',
 					'work_start_date' => gmdate( 'Y-m-d', strtotime( '-' . ( 1 + $p['index'] % 6 ) . ' years' ) ),
 					'edu_institution' => $p['school'],
@@ -432,7 +433,7 @@ final class BuddyNext extends Provider {
 		$all = array_merge( $c['spaces'], $c['subspaces'] );
 		$new = (array) ( ( (array) $ctx->state->get( 'ai_maps' ) )[ $this->id() ] ?? array() ); // Names the AI wrote: the address follows the name.
 		foreach ( $all as $i => $s ) {
-			$slug  = in_array( $s['name'], $new, true ) && '' !== sanitize_title( $s['name'] ) ? sanitize_title( $s['name'] ) : $s['slug'];
+			$slug  = Context::named_slug( $s['name'], $s['slug'], $new );
 			$owner = isset( $s['owner'] ) ? $ctx->person( $s['owner'] ) : $ctx->person( $i + 3 );
 			$data  = array(
 				'name'        => $s['name'],
@@ -1225,6 +1226,13 @@ final class BuddyNext extends Provider {
 	/**
 	 * {@inheritDoc}
 	 */
+	public function ai_skip_keys(): array {
+		return array( 'people_for' ); // Lines for a site without AI, by starting point.
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
 	public function offers_home(): bool {
 		return true;
 	}
@@ -1241,6 +1249,20 @@ final class BuddyNext extends Provider {
 			return array();
 		}
 		$h    = (array) ( $this->content()['home'] ?? array() );
+		$pick = array(
+			'source' => 'popular',
+			'count'  => 3,
+		);
+		$line = $ctx->state->get( 'brief' ) ? '' : (string) ( $h['people_for'][ (string) $ctx->state->get( 'recipe' ) ] ?? '' );
+		if ( '' !== $line ) {
+			$h['people'][1] = $line;
+			$ids            = array_values( array_map( 'intval', array_intersect_key( (array) $ctx->get( $this->id(), 'spaces' ), array_flip( $h['neutral'] ) ) ) );
+			$pick           = 3 === count( $ids ) ? array(
+				'source'   => 'picked',
+				'spaceIds' => $ids,
+				'count'    => 3,
+			) : $pick;
+		}
 		$page = static function ( string $key ): string {
 			$id = (int) get_option( 'buddynext_page_' . $key );
 			return $id && 'publish' === get_post_status( $id ) ? (string) get_permalink( $id ) : '';
@@ -1298,17 +1320,13 @@ final class BuddyNext extends Provider {
 			);
 			$more[]   = Blocks::head( (string) $h['popular'], (string) $h['popular_text'], '' !== $page( 'spaces' ) ? (string) $h['spaces'] : '', $page( 'spaces' ) ) . Blocks::dynamic(
 				'buddynext/spaces-showcase',
-				array(
-					'source' => 'popular',
-					'count'  => 3, // Three across at the page's 1140px width, one row.
-					'layout' => 'grid',
-				)
+				$pick + array( 'layout' => 'grid' ) // Three across at the page's 1140px width, one row.
 			);
 			$own      = $this->opening( $ctx, $h, $buttons, $heading, $section, $more[0] );
 			if ( ! $sampled ) {
 				// Without an opening of its own the community is one section: who is in it, what they say and where.
-				$faces   = self::faces( $ctx, count( $ctx->people() ) >= 8 ? 4 : 0 ); // The first four open services sites as sellers.
-				$talk    = Blocks::dynamic(
+				$faces = self::faces( $ctx, count( $ctx->people() ) >= 8 ? 4 : 0 ); // The first four open services sites as sellers.
+				$talk  = Blocks::dynamic(
 					'buddynext/community-activity',
 					array(
 						'count'         => 3,
@@ -1316,16 +1334,13 @@ final class BuddyNext extends Provider {
 						'showSpaceName' => true,
 					)
 				);
-				$where   = Blocks::dynamic(
+				$where = Blocks::dynamic(
 					'buddynext/spaces-showcase',
-					array(
-						'source' => 'popular',
-						'count'  => 3,
-						'layout' => 'list',
-					)
+					$pick + array( 'layout' => 'list' )
 				);
-				$more    = array();
-				$section = $heading . $faces . Blocks::split( $talk, $where, 58 );
+				$more  = array();
+				// The sample posts are about design and code: on a site about something else, the groups alone.
+				$section = $heading . $faces . ( '' !== $line ? Blocks::dynamic( 'buddynext/spaces-showcase', $pick + array( 'layout' => 'grid' ) ) : Blocks::split( $talk, $where, 58 ) );
 			}
 		} else {
 			$section .= Blocks::people( $people );

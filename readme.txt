@@ -84,6 +84,10 @@ Yes. Nothing you kept depends on it. If sample content is still on the site, uni
 * Improve  - Start my real site ends the demo: what stays is yours, and nothing can reset the site afterwards. The separate "Keep them as mine" step and the `wp wbcom-demo adopt` command are gone.
 * Improve  - The finish screen links to Try the demo first. Ask names the page a change is for before you confirm it, and links to the page afterwards.
 * Improve  - Removing demo content asks a second time and says how many items go. Each choice has one name on every screen.
+* Improve  - Without AI, the community part of an events, courses, jobs, places or services home page is written for that kind of site and shows groups that fit any subject.
+* Fix      - Without AI, a courses home page no longer opens with a company-only course that visitors cannot join.
+* Fix      - On an AI site, the line about each sample member reads right in every language and names a town only when you gave one.
+* Fix      - On an AI site, a renamed forum gets its web address from its new name, as groups do.
 * Fix      - A demo built from an AI idea has its courses and events. The build ran out of memory on Learnomy and Eventonomy and left them empty.
 * Fix      - Photos from Openverse fit your site: the build searches for what the site is about, at most 8 times, and skips files over 2 MB. Most photos could not be fetched, because Openverse answers only 10 searches a day.
 * Fix      - A second demo makes its own spaces, forums, home page, menu, pages and blog. It used the ones you kept from the demo before, so a book club opened on a yoga home page and its Blog page was empty.

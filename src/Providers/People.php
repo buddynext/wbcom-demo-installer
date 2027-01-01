@@ -38,7 +38,7 @@ final class People extends Provider {
 	 * {@inheritDoc}
 	 */
 	public function ai_skip_keys(): array {
-		return array( 'name', 'topics' ); // Names match the people's photos; topics are interest slugs.
+		return array( 'name', 'topics', 'location' ); // Names match the people's photos; topics are interest slugs; place() decides the town.
 	}
 
 	/**
@@ -49,6 +49,32 @@ final class People extends Provider {
 	 */
 	public static function indexes( string $role ): array {
 		return array_keys( array_filter( self::roster(), static fn( $p ) => in_array( $role, (array) ( $p['roles'] ?? array() ), true ) ) );
+	}
+
+	/**
+	 * The place shown for a sample person: their own town, or on an AI site the town the owner named, '' when none.
+	 *
+	 * @param array<string,mixed> $person Roster entry or profile.
+	 * @param array<string,mixed> $brief  The build's brief; an AI one has a city, '' when the owner named none.
+	 */
+	public static function place( array $person, array $brief ): string {
+		return (string) ( $brief['city'] ?? $person['location'] ?? '' );
+	}
+
+	/**
+	 * The line about a sample person. On an AI site it has no joining words: the AI writes in the site's language.
+	 *
+	 * @param array<string,mixed> $person Roster entry or profile.
+	 * @param array<string,mixed> $brief  The build's brief; an AI one has a city, '' when the owner named none.
+	 */
+	public static function bio( array $person, array $brief ): string {
+		$job  = (string) ( $person['job'] ?? '' );
+		$note = (string) ( $person['note'] ?? '' );
+		if ( ! isset( $brief['city'] ) ) { // Only a site with AI has a brief.
+			return sprintf( '%s based in %s. Into %s.', $job, self::place( $person, $brief ), $note );
+		}
+		$note = mb_strtoupper( mb_substr( $note, 0, 1 ) ) . mb_substr( $note, 1 );
+		return implode( ' · ', array_filter( array( $job, self::place( $person, $brief ), $note ) ) );
 	}
 
 	/**
@@ -187,7 +213,7 @@ final class People extends Provider {
 					'first_name'           => strtok( $person['name'], ' ' ),
 					'last_name'            => trim( (string) strstr( $person['name'], ' ' ) ),
 					'nickname'             => $person['name'],
-					'description'          => sprintf( '%s based in %s. Into %s.', $person['job'], $person['location'], $person['note'] ),
+					'description'          => self::bio( $person, (array) $ctx->state->get( 'brief' ) ),
 					'role'                 => 'subscriber',
 					// Members see the site, not the WordPress toolbar, as on member sign-up in our products.
 					'show_admin_bar_front' => 'false',

@@ -349,6 +349,17 @@ final class Context {
 	}
 
 	/**
+	 * The web address of an item: from its name when the AI gave it a new one, else the sample's own.
+	 *
+	 * @param string               $name    Name.
+	 * @param string               $slug    The sample's slug.
+	 * @param array<string,string> $renamed Texts the AI wrote, original => new.
+	 */
+	public static function named_slug( string $name, string $slug, array $renamed ): string {
+		return in_array( $name, $renamed, true ) && '' !== sanitize_title( $name ) ? sanitize_title( $name ) : $slug;
+	}
+
+	/**
 	 * A web address from a name that nothing on the site uses yet.
 	 *
 	 * @param string   $name Name.

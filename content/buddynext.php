@@ -283,6 +283,15 @@ return array(
 		'enter'        => 'Join this space',
 		'closing'      => 'Come and say hello. The community is waiting.',
 		'people'       => array( 'Meet the members', 'Designers, developers and makers who share what they learn and help each other out.' ),
+		// Without AI, on a site about something else: its own line, and the groups that suit any subject.
+		'people_for'   => array(
+			'learning'  => 'People who learn here, ask each other questions and share what they make.',
+			'events'    => 'People who come to the events, and stay in touch between them.',
+			'jobs'      => 'People who are hiring, looking for work, or happy to share advice.',
+			'directory' => 'Locals who share their favourite places and ask each other for tips.',
+			'services'  => 'The people who offer services here, and the people who hire them.',
+		),
+		'neutral'      => array( 'say-hello', 'community-news', 'the-lounge' ),
 		'now'          => array( 'Happening now', 'What the members are talking about.' ),
 		'popular'      => 'Popular spaces',
 		'popular_text' => 'Small groups inside the community, each around one thing people care about.',

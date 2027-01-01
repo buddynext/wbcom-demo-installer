@@ -185,7 +185,9 @@ final class Jetonomy extends Provider {
 		$people = $ctx->people();
 		$mods   = $ctx->people( 'moderator' );
 		$spaces = array();
+		$new    = (array) ( ( (array) $ctx->state->get( 'ai_maps' ) )[ $this->id() ] ?? array() ); // Names the AI wrote: the address follows the name.
 		foreach ( $c['categories'] as $cat ) {
+			$cat['slug'] = Context::named_slug( $cat['name'], $cat['slug'], $new );
 			// A category or space kept from an earlier demo (Start my real site) is reused as the
 			// container. It is not recorded, so a later Finish removes only this demo's content in it. One with
 			// another name was made for another kind of site: it stays as it is, and this demo makes its own.
@@ -211,7 +213,7 @@ final class Jetonomy extends Provider {
 			}
 			foreach ( $cat['spaces'] as $s ) {
 				$owner = $mods ? $mods[ count( $spaces ) % count( $mods ) ] : $people[0];
-				$slug  = $s['slug'];
+				$slug  = Context::named_slug( $s['title'], $s['slug'], $new );
 				$kept  = \Jetonomy\Models\Space::find_by_slug( $slug );
 				if ( $kept && $kept->title !== $s['title'] ) {
 					$slug = Context::free_slug( $s['title'], array( \Jetonomy\Models\Space::class, 'find_by_slug' ) );
