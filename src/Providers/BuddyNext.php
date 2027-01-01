@@ -1416,7 +1416,7 @@ final class BuddyNext extends Provider {
 					);
 				}
 				return array(
-					'opening'  => Blocks::split( $words, $posts( 4 ), 45 ),
+					'opening'  => Blocks::split( $words, $posts( 3 ), 50, true ),
 					'sections' => array( $spaces, $heading . $cards ),
 				);
 		}

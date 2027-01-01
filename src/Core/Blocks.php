@@ -253,7 +253,7 @@ final class Blocks {
 	 * is the only space between sections (no margin), so banded sections touch.
 	 *
 	 * @param string $inner Inner blocks.
-	 * @param bool   $band  Draw it as a band: a grey at 6% opacity, which reads on light and dark backgrounds alike.
+	 * @param bool   $band  Draw it as a band: see tint().
 	 */
 	public static function section( string $inner, bool $band = false ): string {
 		$pad = 'clamp(40px, 4.5vw, 64px)';
@@ -272,7 +272,7 @@ final class Blocks {
 			),
 		);
 		if ( $band ) {
-			$css['color'] = array( 'background' => '#8080800f' );
+			$css['color'] = array( 'background' => self::tint() );
 		}
 		return '<!-- wp:group ' . wp_json_encode(
 			array(
@@ -284,8 +284,16 @@ final class Blocks {
 					'contentSize' => '1140px',
 				),
 			)
-		) . ' --><div class="wp-block-group alignfull ' . self::SECTION . ( $band ? ' has-background' : '' ) . '" style="' . ( $band ? 'background-color:#8080800f;' : '' )
+		) . ' --><div class="wp-block-group alignfull ' . self::SECTION . ( $band ? ' has-background' : '' ) . '" style="' . ( $band ? 'background-color:' . self::tint() . ';' : '' )
 			. 'margin-top:0;margin-bottom:0;padding-top:' . $pad . ';padding-right:20px;padding-bottom:' . $pad . ';padding-left:20px">' . $inner . '</div><!-- /wp:group -->';
+	}
+
+	/**
+	 * A band's background: the look's main colour at 7%, grey without a look. See-through, so text reads on it in light and dark alike.
+	 */
+	private static function tint(): string {
+		$main = (string) ( Looks::all()[ (string) ( new State() )->get( 'style' ) ][1] ?? '' );
+		return preg_match( '/^#[0-9a-f]{6}$/i', $main ) ? $main . '12' : '#8080800f';
 	}
 
 	/**

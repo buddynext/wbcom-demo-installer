@@ -10,6 +10,7 @@ namespace WbcomDemo\Providers;
 use WbcomDemo\Core\Blocks;
 use WbcomDemo\Core\Context;
 use WbcomDemo\Core\Ledger;
+use WbcomDemo\Core\Registry;
 use WbcomDemo\Core\Provider;
 use WbcomDemo\Core\Snapshot;
 
@@ -653,7 +654,12 @@ final class Eventonomy extends Provider {
 		$h      = (array) ( $this->content()['home'] ?? array() );
 		$events = (string) evnm_events_page_url();
 		$host   = function_exists( 'evnm_dashboard_url' ) ? (string) evnm_dashboard_url( 'create' ) : '';
-		$list   = array( 'perPage' => 3 ); // One row; the block's own Load more brings the rest, so the section has no link.
+		$browse = array( (string) $h['browse'], $events );
+		$pages  = Registry::get( 'pages' );
+		// A visitor can join, few can host: joining comes second when the site has members, hosting is in the footer and on the events page.
+		$second  = $pages instanceof Pages && $ctx->includes( 'buddynext' ) ? $pages->join_button() : ( $host ? array( (string) $h['host'], $host ) : array() );
+		$buttons = array_values( array_filter( array( $browse, $second ) ) );
+		$list    = array( 'perPage' => 3 ); // One row; the block's own Load more brings the rest, so the section has no link.
 		// Eventonomy keeps events in its own tables with no public count; these are the events and venues on this site.
 		// Upcoming only, the number the events page lists.
 		$repo     = new \Eventonomy\Repository\EventRepository();
@@ -673,7 +679,7 @@ final class Eventonomy extends Provider {
 				'title'   => (string) $h['title'],
 				'text'    => (string) $h['text'],
 				'image'   => (string) $h['image'],
-				'buttons' => $host ? array( array( (string) $h['browse'], $events ), array( (string) $h['host'], $host ) ) : array( array( (string) $h['browse'], $events ) ),
+				'buttons' => $buttons,
 				'closing' => (string) $h['closing'],
 				'cta'     => $host ? array( (string) $h['host'], $host ) : array(),
 			),
@@ -689,16 +695,17 @@ final class Eventonomy extends Provider {
 				'skip'     => array( 'mediaverse' ),
 				'opening'  => Blocks::split(
 					Blocks::intro( (string) $h['title'], (string) $h['text'] )
-						. Blocks::buttons( $host ? array( array( (string) $h['browse'], $events ), array( (string) $h['host'], $host ) ) : array( array( (string) $h['browse'], $events ) ) ),
+						. Blocks::buttons( $buttons ),
 					Blocks::dynamic(
 						'eventonomy/upcoming',
 						array(
-							'title'  => (string) $h['next'],
-							'layout' => 'next',
-							'count'  => 1,
+							'title'     => '', // The card says it all: date, name, place, price, button.
+							'layout'    => 'next',
+							'count'     => 1,
+							'className' => 'is-style-photo-card',
 						)
 					),
-					55,
+					50,
 					true
 				),
 				'sections' => array(

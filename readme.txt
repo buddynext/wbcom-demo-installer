@@ -73,6 +73,8 @@ Yes. Nothing you kept depends on it. If sample content is still on the site, uni
 * New      - A members-only demo: visitors see the home page and sign-in, and nothing else. It uses BuddyNext's private community setting.
 * New      - Colour looks on BuddyX and BuddyX Pro, not only on Reign. The Night look uses the theme's own dark mode.
 * Improve  - Each demo's home page opens with what its main product does: job search beside the newest roles, places on a map, a month of events, courses with prices, sellers to hire, or what members are posting. The photo and the row of numbers that every demo shared are gone.
+* Improve  - The home page of an events site opens with who meets and what they do, and the next event as a card over its photo (the card needs Eventonomy 2.2.3). Visitors can join or browse from there.
+* Improve  - Coloured bands on the home page take a soft tint of the site's main color.
 * Improve  - Start my real site ends the demo: what stays is yours, and nothing can reset the site afterwards. The separate "Keep them as mine" step and the `wp wbcom-demo adopt` command are gone.
 * Improve  - The finish screen links to Try the demo first. Ask names the page a change is for before you confirm it, and links to the page afterwards.
 * Improve  - Removing demo content asks a second time and says how many items go. Each choice has one name on every screen.

@@ -33,7 +33,7 @@ return array(
 		array( 'Spring Members Meetup', 'Community', 'Riverside Commons', 'Rua do Infante 11', 'Porto', 'PT', 17, -12, '18:00-21:00', 'Our first in-person meetup: lightning talks, a photo wall and far too much food.', false, 'photos/margherita-pizza.jpg' ),
 	),
 	'home'   => array(
-		'title'   => 'Discover events you will love',
+		'title'   => 'Meet people over music, food and good ideas',
 		'text'    => 'Music nights, workshops, meetups and food festivals. Find your next experience and save your seat in seconds.',
 		'image'   => 'photos/cafe-friends.jpg',
 		'browse'  => 'Browse all events',
@@ -47,7 +47,6 @@ return array(
 			array( 'Show up', 'Bring your ticket on your phone and meet the others.' ),
 		),
 		'coming'  => array( 'Coming up', 'The next events on the calendar, with tickets, venues and who is going.' ),
-		'next'    => 'Next up',
 		'all'     => 'See every event',
 	),
 	'guide'  => array(

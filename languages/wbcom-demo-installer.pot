@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2027-01-01T15:11:56+00:00\n"
+"POT-Creation-Date: 2027-01-01T15:45:06+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: wbcom-demo-installer\n"
@@ -553,7 +553,7 @@ msgid "Courses"
 msgstr ""
 
 #: src/Ai/Understand.php:303
-#: src/Providers/Eventonomy.php:803
+#: src/Providers/Eventonomy.php:810
 #: assets/js/wizard.js:407
 msgid "Events"
 msgstr ""
@@ -1013,7 +1013,7 @@ msgstr ""
 
 #: src/Providers/BuddyNext.php:87
 #: src/Providers/CareerBoard.php:132
-#: src/Providers/Eventonomy.php:320
+#: src/Providers/Eventonomy.php:321
 #: src/Providers/Jetonomy.php:86
 #: src/Providers/Learnomy.php:166
 #: src/Providers/Listora.php:129
@@ -1204,39 +1204,39 @@ msgid "Stores"
 msgstr ""
 
 #. translators: %d: events
-#: src/Providers/Eventonomy.php:330
+#: src/Providers/Eventonomy.php:331
 #, php-format
 msgid "%d events, online and in person, with venues, organizers and RSVPs"
 msgstr ""
 
 #. translators: 1: upcoming events, 2: past events
-#: src/Providers/Eventonomy.php:337
+#: src/Providers/Eventonomy.php:338
 #, php-format
 msgid "%1$d upcoming and %2$d past events, online and in person, with venues, organizers and RSVPs"
 msgstr ""
 
-#: src/Providers/Eventonomy.php:375
+#: src/Providers/Eventonomy.php:376
 msgid "event categories"
 msgstr ""
 
-#: src/Providers/Eventonomy.php:376
-#: src/Providers/Eventonomy.php:682
+#: src/Providers/Eventonomy.php:377
+#: src/Providers/Eventonomy.php:688
 msgid "venues"
 msgstr ""
 
-#: src/Providers/Eventonomy.php:377
+#: src/Providers/Eventonomy.php:378
 msgid "organizers"
 msgstr ""
 
-#: src/Providers/Eventonomy.php:378
+#: src/Providers/Eventonomy.php:379
 msgid "events"
 msgstr ""
 
-#: src/Providers/Eventonomy.php:379
+#: src/Providers/Eventonomy.php:380
 msgid "event images"
 msgstr ""
 
-#: src/Providers/Eventonomy.php:681
+#: src/Providers/Eventonomy.php:687
 msgid "upcoming events"
 msgstr ""
 
