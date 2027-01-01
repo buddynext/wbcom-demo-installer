@@ -951,7 +951,12 @@ final class Theme extends Provider {
 	 * @param array<int,array<string,mixed>> $items Links.
 	 */
 	private function new_menu( Context $ctx, string $name, array $items ): int {
-		$id = wp_create_nav_menu( $name );
+		$free = $name;
+		$i    = 2;
+		while ( wp_get_nav_menu_object( $free ) ) {
+			$free = $name . ' ' . ( $i++ ); // A kept demo has one with this name, which wp_create_nav_menu() refuses.
+		}
+		$id = wp_create_nav_menu( $free );
 		if ( is_wp_error( $id ) ) {
 			return 0;
 		}
@@ -1153,9 +1158,16 @@ final class Theme extends Provider {
 				static fn( $a ) => isset( $wp_registered_sidebars[ $a ] ) && empty( $sidebars[ $a ] )
 			)
 		);
-		$dark  = self::dark_footer( $ctx ); // Also for a footer that is full: the look changed the colour of its text.
-		if ( ! $areas ) {
-			return; // shortcut: the white site name kept from an older demo's dark footer is lost on a light one; the owner can edit that widget.
+		// The column with the site's name that an earlier demo left: it stays the only one, on the tone it was made for.
+		$kept = '';
+		foreach ( array_merge( array(), ...array_values( array_intersect_key( $sidebars, array_flip( $footer ) ) ) ) as $w ) {
+			$text  = str_starts_with( (string) $w, 'block-' ) ? (string) ( ( (array) get_option( 'widget_block' ) )[ (int) substr( $w, 6 ) ]['content'] ?? '' ) : '';
+			$kept .= preg_match( '/^<!-- wp:site-(title \{"level":3,"isLink":false|logo \{"width":140)/', $text ) ? $text : '';
+		}
+		// Also for a footer that is full: the look changed the colour of its text.
+		$dark = self::footer_colours( $ctx, '' === $kept ? '' : ( str_contains( $kept, '#ffffff' ) ? 'dark' : 'light' ) );
+		if ( ! $areas || '' !== $kept ) {
+			return;
 		}
 		$place = static function ( int $k, string $widget ) use ( &$sidebars, $areas ): void {
 			// One column per area; a theme with a single footer area (Reign) gets them side by side.
@@ -1224,54 +1236,45 @@ final class Theme extends Provider {
 	}
 
 	/**
-	 * The footer's one look: a dark band in a shade of the site's main colour, white text, in the theme's own colour settings.
+	 * The footer's colours, all of them, in the theme's own colour settings: white text on a dark shade of the site's main
+	 * colour, or dark text on the page's own colour.
 	 *
-	 * @param Context $ctx Context.
-	 * @return bool Whether the theme has them.
+	 * @param Context $ctx  Context.
+	 * @param string  $tone 'dark' or 'light', '' for what the layout says.
+	 * @return bool Whether the footer is dark now. False too on a theme without these settings.
 	 */
-	private static function dark_footer( Context $ctx ): bool {
+	private static function footer_colours( Context $ctx, string $tone ): bool {
 		$theme = self::theme_family();
 		$look  = \WbcomDemo\Core\Looks::all()[ (string) $ctx->state->get( 'style' ) ] ?? null;
-		$light = 'light' === ( \WbcomDemo\Core\Layouts::all()[ (string) $ctx->state->get( 'layout' ) ]['footer'] ?? '' );
 		if ( ! $look || ! in_array( $theme, array( 'Reign', 'BuddyX', 'BuddyX Pro' ), true ) ) {
 			return false;
 		}
-		if ( $light ) {
-			// The look's text colours are for a light page: a dark footer from before would hide them.
-			$page = (string) get_theme_mod( 'site_copyright_background_color', '' );
-			if ( 'BuddyX' === $theme && '' !== $page ) {
-				Snapshot::write( 'theme_mod:background_setting', array( 'background-color' => $page ) + (array) get_theme_mod( 'background_setting', array() ) );
-				Snapshot::write( 'theme_mod:site_copyright_border_color', $page );
-			} elseif ( 'BuddyX Pro' === $theme && '' !== $page ) {
-				Snapshot::write( 'theme_mod:site_footer_background_color', $page );
-			}
-			return false;
-		}
-		$back = self::shade( $look[1] );
-		$soft = '#d9e0e8';
+		$tone                                = '' !== $tone ? $tone : (string) ( \WbcomDemo\Core\Layouts::all()[ (string) $ctx->state->get( 'layout' ) ]['footer'] ?? '' );
+		$dark                                = 'light' !== $tone || array_sum( array_map( 'hexdec', str_split( str_pad( ltrim( $look[2], '#' ), 6, '0' ), 2 ) ) ) < 600; // Dark text needs a light page.
+		list( $back, $title, $text, $hover ) = $dark ? array( self::shade( $look[1] ), '#ffffff', '#d9e0e8', '#ffffff' ) : array( $look[2], '#0f172a', '#334155', '#0f172a' );
 		if ( 'Reign' === $theme ) {
 			$pre = (string) get_theme_mod( 'reign_color_scheme', 'reign_clean' ) . '-reign_footer_';
 			$set = array(
 				$pre . 'widget_area_bg_color'       => $back,
-				$pre . 'widget_title_color'         => '#ffffff',
-				$pre . 'widget_text_color'          => $soft,
-				$pre . 'widget_link_color'          => $soft,
-				$pre . 'widget_link_hover_color'    => '#ffffff',
+				$pre . 'widget_title_color'         => $title,
+				$pre . 'widget_text_color'          => $text,
+				$pre . 'widget_link_color'          => $text,
+				$pre . 'widget_link_hover_color'    => $hover,
 				$pre . 'copyright_bg_color'         => $back,
-				$pre . 'copyright_text_color'       => $soft,
-				$pre . 'copyright_link_color'       => $soft,
-				$pre . 'copyright_link_hover_color' => '#ffffff',
+				$pre . 'copyright_text_color'       => $text,
+				$pre . 'copyright_link_color'       => $text,
+				$pre . 'copyright_link_hover_color' => $hover,
 			);
 		} else {
 			$set  = array(
-				'site_footer_title_color'          => '#ffffff',
-				'site_footer_content_color'        => $soft,
-				'site_footer_links_color'          => $soft,
-				'site_footer_links_hover_color'    => '#ffffff',
+				'site_footer_title_color'          => $title,
+				'site_footer_content_color'        => $text,
+				'site_footer_links_color'          => $text,
+				'site_footer_links_hover_color'    => $hover,
 				'site_copyright_background_color'  => $back,
-				'site_copyright_content_color'     => $soft,
-				'site_copyright_links_color'       => $soft,
-				'site_copyright_links_hover_color' => '#ffffff',
+				'site_copyright_content_color'     => $text,
+				'site_copyright_links_color'       => $text,
+				'site_copyright_links_hover_color' => $hover,
 			);
 			$set += 'BuddyX' === $theme ? array(
 				'site_footer_bg'              => 'on',
@@ -1282,7 +1285,7 @@ final class Theme extends Provider {
 		foreach ( $set as $name => $value ) {
 			Snapshot::write( 'theme_mod:' . $name, $value );
 		}
-		return true;
+		return $dark;
 	}
 
 	/**

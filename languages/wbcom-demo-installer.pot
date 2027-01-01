@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2027-01-01T14:11:35+00:00\n"
+"POT-Creation-Date: 2027-01-01T14:32:56+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: wbcom-demo-installer\n"
@@ -537,7 +537,7 @@ msgid "Courses"
 msgstr ""
 
 #: src/Ai/Understand.php:284
-#: src/Providers/Eventonomy.php:798
+#: src/Providers/Eventonomy.php:799
 #: assets/js/wizard.js:407
 msgid "Events"
 msgstr ""
@@ -942,7 +942,7 @@ msgstr ""
 
 #: src/Core/Recipes.php:27
 #: src/Providers/BuddyPress.php:841
-#: src/Providers/Theme.php:1084
+#: src/Providers/Theme.php:1089
 #: assets/js/wizard.js:405
 msgid "Community"
 msgstr ""
@@ -997,7 +997,7 @@ msgstr ""
 
 #: src/Providers/BuddyNext.php:87
 #: src/Providers/CareerBoard.php:132
-#: src/Providers/Eventonomy.php:319
+#: src/Providers/Eventonomy.php:320
 #: src/Providers/Jetonomy.php:86
 #: src/Providers/Learnomy.php:166
 #: src/Providers/Listora.php:129
@@ -1188,39 +1188,39 @@ msgid "Stores"
 msgstr ""
 
 #. translators: %d: events
-#: src/Providers/Eventonomy.php:329
+#: src/Providers/Eventonomy.php:330
 #, php-format
 msgid "%d events, online and in person, with venues, organizers and RSVPs"
 msgstr ""
 
 #. translators: 1: upcoming events, 2: past events
-#: src/Providers/Eventonomy.php:336
+#: src/Providers/Eventonomy.php:337
 #, php-format
 msgid "%1$d upcoming and %2$d past events, online and in person, with venues, organizers and RSVPs"
 msgstr ""
 
-#: src/Providers/Eventonomy.php:374
+#: src/Providers/Eventonomy.php:375
 msgid "event categories"
 msgstr ""
 
-#: src/Providers/Eventonomy.php:375
-#: src/Providers/Eventonomy.php:681
+#: src/Providers/Eventonomy.php:376
+#: src/Providers/Eventonomy.php:682
 msgid "venues"
 msgstr ""
 
-#: src/Providers/Eventonomy.php:376
+#: src/Providers/Eventonomy.php:377
 msgid "organizers"
 msgstr ""
 
-#: src/Providers/Eventonomy.php:377
+#: src/Providers/Eventonomy.php:378
 msgid "events"
 msgstr ""
 
-#: src/Providers/Eventonomy.php:378
+#: src/Providers/Eventonomy.php:379
 msgid "event images"
 msgstr ""
 
-#: src/Providers/Eventonomy.php:680
+#: src/Providers/Eventonomy.php:681
 msgid "upcoming events"
 msgstr ""
 
@@ -1881,16 +1881,16 @@ msgstr ""
 msgid "Side panel, visitors"
 msgstr ""
 
-#: src/Providers/Theme.php:1085
+#: src/Providers/Theme.php:1090
 msgid "Explore"
 msgstr ""
 
-#: src/Providers/Theme.php:1086
+#: src/Providers/Theme.php:1091
 msgid "About"
 msgstr ""
 
 #. translators: %s: name of the group of links, such as Community
-#: src/Providers/Theme.php:1209
+#: src/Providers/Theme.php:1221
 #, php-format
 msgid "Footer: %s"
 msgstr ""

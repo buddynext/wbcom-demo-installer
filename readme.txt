@@ -141,6 +141,7 @@ Yes. Nothing you kept depends on it. If sample content is still on the site, uni
 * Fix      - After Start my real site the pages no longer quote a sample member or say the demo's name, and About has no empty list of blog posts. A page you edited keeps your words.
 * Fix      - Members-only demos: members who are signed in no longer see buttons to create an account or log in; the buttons open the community.
 * Fix      - A demo on a site whose footer already has widgets: its text is readable. It could be dark on dark.
+* Fix      - A second demo on a site that kept the first one has its links in the footer, and the site's name there once.
 * Fix      - AI builds: an event called First Saturday or Last Friday is on that day of the month.
 * Fix      - AI builds: when the AI's answer arrives in a form that cannot be read, the Assistant asks again in smaller parts and explains it in plain words.
 * Fix      - The finish screen no longer says that an earlier demo was removed when there was none.
