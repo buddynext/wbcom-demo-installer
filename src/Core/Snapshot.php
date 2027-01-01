@@ -230,14 +230,26 @@ final class Snapshot {
 			return;
 		}
 		if ( preg_match( '/^post_(status|title):(\d+)$/', $name, $m ) ) {
-			if ( null !== $value && get_post( (int) $m[2] ) ) {
-				wp_update_post(
-					array(
-						'ID'            => (int) $m[2],
-						'post_' . $m[1] => wp_slash( (string) $value ),
-					)
-				);
+			$id = (int) $m[2];
+			if ( null === $value || ! get_post( $id ) ) {
+				return;
 			}
+			if ( 'status' === $m[1] ) {
+				// Not wp_update_post(): putting the owner's post back is not publishing it, and would announce it (feed post, points, emails).
+				global $wpdb;
+				$wpdb->update( $wpdb->posts, array( 'post_status' => (string) $value ), array( 'ID' => $id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- see above; the cache is cleared next.
+				clean_post_cache( $id );
+				foreach ( get_object_taxonomies( (string) get_post_type( $id ) ) as $tax ) {
+					wp_update_term_count( wp_get_object_terms( $id, $tax, array( 'fields' => 'tt_ids' ) ), $tax );
+				}
+				return;
+			}
+			wp_update_post(
+				array(
+					'ID'         => $id,
+					'post_title' => wp_slash( (string) $value ),
+				)
+			);
 			return;
 		}
 		if ( str_starts_with( $name, 'bn_field_options:' ) ) {
