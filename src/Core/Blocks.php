@@ -189,9 +189,13 @@ final class Blocks {
 	 * @param int    $count   How many.
 	 * @param bool   $image   Show the featured image.
 	 * @param int    $columns Columns.
+	 * @param bool   $logo    The image is a logo: small, whole and in a card with its text.
 	 */
-	public static function query( string $type, int $count, bool $image = true, int $columns = 3 ): string {
-		$query = array(
+	public static function query( string $type, int $count, bool $image = true, int $columns = 3, bool $logo = false ): string {
+		$picture = $logo ? '{"width":"56px","height":"56px","scale":"contain"}' : '{"isLink":true,"aspectRatio":"4/3"}';
+		$item    = ( $image ? '<!-- wp:post-featured-image ' . $picture . ' /-->' : '' )
+			. '<!-- wp:post-title {"level":3,"isLink":true} /--><!-- wp:post-excerpt {"excerptLength":18} /-->';
+		$query   = array(
 			'queryId' => 0,
 			'query'   => array(
 				'perPage'  => $count,
@@ -209,8 +213,7 @@ final class Blocks {
 		);
 		return '<!-- wp:query ' . wp_json_encode( $query ) . ' --><div class="wp-block-query">'
 			. '<!-- wp:post-template {"layout":{"type":"grid","columnCount":' . $columns . '}} -->'
-			. ( $image ? '<!-- wp:post-featured-image {"isLink":true,"aspectRatio":"4/3"} /-->' : '' )
-			. '<!-- wp:post-title {"level":3,"isLink":true} /--><!-- wp:post-excerpt {"excerptLength":18} /-->'
+			. ( $logo ? self::card( $item, 'default' ) : $item )
 			. '<!-- /wp:post-template --></div><!-- /wp:query -->';
 	}
 

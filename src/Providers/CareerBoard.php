@@ -495,19 +495,20 @@ final class CareerBoard extends Provider {
 		if ( ! class_exists( '\WCB\Admin\Pages' ) ) {
 			return array();
 		}
-		$page     = static function ( string $key ): string {
+		$page      = static function ( string $key ): string {
 			$id = (int) \WCB\Admin\Pages::get_id( $key );
 			return $id && 'publish' === get_post_status( $id ) ? (string) get_permalink( $id ) : '';
 		};
-		$h        = (array) ( $this->content()['home'] ?? array() );
-		$jobs     = $page( 'jobs_archive_page' );
-		$post     = $page( 'post_job_page' );
-		$featured = array(
+		$h         = (array) ( $this->content()['home'] ?? array() );
+		$jobs      = $page( 'jobs_archive_page' );
+		$post      = $page( 'post_job_page' );
+		$companies = $page( 'company_archive_page' );
+		$featured  = array(
 			'perPage'     => 3,
 			'title'       => (string) $h['featured'],
 			'showViewAll' => false, // The section's own link goes there.
 		);
-		$buttons  = array_values( array_filter( array( $jobs ? array( (string) $h['browse'], $jobs ) : null, $post ? array( (string) $h['post'], $post ) : null ) ) );
+		$buttons   = array_values( array_filter( array( $jobs ? array( (string) $h['browse'], $jobs ) : null, $post ? array( (string) $h['post'], $post ) : null ) ) );
 		return array(
 			'hero'     => array(
 				'title'   => (string) $h['title'],
@@ -524,6 +525,37 @@ final class CareerBoard extends Provider {
 			'sections' => array(
 				Blocks::head( (string) $h['search'][0], (string) $h['search'][1], $jobs ? (string) $h['browse'] : '', $jobs )
 					. Blocks::dynamic( 'wp-career-board/job-search-hero' ) . Blocks::dynamic( 'wp-career-board/featured-jobs', $featured ),
+			),
+			// A job board opens with its jobs: the search beside the newest roles, then who is hiring.
+			'lead'     => array(
+				'skip'     => array( 'mediaverse' ), // A photo gallery says nothing about jobs.
+				'opening'  => Blocks::split(
+					Blocks::heading( (string) $h['title'], 1 ) . Blocks::paragraph( (string) $h['text'] )
+						. Blocks::dynamic( 'wp-career-board/job-search-hero', array( 'layout' => 'vertical' ) ),
+					Blocks::card(
+						Blocks::dynamic(
+							'wp-career-board/recent-jobs',
+							array(
+								'count'      => 4,
+								'title'      => (string) $h['newest'],
+								'viewAllUrl' => $jobs,
+							)
+						)
+					),
+					55
+				),
+				'sections' => array(
+					Blocks::dynamic(
+						'wp-career-board/featured-jobs',
+						array(
+							'perPage'    => 3,
+							'title'      => (string) $h['featured'],
+							'viewAllUrl' => $jobs,
+						)
+					),
+					Blocks::head( (string) $h['companies'][0], (string) $h['companies'][1], $companies ? (string) $h['companies'][2] : '', $companies )
+						. Blocks::query( 'wcb_company', 3, true, 3, true ),
+				),
 			),
 		);
 	}

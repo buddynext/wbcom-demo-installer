@@ -253,6 +253,15 @@ final class Theme extends Provider {
 			array_unshift( $parts, $parts[ $lead ] ); // The product the hero is about leads its numbers and sections too.
 			unset( $parts[ $lead + 1 ] );
 		}
+		// The product the site is about can bring its own first screen and order of sections (Provider::home(), 'lead'): then
+		// no photo with text and no numbers row, so a job board does not open like a course site.
+		$own     = $lead >= 0 ? (array) ( $parts[ array_key_first( $parts ) ][1]['lead'] ?? array() ) : array();
+		$opening = (string) ( $own['opening'] ?? '' );
+		if ( '' !== $opening ) {
+			$parts[ array_key_first( $parts ) ][1]['sections'] = (array) ( $own['sections'] ?? array() );
+			unset( $parts[ array_key_first( $parts ) ][1]['more'] );
+			$parts = array_filter( $parts, static fn( array $x ): bool => ! in_array( $x[0]->id(), (array) ( $own['skip'] ?? array() ), true ) );
+		}
 		foreach ( $parts as list( $p, $part ) ) {
 			if ( $p->community() ) {
 				$crowd  = array_merge( $crowd, (array) ( $part['stats'] ?? array() ) );
@@ -281,15 +290,15 @@ final class Theme extends Provider {
 			// The same photo header as About and Join (Pages provider): one look for every page, built here on every path.
 			$inner = Blocks::heading( (string) $hero['title'], 1, true ) . Blocks::paragraph( (string) $hero['text'] ) . ( ! empty( $hero['buttons'] ) ? Blocks::buttons( $hero['buttons'] ) : '' );
 			$photo = ! empty( $hero['image'] ) ? $ctx->attachment( (string) $hero['image'], $admin, $this->id(), 'setup' ) : 0;
-			$body .= $photo ? Blocks::cover( $photo, $inner ) : Blocks::section( $inner );
+			$body .= '' !== $opening ? Blocks::section( $opening, true ) : ( $photo ? Blocks::cover( $photo, $inner ) : Blocks::section( $inner ) );
 		}
-		if ( $stats ) {
+		if ( $stats && '' === $opening ) {
 			// The four that matter most: products list theirs first, the community's follow.
 			$numbers = Blocks::section( Blocks::numbers( array_slice( $stats, 0, 4 ) ) );
 			$body   .= $numbers;
 		}
 		foreach ( array_merge( $sections, $people ) as $n => $section ) {
-			$body .= Blocks::section( (string) $section, 0 === $n % 2 ); // Every second one is a band.
+			$body .= Blocks::section( (string) $section, (int) ( '' !== $opening ) === $n % 2 ); // Every second one is a band, and so is an own opening.
 		}
 		if ( $hero && ! empty( $hero['buttons'] ) ) {
 			$cta   = ! empty( $hero['cta'] ) ? $hero['cta'] : $hero['buttons'][0];
