@@ -112,10 +112,14 @@ final class BuddyNext extends Provider {
 	 */
 	public function settings(): array {
 		// The wizard's own finish() sets this flag; the demo already made the pages and space categories it would.
+		$width = Theme::content_width();
 		return array(
 			'buddynext_setup_complete'  => '1',
 			'buddynext_setup_dismissed' => 1,
-		) + ( has_filter( 'buddynext_demo_extras' ) ? array(
+		) + ( $width && false === get_option( 'buddynext_container_width' ) ? array( // As wide as the theme's header, unless the owner chose a width.
+			'buddynext_container_width'        => 'custom',
+			'buddynext_container_width_custom' => $width,
+		) : array() ) + ( has_filter( 'buddynext_demo_extras' ) ? array(
 			// BuddyNext Pro's memberships are off until switched on; nobody can pay until the owner connects a payment account.
 			'buddynext_features' => array( 'monetization' => true ),
 		) : array() );

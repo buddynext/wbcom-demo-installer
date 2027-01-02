@@ -117,6 +117,11 @@ final class Jetonomy extends Provider {
 			// Jetonomy Pro starts with these off: its content would be there and never show.
 			$settings['jetonomy_pro_extensions'] = self::missing_from( 'jetonomy_pro_extensions', array( 'custom-badges', 'polls', 'reactions' ) );
 		}
+		// BuddyX and BuddyX Pro have their own space around the forum: with Jetonomy's as well it is narrower than the header.
+		$saved = get_option( 'jetonomy_settings', array() );
+		if ( in_array( Theme::theme_family(), array( 'BuddyX', 'BuddyX Pro' ), true ) && 'theme' === ( is_array( $saved ) ? $saved['padding_preset'] ?? 'theme' : 'theme' ) ) {
+			$settings['jetonomy_settings'] = array( 'padding_preset' => 'none' );
+		}
 		return $settings;
 	}
 

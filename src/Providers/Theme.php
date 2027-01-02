@@ -120,6 +120,17 @@ final class Theme extends Provider {
 	}
 
 	/**
+	 * The width of the theme's header and content in pixels, so products can line up with it. 0 on a theme we do not set up.
+	 */
+	public static function content_width(): int {
+		if ( ! in_array( self::theme_family(), array( 'BuddyX', 'BuddyX Pro', 'Reign' ), true ) ) {
+			return 0;
+		}
+		// 1170px is what BuddyX and Reign start with, and what header() sets on BuddyX Pro.
+		return preg_match( '/^(\d{3,4})px$/', (string) get_theme_mod( 'site_container_width', '' ), $m ) ? (int) $m[1] : 1170;
+	}
+
+	/**
 	 * {@inheritDoc}
 	 */
 	public function plan(): array {

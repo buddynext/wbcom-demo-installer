@@ -651,6 +651,7 @@ final class MediaVerse extends Provider {
 			return array();
 		}
 		$page = (int) \WPMediaVerse\Core\SettingsHelper::get_page_id( 'explore' );
+		$docs = self::pro() ? (int) get_option( 'mvs_page_explore_documents' ) : 0;
 		return $page && 'publish' === get_post_status( $page )
 			? array(
 				array(
@@ -662,6 +663,13 @@ final class MediaVerse extends Provider {
 						'title' => __( 'Compete', 'wbcom-demo-installer' ),
 						'url'   => home_url( '/compete/' ), // WPMediaVerse Pro's hub is a route, not a page.
 						'minor' => true,
+					),
+				) : array() ),
+				...( $docs && 'publish' === get_post_status( $docs ) ? array(
+					array(
+						'title'   => __( 'Documents', 'wbcom-demo-installer' ),
+						'page_id' => $docs,
+						'minor'   => true,
 					),
 				) : array() ),
 			)

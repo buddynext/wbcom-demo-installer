@@ -744,8 +744,6 @@ final class Learnomy extends Provider {
 	 * {@inheritDoc}
 	 */
 	public function settings(): array {
-		// Inside a Wbcom theme the theme's own container sets the width, so Learnomy fills it instead of
-		// its narrower 960px default.
 		$settings = array(
 			'learnomy_setup_complete'       => true,
 			'learnomy_onboarding_dismissed' => true,
@@ -763,8 +761,11 @@ final class Learnomy extends Provider {
 			// Learnomy Pro starts with these off, and its own demo makes content only for what is on.
 			$settings['learnomy_pro_extensions'] = self::missing_from( 'learnomy_pro_extensions', array( 'assignments', 'cohorts', 'content-drip', 'learning-paths', 'notes-bookmarks', 'spaces', 'user-journey' ) );
 		}
-		if ( in_array( Theme::theme_family(), array( 'BuddyX', 'BuddyX Pro', 'Reign' ), true ) ) {
-			$settings['learnomy_settings']['container_width'] = 'none';
+		// As wide as the theme's header, unless the owner chose a width. Not 'none': BuddyX Pro has no container around courses.
+		$width = Theme::content_width();
+		$saved = get_option( 'learnomy_settings', array() );
+		if ( $width && in_array( (string) ( is_array( $saved ) ? $saved['container_width'] ?? '' : '' ), array( '', '960px' ), true ) ) {
+			$settings['learnomy_settings']['container_width'] = $width . 'px';
 		}
 		if ( ! $settings['learnomy_settings'] ) {
 			unset( $settings['learnomy_settings'] );
