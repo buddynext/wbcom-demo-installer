@@ -91,6 +91,14 @@ final class Plan {
 				'type'        => 'string',
 				'description' => 'IANA time zone of that place, e.g. "Europe/London". Empty when it has no single one.',
 			),
+			'lat'      => array(
+				'type'        => 'number',
+				'description' => 'Latitude of the centre of that place, e.g. 53.8008. 0 when it has no single one.',
+			),
+			'lng'      => array(
+				'type'        => 'number',
+				'description' => 'Longitude of the centre of that place, e.g. -1.5491. 0 when it has no single one.',
+			),
 		);
 		$props['layout'] = array(
 			'type' => 'string',
@@ -141,18 +149,23 @@ final class Plan {
 	 * Keep only what exists, within each product's limits. Used on the AI answer and on what the wizard sends back.
 	 *
 	 * @param array<string,mixed> $raw Idea or brief: style, amounts, setup (list form from the AI, keyed form from the wizard).
-	 * @return array{style:string,layout:string,city:string,country:string,timezone:string,amounts:array<string,array<string,int>>,setup:array<string,array<int,array{section:string,label:string,tip:string}>>}
+	 * @return array{style:string,layout:string,city:string,country:string,timezone:string,lat:float,lng:float,amounts:array<string,array<string,int>>,setup:array<string,array<int,array{section:string,label:string,tip:string}>>}
 	 */
 	public static function clean( array $raw ): array {
 		$products = self::products();
 		$text     = static fn( string $key ): string => trim( sanitize_text_field( is_scalar( $raw[ $key ] ?? '' ) ? (string) ( $raw[ $key ] ?? '' ) : '' ) );
 		$style    = $text( 'style' );
+		$lat      = (float) $text( 'lat' );
+		$lng      = (float) $text( 'lng' );
+		$on_map   = ( $lat || $lng ) && abs( $lat ) <= 90 && abs( $lng ) <= 180;
 		$out      = array(
 			'style'    => isset( Looks::all()[ $style ] ) ? $style : '',
 			'layout'   => isset( Layouts::all()[ $text( 'layout' ) ] ) ? $text( 'layout' ) : '',
 			'city'     => mb_substr( $text( 'city' ), 0, 60 ),
 			'country'  => preg_match( '/^[A-Z]{2}$/', strtoupper( $text( 'country' ) ) ) ? strtoupper( $text( 'country' ) ) : '',
 			'timezone' => in_array( $text( 'timezone' ), timezone_identifiers_list(), true ) ? $text( 'timezone' ) : '',
+			'lat'      => $on_map ? $lat : 0.0,
+			'lng'      => $on_map ? $lng : 0.0,
 			'amounts'  => array(),
 			'setup'    => array(),
 		);

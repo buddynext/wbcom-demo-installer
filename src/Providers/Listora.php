@@ -11,6 +11,7 @@ use WbcomDemo\Core\Blocks;
 use WbcomDemo\Core\Context;
 use WbcomDemo\Core\Ledger;
 use WbcomDemo\Core\Provider;
+use WbcomDemo\Core\Snapshot;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -120,6 +121,116 @@ final class Listora extends Provider {
 	 */
 	public function ai_names(): array {
 		return array( 'listings', 'title', 1 );
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
+	public function ai_skip_keys(): array {
+		return array( 'services', 'tags' );
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
+	public function ai_pictures(): array {
+		return (array) glob( WP_PLUGIN_DIR . '/wb-listora/demo/images/*.webp' );
+	}
+
+	/**
+	 * An AI site's maps open on its own town, or on the world when it names none, and its money is its country's: only
+	 * what the owner left at Listora's own New York and dollars.
+	 *
+	 * @param Context $ctx Context.
+	 */
+	public function seeding( Context $ctx ): void {
+		$brief = (array) $ctx->state->get( 'brief' );
+		if ( ! isset( $brief['lat'] ) || ! function_exists( 'wb_listora_get_setting' ) ) {
+			return;
+		}
+		$code = self::ai_currency( $ctx );
+		$new  = '' !== $code && 'USD' === wb_listora_get_setting( 'currency', 'USD' ) ? array( 'currency' => $code ) : array();
+		if ( 40.7128 === (float) wb_listora_get_setting( 'map_default_lat', 40.7128 ) && -74.006 === (float) wb_listora_get_setting( 'map_default_lng', -74.006 ) ) {
+			$here = $brief['lat'] || $brief['lng'];
+			$new += array(
+				'map_default_lat'  => $here ? (float) $brief['lat'] : 20.0,
+				'map_default_lng'  => $here ? (float) $brief['lng'] : 0.0,
+				'map_default_zoom' => $here ? 12 : 2,
+			);
+		}
+		if ( $new ) {
+			Snapshot::write( 'wb_listora_settings', $new + (array) get_option( 'wb_listora_settings', array() ), true );
+		}
+	}
+
+	/**
+	 * Say which places the idea named are missing, because the directory has no listing of their kind.
+	 *
+	 * @param Context $ctx Context.
+	 */
+	public function seeded( Context $ctx ): void {
+		$map  = (array) ( ( (array) $ctx->state->get( 'ai_maps' ) )[ $this->id() ] ?? array() );
+		$left = array_diff( (array) ( ( (array) $ctx->state->get( 'brief' ) )['named'][ $this->id() ] ?? array() ), $map );
+		if ( $map && $left ) {
+			/* translators: %s: names of places, comma-separated. */
+			$ctx->state->set( 'notes', array_merge( (array) $ctx->state->get( 'notes' ), array( sprintf( __( 'Not in the directory yet, please add: %s.', 'wbcom-demo-installer' ), implode( ', ', $left ) ) ) ) );
+		}
+	}
+
+	/** What only holds for the sample business: how to reach it, what it cooks and what it charges. An empty field shows nothing. */
+	private const SAMPLE_FACTS = '/^(address|phone|website|email|cuisine|.*price.*|salary_.*|rent_period|.*_fee|.*_url)$/';
+
+	/**
+	 * {@inheritDoc}
+	 *
+	 * Listora's sample listings are in New York. The owner's site has its own place, or none. An invented listing gets a point
+	 * in that town; a place promised by name gets none, because it may be real and ours would be wrong.
+	 *
+	 * @param array<int|string,mixed> $content Content, in the product's own shape.
+	 * @param array<string,mixed>     $brief   The idea the owner picked.
+	 * @return array<int|string,mixed>
+	 */
+	public function ai_fit( array $content, array $brief ): array {
+		$city    = (string) ( $brief['city'] ?? '' );
+		$country = (string) ( $brief['country'] ?? '' );
+		$zone    = (string) ( $brief['timezone'] ?? '' );
+		$lat     = (float) ( $brief['lat'] ?? 0 );
+		$lng     = (float) ( $brief['lng'] ?? 0 );
+		$named   = (array) ( $brief['named'][ $this->id() ] ?? array() );
+		foreach ( (array) ( $content['listings'] ?? array() ) as $n => $row ) {
+			if ( ! is_array( $row ) || ! isset( $row['title'], $row['type'] ) ) {
+				continue;
+			}
+			if ( isset( $brief['renamed'] ) ) {
+				// A listing the AI did not finish would be one of New York among the owner's own: fewer listings are better.
+				if ( array_diff( array( $row['title'], (string) ( $row['content'] ?? '' ) ), $brief['renamed'] ) ) {
+					unset( $content['listings'][ $n ] );
+					continue;
+				}
+				$row['reviews'] = array_values( array_filter( (array) ( $row['reviews'] ?? array() ), static fn( $r ): bool => is_array( $r ) && ! array_diff( array_slice( $r, 1, 2 ), $brief['renamed'] ) ) );
+			}
+			$row['filed_as'] = implode( ', ', array_merge( array( str_replace( '-', ' ', (string) $row['type'] ) ), (array) ( $row['categories'] ?? array() ) ) );
+			$row['services'] = array();
+			$row['tags']     = array();
+			$row['address']  = array();
+			$row['timezone'] = in_array( $zone, timezone_identifiers_list(), true ) ? $zone : wp_timezone_string();
+			$row['meta']     = array_filter( (array) ( $row['meta'] ?? array() ), static fn( $key ): bool => ! preg_match( self::SAMPLE_FACTS, (string) $key ), ARRAY_FILTER_USE_KEY );
+			if ( '' !== $city || '' !== $country ) {
+				$row['meta']['address'] = array(
+					'address' => $city,
+					'city'    => $city,
+					'state'   => '',
+					'country' => $country,
+				);
+				if ( ( $lat || $lng ) && ! in_array( $row['title'], $named, true ) ) {
+					// About two kilometres round the centre, the same point every time.
+					$row['meta']['address']['lat'] = round( $lat + ( crc32( $row['title'] ) % 41 - 20 ) / 1000, 4 );
+					$row['meta']['address']['lng'] = round( $lng + ( crc32( strrev( $row['title'] ) ) % 41 - 20 ) / 1000, 4 );
+				}
+			}
+			$content['listings'][ $n ] = $row;
+		}
+		return $content;
 	}
 
 	/**
@@ -532,7 +643,9 @@ final class Listora extends Provider {
 			'columns' => 3,
 			'sort'    => 'rating',
 		);
-		$buttons  = array_values( array_filter( array( $browse ? array( (string) $h['browse'], $browse ) : null, $add ? array( (string) $h['add'], $add ) : null ) ) );
+		// In an AI build the listings have no map point (ai_fit()): no empty map then.
+		$on_map  = (bool) array_filter( Ledger::ids( $this->id(), 'listing' ), static fn( $id ): bool => ! empty( ( (array) get_post_meta( (int) $id, '_listora_address', true ) )['lat'] ) );
+		$buttons = array_values( array_filter( array( $browse ? array( (string) $h['browse'], $browse ) : null, $add ? array( (string) $h['add'], $add ) : null ) ) );
 		return array(
 			'hero'     => array(
 				'title'   => (string) $h['title'],
@@ -569,9 +682,11 @@ final class Listora extends Provider {
 						)
 					)
 					. Blocks::dynamic( 'listora/listing-featured', $featured ),
-				'sections' => array(
-					Blocks::head( (string) $h['topics'][0], (string) $h['topics'][1] ) . Blocks::dynamic( 'listora/listing-categories', $cats ),
-					Blocks::head( (string) $h['map'][0], (string) $h['map'][1] ) . Blocks::dynamic( 'listora/listing-map', array( 'height' => '420px' ) ),
+				'sections' => array_filter(
+					array(
+						Blocks::head( (string) $h['topics'][0], (string) $h['topics'][1] ) . Blocks::dynamic( 'listora/listing-categories', $cats ),
+						$on_map ? Blocks::head( (string) $h['map'][0], (string) $h['map'][1] ) . Blocks::dynamic( 'listora/listing-map', array( 'height' => '420px' ) ) : '',
+					)
 				),
 			),
 			// Search over the categories: one clean bar, its filters are on the directory page.

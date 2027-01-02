@@ -36,6 +36,8 @@ Registering a provider with the id of a built-in one replaces it.
 | `how_to_start()` | no | How a visitor gets going with the product, for a home page layout that shows steps: title, one line, then the steps. |
 | `ai_promised( $content, $brief )` | no | Which of the product's own sample items take the names an AI idea promised, when it matters (Eventonomy: plain events, not online or sold out ones). |
 | `ai_pictures()` | no | Full paths of pictures the product ships for its own demo. In an AI build the home page and the pages can use one that shows the site's subject. |
+| `ai_fit( $content, $brief )` | no | Make the written content fit the site: its town, country and time zone, or nothing that only held for the sample (Eventonomy, Listora). `$brief` has `city`, `country`, `timezone`, `lat` and `lng`, empty or 0 when the owner named no place, and `renamed`, the texts the AI wrote. |
+| `ai_skip_keys()` | no | Keys of the content the AI does not get, such as prices. A row can carry `filed_as` ("restaurant, Casual"): the AI is told it, and gives the row a name of that kind. |
 | `guide()` | no | Steps for the "Try the demo" page: `member` and `owner` lists of `[ text, url ]` (empty url for a step without a link) and `accounts` as `[ user id, what this account shows ]` for the one-click switch cards. Step text lives in `content/<id>.php` under `guide`; use `People::user_id( $role )` for the accounts. |
 | `handover()`, `late_types()`, `verify()` | no | Kept items handed to the owner, removal order, extra checks after Finish. |
 | `order()` | no | Build order; a provider that needs another product's content runs after it. |

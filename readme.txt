@@ -155,6 +155,8 @@ Yes. Nothing you kept depends on it. If sample content is still on the site, uni
 * Fix      - The AI turning down a request is explained in plain words; it showed a technical error.
 * Fix      - Eventonomy's emails no longer keep the demo's name as their sender after Remove everything.
 * Fix      - AI builds: events carry the town, country and time zone of your site. They were in US cities on US time, and an evening event could show on the next day in the calendar.
+* Fix      - AI sites: a directory has places of your own town, with their own reviews and fitting photos, on a map of your town and in your country's currency. It kept New York places, phone numbers and prices. Needs WB Listora 2.3.4.
+* Improve  - AI sites: a place you were promised by name that fits no sample listing is named on the finish screen, so you can add it.
 * Improve  - AI builds: when your site still has the default UTC time, its timezone is set to that of the place you described. Remove everything puts it back.
 * Improve  - AI builds: the Review step says how long the build takes with the AI, and the button that installs or activates missing products sits beside your idea.
 * Fix      - BuddyX demos: the name shows once in the header, the menu has room for its links, and the logo reads in dark mode.

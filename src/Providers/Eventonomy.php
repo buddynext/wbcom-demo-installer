@@ -778,13 +778,9 @@ final class Eventonomy extends Provider {
 	 * @param Context $ctx Context.
 	 */
 	public function seeding( Context $ctx ): void {
-		$country = (string) ( ( (array) $ctx->state->get( 'brief' ) )['country'] ?? '' );
-		$saved   = (array) get_option( 'evnm_settings', array() );
-		if ( '' === $country || ! class_exists( '\NumberFormatter' ) || 'USD' !== ( $saved['currency'] ?? 'USD' ) ) {
-			return;
-		}
-		$code = (string) ( new \NumberFormatter( 'en_' . $country, \NumberFormatter::CURRENCY ) )->getTextAttribute( \NumberFormatter::CURRENCY_CODE );
-		if ( preg_match( '/^[A-Z]{3}$/', $code ) && 'XXX' !== $code ) {
+		$code  = self::ai_currency( $ctx );
+		$saved = (array) get_option( 'evnm_settings', array() );
+		if ( '' !== $code && 'USD' === ( $saved['currency'] ?? 'USD' ) ) {
 			Snapshot::write( 'evnm_settings', array( 'currency' => $code ) + $saved, true );
 		}
 	}

@@ -31,7 +31,7 @@ final class Pack {
 	/**
 	 * Keys whose values are never rewritten, in any content file.
 	 */
-	private const SKIP_KEYS = array( 'slug', 'image', 'file', 'login', 'type', 'icon', 'difficulty', 'roles', 'parent', 'space', 'category', 'url', 'site', 'promise' );
+	private const SKIP_KEYS = array( 'slug', 'image', 'file', 'login', 'type', 'icon', 'difficulty', 'roles', 'parent', 'space', 'category', 'url', 'site', 'promise', 'filed_as' );
 
 	/**
 	 * Translation maps by provider id for this request (null until read from the state).
@@ -299,8 +299,10 @@ final class Pack {
 		}
 		self::collect( $provider->ai_fit( self::swap( $content, array_intersect_key( $known, array_flip( $names ) ) ), $brief ), $skip, array_flip( array_merge( $provider->ai_keep(), array( (string) ( $brief['city'] ?? '' ) ) ) ), '', $found );
 		$todo = array_values( array_filter( $found, static fn( array $t ): bool => ! isset( $known[ $t['text'] ] ) && ! in_array( $t['text'], $known, true ) ) );
+		// Every picture the product ships, by path: the sample's own may show its old town or dish.
+		$pictures = array_values( array_column( array_map( static fn( string $file ): array => array( basename( $file ), $file ), array_merge( self::pictures( $content ), $provider->ai_pictures() ) ), 1, 0 ) );
 		foreach ( self::split( $todo ) as $part ) {
-			if ( ! self::ask( $provider, $part, $state, $names, self::pictures( $content ) ) ) {
+			if ( ! self::ask( $provider, $part, $state, $names, $pictures ) ) {
 				return; // The AI does not answer: the product's own text is used for the rest.
 			}
 		}
@@ -310,13 +312,13 @@ final class Pack {
 	 * Have one chunk rewritten into the build's map. An answer that is too long or unusable is asked for again in halves;
 	 * what still fails keeps the sample text, and the finish screen says which product has some.
 	 *
-	 * @param Provider                                                           $provider Provider.
-	 * @param array<int,array{text:string,photo:string,when?:string,in?:string}> $part     Texts, by index.
-	 * @param State                                                              $state    Build state.
-	 * @param string[]                                                           $names    See request().
-	 * @param string[]|null                                                      $own      See request().
-	 * @param string                                                             $dir      See request().
-	 * @param int                                                                $halved   How often this chunk was halved.
+	 * @param Provider                                                                         $provider Provider.
+	 * @param array<int,array{text:string,photo:string,when?:string,in?:string,filed?:string}> $part     Texts, by index.
+	 * @param State                                                                            $state    Build state.
+	 * @param string[]                                                                         $names    See request().
+	 * @param string[]|null                                                                    $own      See request().
+	 * @param string                                                                           $dir      See request().
+	 * @param int                                                                              $halved   How often this chunk was halved.
 	 * @return bool False when the AI gave no answer at all, so asking for more is no use.
 	 */
 	private static function ask( Provider $provider, array $part, State $state, array $names, ?array $own, string $dir = '', int $halved = 0 ): bool {
@@ -376,12 +378,12 @@ final class Pack {
 	/**
 	 * One request to rewrite a chunk; the checked map, or why it was not used.
 	 *
-	 * @param Provider                                                           $provider Provider.
-	 * @param array<int,array{text:string,photo:string,when?:string,in?:string}> $part     Texts, by index.
-	 * @param State                                                              $state    Build state.
-	 * @param string[]                                                           $names    Texts that name the product's main items (names()).
-	 * @param string[]|null                                                      $own      The product's own pictures, when the AI picks each photo from them and ours; null keeps the photos.
-	 * @param string                                                             $dir      How this content writes the path of our photos; '' for a product's own content, which takes a full path.
+	 * @param Provider                                                                         $provider Provider.
+	 * @param array<int,array{text:string,photo:string,when?:string,in?:string,filed?:string}> $part     Texts, by index.
+	 * @param State                                                                            $state    Build state.
+	 * @param string[]                                                                         $names    Texts that name the product's main items (names()).
+	 * @param string[]|null                                                                    $own      The product's own pictures, when the AI picks each photo from them and ours; null keeps the photos.
+	 * @param string                                                                           $dir      How this content writes the path of our photos; '' for a product's own content, which takes a full path.
 	 * @return array<string,string>|\WP_Error
 	 */
 	private static function request( Provider $provider, array $part, State $state, array $names, ?array $own, string $dir ) {
@@ -394,6 +396,7 @@ final class Pack {
 		// The names the idea promised that no item has yet, and the items here that can take one.
 		$names    = array_values( array_intersect( array_column( $part, 'text' ), $names ) );
 		$promised = $names ? array_values( array_diff( (array) ( $brief['named'][ $provider->id() ] ?? array() ), $known ) ) : array();
+		$filed    = (bool) array_column( $part, 'filed' ); // Items of several kinds, a few at a time: a promised name may have to wait for its kind.
 		$replace  = '' !== (string) ( $brief['photos'] ?? '' );
 		$pick     = array(); // Photo of a product's own row => the first item beside it, which chooses the new one.
 		$items    = array();
@@ -429,6 +432,7 @@ final class Pack {
 					'photo' => $replace && '' !== $photo ? 'yes' : $photo,
 					'when'  => $item['when'] ?? '',
 					'in'    => $known[ $in ] ?? $ids[ $in ] ?? $in,
+					'filed' => $item['filed'] ?? '',
 					'item'  => $promised && in_array( $item['text'], $names, true ) ? 'name' : '',
 				)
 			);
@@ -436,7 +440,7 @@ final class Pack {
 		$paths     = array_combine( array_map( 'basename', (array) $own ), (array) $own ); // The AI sees file names only.
 		$library   = $pick ? self::library( array_keys( $paths ), (array) $state->get( 'ai_maps' ) ) : array();
 		$elsewhere = $names ? self::names_elsewhere( $provider->id(), $state ) : array();
-		$answer    = Assistant::json( self::system( $brief, (bool) $library ), self::prompt( $provider, $brief, $items, $promised, $library, $elsewhere ), self::schema( $replace || $library ), 8000 );
+		$answer    = Assistant::json( self::system( $brief, (bool) $library ), self::prompt( $provider, $brief, $items, $promised, $library, $elsewhere, $filed ), self::schema( $replace || $library ), 8000 );
 		if ( is_wp_error( $answer ) ) {
 			return $answer;
 		}
@@ -447,7 +451,7 @@ final class Pack {
 		}
 		$map = self::own_names( $map, $names, $elsewhere );
 		// A promised name the AI gave to no item goes to the next one that can take it: the owner was told it will be there.
-		foreach ( array_diff( $promised, $map ) as $name ) {
+		foreach ( $filed ? array() : array_diff( $promised, $map ) as $name ) {
 			foreach ( $names as $old ) {
 				if ( ! in_array( $map[ $old ] ?? '', $promised, true ) ) {
 					$map[ $old ] = $name;
@@ -555,7 +559,7 @@ final class Pack {
 	 * beside it (so a caption still describes its picture).
 	 *
 	 * @param string $id Provider id.
-	 * @return array<int,array{text:string,photo:string,when?:string,in?:string}>
+	 * @return array<int,array{text:string,photo:string,when?:string,in?:string,filed?:string}>
 	 */
 	public static function texts( string $id ): array {
 		$provider = Registry::get( $id );
@@ -591,16 +595,17 @@ final class Pack {
 	/**
 	 * Walk the content and collect human text.
 	 *
-	 * @param mixed                                                                 $node  Value.
-	 * @param string[]                                                              $skip  Keys never rewritten.
-	 * @param array<string,int>                                                     $keep  Values never rewritten.
-	 * @param string                                                                $photo Photo of the row this value sits in.
-	 * @param array<string,array{text:string,photo:string,when?:string,in?:string}> $found Text => item.
-	 * @param string                                                                $when  The day and time of the item the text belongs to, '' for none.
-	 * @param array<string,string>                                                  $group Name of each group by its slug: a post's row holds the slug.
-	 * @param string                                                                $in    The group the text was posted in, '' for none.
+	 * @param mixed                                                                               $node  Value.
+	 * @param string[]                                                                            $skip  Keys never rewritten.
+	 * @param array<string,int>                                                                   $keep  Values never rewritten.
+	 * @param string                                                                              $photo Photo of the row this value sits in.
+	 * @param array<string,array{text:string,photo:string,when?:string,in?:string,filed?:string}> $found Text => item.
+	 * @param string                                                                              $when  The day and time of the item the text belongs to, '' for none.
+	 * @param array<string,string>                                                                $group Name of each group by its slug: a post's row holds the slug.
+	 * @param string                                                                              $in    The group the text was posted in, '' for none.
+	 * @param string                                                                              $filed What the site files the item as, '' for nothing.
 	 */
-	private static function collect( $node, array $skip, array $keep, string $photo, array &$found, string $when = '', array $group = array(), string $in = '' ): void {
+	private static function collect( $node, array $skip, array $keep, string $photo, array &$found, string $when = '', array $group = array(), string $in = '', string $filed = '' ): void {
 		if ( is_string( $node ) ) {
 			if ( ! isset( $found[ $node ] ) && ! isset( $keep[ $node ] ) && self::is_text( $node ) ) {
 				$found[ $node ] = array(
@@ -608,8 +613,9 @@ final class Pack {
 					'photo' => $photo,
 				) + array_filter(
 					array(
-						'when' => $when,
-						'in'   => $in,
+						'when'  => $when,
+						'in'    => $in,
+						'filed' => $filed,
 					)
 				);
 			}
@@ -631,6 +637,7 @@ final class Pack {
 				. ( empty( $node['recurring'] ) ? '' : ', every week' ) . ( empty( $node['is_virtual'] ) ? ', at a venue' : ', online' )
 				. ( empty( $node['promise'] ) ? '' : '. This event was promised as "' . $node['promise'] . '"' );
 		}
+		$filed = is_string( $node['filed_as'] ?? null ) ? $node['filed_as'] : $filed;
 		if ( array_is_list( $node ) && is_string( $node[1] ?? null ) ) { // [ author, group slug, text ].
 			$in = $group[ $node[1] ] ?? $in;
 		}
@@ -638,7 +645,7 @@ final class Pack {
 			if ( is_string( $key ) && in_array( $key, $skip, true ) ) {
 				continue;
 			}
-			self::collect( $value, $skip, $keep, $photo, $found, $when, $group, $in );
+			self::collect( $value, $skip, $keep, $photo, $found, $when, $group, $in, $filed );
 		}
 	}
 
@@ -675,8 +682,8 @@ final class Pack {
 	/**
 	 * Group texts into requests of about CHUNK characters.
 	 *
-	 * @param array<int,array{text:string,photo:string,when?:string,in?:string}> $texts Texts.
-	 * @return array<int,array<int,array{text:string,photo:string,when?:string,in?:string}>> Chunks, each keyed by the text's index.
+	 * @param array<int,array{text:string,photo:string,when?:string,in?:string,filed?:string}> $texts Texts.
+	 * @return array<int,array<int,array{text:string,photo:string,when?:string,in?:string,filed?:string}>> Chunks, each keyed by the text's index.
 	 */
 	private static function split( array $texts ): array {
 		$parts = array();
@@ -716,10 +723,10 @@ final class Pack {
 	/**
 	 * Keep each rewritten text that is safe and still fits its place.
 	 *
-	 * @param array<int,array{text:string,photo:string,when?:string,in?:string}> $part   Texts sent, by index.
-	 * @param array<string,mixed>                                                $answer Decoded answer.
-	 * @param array<string,string>                                               $taken  New text => original, already used.
-	 * @param string[]                                                           $names  Names the idea promised: used as they are, however long the original was.
+	 * @param array<int,array{text:string,photo:string,when?:string,in?:string,filed?:string}> $part   Texts sent, by index.
+	 * @param array<string,mixed>                                                              $answer Decoded answer.
+	 * @param array<string,string>                                                             $taken  New text => original, already used.
+	 * @param string[]                                                                         $names  Names the idea promised: used as they are, however long the original was.
 	 * @return array<string,string> Original => new.
 	 */
 	public static function check( array $part, array $answer, array $taken = array(), array $names = array() ): array {
@@ -789,7 +796,7 @@ final class Pack {
 			. 'something this site really would have. Invented names of clubs, companies and organizers are about the old subject too: rename them. '
 			. 'A text with "when" is about something on that weekday, month and time, in that place: never let it say another day, time of day or season, or online for something at a venue. When it names a promised event, the text is about exactly that event. Signed-in members read the pages too: a button never says to create an account, sign up or log in. Write the site\'s name in full or leave it out, never a part of it. Different texts stay different: never give two ids the same new '
 			. 'text, ' . ( isset( $brief['city'] ) && '' === $brief['city'] ? 'and give each venue its own. The owner named no place: never name a real town, country, street or neighbourhood' : 'and give each place, street or neighbourhood its own (a site in one city has many)' ) . '. Keep every token like {@3}, %s or %1$s exactly as it appears, '
-			. 'in the same text. Add hashtags only to texts that already have hashtags, and make them about the new text. A text with "in" was posted in the group of that name, or the group that id names: it is about what people do in that group. A main heading, such as "Meet people over music, food and good ideas", says who meets here and what they do together, in 4 to 8 words: never only discover, explore or welcome. Write as the real members of this site would: specific, warm, believable, varied voices, '
+			. 'in the same text. Add hashtags only to texts that already have hashtags, and make them about the new text. A text with "in" was posted in the group of that name, or the group that id names: it is about what people do in that group. A text with "filed" is about something the site files as that, so name something of that kind: a restaurant stays a place to eat, a park stays a park. A main heading, such as "Meet people over music, food and good ideas", says who meets here and what they do together, in 4 to 8 words: never only discover, explore or welcome. Write as the real members of this site would: specific, warm, believable, varied voices, '
 			. 'no marketing tone, no emoji, no links, no prices or numbers that were not in the original, no real people\'s '
 			. 'names. Plain text only, no HTML or Markdown. Write in ' . ( (string) ( $brief['language'] ?? 'English' ) ) . '.'
 			. ( '' !== (string) ( $brief['photos'] ?? '' )
@@ -810,15 +817,17 @@ final class Pack {
 	 * @param string[]                        $promised Names items here must get.
 	 * @param array<string,string>            $library  Picture files to choose from, each with what it shows.
 	 * @param string[]                        $taken    Names other parts of the site have.
+	 * @param bool                            $filed    Whether the items are of fixed kinds, so a promised name can wait for one of its kind.
 	 */
-	private static function prompt( Provider $provider, array $brief, array $items, array $promised = array(), array $library = array(), array $taken = array() ): string {
+	private static function prompt( Provider $provider, array $brief, array $items, array $promised = array(), array $library = array(), array $taken = array(), bool $filed = false ): string {
 		$guide = Guides::get( $provider->id() );
 		$guide = '' !== $guide ? "\n\nWhat good content is here: " . $guide : '';
 		if ( in_array( $provider->id(), array( 'careerboard', 'jobmanager' ), true ) ) {
 			$guide .= "\n\nThe jobs are listed without pay: no text names an amount or says that the pay is shown.";
 		}
 		if ( $promised ) {
-			$guide .= "\n\nThe owner was promised these by name: \"" . implode( '", "', $promised ) . '". Give each to one id marked "item": "name", the one it suits best, as exactly that text, and write the texts that follow it about that.';
+			$guide .= "\n\nThe owner was promised these by name: \"" . implode( '", "', $promised ) . '". Give each to one id marked "item": "name", the one it suits best, as exactly that text, and write the texts that follow it about that.'
+				. ( $filed ? ' Only to an id whose "filed" is the kind of thing the name is: a fort is never a restaurant. Leave out a name that fits none here; more items follow.' : '' );
 		}
 		if ( $taken ) {
 			$guide .= "\n\nOther parts of the site already have these names, so give none of them to an item here: \"" . implode( '", "', $taken ) . '".';

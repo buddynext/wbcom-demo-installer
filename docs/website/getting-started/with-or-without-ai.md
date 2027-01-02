@@ -64,7 +64,8 @@ The Assistant then writes the text for every product on the site, including the 
 
 - **Some text can stay as our sample text.** If a part of the AI's answer does not pass the checks, that part keeps our own text, and the build carries on. The ready screen names which product it was. A build never fails because of AI.
 - **Photos are there to show the layout.** The sample photos show what each section can look like; you add your own when you make the site real. If you want photos closer to your topic for the demo itself, choose Openverse or Pixabay on **Review**.
-- **Numbers, dates, prices and map locations are not rewritten.** Places keep their sample map pins.
+- **Numbers, dates and prices are not rewritten.** A directory leaves out the sample prices, phone numbers and websites instead of showing wrong ones.
+- **Directory listings are in your town.** Their map pins are sample positions around its center. A real place named in your idea gets no pin: open the listing and set its address. When your description names no place, listings have no address and the map shows the world. The map's starting point and the currency are changed only if they are still Listora's defaults, and **Remove everything** puts them back.
 - **Events use your place.** When your description names a town or region, events get its town, country and time zone. If your site still has the default UTC, its timezone is set to that place too. If it has a timezone already, it stays as it is. You can change it under **Settings > General**.
 - **Each idea is new.** Asking again gives different ideas, and building the same idea twice gives different wording.
 

@@ -231,5 +231,43 @@ $slug             = static fn( string $name ): string => WbcomDemo\Core\Context:
 if ( array( sanitize_title( 'Feedback Requests' ), 'help-and-questions' ) !== array( $slug( 'Feedback Requests' ), $slug( 'Help & Questions' ) ) ) {
 	$bad[] = 'the address of a renamed forum';
 }
+// A directory is in the site's own town, with what the AI wrote and nothing of the New York sample.
+$tests['directory'] = true;
+$nyc   = array(
+	'title'      => 'Seoul Garden',
+	'type'       => 'restaurant',
+	'categories' => array( 'Casual' ),
+	'tags'       => array( 'korean' ),
+	'services'   => array( array( 'Party tray', 85 ) ),
+	'content'    => 'Korean barbecue in Queens.',
+	'address'    => array( 'city' => 'Queens' ),
+	'meta'       => array( 'address' => array( 'city' => 'Queens', 'lat' => 40.7 ), 'phone' => '(718) 555-0100', 'cuisine' => array( 'korean' ), 'price_range' => '$$', 'salary_min' => 9, 'booking_url' => 'https://x.nyc', 'takeout' => true ),
+	'reviews'    => array( array( 5, 'Best in NYC', 'Great ribs.' ), array( 4, 'Calm', 'Good for children.' ) ),
+);
+$three = array( 'listings' => array( 3 => array( 'title' => 'Chai Corner', 'content' => 'Tea and toys.' ) + $nyc, 4 => array( 'title' => 'Amber Fort', 'content' => 'A fort on a hill.' ) + $nyc, 5 => $nyc ) );
+$place = array( 'city' => 'Jaipur', 'country' => 'IN', 'timezone' => 'Asia/Kolkata', 'lat' => 26.91, 'lng' => 75.79, 'named' => array( 'listora' => array( 'Amber Fort' ) ), 'renamed' => array( 'Chai Corner', 'Tea and toys.', 'Amber Fort', 'A fort on a hill.', 'Calm', 'Good for children.' ) );
+$dir   = $make( 'Listora' )->ai_fit( $three, $place )['listings'];
+$point = $dir[3]['meta']['address'] ?? array();
+if ( array( 3, 4 ) !== array_keys( $dir ) || array( array( 4, 'Calm', 'Good for children.' ) ) !== $dir[3]['reviews'] || array( 'takeout', 'address' ) !== array_keys( $dir[3]['meta'] ) || $dir[3]['services'] || $dir[3]['tags'] || $dir[3]['address'] || 'restaurant, Casual' !== $dir[3]['filed_as'] || 'Asia/Kolkata' !== $dir[3]['timezone'] ) {
+	$bad[] = 'a directory keeps something of the New York sample';
+}
+if ( 'Jaipur' !== $point['city'] || abs( $point['lat'] - 26.91 ) > 0.021 || abs( $point['lng'] - 75.79 ) > 0.021 || isset( $dir[4]['meta']['address']['lat'] ) ) {
+	$bad[] = 'a listing is not in the town, or a place promised by name has a made-up point';
+}
+$dir = $make( 'Listora' )->ai_fit( $three, array( 'city' => '', 'country' => '', 'lat' => 0.0, 'lng' => 0.0 ) + $place )['listings'][3];
+if ( isset( $dir['meta']['address'] ) ) {
+	$bad[] = 'a directory without a place has an address';
+}
+// The AI is told what each listing is filed as.
+$filed = array();
+( new ReflectionMethod( Pack::class, 'collect' ) )->invokeArgs( null, array( array( array( 'title' => 'Chai Corner', 'filed_as' => 'restaurant, Casual' ) ), array( 'filed_as' ), array(), '', &$filed ) );
+if ( array( 'Chai Corner' => array( 'text' => 'Chai Corner', 'photo' => '', 'filed' => 'restaurant, Casual' ) ) !== $filed ) {
+	$bad[] = 'the AI does not know what kind of place it names';
+}
+// Every picture of Listora has words, so the AI can choose it.
+$words = require ABSPATH . '/content/pictures.php';
+foreach ( (array) glob( ABSPATH . '/../wb-listora/demo/images/*.webp' ) as $file ) {
+	isset( $words[ basename( $file ) ] ) || $bad[] = 'no words for the picture ' . basename( $file );
+}
 echo $bad ? 'FAIL ' . implode( "\nFAIL ", $bad ) . "\n" : count( $tests ) . " AI build checks pass\n";
 exit( $bad ? 1 : 0 );

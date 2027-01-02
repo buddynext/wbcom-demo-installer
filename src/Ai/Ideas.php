@@ -303,7 +303,7 @@ final class Ideas {
 			}
 			$plan = self::only( Plan::clean( $plan ), $ids );
 			if ( 'city' !== ( $u['place'] ?? 'city' ) ) {
-				$plan = array_merge( $plan, array_fill_keys( array( 'city', 'country', 'timezone' ), '' ) ); // No place was named: none is invented.
+				$plan = array_merge( $plan, array_fill_keys( array( 'city', 'country', 'timezone' ), '' ), array_fill_keys( array( 'lat', 'lng' ), 0.0 ) ); // No place was named: none is invented.
 			}
 			// Three ideas never open the same way: one already taken gives its turn to the next layout of the starting point.
 			$free           = array_values( array_diff( Layouts::of( $recipe ), $used ) );

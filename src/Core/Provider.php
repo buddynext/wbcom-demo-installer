@@ -480,6 +480,18 @@ abstract class Provider {
 	}
 
 	/**
+	 * The currency of an AI site's country.
+	 *
+	 * @param Context $ctx Context.
+	 * @return string Three-letter code, '' when the site names no country.
+	 */
+	protected static function ai_currency( Context $ctx ): string {
+		$country = (string) ( ( (array) $ctx->state->get( 'brief' ) )['country'] ?? '' );
+		$code    = '' !== $country && class_exists( '\NumberFormatter' ) ? (string) ( new \NumberFormatter( 'en_' . $country, \NumberFormatter::CURRENCY ) )->getTextAttribute( \NumberFormatter::CURRENCY_CODE ) : '';
+		return preg_match( '/^[A-Z]{3}$/', $code ) && 'XXX' !== $code ? $code : '';
+	}
+
+	/**
 	 * Pictures the product ships for its own demo. In an AI build the home page and the pages can use one that shows the
 	 * site's subject.
 	 *
