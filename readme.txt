@@ -94,6 +94,7 @@ Yes. Nothing you kept depends on it. If sample content is still on the site, uni
 * Fix      - A home page you chose yourself during the demo stays your home page after Remove everything.
 * Fix      - On a photo, a black or dark blue main button is white with dark words, so it stands out.
 * Fix      - Without AI, a courses home page no longer opens with a company-only course that visitors cannot join.
+* Fix      - On an AI job board, companies and jobs no longer keep our samples' pay, industry, size and website, and the build no longer ends with "3 could not be created" for their logos.
 * Fix      - On an AI site, the line about each sample member reads right in every language and names a town only when you gave one.
 * Fix      - On an AI site, a renamed forum gets its web address from its new name, as groups do.
 * Fix      - A demo built from an AI idea has its courses and events. The build ran out of memory on Learnomy and Eventonomy and left them empty.

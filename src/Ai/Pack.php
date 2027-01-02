@@ -91,10 +91,39 @@ final class Pack {
 		if ( ! $map ) {
 			return $content;
 		}
-		$content  = self::swap( $content, $map );
+		$content  = self::new_jobs( $content, self::swap( $content, $map ) );
 		$provider = null !== $profile ? Registry::get( $id ) : null;
 		$renamed  = array_values( array_filter( $map, static fn( $text, $was ): bool => $text !== $was, ARRAY_FILTER_USE_BOTH ) );
 		return $provider ? $provider->ai_fit( $content, array( 'renamed' => $renamed ) + (array) ( self::$seeding ?? new State() )->get( 'brief' ) ) : $content;
+	}
+
+	/**
+	 * A company or job that became another one loses the facts of the sample: its logo, trade, size and website, and its pay.
+	 *
+	 * An empty field shows nothing; a hospital listed under retail, or a job in Manchester paid in rupees, is wrong.
+	 *
+	 * @param array<int|string,mixed> $was Content before rewriting, with the rows of content/careerboard.php.
+	 * @param array<int|string,mixed> $now The same, rewritten.
+	 * @return array<int|string,mixed>
+	 */
+	public static function new_jobs( array $was, array $now ): array {
+		if ( ! isset( $was['companies'], $was['jobs'] ) ) {
+			return $now;
+		}
+		$renamed = array();
+		foreach ( $was['companies'] as $i => $company ) {
+			if ( $company[1] !== $now['companies'][ $i ][1] ) {
+				$renamed[ $i ]          = true;
+				$now['companies'][ $i ] = array_replace( $now['companies'][ $i ], array_fill_keys( array( 3, 4, 6 ), '' ) );
+				unset( $now['logos'][ $i ] );
+			}
+		}
+		foreach ( $was['jobs'] as $i => $job ) {
+			if ( isset( $renamed[ $job[0] ] ) || $job[1] !== $now['jobs'][ $i ][1] ) {
+				$now['jobs'][ $i ] = array_replace( $now['jobs'][ $i ], array_fill_keys( array( 6, 7, 10 ), '' ) );
+			}
+		}
+		return $now;
 	}
 
 	/**
@@ -785,6 +814,9 @@ final class Pack {
 	private static function prompt( Provider $provider, array $brief, array $items, array $promised = array(), array $library = array(), array $taken = array() ): string {
 		$guide = Guides::get( $provider->id() );
 		$guide = '' !== $guide ? "\n\nWhat good content is here: " . $guide : '';
+		if ( in_array( $provider->id(), array( 'careerboard', 'jobmanager' ), true ) ) {
+			$guide .= "\n\nThe jobs are listed without pay: no text names an amount or says that the pay is shown.";
+		}
 		if ( $promised ) {
 			$guide .= "\n\nThe owner was promised these by name: \"" . implode( '", "', $promised ) . '". Give each to one id marked "item": "name", the one it suits best, as exactly that text, and write the texts that follow it about that.';
 		}

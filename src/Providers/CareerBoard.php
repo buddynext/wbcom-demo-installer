@@ -240,7 +240,7 @@ final class CareerBoard extends Provider {
 					'post_type'    => 'wcb_company',
 					'post_status'  => 'publish',
 					'post_title'   => $name,
-					'post_content' => wpautop( $tagline . '. ' . sprintf( 'Based in %s, %s people.', $hq, $size ) ),
+					'post_content' => wpautop( $tagline . '. ' . ( '' !== $size ? sprintf( 'Based in %s, %s people.', $hq, $size ) : sprintf( 'Based in %s.', $hq ) ) ),
 					'post_author'  => $owner,
 					// time-ok: WordPress stores this field in site time beside its _gmt column; the build works in UTC.
 					'post_date'    => get_date_from_gmt( $ctx->date( $i, 6, 70 ) ),
@@ -262,7 +262,8 @@ final class CareerBoard extends Provider {
 			update_user_meta( $owner, '_wcb_company_id', (int) $id );
 			$ctx->record( $this->id(), 'company', (int) $id );
 			// The company's logo (WP Career Board's own sample artwork), shown on job cards and Featured Jobs.
-			$logo = $ctx->attachment( 'logos/' . sanitize_title( $name ) . '.webp', $owner, $this->id(), 'sample', 'logo' );
+			// A company the AI named has none: its initials show instead.
+			$logo = '' !== $industry ? $ctx->attachment( 'logos/' . sanitize_title( $name ) . '.webp', $owner, $this->id(), 'sample', 'logo' ) : 0;
 			if ( $logo ) {
 				set_post_thumbnail( (int) $id, $logo );
 			}
@@ -306,7 +307,7 @@ final class CareerBoard extends Provider {
 				'_wcb_salary_min'      => (string) $min,
 				'_wcb_salary_max'      => (string) $max,
 				'_wcb_salary_currency' => '' !== $cur ? $cur : $currency, // Each job's own (EUR in Berlin, INR in Kochi), else the site's.
-				'_wcb_salary_type'     => 'Contract' === $type && $max < 1000 ? 'hourly' : 'yearly', // Career Board reads yearly, monthly or hourly; anything else shows as a year.
+				'_wcb_salary_type'     => 'Contract' === $type && (int) $max < 1000 ? 'hourly' : 'yearly', // Career Board reads yearly, monthly or hourly; anything else shows as a year.
 				'_wcb_remote'          => $remote ? '1' : '0',
 				'_wcb_deadline'        => gmdate( 'Y-m-d', strtotime( '+' . ( 20 + $i * 5 ) . ' days' ) ),
 				'_wcb_featured'        => 0 === $i % 3 ? '1' : '0',

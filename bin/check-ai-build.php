@@ -156,6 +156,22 @@ $lead = static function ( string $id, array $about ) use ( $make ): bool {
 	}
 	return WbcomDemo\Providers\Theme::can_lead( $make( $id ), $st );
 };
+$rows = array(
+	'companies' => array( array( 7, 'Roastworks', 'Coffee', 'retail', '11-50', 'Berlin, DE', 'https://roastworks.example' ), array( 15, 'Crumb', 'Stock software', 'technology', '1-10', 'Kochi, IN', 'https://crumb.example' ) ),
+	'jobs'      => array( array( 0, 'Lead', 'Support', 'Part-time', 'Remote', 'Mid Level', 30000, 38000, true, 'Help.', 'EUR' ), array( 1, 'Developer', 'Engineering', 'Full-time', 'Kochi, IN', 'Mid Level', 1800000, 2600000, false, 'Join.', 'INR' ) ),
+	'logos'     => array( 'logos/roastworks.webp', 'logos/crumb.webp' ),
+);
+$now = $rows;
+$now['companies'][0][1] = 'Irwell Park Hospital';
+$now['companies'][0][5] = 'Manchester';
+$fit                    = Pack::new_jobs( $rows, $now );
+$tests['jobs'] = true;
+if ( array( '', '', 'Manchester', '' ) !== array_slice( $fit['companies'][0], 3 ) || isset( $fit['logos'][0] ) || array( '', '', true, 'Help.', '' ) !== array_slice( $fit['jobs'][0], 6 ) ) {
+	$bad[] = 'a company the AI named keeps the trade, size, website, logo or pay of the sample';
+}
+if ( $rows['companies'][1] !== $fit['companies'][1] || $rows['jobs'][1] !== $fit['jobs'][1] || 'logos/crumb.webp' !== $fit['logos'][1] || $rows !== Pack::new_jobs( $rows, $rows ) ) {
+	$bad[] = 'a company that stayed the sample lost its details';
+}
 $tests['home picture'] = true;
 if ( $lead( 'Eventonomy', array( 'lead' => 'community' ) ) || ! $lead( 'BuddyNext', array( 'lead' => 'community' ) ) ) {
 	$bad[] = 'home picture picked for a product the page does not open with';

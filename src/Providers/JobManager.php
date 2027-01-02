@@ -253,9 +253,9 @@ final class JobManager extends Provider {
 				'_job_location'        => 'Remote' === $location ? '' : $location,
 				'_remote_position'     => $remote ? 1 : 0,
 				'_application'         => $user ? $user->user_email : '',
-				'_job_salary'          => number_format_i18n( (float) $min ) . ' - ' . number_format_i18n( (float) $max ),
+				'_job_salary'          => '' !== $max ? number_format_i18n( (float) $min ) . ' - ' . number_format_i18n( (float) $max ) : '',
 				'_job_salary_currency' => '' !== $cur ? $cur : $currency, // Each job's own, else the company's.
-				'_job_salary_unit'     => 'Contract' === $kind && $max < 1000 ? 'HOUR' : 'YEAR', // As WP Career Board's copy of these jobs.
+				'_job_salary_unit'     => 'Contract' === $kind && (int) $max < 1000 ? 'HOUR' : 'YEAR', // As WP Career Board's copy of these jobs.
 				'_featured'            => isset( $first[ $company_i ] ) ? 0 : 1, // Each company's first job is featured.
 				'_filled'              => 0,
 				'_job_expires'         => gmdate( 'Y-m-d', strtotime( $date . ' UTC' ) + 45 * DAY_IN_SECONDS ),
