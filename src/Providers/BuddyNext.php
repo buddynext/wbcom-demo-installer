@@ -112,10 +112,14 @@ final class BuddyNext extends Provider {
 	 */
 	public function settings(): array {
 		// The wizard's own finish() sets this flag; the demo already made the pages and space categories it would.
+		$width = Theme::content_width();
 		return array(
 			'buddynext_setup_complete'  => '1',
 			'buddynext_setup_dismissed' => 1,
-		) + ( has_filter( 'buddynext_demo_extras' ) ? array(
+		) + ( $width && false === get_option( 'buddynext_container_width' ) ? array( // As wide as the theme's header, unless the owner chose a width.
+			'buddynext_container_width'        => 'custom',
+			'buddynext_container_width_custom' => $width,
+		) : array() ) + ( has_filter( 'buddynext_demo_extras' ) ? array(
 			// BuddyNext Pro's memberships are off until switched on; nobody can pay until the owner connects a payment account.
 			'buddynext_features' => array( 'monetization' => true ),
 		) : array() );
@@ -339,6 +343,7 @@ final class BuddyNext extends Provider {
 		$profiles = new \BuddyNext\Profile\ProfileService();
 		$storage  = new \BuddyNext\Media\ImageStorageService();
 		$avatars  = new \BuddyNext\Profile\AvatarService();
+		$brief    = (array) $ctx->state->get( 'brief' );
 		self::show_age(); // Before any birth date is saved, so the full date is never shown.
 		foreach ( array_slice( $ctx->people(), $offset, 10 ) as $user_id ) {
 			$p = $ctx->profile( $user_id );
@@ -349,12 +354,12 @@ final class BuddyNext extends Provider {
 				$user_id,
 				array(
 					'headline'        => $p['headline'],
-					'bio'             => sprintf( '%s based in %s. Into %s.', $p['job'], $p['location'], $p['note'] ),
-					'location'        => $p['location'],
+					'bio'             => People::bio( $p, $brief ),
+					'location'        => People::place( $p, $brief ),
 					'birth_date'      => $p['born'] ?? '',
 					'work_title'      => $p['job'],
 					'work_company'    => $this->content()['companies'][ $p['index'] % count( $this->content()['companies'] ) ],
-					'work_location'   => $p['location'],
+					'work_location'   => People::place( $p, $brief ),
 					'work_current'    => '1',
 					'work_start_date' => gmdate( 'Y-m-d', strtotime( '-' . ( 1 + $p['index'] % 6 ) . ' years' ) ),
 					'edu_institution' => $p['school'],
@@ -430,11 +435,13 @@ final class BuddyNext extends Provider {
 
 		$by  = array();
 		$all = array_merge( $c['spaces'], $c['subspaces'] );
+		$new = (array) ( ( (array) $ctx->state->get( 'ai_maps' ) )[ $this->id() ] ?? array() ); // Names the AI wrote: the address follows the name.
 		foreach ( $all as $i => $s ) {
+			$slug  = Context::named_slug( $s['name'], $s['slug'], $new );
 			$owner = isset( $s['owner'] ) ? $ctx->person( $s['owner'] ) : $ctx->person( $i + 3 );
 			$data  = array(
 				'name'        => $s['name'],
-				'slug'        => $s['slug'],
+				'slug'        => $slug,
 				'type'        => $s['type'],
 				'description' => $s['desc'],
 			);
@@ -450,7 +457,7 @@ final class BuddyNext extends Provider {
 			// A space kept from an earlier demo is reused as is (not recorded, its look untouched);
 			// this demo only adds members and posts to it. One with another name was made for another kind of site:
 			// it stays as it is, and this demo makes its own.
-			$kept = $spaces->get_by_slug( $s['slug'] );
+			$kept = $spaces->get_by_slug( $slug );
 			if ( $kept && $kept['name'] !== $s['name'] ) {
 				$data['slug'] = Context::free_slug( $s['name'], array( $spaces, 'get_by_slug' ) );
 				$kept         = null;
@@ -1223,6 +1230,13 @@ final class BuddyNext extends Provider {
 	/**
 	 * {@inheritDoc}
 	 */
+	public function ai_skip_keys(): array {
+		return array( 'people_for' ); // Lines for a site the AI did not write, by starting point.
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
 	public function offers_home(): bool {
 		return true;
 	}
@@ -1239,6 +1253,20 @@ final class BuddyNext extends Provider {
 			return array();
 		}
 		$h    = (array) ( $this->content()['home'] ?? array() );
+		$pick = array(
+			'source' => 'popular',
+			'count'  => 3,
+		);
+		$line = $ctx->any_subject_line( $this->id(), (array) ( $h['people_for'] ?? array() ) );
+		if ( '' !== $line ) {
+			$h['people'][1] = $line;
+			$ids            = array_values( array_map( 'intval', array_intersect_key( (array) $ctx->get( $this->id(), 'spaces' ), array_flip( $h['neutral'] ) ) ) );
+			$pick           = 3 === count( $ids ) ? array(
+				'source'   => 'picked',
+				'spaceIds' => $ids,
+				'count'    => 3,
+			) : $pick;
+		}
 		$page = static function ( string $key ): string {
 			$id = (int) get_option( 'buddynext_page_' . $key );
 			return $id && 'publish' === get_post_status( $id ) ? (string) get_permalink( $id ) : '';
@@ -1271,18 +1299,20 @@ final class BuddyNext extends Provider {
 		$section = $heading;
 		if ( Blocks::has( 'buddynext/members-showcase' ) ) {
 			// BuddyNext's own blocks: live, server-rendered, edited in the block editor like any block.
-			$section .= Blocks::split(
-				Blocks::dynamic(
-					'buddynext/members-showcase',
-					array(
-						// The sample people with their portraits, by id: other products' demos add members of their own
-						// (students, instructors) who would otherwise be the newest.
-						'source'  => 'picked',
-						'userIds' => array_slice( array_map( 'intval', $ctx->people() ), 0, 6 ),
-						'count'   => 6,
-						'layout'  => 'list',
-					)
-				),
+			$sampled  = \WbcomDemo\Ai\Pack::sampled( $this->id() ); // Posts the AI did not finish are about another subject: members only.
+			$members  = Blocks::dynamic(
+				'buddynext/members-showcase',
+				array(
+					// The sample people with their portraits, by id: other products' demos add members of their own
+					// (students, instructors) who would otherwise be the newest.
+					'source'  => 'picked',
+					'userIds' => array_slice( array_map( 'intval', $ctx->people() ), 0, $sampled ? 8 : 6 ),
+					'count'   => $sampled ? 8 : 6, // Full rows of four, or beside the feed.
+					'layout'  => $sampled ? 'grid' : 'list',
+				)
+			);
+			$section .= $sampled ? $members : Blocks::split(
+				$members,
 				Blocks::dynamic(
 					'buddynext/community-activity',
 					array(
@@ -1294,13 +1324,28 @@ final class BuddyNext extends Provider {
 			);
 			$more[]   = Blocks::head( (string) $h['popular'], (string) $h['popular_text'], '' !== $page( 'spaces' ) ? (string) $h['spaces'] : '', $page( 'spaces' ) ) . Blocks::dynamic(
 				'buddynext/spaces-showcase',
-				array(
-					'source' => 'popular',
-					'count'  => 3, // Three across at the page's 1140px width, one row.
-					'layout' => 'grid',
-				)
+				$pick + array( 'layout' => 'grid' ) // Three across at the page's 1140px width, one row.
 			);
 			$own      = $this->opening( $ctx, $h, $buttons, $heading, $section, $more[0] );
+			if ( ! $sampled ) {
+				// Without an opening of its own the community is one section: who is in it, what they say and where.
+				$faces = self::faces( $ctx, count( $ctx->people() ) >= 8 ? 4 : 0 ); // The first four open services sites as sellers.
+				$talk  = Blocks::dynamic(
+					'buddynext/community-activity',
+					array(
+						'count'         => 3,
+						'show'          => 'posts',
+						'showSpaceName' => true,
+					)
+				);
+				$where = Blocks::dynamic(
+					'buddynext/spaces-showcase',
+					$pick + array( 'layout' => 'list' )
+				);
+				$more  = array();
+				// The sample posts are about design and code: on a site about something else, the groups alone.
+				$section = $heading . $faces . ( '' !== $line ? Blocks::dynamic( 'buddynext/spaces-showcase', $pick + array( 'layout' => 'grid' ) ) : Blocks::split( $talk, $where, 58 ) );
+			}
 		} else {
 			$section .= Blocks::people( $people );
 			$cards    = array();
@@ -1334,6 +1379,27 @@ final class BuddyNext extends Provider {
 	}
 
 	/**
+	 * Four members, four across: BuddyNext's full member card, where the whole headline shows.
+	 *
+	 * @param Context $ctx  Build context.
+	 * @param int     $from The first of them.
+	 */
+	private static function faces( Context $ctx, int $from = 0 ): string {
+		return Blocks::columns(
+			array_map(
+				static fn( int $id ): string => Blocks::dynamic(
+					'buddynext/member-card',
+					array(
+						'userId' => $id,
+						'size'   => 'full',
+					)
+				),
+				array_slice( array_map( 'intval', array_values( $ctx->people() ) ), $from, 4 )
+			)
+		);
+	}
+
+	/**
 	 * A community opens with what is going on in it, not with a photo. The community demos differ only in theme and products, so
 	 * each opens with another part of the community: its posts, its spaces, its members, or members beside posts.
 	 *
@@ -1348,19 +1414,7 @@ final class BuddyNext extends Provider {
 	private function opening( Context $ctx, array $h, array $buttons, string $heading, string $people, string $spaces ): array {
 		$words = Blocks::intro( (string) $h['title'], (string) $h['text'] ) . ( $buttons ? Blocks::buttons( $buttons ) : '' );
 		$ids   = array_map( 'intval', array_values( $ctx->people() ) );
-		// BuddyNext's full member card, four across: the whole headline shows.
-		$cards = Blocks::columns(
-			array_map(
-				static fn( int $id ): string => Blocks::dynamic(
-					'buddynext/member-card',
-					array(
-						'userId' => $id,
-						'size'   => 'full',
-					)
-				),
-				array_slice( $ids, 0, 4 )
-			)
-		);
+		$cards = self::faces( $ctx );
 		$posts = static fn( int $count ): string => Blocks::dynamic(
 			'buddynext/community-activity',
 			array(
@@ -1405,8 +1459,14 @@ final class BuddyNext extends Provider {
 					'sections' => array( $spaces ),
 				);
 			default:
+				if ( \WbcomDemo\Ai\Pack::sampled( $this->id() ) ) { // No posts about another subject: see home().
+					return array(
+						'opening'  => $words . $cards,
+						'sections' => array( $spaces ),
+					);
+				}
 				return array(
-					'opening'  => Blocks::split( $words, $posts( 4 ), 45 ),
+					'opening'  => Blocks::split( $words, $posts( 3 ), 50, true ),
 					'sections' => array( $spaces, $heading . $cards ),
 				);
 		}

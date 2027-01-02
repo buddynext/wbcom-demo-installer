@@ -92,7 +92,7 @@ final class Ask {
 	 */
 	public static function answer( string $question, array $history = array() ) {
 		if ( ! Assistant::available() ) {
-			return new \WP_Error( 'wbcom_demo_ai_off', __( 'No AI connector is set up. Add one in Settings > Connectors.', 'wbcom-demo-installer' ), array( 'status' => 409 ) );
+			return Assistant::off();
 		}
 		if ( function_exists( 'set_time_limit' ) ) {
 			@set_time_limit( 240 ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
@@ -125,8 +125,7 @@ final class Ask {
 				return self::reply( __( 'The change is saved. The AI service stopped before it could say more.', 'wbcom-demo-installer' ), $changed, $proposals, $read );
 			}
 			if ( is_wp_error( $result ) ) {
-				/* translators: %s: error from the AI connector. */
-				return new \WP_Error( 'wbcom_demo_ai_failed', sprintf( __( 'The AI connector did not answer: %s', 'wbcom-demo-installer' ), $result->get_error_message() ), array( 'status' => 502 ) );
+				return Assistant::no_answer( $result->get_error_message() );
 			}
 			$reply      = $result->toMessage();
 			$messages[] = new \WordPress\AiClient\Messages\DTO\UserMessage( $parts );

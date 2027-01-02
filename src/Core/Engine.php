@@ -50,6 +50,10 @@ final class Engine {
 		foreach ( array_slice( (array) ( $raw['named'] ?? array() ), 0, 10, true ) as $id => $names ) {
 			$named[ sanitize_key( (string) $id ) ] = array_values( array_filter( array_map( static fn( $n ) => $text( $n, 50 ), array_slice( (array) $names, 0, 6 ) ) ) );
 		}
+		$when = array();
+		foreach ( array_slice( (array) ( $raw['when'] ?? array() ), 0, 6, true ) as $name => $facts ) {
+			$when[ $text( $name, 50 ) ] = $text( $facts, 40 );
+		}
 		return array(
 			'description' => $text( $raw['description'] ?? '', 600 ),
 			'name'        => $text( $raw['name'] ?? '', 60 ),
@@ -58,6 +62,8 @@ final class Engine {
 			'tone'        => $text( $raw['tone'] ?? '', 60 ),
 			'highlights'  => array_slice( array_filter( array_map( static fn( $h ) => $text( $h, 120 ), (array) ( $raw['highlights'] ?? array() ) ) ), 0, 6 ),
 			'named'       => $named, // Items the idea promised by name, by product.
+			'when'        => $when, // When and where a promised event happens, by its name (Ideas::schema()).
+			'parts'       => array_values( array_filter( array_map( 'sanitize_key', array_filter( (array) ( $raw['parts'] ?? array() ), 'is_string' ) ), static fn( string $id ): bool => null !== Registry::get( $id ) ) ), // What the owner asked for, in their order.
 			'language'    => (string) ( $all[ get_locale() ]['english_name'] ?? 'English' ),
 			// Where photos come from: the installer's own library unless the owner chose an open image source.
 			'photos'      => \WbcomDemo\Ai\Photos::source( (string) ( $raw['photos'] ?? '' ) ),
@@ -333,8 +339,14 @@ final class Engine {
 		if ( ! $products ) {
 			return new \WP_Error( 'wbcom_demo_nothing', __( 'Choose at least one product.', 'wbcom-demo-installer' ), array( 'status' => 400 ) );
 		}
+		// The owner's answer, kept apart from the AI's brief: it holds whether or not the AI can still be reached.
+		$access = 'members' === ( $brief['access'] ?? '' ) ? 'members' : '';
+		if ( '' !== $access && ! in_array( 'buddynext', $products, true ) ) {
+			return new \WP_Error( 'wbcom_demo_access', __( 'A members-only site needs BuddyNext, which closes the pages to visitors. Add BuddyNext, or choose a site anyone can look around.', 'wbcom-demo-installer' ), array( 'status' => 400 ) );
+		}
 		$demo = Demos::builds( $demo, $products ) ? $demo : '';
 		$state->set( 'status', State::BUILDING )
+			->set( 'access', $access )
 			->set( 'build_id', wp_generate_uuid4() )
 			->set( 'recipe', sanitize_key( $recipe ) )
 			->set( 'include', $products )
@@ -386,13 +398,20 @@ final class Engine {
 			Snapshot::write( 'blogdescription', $tagline );
 		}
 		// The look comes with or without AI: the one the owner or the idea picked, else the starting point's default.
-		$state->set( 'style', 'demo' === $look ? Looks::pick( (string) ( $brief['style'] ?? '' ), '' !== $demo ? $demo : $recipe ) : '' );
+		// A gallery demo keeps the page it is known for; any other site gets one of its starting point's layouts.
+		$layout = '' === $demo ? Layouts::pick( (string) ( $brief['layout'] ?? '' ), $recipe, '' !== $name ? $name : (string) get_option( 'blogname' ) ) : '';
+		$style  = (string) ( $brief['style'] ?? '' );
+		$state->set( 'layout', $layout );
+		$state->set( 'style', 'demo' === $look ? Looks::pick( '' !== $style ? $style : Layouts::look( $layout ), '' !== $demo ? $demo : $recipe ) : '' );
 		unset( $brief['style'] );
 		$brief = $brief && \WbcomDemo\Ai\Assistant::available() ? self::brief( $brief ) : array();
-		$state->set( 'brief', $brief )->set( 'ai_maps', array() );
+		$state->set( 'brief', $brief )->set( 'ai_maps', array() )->set( 'ai_sampled', array() )->set( 'ai_wrote', array() )->set( 'ai_reason', '' );
 		if ( '' !== ( $brief['timezone'] ?? '' ) && ! get_option( 'timezone_string' ) && ! (float) get_option( 'gmt_offset' ) ) {
 			// Still WordPress's default: the site keeps the time of its place, or an evening event is on the next day in the calendar.
 			Snapshot::write( 'timezone_string', $brief['timezone'] );
+		}
+		if ( '' !== $access ) {
+			Snapshot::write( 'buddynext_private_community', 1, true ); // BuddyNext closes every product's pages to guests. A product setting: it goes back last, once the content is gone.
 		}
 		$ctx   = new Context( $state );
 		$queue = array();
@@ -588,13 +607,8 @@ final class Engine {
 			if ( $provider && ! in_array( $id, $failed, true ) ) {
 				try {
 					if ( str_starts_with( (string) $step, self::AI_STEP ) ) {
-						// AI never stops a build: a chunk that fails keeps the curated text and says so.
-						$why = \WbcomDemo\Ai\Pack::write( $provider, (int) substr( (string) $step, strlen( self::AI_STEP ) ), $state );
-						if ( '' !== $why ) {
-							$warnings   = (array) $state->get( 'warnings' );
-							$warnings[] = sprintf( '%s: %s', $provider->label(), $why );
-							$state->set( 'warnings', array_values( array_unique( $warnings ) ) );
-						}
+						// AI never stops a build: text that fails keeps the curated one, with a note on the finish screen.
+						\WbcomDemo\Ai\Pack::write( $provider, (int) substr( (string) $step, strlen( self::AI_STEP ) ), $state );
 					} elseif ( self::PHOTO_STEP === $step ) {
 						if ( \WbcomDemo\Ai\Photos::step( $state ) ) {
 							array_unshift( $queue, $item ); // More photos to fetch: same step next request.
@@ -638,6 +652,32 @@ final class Engine {
 			do_action( 'wbcom_demo_built', $state->get( 'build_id' ) );
 		}
 		$state->save();
+	}
+
+	/**
+	 * What the owner asked for, and where it is on the finished site.
+	 *
+	 * @param State $state State.
+	 * @return array<int,array{label:string,url:string}> An empty url: it is not there.
+	 */
+	private static function asked( State $state ): array {
+		$brief = (array) $state->get( 'brief' );
+		$out   = array();
+		foreach ( (array) ( $brief['parts'] ?? array() ) as $id ) {
+			$p     = Registry::get( (string) $id );
+			$link  = $p && $p->available() && in_array( $id, (array) $state->get( 'include' ), true ) ? ( $p->menu_items()[0] ?? array() ) : array();
+			$out[] = array(
+				'label' => \WbcomDemo\Ai\Understand::label( (string) $id ),
+				'url'   => (string) ( ! empty( $link['page_id'] ) ? get_permalink( (int) $link['page_id'] ) : ( $link['url'] ?? '' ) ),
+			);
+		}
+		if ( 'members' === $state->get( 'access' ) ) {
+			$out[] = array(
+				'label' => __( 'Only members see what is inside', 'wbcom-demo-installer' ),
+				'url'   => get_option( 'buddynext_private_community' ) ? admin_url( 'admin.php?page=buddynext-settings' ) : '',
+			);
+		}
+		return $out;
 	}
 
 	/**
@@ -685,6 +725,7 @@ final class Engine {
 			$label = __( 'sample content', 'wbcom-demo-installer' );
 		}
 		return array(
+			'asked'            => State::BUILT === $state->get( 'status' ) ? self::asked( $state ) : array(),
 			'status'           => $state->get( 'status' ),
 			'recipe'           => $state->get( 'recipe' ),
 			'include'          => $state->get( 'include' ),
@@ -707,6 +748,7 @@ final class Engine {
 			'errors'           => $state->get( 'errors' ),
 			'warnings'         => (array) $state->get( 'warnings' ),
 			'reused'           => (array) $state->get( 'reused' ),
+			'ai_note'          => \WbcomDemo\Ai\Pack::note( $state ),
 			'notes'            => (array) $state->get( 'notes' ), // What the products said about their own demo.
 			// Where to set each product up for this kind of site, from the AI plan the owner confirmed.
 			'setup'            => array_values(

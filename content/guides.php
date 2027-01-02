@@ -35,6 +35,11 @@ $wbcom_demo_store = 'A product name is what the shop\'s label would say: the thi
 
 return array(
 	// The whole site: sent with every request.
+	'understand'      => 'A part belongs in the list when the request names it in any words or language ("courseware" and '
+		. '"training" are courses, "meetups" are events, "member directory" is members and groups) or could not work without '
+		. 'it. Do not add parts only because they would be nice. A group of people is members and groups. Order: what the '
+		. 'request is about comes first; what follows "with" or "and" comes after it. Mark the order clear only when one part '
+		. 'plainly leads. A wish about money, mail, bookings or languages is not a part: put it in cannot.',
 	'site'            => 'This is one site, and a visitor reads across all of it. Use one town or region everywhere when the site has one, and the trade\'s own everyday words. '
 		. 'Names already given in the site\'s description and highlights are used exactly as written there. A person keeps the same work and interests everywhere. '
 		. 'Prefer a concrete detail over an adjective. A page heading says what the visitor can do there. Do not write about the site being new, a demo or powered by anything. '

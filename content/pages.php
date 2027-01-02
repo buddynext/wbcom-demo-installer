@@ -12,15 +12,24 @@ defined( 'ABSPATH' ) || exit;
 
 return array(
 	'about'      => array(
-		'title'  => 'About us',
-		'image'  => 'photos/creative-studio-portrait.jpg',
-		'intro'  => 'We are a community of designers, developers, writers and curious people who learn faster together. Members share work in progress, ask the questions they would not ask at work, and meet up when they can.',
-		'values' => array(
+		'title'     => 'About us',
+		'image'     => 'photos/creative-studio-portrait.jpg',
+		'intro'     => 'We are a community of designers, developers, writers and curious people who learn faster together. Members share work in progress, ask the questions they would not ask at work, and meet up when they can.',
+		// Without AI, on a site about something else.
+		'intro_for' => array(
+			'community' => 'We are people who share an interest and enjoy it more together. Members ask questions, help each other out, and meet up when they can.',
+			'learning'  => 'We are people who like to learn, and who learn faster together. Members take the courses, ask each other questions and share what they make.',
+			'events'    => 'We bring people together at events, and keep them in touch between one and the next. Come along, meet the others, and carry on the conversation here.',
+			'jobs'      => 'We bring together people who are hiring and people who are looking for their next job. Companies post open roles, and members share advice about applying, interviews and work.',
+			'directory' => 'We collect the places people here like and recommend. Members add the ones they know, write about their visits, and ask each other for tips.',
+			'services'  => 'We bring together people who offer a service and people who need one. See what each person does, read what others say, and ask before you decide.',
+		),
+		'values'    => array(
 			array( 'Kind, specific feedback', 'Critique the work, not the person. Say what works, what does not, and one thing to try next.' ),
 			array( 'Learn in the open', 'Post the messy version. Half-finished ideas get the most useful replies.' ),
 			array( 'Show up for each other', 'Answer one question for every one you ask, and welcome the newest member in the room.' ),
 		),
-		'quote'  => array( 'I joined to get feedback on one prototype. Two years later this is where I learn, hire and find my people.', 2 ),
+		'quote'     => array( 'I joined to ask one question. Two years later this is where I learn, hire and find my people.', 2 ),
 	),
 	'join'       => array(
 		'title'   => 'Join the community',
@@ -31,9 +40,10 @@ return array(
 			array( 'Introduce yourself', 'Tell us what you are working on and one thing you want to learn.' ),
 			array( 'Join three spaces', 'Follow the topics you care about. The feed fills up with them from day one.' ),
 		),
-		'button'  => 'Create your account',
+		'button'  => 'Join in', // Members see it too, and it takes them to the community: never "create an account".
 		'closing' => 'Your seat is ready. Come and say hello.',
 	),
+	'footer'     => ( require __DIR__ . '/footers.php' )['community'], // What the site is about, in one line.
 	'faq'        => array(
 		'title' => 'Questions and answers',
 		'menu'  => 'FAQ',
@@ -127,9 +137,9 @@ return array(
 			'category' => 'news',
 			'title'    => 'New spaces for remote workers and founders',
 			'image'    => 'photos/laptop-in-close-up.jpg',
-			'excerpt'  => 'Two new spaces open this month, chosen by your votes on the roadmap. Here is what each one is for.',
+			'excerpt'  => 'Two new spaces open this month, the two you asked for most. Here is what each one is for.',
 			'body'     => array(
-				array( '', 'You voted, and two new spaces open this month. Both were among the top ideas on the community roadmap.' ),
+				array( '', 'You asked, and two new spaces open this month. Both came up again and again in your suggestions.' ),
 				array( 'Remote work', 'For everyone who works away from an office: routines, tools, and finding people in your time zone to co-work with.' ),
 				array( 'Founders', 'For people building a business: early customers, pricing, hiring the first person and the hard weeks in between.' ),
 				array( 'How to join', 'Open the Spaces page, pick the space and choose Join. Say hello in the welcome thread so the hosts know you are there.' ),

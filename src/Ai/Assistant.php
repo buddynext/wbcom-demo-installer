@@ -101,7 +101,7 @@ final class Assistant {
 			return $pre;
 		}
 		if ( ! self::available() ) {
-			return new \WP_Error( 'wbcom_demo_ai_off', __( 'No AI connector is set up. Add one in Settings > Connectors.', 'wbcom-demo-installer' ), array( 'status' => 409 ) );
+			return self::off();
 		}
 		if ( function_exists( 'set_time_limit' ) ) {
 			@set_time_limit( self::TIMEOUT + 30 ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
@@ -120,15 +120,73 @@ final class Assistant {
 			}
 		}
 		if ( is_wp_error( $text ) ) {
-			/* translators: %s: error from the AI connector. */
-			return new \WP_Error( 'wbcom_demo_ai_failed', sprintf( __( 'The AI connector did not answer: %s', 'wbcom-demo-installer' ), $text->get_error_message() ), array( 'status' => 502 ) );
+			return self::failure( $text->get_error_message() );
 		}
 		// Some models wrap JSON in a code fence even when asked not to.
 		$text = trim( (string) preg_replace( '/^```(?:json)?\s*|\s*```$/', '', trim( (string) $text ) ) );
 		$data = json_decode( $text, true );
 		if ( ! is_array( $data ) ) {
-			return new \WP_Error( 'wbcom_demo_ai_shape', __( 'The AI answer could not be read. Try again, or pick a starting point yourself.', 'wbcom-demo-installer' ), array( 'status' => 502 ) );
+			return self::unreadable();
 		}
 		return $data;
+	}
+
+	/**
+	 * What a connector's error means for the build.
+	 *
+	 * @param string $message Its message.
+	 */
+	public static function failure( string $message ): \WP_Error {
+		// A model that declines sends an answer without content, which the connector reports as a broken response.
+		if ( preg_match( '/missing the "content" key|\brefusal\b|PROHIBITED_CONTENT|finish.?reason.{0,20}SAFETY/i', $message ) ) {
+			return new \WP_Error( 'wbcom_demo_ai_declined', __( 'The AI will not help with this request. Change the description, or pick a starting point yourself.', 'wbcom-demo-installer' ), array( 'status' => 422 ) );
+		}
+		if ( preg_match( '/token.?limit/i', $message ) ) { // The same request would end the same way: a caller can ask for less.
+			return new \WP_Error( 'wbcom_demo_ai_long', __( 'The AI answer was too long for one request.', 'wbcom-demo-installer' ), array( 'status' => 502 ) );
+		}
+		if ( preg_match( '/schema_enforcement_failed|^Unexpected .{1,40} API response/i', $message ) ) { // It did answer, in a form the connector cannot read.
+			return self::unreadable();
+		}
+		return self::no_answer( $message );
+	}
+
+	/**
+	 * The error for a service that gave no answer, in words an owner can act on.
+	 *
+	 * @param string $message The connector's message.
+	 */
+	public static function no_answer( string $message ): \WP_Error {
+		$text = '';
+		if ( preg_match( '/\((401|403)\)|invalid.{0,8}api.?key|authentication|unauthorized/i', $message ) ) {
+			$text = self::bad_key();
+		} elseif ( ! preg_match( '/quota|credit|billing/i', $message ) && preg_match( '/\((408|429|5\d\d)\)|overloaded|cURL error|timed out|network error/i', $message ) ) {
+			$text = __( 'The AI service is not answering right now. Try again in a few minutes.', 'wbcom-demo-installer' );
+		}
+		if ( '' !== $text ) {
+			return new \WP_Error( 'wbcom_demo_ai_failed', $text, array( 'status' => 502 ) );
+		}
+		/* translators: %s: error from the AI connector. */
+		return new \WP_Error( 'wbcom_demo_ai_failed', sprintf( __( 'The AI connector did not answer: %s', 'wbcom-demo-installer' ), $message ), array( 'status' => 502 ) );
+	}
+
+	/**
+	 * The error when no AI can be used: none is set up, or the one that is does not work.
+	 */
+	public static function off(): \WP_Error {
+		return new \WP_Error( 'wbcom_demo_ai_off', self::overview()['connectors'] ? self::bad_key() : __( 'No AI connector is set up. Add one in Settings > Connectors.', 'wbcom-demo-installer' ), array( 'status' => 409 ) );
+	}
+
+	/**
+	 * What to do about a key the service does not take.
+	 */
+	private static function bad_key(): string {
+		return __( 'Your AI connector is not working. Check its key in Settings > Connectors.', 'wbcom-demo-installer' );
+	}
+
+	/**
+	 * The error for an answer that came but cannot be used: a caller can ask again for less.
+	 */
+	private static function unreadable(): \WP_Error {
+		return new \WP_Error( 'wbcom_demo_ai_shape', __( 'The AI answer could not be read. Try again, or pick a starting point yourself.', 'wbcom-demo-installer' ), array( 'status' => 502 ) );
 	}
 }

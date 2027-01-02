@@ -259,7 +259,11 @@ final class AbilityDemo {
 			}
 		}
 		$notes = (array) $ctx->state->get( 'notes' );
-		foreach ( array_filter( (array) ( $result['notes'] ?? array() ), 'is_string' ) as $note ) {
+		// From the first call only: later ones find the demo this build is making, and call it an earlier one.
+		foreach ( 1 === $calls ? array_filter( (array) ( $result['notes'] ?? array() ), 'is_string' ) : array() as $note ) {
+			if ( translate( 'What is left of an earlier demo is removed first.', 'learnomy' ) === $note ) { // phpcs:ignore WordPress.WP.I18n -- Learnomy's own text: it counts the demo it is making as an earlier one.
+				continue;
+			}
 			$notes[] = $p->label() . ': ' . $note;
 		}
 		$ctx->state->set( 'notes', array_values( array_unique( $notes ) ) );

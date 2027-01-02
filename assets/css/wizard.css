@@ -469,3 +469,15 @@ h2.wdi-film__title { color: var(--wdi-text); margin: 0; align-self: flex-start; 
 .wdi-card__foot .wdi-btn { white-space: nowrap; }
 /* While the wizard starts: a card-shaped placeholder, not a bare line of text. */
 .wdi-loading { max-inline-size: 720px; margin: 64px auto; min-block-size: 220px; border-radius: var(--wdi-r-lg); border: 1px solid var(--wdi-border); padding: var(--wdi-space-2xl); background: var(--wdi-surface); color: var(--wdi-text-2); }
+
+/* Questions about the description, and the "What you asked for" list. */
+.wdi-qs { display: grid; gap: 20px; margin-block-start: 16px; }
+.wdi-q { border: 0; margin: 0; padding: 0; min-inline-size: 0; }
+.wdi-q legend { padding: 0; margin-block-end: 8px; font-weight: 600; }
+.wdi-q__opt { display: flex; align-items: center; gap: 10px; min-block-size: 44px; padding-inline: 14px; margin-block-end: 8px; border: 1px solid var(--wdi-border); border-radius: var(--wdi-r-md); cursor: pointer; }
+.wdi-q__opt:hover, .wdi-q__opt:has(:checked) { border-color: var(--wdi-accent); }
+.wdi-q__opt:has(:focus-visible) { outline: 2px solid var(--wdi-accent); outline-offset: 2px; }
+.wdi-q__opt input[type="radio"] { margin: 0; }
+.wdi-q input.wdi-q__city { display: block; inline-size: 100%; max-inline-size: 320px; min-block-size: 40px; margin-block: 0 8px; }
+.wdi-q__opt:has(input:not(:checked)) + .wdi-q__city { display: none; }
+.wdi-asked { margin-block-end: 16px; }

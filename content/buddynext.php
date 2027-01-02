@@ -22,7 +22,7 @@ return array(
 	'spaces'     => array(
 		array(
 			'slug'     => 'say-hello',
-			'image'    => 'photos/coffee-and-friends.jpg',
+			'image'    => 'photos/creative-studio-portrait.jpg',
 			'name'     => 'Say Hello',
 			'type'     => 'open',
 			'category' => 'introductions',
@@ -149,7 +149,7 @@ return array(
 	'posts'      => array(
 		array( 2, 'say-hello', 'Welcome, everyone! Drop a hello below: who you are, what you are working on, and one thing you would like to learn here. {@10} and I are around all week to answer questions.' ),
 		array( 0, 'design-critique', 'Shipped a new prototype today. Spent way too long on the empty states but it was worth it. #design #ux' ),
-		array( 16, 'say-hello', 'Hi all, Chloe here. Junior dev in Lyon, six months into my first job. Mostly here to learn and ask the questions I am too shy to ask at work.' ),
+		array( 16, 'say-hello', 'Hi all! Junior dev in Lyon, six months into my first job. Mostly here to learn and ask the questions I am too shy to ask at work.' ),
 		array( 1, 'frontend-guild', 'Finally got dark mode pixel-perfect across the whole app. The trick was moving every colour to tokens first, thanks to {@0} for the review. #frontend #css #accessibility' ),
 		array( 4, 'trail-runners', 'Weekend trail was brutal: 1,200m of climbing in the fog. Legs gone, soul restored. #running #outdoors' ),
 		array( 13, '', 'Packaging project wrapped. The client wanted gold foil on everything. We met in the middle: gold foil on one thing. #branding' ),
@@ -188,7 +188,7 @@ return array(
 		array( 11, '', 'Rode 90km along the coast today. Saw two dolphins and one very confused kangaroo. #cycling' ),
 		array( 15, '', 'Pricing lesson from bakeries: nobody reads the plans page, they ask their friend at the next bakery. #startups' ),
 		array( 1, 'web-performance', 'Shaved 300ms off our largest contentful paint by preloading the hero image. One line of HTML. #webperf' ),
-		array( 8, 'say-hello', 'Lucia here, UX writer in Milan. Happy to look at any button labels you are unsure about.' ),
+		array( 8, 'say-hello', 'UX writer in Milan here. Happy to look at any button labels you are unsure about.' ),
 	),
 	'comments'   => array(
 		'This is great, love the direction.',
@@ -247,13 +247,13 @@ return array(
 			'space'  => 'photo-walks',
 			'title'  => 'City walk, October',
 			'desc'   => 'Best frames from the October photo walk.',
-			'images' => array( 'photos/glass-building-wall-in-soho.jpg', 'photos/coffee-and-friends.jpg', 'photos/cafe-friends.jpg' ),
+			'images' => array( 'photos/street-lights-on-a-busy-night-in-midtown.jpg', 'photos/art-gallery.jpg' ),
 		),
 		array(
 			'space'  => 'design-critique',
 			'title'  => 'Work in progress',
 			'desc'   => 'Screens shared for feedback this month.',
-			'images' => array( 'photos/wireframe-sketches.jpg', 'photos/laptop-on-wood.jpg', 'photos/ruler-and-laptop-on-a-desk.jpg' ),
+			'images' => array( 'photos/wireframe-sketches.jpg', 'photos/laptop-on-wood.jpg' ),
 		),
 	),
 	'threads'    => array(
@@ -283,6 +283,16 @@ return array(
 		'enter'        => 'Join this space',
 		'closing'      => 'Come and say hello. The community is waiting.',
 		'people'       => array( 'Meet the members', 'Designers, developers and makers who share what they learn and help each other out.' ),
+		// Without AI, on a site about something else: its own line, and the groups that suit any subject.
+		'people_for'   => array(
+			'community' => 'People who share an interest, help each other out and meet up when they can.',
+			'learning'  => 'People who learn here, ask each other questions and share what they make.',
+			'events'    => 'People who come to the events, and stay in touch between them.',
+			'jobs'      => 'People who are hiring, looking for work, or happy to share advice.',
+			'directory' => 'Locals who share their favourite places and ask each other for tips.',
+			'services'  => 'The people who offer services here, and the people who hire them.',
+		),
+		'neutral'      => array( 'say-hello', 'community-news', 'the-lounge' ),
 		'now'          => array( 'Happening now', 'What the members are talking about.' ),
 		'popular'      => 'Popular spaces',
 		'popular_text' => 'Small groups inside the community, each around one thing people care about.',

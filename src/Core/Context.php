@@ -152,6 +152,12 @@ final class Context {
 	 * @param string $rel Path under media/.
 	 */
 	public function media( string $rel ): string {
+		if ( str_starts_with( $rel, WP_PLUGIN_DIR . '/' ) && 0 === validate_file( $rel ) ) {
+			return $rel; // A picture of a product's own demo (Provider::ai_pictures()).
+		}
+		if ( str_starts_with( $rel, get_temp_dir() . 'placeholder-logo' ) && 0 === validate_file( $rel ) ) {
+			return $rel; // Drawn during the build (Theme::mark()).
+		}
 		$rel = ltrim( $rel, '/' );
 		$hit = $this->photo( $rel );
 		return $hit ? $hit['path'] : WBCOM_DEMO_DIR . 'media/' . $rel;
@@ -343,6 +349,17 @@ final class Context {
 	}
 
 	/**
+	 * The web address of an item: from its name when the AI gave it a new one, else the sample's own.
+	 *
+	 * @param string               $name    Name.
+	 * @param string               $slug    The sample's slug.
+	 * @param array<string,string> $renamed Texts the AI wrote, original => new.
+	 */
+	public static function named_slug( string $name, string $slug, array $renamed ): string {
+		return in_array( $name, $renamed, true ) && '' !== sanitize_title( $name ) ? sanitize_title( $name ) : $slug;
+	}
+
+	/**
 	 * A web address from a name that nothing on the site uses yet.
 	 *
 	 * @param string   $name Name.
@@ -377,5 +394,27 @@ final class Context {
 	 */
 	public function includes( string $id ): bool {
 		return in_array( $id, (array) $this->state->get( 'include' ), true );
+	}
+
+	/**
+	 * Whether a product shows only what fits any subject: its sample texts are about design and code, and this site is
+	 * about something else. So is an AI site for which the AI wrote nothing.
+	 *
+	 * @param string $id Provider id.
+	 */
+	public function any_subject( string $id ): bool {
+		return $this->state->get( 'brief' )
+			? ! in_array( $id, (array) $this->state->get( 'ai_wrote' ), true )
+			: in_array( $this->state->get( 'recipe' ), array( 'learning', 'events', 'jobs', 'directory', 'services' ), true );
+	}
+
+	/**
+	 * The line for this kind of site, when a product shows only what fits any subject; '' otherwise.
+	 *
+	 * @param string               $id    Provider id.
+	 * @param array<string,string> $lines Lines by starting point, 'community' for the rest.
+	 */
+	public function any_subject_line( string $id, array $lines ): string {
+		return $this->any_subject( $id ) ? (string) ( $lines[ (string) $this->state->get( 'recipe' ) ] ?? $lines['community'] ?? '' ) : '';
 	}
 }

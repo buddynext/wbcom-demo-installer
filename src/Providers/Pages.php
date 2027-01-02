@@ -26,7 +26,7 @@ defined( 'ABSPATH' ) || exit;
  */
 final class Pages extends Provider {
 
-	private const PAGES = array( 'about', 'join', 'faq', 'blog' );
+	public const PAGES = array( 'about', 'join', 'faq', 'blog' );
 
 	/**
 	 * {@inheritDoc}
@@ -115,6 +115,13 @@ final class Pages extends Provider {
 			'image'      => __( 'page and category images', 'wbcom-demo-installer' ),
 			'attachment' => __( 'blog post images', 'wbcom-demo-installer' ),
 		);
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
+	public function ai_skip_keys(): array {
+		return array( 'intro_for' ); // Lines for a site the AI did not write, by starting point.
 	}
 
 	/**
@@ -233,6 +240,8 @@ final class Pages extends Provider {
 		$c     = $this->content();
 		$admin = (int) get_current_user_id();
 		$about = $c['about'];
+		$line  = $ctx->any_subject_line( $this->id(), $about['intro_for'] );
+		$intro = '' !== $line ? $line : $about['intro'];
 		$cats  = array_map( 'intval', (array) $ctx->state->ref( $this->id(), 'categories', array() ) );
 		$all   = array_merge( $cats, Ledger::ids( 'memberblog', 'topics' ) ); // Members' posts belong on the Blog page too.
 		// Setup, like the pages that show them: Keep setup keeps About and Join, so it keeps their pictures.
@@ -242,38 +251,44 @@ final class Pages extends Provider {
 		foreach ( $about['values'] as $value ) {
 			$cols[] = Blocks::heading( $value[0], 3, false, true ) . Blocks::paragraph( $value[1] );
 		}
-		// A photo hero opens About and Join. On Reign the page title moves into it (hide_title() below); BuddyX always
-		// prints the title above the content, so there the hero carries only the opening line.
-		$reign = 'Reign' === Theme::theme_family();
-		$hero  = static fn( int $photo, string $title, string $intro ): string => $photo
-			? Blocks::cover( $photo, ( $reign ? Blocks::heading( $title, 1, true ) : '' ) . Blocks::paragraph( $intro ) )
-			: Blocks::section( Blocks::paragraph( $intro ) );
+		// The words beside a photo open About and Join, with the page title in them where the theme can leave its own out (bare_page() below).
+		$bare = in_array( Theme::theme_family(), array( 'Reign', 'BuddyX', 'BuddyX Pro' ), true );
+		$hero = function ( int $photo, string $title, string $intro ) use ( $bare ): string {
+			$words = ( $bare && $photo ? Blocks::intro( $title, $intro ) : Blocks::paragraph( $intro ) ) . Blocks::buttons( array( $this->join_button() ) );
+			return Blocks::section( $photo ? Blocks::split( $words, Blocks::image( $photo, '4/3' ), 50, true ) : $words, (bool) $photo );
+		};
 		// The same way out at the bottom of both: the other page's photo, one line and the sign-up button.
-		$close  = static function ( int $photo ) use ( $c ): string {
-			$inner = Blocks::heading( (string) $c['join']['closing'], 2, (bool) $photo, true ) . Blocks::button( (string) $c['join']['button'], wp_registration_url() );
+		// Not above a footer that asks them to join by itself.
+		$joins  = 'statement' === Theme::footer_kind( $ctx );
+		$close  = function ( int $photo ) use ( $joins ): string {
+			if ( $joins ) {
+				return '';
+			}
+			$inner = Blocks::heading( $this->closing(), 2, (bool) $photo, true ) . Blocks::button( ...$this->join_button() );
 			return $photo ? Blocks::cover( $photo, $inner, 280 ) : Blocks::section( $inner );
 		};
 		$quoted = get_userdata( $ctx->person( (int) $about['quote'][1] ) );
+		$face   = $quoted && function_exists( 'buddynext_user_avatar_url' ) ? (string) buddynext_user_avatar_url( (int) $quoted->ID, 96 ) : '';
 		$blocks = array(
 			'about' => array(
-				$hero( (int) $image, (string) $about['title'], (string) ( Demos::all()[ (string) $ctx->state->get( 'demo_id' ) ]['about'] ?? $about['intro'] ) ),
-				Blocks::section( Blocks::cards( $cols ) . Blocks::quote( $about['quote'][0], $quoted ? $quoted->display_name : '' ) ),
+				$hero( (int) $image, (string) $about['title'], (string) ( Demos::all()[ (string) $ctx->state->get( 'demo_id' ) ]['about'] ?? $intro ) ),
+				Blocks::section( Blocks::cards( $cols ) . ( $quoted ? Blocks::of_person( (int) $quoted->ID, Blocks::quote( $about['quote'][0], $quoted->display_name, $face ) ) : '' ) ),
 				// One row of three: no carousel arrows over the cards.
 				Blocks::section( Blocks::head( __( 'From the blog', 'wbcom-demo-installer' ), (string) $c['blog']['intro'] ) . self::posts_block( $all, 'grid', 3 ), true ),
 				$close( (int) $join_image ),
 			),
 			'join'  => array(
 				$hero( (int) $join_image, (string) $c['join']['title'], (string) $c['join']['intro'] ),
-				Blocks::section( Blocks::cards( array_map( static fn( array $step ): string => Blocks::heading( $step[0], 3, false, true ) . Blocks::paragraph( $step[1] ), $c['join']['steps'] ) ) ),
+				Blocks::section( $this->join_steps() ),
 				$close( (int) $image ),
 			),
-			'faq'   => array_merge(
-				array( Blocks::paragraph( $c['faq']['intro'] ) ),
+			'faq'   => array(
 				// Plain details: themes draw their own box around each question (BuddyX does), so no card around it.
-				array_map( static fn( array $qa ): string => Blocks::details( $qa[0], $qa[1] ), $c['faq']['items'] )
+				Blocks::section( Blocks::narrow( ( $bare ? Blocks::intro( (string) $c['faq']['title'], (string) $c['faq']['intro'] ) : Blocks::paragraph( $c['faq']['intro'] ) ) . implode( '', array_map( static fn( array $qa ): string => Blocks::details( $qa[0], $qa[1] ), $c['faq']['items'] ) ) ) ),
+				$close( (int) $join_image ),
 			),
 			'blog'  => array(
-				Blocks::paragraph( $c['blog']['intro'] ),
+				Blocks::narrow( Blocks::paragraph( $c['blog']['intro'] ) ),
 				// Wbcom Essential's blocks are rendered on the server, so they never go stale in the editor; theme colours
 				// keep them matched to BuddyX, BuddyX Pro, Reign or any theme with a palette.
 				'<!-- wp:wbcom-essential/category-grid ' . wp_json_encode(
@@ -286,7 +301,8 @@ final class Pages extends Provider {
 						'overlayColor'       => '#111111', // Titles stay readable on bright photos.
 					)
 				) . ' /-->',
-				Blocks::section( Blocks::heading( __( 'Latest posts', 'wbcom-demo-installer' ), 2, false, true ) . self::posts_block( $all, 'grid', 9 ) ),
+				// As wide as the categories above, which fill the theme's own column.
+				'<!-- wp:group {"style":{"spacing":{"margin":{"top":"48px","bottom":"48px"}}},"layout":{"type":"default"}} --><div class="wp-block-group" style="margin-top:48px;margin-bottom:48px">' . Blocks::heading( __( 'Latest posts', 'wbcom-demo-installer' ), 2, false, true ) . self::posts_block( $all, 'grid', 9 ) . '</div><!-- /wp:group -->',
 			),
 		);
 		$titles = array(
@@ -323,18 +339,56 @@ final class Pages extends Provider {
 				continue;
 			}
 			$ctx->record( $this->id(), 'page', (int) $id, 'setup' );
-			if ( $reign && in_array( $key, array( 'about', 'join' ), true ) && ( 'about' === $key ? $image : $join_image ) ) {
-				Theme::hide_title( (int) $id ); // The hero shows it.
+			if ( $bare && ( 'faq' === $key || ( 'about' === $key && $image ) || ( 'join' === $key && $join_image ) ) ) {
+				Theme::bare_page( (int) $id ); // The page's own opening shows the title.
 			}
 		}
 	}
 
 	/**
-	 * One line about the site for the footer: the first sentence of the About page's opening.
+	 * The sign-up button. Members see it as well, and its link takes them into the community, so it never asks for an account.
+	 *
+	 * @return array{0:string,1:string} Label, link.
+	 */
+	public function join_button(): array {
+		$label = (string) $this->content()['join']['button'];
+		if ( 'shop' !== ( new State() )->get( 'niche' ) && preg_match( '/account|sign.?up|register|log.?in/i', $label ) ) {
+			$label = __( 'Join in', 'wbcom-demo-installer' ); // The AI's own words for it.
+		}
+		return array( $label, self::join_url() );
+	}
+
+	/**
+	 * The last words of a page that asks people to join.
+	 */
+	public function closing(): string {
+		return (string) $this->content()['join']['closing'];
+	}
+
+	/**
+	 * Where people join: BuddyNext's sign-up when the site has it. It answers wp_registration_url() on public pages only, and
+	 * during a build another active product would.
+	 */
+	public static function join_url(): string {
+		$own = in_array( 'buddynext', (array) ( new State() )->get( 'include' ), true ) && is_callable( array( '\BuddyNext\Core\PageRouter', 'signup_url' ) );
+		return $own ? (string) \BuddyNext\Core\PageRouter::signup_url() : wp_registration_url();
+	}
+
+	/**
+	 * How to join, in three cards: on the Join page, and under its own heading on a home page whose layout has it.
+	 *
+	 * @param bool $titled Whether to put the heading above them.
+	 */
+	public function join_steps( bool $titled = false ): string {
+		$join = $this->content()['join'];
+		return ( $titled ? Blocks::head( (string) $join['title'], (string) $join['intro'] ) : '' ) . Blocks::steps( $join['steps'] );
+	}
+
+	/**
+	 * What the site is about, in one line for the footer: the community's, unless the AI wrote this site's.
 	 */
 	public function footer_line(): string {
-		$intro = (string) ( $this->content()['about']['intro'] ?? '' );
-		return (string) preg_replace( '/(?<=[.!?])\s.*$/s', '', $intro );
+		return (string) ( $this->content()['footer'] ?? '' );
 	}
 
 	/**

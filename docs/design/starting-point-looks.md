@@ -1,5 +1,8 @@
 # Starting point looks: colour and type sets
 
+> Since 1.3.1 the table in code is `content/looks.php`, checked by `bin/check-looks.php`. It covers Reign, BuddyX and
+> BuddyX Pro; the sets below are the first plan, for Reign. Where they differ, the code is right.
+
 Every starting point offers three ready looks, so an owner can pick a site that fits their business without
 touching the Customizer. A look is one Reign palette plus one heading font and one body font. Nothing else
 changes: layout, spacing, blocks and content stay the same, so every look is as tested as the default.
@@ -17,8 +20,9 @@ changes: layout, spacing, blocks and content stay the same, so every look is as 
    sites that are used in the evening (events, community, creative services).
 4. **Undo is free.** Both abilities write through the installer's snapshot, so Remove everything restores the
    owner's palette and fonts. Keep them as mine keeps the look.
-5. **Reign only.** On other themes the look picker is hidden (`Plan::palettes()` is empty without Reign); the
-   demo keeps the theme's own look.
+5. **Our three themes.** Reign gets colours and fonts, BuddyX and BuddyX Pro get colours. On any other theme the look
+   picker is hidden and the demo keeps the theme's own look.
+   Night is a light palette plus the theme's own dark mode, so plugin text stays readable in both modes.
 6. **Privacy.** The Review step notes that the fonts load from Google, and offers Reign's "Load Google Fonts from
    this site" switch (Customize > General > Smart Performance) so visitors never contact Google.
 7. **With AI,** the plan picks one of these looks (or the palette closest to the owner's words) and says why; it

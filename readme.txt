@@ -67,11 +67,35 @@ Yes. Nothing you kept depends on it. If sample content is still on the site, uni
 
 * New      - AI clients can run the Assistant through the WordPress Abilities API: list and preview demos, build one step by step, finish it and check the result. Administrators only; a build and a removal need the owner's agreement.
 * New      - WB Member Blog 4.7.0 can be part of a demo: posts by the sample people with photos and comments, posts waiting for review, and a writer on Try the demo. Ask the Assistant can read and change its settings.
-* New      - With a Pro add-on active, the demo shows what it adds: BuddyNext Pro membership plans, polls, reactions and badges in Jetonomy Pro forums, a photo challenge, a battle and shared documents in WPMediaVerse Pro, and cohorts, learning paths, team spaces, assignments and timed lessons in Learnomy Pro.
+* New      - With a Pro add-on active, the demo shows what it adds: BuddyNext Pro membership plans, polls, reactions and badges in Jetonomy Pro forums, a photo challenge, a battle and shared documents (with their own menu link) in WPMediaVerse Pro, and cohorts, learning paths, team spaces, assignments and timed lessons in Learnomy Pro.
+* New      - Describe your site and the Assistant works out what belongs on it. It asks up to three short questions when something is unclear, and everything you asked for is on the home page.
+* New      - AI builds use one of our ready home page layouts, chosen for your kind of site, so different ideas look different.
+* New      - A members-only demo: visitors see the home page and sign-in, and nothing else. It uses BuddyNext's private community setting.
+* New      - Colour looks on BuddyX and BuddyX Pro, not only on Reign. The Night look uses the theme's own dark mode.
 * Improve  - Each demo's home page opens with what its main product does: job search beside the newest roles, places on a map, a month of events, courses with prices, sellers to hire, or what members are posting. The photo and the row of numbers that every demo shared are gone.
+* Improve  - The home page of an events site opens with who meets and what they do, and the next event as a card over its photo (the card needs Eventonomy 2.2.3). Visitors can join or browse from there.
+* Improve  - A site without a logo gets a placeholder one in its main color, beside the name, in the footer and as the browser tab's icon. Your own logo takes its place in the header; the footer then shows the site's name.
+* Improve  - Courses, the forum and the community pages of a demo are as wide as the header and the home page on BuddyX, BuddyX Pro and Reign. A width you chose yourself stays (the forum needs Jetonomy 2.2.3).
+* Improve  - The footer comes in four designs, chosen for your kind of site: link columns, a light one, a single row, or one large sentence with a Join button. It says what the site is about, and you edit it under Appearance > Widgets (needs BuddyX or BuddyX Pro 5.3.3, or Reign 8.2.1). Footer widgets you already have stay.
+* Improve  - When another product leads the home page, the community is one section: four members, the latest posts and the spaces. The last section invites visitors to join.
+* Improve  - About and Join open with the words beside a photo and a join button, and the member who is quoted on About has a face.
+* Improve  - A directory opens with its search and three places; the map comes after the categories.
+* Improve  - BuddyX Pro: the header and footer line up with the page, and section headings are bolder.
+* Improve  - Coloured bands on the home page take a soft tint of the site's main color.
 * Improve  - Start my real site ends the demo: what stays is yours, and nothing can reset the site afterwards. The separate "Keep them as mine" step and the `wp wbcom-demo adopt` command are gone.
 * Improve  - The finish screen links to Try the demo first. Ask names the page a change is for before you confirm it, and links to the page afterwards.
 * Improve  - Removing demo content asks a second time and says how many items go. Each choice has one name on every screen.
+* Improve  - Without AI, the community part of an events, courses, jobs, places or services home page is written for that kind of site and shows groups that fit any subject.
+* Improve  - When the AI cannot write your texts, the finish screen says so once, at the top, with the reason, and the home page shows texts that fit any subject.
+* Improve  - When the AI service is busy or does not take your key, the message says what to do next.
+* Improve  - Without AI, About us describes your kind of site.
+* Fix      - The build screen asks you to keep the page open. It said the build goes on without you.
+* Fix      - On BuddyX, Remove everything no longer says you changed your home page, menu or logo when you did not.
+* Fix      - A home page you chose yourself during the demo stays your home page after Remove everything.
+* Fix      - On a photo, a black or dark blue main button is white with dark words, so it stands out.
+* Fix      - Without AI, a courses home page no longer opens with a company-only course that visitors cannot join.
+* Fix      - On an AI site, the line about each sample member reads right in every language and names a town only when you gave one.
+* Fix      - On an AI site, a renamed forum gets its web address from its new name, as groups do.
 * Fix      - A demo built from an AI idea has its courses and events. The build ran out of memory on Learnomy and Eventonomy and left them empty.
 * Fix      - Photos from Openverse fit your site: the build searches for what the site is about, at most 8 times, and skips files over 2 MB. Most photos could not be fetched, because Openverse answers only 10 searches a day.
 * Fix      - A second demo makes its own spaces, forums, home page, menu, pages and blog. It used the ones you kept from the demo before, so a book club opened on a yoga home page and its Blog page was empty.
@@ -81,6 +105,7 @@ Yes. Nothing you kept depends on it. If sample content is still on the site, uni
 * Fix      - Removing a demo keeps a space, forum or event that your members posted in, started a topic in or signed up for (events need Eventonomy 2.2.3), and names it in the report. Those posts were deleted with it.
 * Fix      - Removing a demo keeps a menu you added links to, and a page or post you edited. They were deleted.
 * Fix      - Removing a demo keeps a product, course, event or other sample photo that you use on your own page, post or product, in a product gallery and on a draft too. It was deleted.
+* Fix      - Remove everything puts the theme settings back on the theme the demo was built on, also when you switched themes since. The old theme kept the demo's look.
 * Fix      - Remove everything also takes the demo's Home page when you removed part of the demo before. It stayed.
 * Fix      - Let me choose removes the sample people once nothing they made stays, and says so before a choice ends the demo.
 * Fix      - WP Sell Services: the sample people's wallet rows go with them, and each service category has its own icon.
@@ -90,7 +115,7 @@ Yes. Nothing you kept depends on it. If sample content is still on the site, uni
 * Fix      - Store demos with BuddyNext: each WCFM and Dokan store shows its owner's photo; it was a placeholder icon.
 * Fix      - Store demos: two sellers had reviewed their own products.
 * Improve  - WCFM demo: each store has the reviews and stars of its products; it showed five grey stars.
-* Fix      - The footer has no column with only the site's name, on a site without a tagline.
+* Fix      - Right-to-left sites: the words on photos and in page sections start at the page's edge.
 * Fix      - Store demo: the footer has a line about the shop and links to every product category, and See all products has room above it.
 * Fix      - A sample photo's post in the community feed has the photo's own date, so its comments are no longer older than the post.
 * Improve  - Ask the Assistant changes a display setting (items per page, columns, layout, a color) at once and shows the old value, the new value and where it is. Every other change waits until you confirm it twice.
@@ -101,6 +126,10 @@ Yes. Nothing you kept depends on it. If sample content is still on the site, uni
 * Improve  - With MediaShield and Learnomy in one demo, the film in the photography course plays as a protected video (needs Learnomy 2.5.1).
 * Fix      - The Products step shows how many courses, events and listings the demo makes; it counted an older set.
 * Improve  - The sample people teach and take the courses; Learnomy no longer adds nine people of its own (needs Learnomy 2.5.1).
+* Fix      - AI builds: when the AI's answer is too long, the Assistant asks again in smaller parts. If some texts are still our samples, the finish screen names the product, and the home page leaves out member posts about another subject.
+* Fix      - AI builds: a forum or space no longer gets the same name as an event or another product's item.
+* Improve  - AI builds: the home page and the pages can show a photo from your active products when it fits your site better.
+* Improve  - On BuddyX 5.3.3 a demo uses a slim header: a logo up to 40 pixels high, and Log in and Register as buttons. On BuddyX Pro a long site name shows in full on phones.
 * Improve  - AI builds: courses, categories and teachers fit your business (needs Learnomy 2.5.1), and when a photo cannot be downloaded the next result is tried.
 * Improve  - BuddyNext demos: sample profiles show an age on About, never the full birth date. Remove everything puts the Birth Date setting back.
 * Improve  - Before a removal, the list names each space, forum, event, page and menu that stays because you or a member uses it, and the number of items is exact (events need Eventonomy 2.2.3).
@@ -120,11 +149,28 @@ Yes. Nothing you kept depends on it. If sample content is still on the site, uni
 * Fix      - LifterLMS demo: no page numbers under the three courses on the home page.
 * Improve  - AI builds: the AI gets a short writing guide for each product and one for the whole site, so jobs, courses, places and posts read like a real site of that kind.
 * Fix      - AI builds: every item named under "Your site will have" is on the finished site under that name, and sample events about other subjects are replaced, with a photo that fits.
+* Fix      - AI builds: an event named under "Your site will have" is on the day and at the time that line says, online or at a venue, and every event has a photo.
+* Fix      - AI builds: no sample text talks about a part your site does not have, such as a roadmap.
+* Fix      - The AI turning down a request is explained in plain words; it showed a technical error.
+* Fix      - Eventonomy's emails no longer keep the demo's name as their sender after Remove everything.
 * Fix      - AI builds: events carry the town, country and time zone of your site. They were in US cities on US time, and an evening event could show on the next day in the calendar.
 * Improve  - AI builds: when your site still has the default UTC time, its timezone is set to that of the place you described. Remove everything puts it back.
 * Improve  - AI builds: the Review step says how long the build takes with the AI, and the button that installs or activates missing products sits beside your idea.
 * Fix      - BuddyX demos: the name shows once in the header, the menu has room for its links, and the logo reads in dark mode.
 * Fix      - Start my real site puts your own site name and tagline back after an AI build too. A name you typed yourself stays.
+* Fix      - After Start my real site the pages no longer quote a sample member or say the demo's name, and About has no empty list of blog posts. A page you edited keeps your words.
+* Fix      - Members-only demos: members who are signed in no longer see buttons to create an account or log in; the buttons open the community.
+* Fix      - A demo on a site whose footer already has widgets: its text is readable. It could be dark on dark.
+* Fix      - A second demo on a site that kept the first one has its links in the footer, and the site's name there once.
+* Fix      - On BuddyX and BuddyX Pro the event pages show their title once.
+* Improve  - AI sites: the AI reads what each picture shows, so events, groups and posts get photos that fit, and posts are about the group they are in.
+* Improve  - AI sites: a description without a subject is asked what the site is about.
+* Fix      - AI sites: the Join button opens the community's own sign-up when another product has one too.
+* Fix      - AI sites: a group's web address follows its name, and a morning event starts in the morning.
+* Fix      - AI sites: no town is made up when you named none.
+* Fix      - AI builds: an event called First Saturday or Last Friday is on that day of the month.
+* Fix      - AI builds: when the AI's answer arrives in a form that cannot be read, the Assistant asks again in smaller parts and explains it in plain words.
+* Fix      - The finish screen no longer says that an earlier demo was removed when there was none.
 * Improve  - Ask the Assistant can change the design of BuddyX and BuddyX Pro 5.3.3: colors, fonts, logo, menus and page layouts.
 * Dev      - New ability `wbcom-demo/get-writing-guide` and filter `wbcom_demo_ai_guide`.
 * Dev      - `wp wbcom-demo build` says when a product named in --include is left out.

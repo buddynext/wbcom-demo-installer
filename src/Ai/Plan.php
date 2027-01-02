@@ -10,6 +10,7 @@
 namespace WbcomDemo\Ai;
 
 use WbcomDemo\Core\AbilityDemo;
+use WbcomDemo\Core\Layouts;
 use WbcomDemo\Core\Looks;
 use WbcomDemo\Core\Registry;
 
@@ -53,6 +54,9 @@ final class Plan {
 		foreach ( Looks::all() as $id => $l ) {
 			$lines[] = sprintf( '- style %s: %s, main colour %s on %s', $id, $l[0], $l[1], $l[2] );
 		}
+		foreach ( Layouts::all() as $id => $l ) {
+			$lines[] = sprintf( '- layout %s: %s', $id, $l['for'] );
+		}
 		foreach ( self::products() as $id => $p ) {
 			foreach ( $p['kinds'] as $kind => $k ) {
 				$lines[] = sprintf( '- amount %s/%s: %s, %d to %d, usually %d', $id, $kind, $k['label'], 0, $k['max'], $k['default'] );
@@ -74,7 +78,7 @@ final class Plan {
 	 */
 	public static function schema(): array {
 		// Where the site is, so its events and dates fit the place (Eventonomy::ai_fit, Engine::start_build).
-		$props  = array(
+		$props           = array(
 			'city'     => array(
 				'type'        => 'string',
 				'description' => 'The one town or city this site is for, as written in an address, e.g. "Leeds". Empty when it has no single one.',
@@ -88,7 +92,11 @@ final class Plan {
 				'description' => 'IANA time zone of that place, e.g. "Europe/London". Empty when it has no single one.',
 			),
 		);
-		$styles = array_keys( Looks::all() );
+		$props['layout'] = array(
+			'type' => 'string',
+			'enum' => array_keys( Layouts::all() ),
+		);
+		$styles          = array_keys( Looks::all() );
 		if ( $styles ) {
 			$props['style'] = array(
 				'type' => 'string',
@@ -133,7 +141,7 @@ final class Plan {
 	 * Keep only what exists, within each product's limits. Used on the AI answer and on what the wizard sends back.
 	 *
 	 * @param array<string,mixed> $raw Idea or brief: style, amounts, setup (list form from the AI, keyed form from the wizard).
-	 * @return array{style:string,city:string,country:string,timezone:string,amounts:array<string,array<string,int>>,setup:array<string,array<int,array{section:string,label:string,tip:string}>>}
+	 * @return array{style:string,layout:string,city:string,country:string,timezone:string,amounts:array<string,array<string,int>>,setup:array<string,array<int,array{section:string,label:string,tip:string}>>}
 	 */
 	public static function clean( array $raw ): array {
 		$products = self::products();
@@ -141,6 +149,7 @@ final class Plan {
 		$style    = $text( 'style' );
 		$out      = array(
 			'style'    => isset( Looks::all()[ $style ] ) ? $style : '',
+			'layout'   => isset( Layouts::all()[ $text( 'layout' ) ] ) ? $text( 'layout' ) : '',
 			'city'     => mb_substr( $text( 'city' ), 0, 60 ),
 			'country'  => preg_match( '/^[A-Z]{2}$/', strtoupper( $text( 'country' ) ) ) ? strtoupper( $text( 'country' ) ) : '',
 			'timezone' => in_array( $text( 'timezone' ), timezone_identifiers_list(), true ) ? $text( 'timezone' ) : '',

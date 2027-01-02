@@ -199,6 +199,7 @@ final class Finisher {
 		// so deleting them cannot be mistaken for an owner change. Product settings wait until complete():
 		// removing content can need them (BuddyPress deletes groups only while Groups is active).
 		$kept_options = 'all' === $mode ? Snapshot::restore( false ) : array();
+		$name         = (string) get_option( 'blogname' );
 		if ( 'keep' === $mode ) {
 			// Their real site carries their own name and logo, not the demo's or the AI idea's; a name they typed stays.
 			$brand = '' !== (string) $state->get( 'brand' ) ? \WbcomDemo\Providers\Theme::BRAND : array();
@@ -224,6 +225,7 @@ final class Finisher {
 					'waiting'      => array(),
 					'removed'      => 0,
 					'kept_options' => $kept_options,
+					'renamed'      => '' !== $name && get_option( 'blogname' ) !== $name ? array( $name, (string) get_option( 'blogname' ) ) : array(), // The pages say the site's own name too.
 					'total'        => self::count_keys( $sel['remove'] ),
 				)
 			)
@@ -464,6 +466,29 @@ final class Finisher {
 	}
 
 	/**
+	 * Whether anyone other than a sample person has registered since the build began.
+	 *
+	 * @param string $since Start of the build, UTC.
+	 */
+	private static function joined( string $since ): bool {
+		$found = new \WP_User_Query(
+			array(
+				'date_query'  => array( array( 'after' => $since ) ),
+				'meta_query'  => array( // phpcs:ignore WordPress.DB.SlowDBQuery -- once, at the end of a removal.
+					array(
+						'key'     => People::FLAG,
+						'compare' => 'NOT EXISTS',
+					),
+				),
+				'fields'      => 'ID',
+				'number'      => 1,
+				'count_total' => false,
+			)
+		);
+		return (bool) $found->get_results();
+	}
+
+	/**
 	 * Wrap up: hand over kept setup, restore the look if asked, verify, report.
 	 *
 	 * @param State               $state State.
@@ -481,13 +506,21 @@ final class Finisher {
 		if ( 'all' === $f['mode'] ) {
 			// Product settings go back only once nothing chosen is left: a retry may still need them on.
 			if ( ! Ledger::next_batch( $f['remove'], array(), 1 ) ) {
+				if ( 'members' === $state->get( 'access' ) && self::joined( (string) $state->get( 'started_at' ) ) ) {
+					// People joined a closed site (members from before the build get the site's own old setting back): removing the demo does not open their profiles and posts to everyone.
+					Snapshot::keep( array( 'buddynext_private_community' ) );
+					$f['yours']['BuddyNext'][] = __( 'The members-only setting, because people have joined. You can open the site in the BuddyNext settings.', 'wbcom-demo-installer' );
+				}
 				$kept_options = array_merge( $kept_options, Snapshot::restore( true ) );
 				delete_option( Setup::TIPS ); // The plan's tips belong to the demo that is gone.
 				self::remove_switching( $state );
 			}
 			self::restore_fresh_site( $state ); // Last: restoring a setting can turn it off again.
-		} elseif ( $f['remove'] ) {
-			\WbcomDemo\Providers\Theme::drop_home_numbers(); // The kept home page no longer claims the sample's 20 members.
+		} else {
+			Snapshot::keep( array( 'buddynext_private_community' ) ); // Their real site now: removing a later demo does not open it.
+		}
+		if ( 'all' !== $f['mode'] && $f['remove'] ) {
+			\WbcomDemo\Providers\Theme::drop_home_numbers( (array) ( $f['renamed'] ?? array() ) ); // The kept pages no longer claim the sample's 20 members, or quote one.
 		}
 		$issues = array();
 		foreach ( Registry::all() as $id => $p ) {

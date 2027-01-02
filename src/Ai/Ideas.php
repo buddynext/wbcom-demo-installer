@@ -8,6 +8,7 @@
 namespace WbcomDemo\Ai;
 
 use WbcomDemo\Core\Installer;
+use WbcomDemo\Core\Layouts;
 use WbcomDemo\Core\Recipes;
 use WbcomDemo\Core\Registry;
 
@@ -23,23 +24,37 @@ final class Ideas {
 	/**
 	 * Ask for ideas and return them checked.
 	 *
-	 * @param string $description What the owner wants, in their words.
+	 * @param string                   $description What the owner wants, in their words.
+	 * @param array<string,mixed>|null $u           What was understood, with the owner's answers (Understand); null to read it here.
 	 * @return array<int,array<string,mixed>>|\WP_Error
 	 */
-	public static function suggest( string $description ) {
+	public static function suggest( string $description, ?array $u = null ) {
 		$description = trim( sanitize_textarea_field( $description ) );
 		if ( mb_strlen( $description ) < 10 ) {
 			return new \WP_Error( 'wbcom_demo_ai_short', __( 'Describe your site in a sentence or two: who it is for and what people do there.', 'wbcom-demo-installer' ), array( 'status' => 400 ) );
 		}
-		$answer = Assistant::json( self::system(), self::prompt( mb_substr( $description, 0, 600 ) ), self::schema(), 6000 ); // Three ideas, each with its palette, amounts and tips: 3000 cut some off mid-answer.
+		if ( null === $u ) {
+			$u = Understand::read( $description );
+			if ( is_wp_error( $u ) ) {
+				return $u; // Not guessed: what is refused, and who may see the site, are read here.
+			}
+		}
+		if ( $u['refuse'] || ! $u['readable'] ) {
+			return self::none();
+		}
+		$answer = Assistant::json( self::system(), self::prompt( mb_substr( $description, 0, 600 ), $u ), self::schema(), 6000 ); // Three ideas, each with its palette, amounts and tips: 3000 cut some off mid-answer.
 		if ( is_wp_error( $answer ) ) {
 			return $answer;
 		}
-		$ideas = self::check( $answer );
-		if ( ! $ideas ) {
-			return new \WP_Error( 'wbcom_demo_ai_no_ideas', __( 'The AI did not suggest a site this installer can build. Try describing it another way, or pick a starting point yourself.', 'wbcom-demo-installer' ), array( 'status' => 502 ) );
-		}
-		return $ideas;
+		$ideas = self::check( $answer, $u );
+		return $ideas ? $ideas : self::none();
+	}
+
+	/**
+	 * Nothing here to suggest.
+	 */
+	public static function none(): \WP_Error {
+		return new \WP_Error( 'wbcom_demo_ai_no_ideas', __( 'The AI did not suggest a site this installer can build. Try describing it another way, or pick a starting point yourself.', 'wbcom-demo-installer' ), array( 'status' => 502 ) );
 	}
 
 	/**
@@ -75,18 +90,19 @@ final class Ideas {
 			. 'starting points and products can build; never invent products, plugins, pages or features. Each idea is a '
 			. 'believable, specific site a real owner could launch: a clear audience, a name that sounds like a real '
 			. 'community or business (no "demo", "sample" or "test"), and highlights naming the actual spaces, courses, '
-			. 'events, listings, jobs or services it would have: the build makes one item under exactly the name you give, so use the name an owner would type as its title, and only for products of that idea. When the site is for one place, the description names that town or region. BuddyNext, MediaVerse and Jetonomy are always part of '
-			. 'every idea, and Wbcom Essential adds its About, Join, FAQ and Blog pages and blog posts to every idea. Make the three ideas clearly different from each other. No links, no prices unless asked, no '
-			. 'emoji. Write every text value in the language given. When set up choices are listed, pick a style, '
+			. 'events, listings, jobs or services it would have: the build makes one item under exactly the name you give, so use the name an owner would type as its title, and only for products of that idea. Events happen once or every week: never name one "monthly", or by its place in the month, such as "First Saturday". When the site is for one place, the description names that town or region. BuddyNext, MediaVerse and Jetonomy are always part of '
+			. 'every idea, and Wbcom Essential adds its About, Join, FAQ and Blog pages and blog posts to every idea. No links, no prices unless asked, no '
+			. 'emoji. Write every text value in the language given. When set up choices are listed, pick a style, a layout of the idea\'s own starting point, '
 			. 'amounts and setup tips for each idea from those lists only.';
 	}
 
 	/**
 	 * The request, with everything the model may choose from.
 	 *
-	 * @param string $description Owner's description.
+	 * @param string              $description Owner's description.
+	 * @param array<string,mixed> $u           What was understood, empty when it could not be read.
 	 */
-	private static function prompt( string $description ): string {
+	private static function prompt( string $description, array $u ): string {
 		$recipes = array();
 		foreach ( Recipes::all() as $id => $r ) {
 			if ( 'everything' !== $id ) {
@@ -98,7 +114,7 @@ final class Ideas {
 			$products[] = sprintf( '- %s (%s): %s', $id, $p['label'], wp_strip_all_tags( $p['summary'] ) );
 		}
 		return sprintf(
-			"The owner describes the site:\n\"%s\"\n\nLanguage for every text value: %s (WordPress locale %s).\nCurrent site name: %s\n\nStarting points (use the id):\n%s\n\nProducts (use the id):\n%s\n\n%s\n\nSuggest exactly %d ideas.",
+			"The owner describes the site:\n\"%s\"\n\nLanguage for every text value: %s (WordPress locale %s).\nCurrent site name: %s\n\nStarting points (use the id):\n%s\n\nProducts (use the id):\n%s\n\n%s\n\n%s\n\nSuggest exactly %d ideas.",
 			$description,
 			self::language(),
 			get_locale(),
@@ -106,6 +122,7 @@ final class Ideas {
 			implode( "\n", $recipes ),
 			implode( "\n", $products ),
 			Plan::prompt(),
+			$u ? Understand::prompt( $u ) : 'Make the three ideas clearly different from each other.',
 			self::COUNT
 		);
 	}
@@ -113,7 +130,7 @@ final class Ideas {
 	/**
 	 * The site language's English name, for the model.
 	 */
-	private static function language(): string {
+	public static function language(): string {
 		$locale = get_locale();
 		if ( 'en_US' === $locale ) {
 			return 'English';
@@ -152,8 +169,8 @@ final class Ideas {
 						'additionalProperties' => false,
 						'required'             => array_merge( array( 'name', 'tagline', 'recipe', 'products', 'why', 'highlights', 'audience', 'tone' ), array_keys( $plan ) ),
 						'properties'           => $plan + array(
-							'name'       => $text( 60 ),
-							'tagline'    => $text( 120 ),
+							'name'       => $text( 28 ), // Fits the header on one line.
+							'tagline'    => $text( 60 ),
 							'audience'   => $text( 160 ),
 							'tone'       => $text( 60 ),
 							'recipe'     => array(
@@ -188,7 +205,7 @@ final class Ideas {
 								'items'       => array(
 									'type'                 => 'object',
 									'additionalProperties' => false,
-									'required'             => array( 'product', 'name', 'about' ),
+									'required'             => array( 'product', 'name', 'about', 'when' ),
 									'properties'           => array(
 										'product' => array(
 											'type' => 'string',
@@ -198,6 +215,10 @@ final class Ideas {
 										'about'   => array(
 											'type'        => 'string',
 											'description' => 'What it is, in a few words, without repeating the name. At most 70 characters.',
+										),
+										'when'    => array(
+											'type'        => 'string',
+											'description' => 'For an event only, else empty. Four words that agree with its name and "about": "weekly" or "once", the weekday as mon tue wed thu fri sat sun, the start as HH:MM (24 hours), "online" or "venue". Example: "weekly tue 18:30 venue".',
 										),
 									),
 								),
@@ -227,25 +248,28 @@ final class Ideas {
 	 * Keep only what this installer can build, with safe text. The schema is a request, not a guarantee.
 	 *
 	 * @param array<string,mixed> $answer Decoded answer.
+	 * @param array<string,mixed> $u      What was understood: its parts are always in, its first part is the starting point.
 	 * @return array<int,array<string,mixed>>
 	 */
-	public static function check( array $answer ): array {
+	public static function check( array $answer, array $u = array() ): array {
 		$recipes  = Recipes::all();
 		$products = self::products();
 		$clean    = static fn( $v, int $max ): string => mb_substr( trim( sanitize_text_field( is_scalar( $v ) ? (string) $v : '' ) ), 0, $max );
 		$out      = array();
+		$asked    = (array) ( $u['parts'] ?? array() );
+		$used     = array();
 		foreach ( array_slice( (array) ( $answer['ideas'] ?? array() ), 0, self::COUNT ) as $idea ) {
 			if ( ! is_array( $idea ) ) {
 				continue;
 			}
-			$recipe = (string) ( $idea['recipe'] ?? '' );
+			$recipe = $asked ? Understand::recipe( $asked ) : (string) ( $idea['recipe'] ?? '' );
 			$name   = $clean( $idea['name'] ?? '', 60 );
 			if ( ! isset( $recipes[ $recipe ] ) || 'everything' === $recipe || '' === $name ) {
 				continue;
 			}
 			// The community set, the pages and blog (a complete model site) and the starting point's own product
 			// always come along.
-			$ids = array_merge( Installer::CORE, array( 'pages' ), $recipes[ $recipe ]['needs'], array_map( 'strval', (array) ( $idea['products'] ?? array() ) ) );
+			$ids = array_merge( Installer::CORE, array( 'pages' ), $recipes[ $recipe ]['needs'], $asked, array_map( 'strval', (array) ( $idea['products'] ?? array() ) ) );
 			$ids = array_values( array_unique( array_filter( $ids, static fn( $id ) => isset( $products[ $id ] ) ) ) );
 			if ( array_diff( $recipes[ $recipe ]['needs'], $ids ) ) {
 				continue; // Its main product can be neither found nor installed here.
@@ -260,6 +284,7 @@ final class Ideas {
 			// What the owner is promised: a line to read, and the name the build gives that product's item (Pack).
 			$lines = array();
 			$named = array();
+			$when  = array();
 			foreach ( array_slice( (array) ( $idea['highlights'] ?? array() ), 0, 6 ) as $h ) {
 				$pid   = is_array( $h ) ? (string) ( $h['product'] ?? '' ) : '';
 				$title = is_array( $h ) ? $clean( $h['name'] ?? '', 50 ) : '';
@@ -267,6 +292,7 @@ final class Ideas {
 					continue;
 				}
 				$named[ $pid ][] = $title;
+				$when[ $title ]  = $clean( $h['when'] ?? '', 40 );
 				$about           = $clean( $h['about'] ?? '', 68 );
 				$lines[]         = '' !== $about ? $title . ': ' . $about : $title;
 			}
@@ -275,8 +301,16 @@ final class Ideas {
 				// Room for each of them on top of what the product always makes; clean() keeps it under the product's limit.
 				$plan['amounts'][ $pid ] = array_map( static fn( int $n ): int => $n + count( $named[ $pid ] ?? array() ), $kinds );
 			}
-			$plan  = self::only( Plan::clean( $plan ), $ids );
-			$out[] = array(
+			$plan = self::only( Plan::clean( $plan ), $ids );
+			if ( 'city' !== ( $u['place'] ?? 'city' ) ) {
+				$plan = array_merge( $plan, array_fill_keys( array( 'city', 'country', 'timezone' ), '' ) ); // No place was named: none is invented.
+			}
+			// Three ideas never open the same way: one already taken gives its turn to the next layout of the starting point.
+			$free           = array_values( array_diff( Layouts::of( $recipe ), $used ) );
+			$plan['layout'] = ! $free || in_array( $plan['layout'], $free, true ) ? Layouts::pick( $plan['layout'], $recipe, $name ) : $free[0];
+			$used[]         = $plan['layout'];
+			$plan['style']  = '' !== $plan['style'] ? $plan['style'] : Layouts::look( $plan['layout'] );
+			$out[]          = array(
 				'name'       => $name,
 				'tagline'    => $clean( $idea['tagline'] ?? '', 120 ),
 				'audience'   => $clean( $idea['audience'] ?? '', 160 ),
@@ -287,6 +321,9 @@ final class Ideas {
 				'why'        => $why,
 				'highlights' => $lines,
 				'named'      => $named,
+				'when'       => array_filter( $when ),
+				'parts'      => $asked,
+				'access'     => (string) ( $u['access'] ?? '' ),
 			) + $plan;
 		}
 		return $out;

@@ -117,6 +117,12 @@ final class Jetonomy extends Provider {
 			// Jetonomy Pro starts with these off: its content would be there and never show.
 			$settings['jetonomy_pro_extensions'] = self::missing_from( 'jetonomy_pro_extensions', array( 'custom-badges', 'polls', 'reactions' ) );
 		}
+		// Our themes have their own space around the forum: with Jetonomy's as well it is narrower than the header.
+		// Before Jetonomy 2.2.3 None also took the theme's space away.
+		$saved = get_option( 'jetonomy_settings', array() );
+		if ( defined( 'JETONOMY_VERSION' ) && version_compare( JETONOMY_VERSION, '2.2.3', '>=' ) && Theme::content_width() && 'theme' === ( is_array( $saved ) ? $saved['padding_preset'] ?? 'theme' : 'theme' ) ) {
+			$settings['jetonomy_settings'] = array( 'padding_preset' => 'none' );
+		}
 		return $settings;
 	}
 
@@ -185,7 +191,9 @@ final class Jetonomy extends Provider {
 		$people = $ctx->people();
 		$mods   = $ctx->people( 'moderator' );
 		$spaces = array();
+		$new    = (array) ( ( (array) $ctx->state->get( 'ai_maps' ) )[ $this->id() ] ?? array() ); // Names the AI wrote: the address follows the name.
 		foreach ( $c['categories'] as $cat ) {
+			$cat['slug'] = Context::named_slug( $cat['name'], $cat['slug'], $new );
 			// A category or space kept from an earlier demo (Start my real site) is reused as the
 			// container. It is not recorded, so a later Finish removes only this demo's content in it. One with
 			// another name was made for another kind of site: it stays as it is, and this demo makes its own.
@@ -211,7 +219,7 @@ final class Jetonomy extends Provider {
 			}
 			foreach ( $cat['spaces'] as $s ) {
 				$owner = $mods ? $mods[ count( $spaces ) % count( $mods ) ] : $people[0];
-				$slug  = $s['slug'];
+				$slug  = Context::named_slug( $s['title'], $s['slug'], $new );
 				$kept  = \Jetonomy\Models\Space::find_by_slug( $slug );
 				if ( $kept && $kept->title !== $s['title'] ) {
 					$slug = Context::free_slug( $s['title'], array( \Jetonomy\Models\Space::class, 'find_by_slug' ) );
@@ -647,6 +655,11 @@ final class Jetonomy extends Provider {
 		$h      = (array) ( $this->content()['home'] ?? array() );
 		$forums = (string) \Jetonomy\base_url();
 		$feed   = array( 'count' => 5 );
+		// Without AI the sample topics are about design and code: a site about something else shows the forum that fits any subject.
+		$start = (int) ( $ctx->get( $this->id(), 'spaces', array() )[ (string) ( $h['general'] ?? '' ) ]['id'] ?? 0 );
+		if ( $start && $ctx->any_subject( $this->id() ) ) {
+			$feed['spaceId'] = $start;
+		}
 		// The block in a group of its own: the feed drops the gap a theme puts above it, the leaderboard keeps it.
 		$panel = static fn( string $key, string $block ): string => Blocks::heading( (string) $h[ $key ], 3, false, true )
 			. '<!-- wp:group {"layout":{"type":"default"}} --><div class="wp-block-group">' . $block . '</div><!-- /wp:group -->';

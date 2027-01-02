@@ -29,6 +29,15 @@ abstract class Provider {
 	private ?array $content = null;
 
 	/**
+	 * How a visitor gets going with this product, for a home page that shows steps: title, one line, then the steps.
+	 *
+	 * @return array<int,mixed> Empty when the product has none.
+	 */
+	public function how_to_start(): array {
+		return (array) ( $this->content()['home']['steps'] ?? array() );
+	}
+
+	/**
 	 * This provider's sample content: content/<id>.php, through the wbcom_demo_content filter so an add-on or a
 	 * generated content pack can replace or extend it without touching the provider.
 	 *
@@ -75,7 +84,7 @@ abstract class Provider {
 	 *   photo and the numbers), 'sections' (in place of the ones above) and 'skip' (ids of products to leave off the page).
 	 *
 	 * @param Context $ctx Context.
-	 * @return array{hero?:array{title:string,text:string,image:string,buttons:array<int,array{0:string,1:string}>,closing?:string,cta?:array{0:string,1:string}},stats?:array<int,array{0:int,1:string}>,sections?:string[],more?:string[],lead?:array{opening:string,sections?:string[],skip?:string[]}}
+	 * @return array{hero?:array{title:string,text:string,image:string,buttons:array<int,array{0:string,1:string}>,closing?:string,cta?:array{0:string,1:string},links?:array<int,array{0:string,1:string}>},stats?:array<int,array{0:int,1:string}>,sections?:string[],more?:string[],lead?:array{opening:string,sections?:string[],skip?:string[]}}
 	 */
 	public function home( Context $ctx ): array { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.Found -- the contract passes it for providers that record what they add.
 		return array();
@@ -295,6 +304,18 @@ abstract class Provider {
 	}
 
 	/**
+	 * The product's own sample items that take the names the idea promised, when it matters which ones do. Without it the AI
+	 * gives each name to the item it suits.
+	 *
+	 * @param array<int|string,mixed> $content Content, in the product's own shape.
+	 * @param array<string,mixed>     $brief   The idea the owner picked.
+	 * @return array<string,string> Name in the sample => promised name.
+	 */
+	public function ai_promised( array $content, array $brief ): array { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter -- for the products that need it.
+		return array();
+	}
+
+	/**
 	 * Before the product seeds its own demo (AbilityDemo): what the sample people need for it, such as a role.
 	 *
 	 * @param Context $ctx Context.
@@ -456,6 +477,16 @@ abstract class Provider {
 	 */
 	public function ai_fit( array $content, array $brief ): array { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed -- for the products that need it.
 		return $content;
+	}
+
+	/**
+	 * Pictures the product ships for its own demo. In an AI build the home page and the pages can use one that shows the
+	 * site's subject.
+	 *
+	 * @return string[] Full paths, inside the plugins folder.
+	 */
+	public function ai_pictures(): array {
+		return array();
 	}
 
 	/**

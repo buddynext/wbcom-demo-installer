@@ -31,7 +31,7 @@ final class Pack {
 	/**
 	 * Keys whose values are never rewritten, in any content file.
 	 */
-	private const SKIP_KEYS = array( 'slug', 'image', 'file', 'login', 'type', 'icon', 'difficulty', 'roles', 'parent', 'space', 'category', 'url', 'site' );
+	private const SKIP_KEYS = array( 'slug', 'image', 'file', 'login', 'type', 'icon', 'difficulty', 'roles', 'parent', 'space', 'category', 'url', 'site', 'promise' );
 
 	/**
 	 * Translation maps by provider id for this request (null until read from the state).
@@ -93,7 +93,8 @@ final class Pack {
 		}
 		$content  = self::swap( $content, $map );
 		$provider = null !== $profile ? Registry::get( $id ) : null;
-		return $provider ? $provider->ai_fit( $content, (array) ( self::$seeding ?? new State() )->get( 'brief' ) ) : $content;
+		$renamed  = array_values( array_filter( $map, static fn( $text, $was ): bool => $text !== $was, ARRAY_FILTER_USE_BOTH ) );
+		return $provider ? $provider->ai_fit( $content, array( 'renamed' => $renamed ) + (array) ( self::$seeding ?? new State() )->get( 'brief' ) ) : $content;
 	}
 
 	/**
@@ -147,24 +148,83 @@ final class Pack {
 	 * @param Provider $provider Provider.
 	 * @param int      $chunk    Chunk number.
 	 * @param State    $state    Build state.
-	 * @return string Empty when the chunk was used, else why it was not (for the build's warnings).
 	 */
-	public static function write( Provider $provider, int $chunk, State $state ): string {
-		$parts = self::split( self::texts( $provider->id() ) );
-		$part  = $parts[ $chunk ] ?? array();
+	public static function write( Provider $provider, int $chunk, State $state ): void {
+		$id    = $provider->id();
+		$known = (array) ( ( (array) $state->get( 'ai_maps' ) )[ $id ] ?? array() );
+		// Without what an interrupted try of this step already wrote.
+		$part = array_filter( self::split( self::texts( $id ) )[ $chunk ] ?? array(), static fn( array $t ): bool => ! isset( $known[ $t['text'] ] ) );
 		if ( ! $part ) {
+			return;
+		}
+		// The pages and a home page opening show the site's subject, so the AI picks their photos too.
+		$content = self::curated( $provider );
+		$ours    = 'pages' === $id || '' !== \WbcomDemo\Core\AbilityDemo::ns( $provider );
+		if ( $ours && 'pages' !== $id && ! \WbcomDemo\Providers\Theme::can_lead( $provider, $state ) ) {
+			// Its home picture is not on the page: picking one would only keep that photo from an item that is.
+			$part = array_map( static fn( array $t ): array => array( 'photo' => '' ) + $t, $part );
+		}
+		// A group or a post takes a new subject too, so its photo is chosen with it. Not where the photos are the content (MediaVerse): there the text is about the photo.
+		$paths = array_filter( self::pictures( $content, false ), static fn( string $path ): bool => ! str_starts_with( $path, 'photos/' ) );
+		self::ask( $provider, $part, $state, self::names( $provider, $content ), $ours || ! $paths ? self::product_pictures( $state ) : null, 'photos/' );
+		$provider->forget_content(); // WP-CLI runs every step in one process: the next read must see the pack.
+	}
+
+	/**
+	 * The pictures the site's products ship, for the home page and the pages: one may show the site's subject when ours do not.
+	 *
+	 * @param State $state Build state.
+	 * @return string[] Full paths.
+	 */
+	private static function product_pictures( State $state ): array {
+		$out = array();
+		foreach ( (array) $state->get( 'include' ) as $id ) {
+			$provider = Registry::get( (string) $id );
+			$out      = array_merge( $out, $provider && $provider->available() ? $provider->ai_pictures() : array() );
+		}
+		return $out;
+	}
+
+	/**
+	 * Whether some of a product's texts in this build are still the samples, because the AI did not finish them.
+	 *
+	 * @param string $id Provider id.
+	 */
+	public static function sampled( string $id ): bool {
+		return in_array( $id, (array) ( new State() )->get( 'ai_sampled' ), true );
+	}
+
+	/**
+	 * Add new texts to the build's map, saved at once: a request that is cut off later keeps them.
+	 *
+	 * @param string               $id    Provider id.
+	 * @param array<string,string> $map   Original => new.
+	 * @param State                $state Build state.
+	 */
+	private static function learn( string $id, array $map, State $state ): void {
+		$maps        = (array) $state->get( 'ai_maps' );
+		$maps[ $id ] = array_merge( (array) ( $maps[ $id ] ?? array() ), $map );
+		$state->set( 'ai_maps', $maps )->set( 'ai_wrote', array_values( array_unique( array_merge( (array) $state->get( 'ai_wrote' ), array( $id ) ) ) ) )->save();
+		self::$maps = $maps;
+	}
+
+	/**
+	 * What the owner should know when the AI did not write everything: once for the whole site, with the reason.
+	 *
+	 * @param State $state Build state.
+	 * @return string '' when it did.
+	 */
+	public static function note( State $state ): string {
+		$sampled = (array) $state->get( 'ai_sampled' );
+		if ( ! $sampled ) {
 			return '';
 		}
-		$map = self::ask( $provider, $part, $state, self::names( $provider, self::curated( $provider ) ) );
-		if ( is_string( $map ) ) {
-			return $map;
-		}
-		$maps                    = (array) $state->get( 'ai_maps' );
-		$maps[ $provider->id() ] = array_merge( (array) ( $maps[ $provider->id() ] ?? array() ), $map );
-		$state->set( 'ai_maps', $maps );
-		self::$maps = $maps;
-		$provider->forget_content(); // WP-CLI runs every step in one process: the next read must see the pack.
-		return '';
+		$labels = array_map( static fn( $id ): string => (string) ( Registry::get( (string) $id )?->label() ?? $id ), $sampled );
+		$what   = $state->get( 'ai_wrote' )
+			/* translators: %s: comma-separated product names. */
+			? sprintf( __( 'The AI did not write all your texts. Some are still our samples: %s.', 'wbcom-demo-installer' ), implode( ', ', $labels ) )
+			: __( 'The AI could not write your texts, so the site has our sample texts.', 'wbcom-demo-installer' );
+		return $what . ' ' . $state->get( 'ai_reason' ) . ' ' . __( 'You can edit the texts, or remove this demo and build it again.', 'wbcom-demo-installer' );
 	}
 
 	/**
@@ -202,34 +262,103 @@ final class Pack {
 		// Here a category is the name visitors read, not a slug; the site's town is set by ai_fit() and never reworded.
 		$skip  = array_merge( array_diff( self::SKIP_KEYS, array( 'category' ) ), $provider->ai_skip_keys() );
 		$names = self::names( $provider, $content );
-		self::collect( $provider->ai_fit( $content, $brief ), $skip, array_flip( array_merge( $provider->ai_keep(), array( (string) ( $brief['city'] ?? '' ) ) ) ), '', $found );
-		$todo = array_values( array_filter( $found, static fn( array $t ): bool => ! isset( $known[ $t['text'] ] ) && ! in_array( $t['text'], $known, true ) ) );
-		foreach ( self::split( $todo ) as $part ) {
-			$map = self::ask( $provider, $part, $state, $names, false );
-			if ( is_string( $map ) ) {
-				$state->set( 'notes', array_values( array_unique( array_merge( (array) $state->get( 'notes' ), array( $provider->label() . ': ' . $map ) ) ) ) );
-				return; // The product's own text is used for the rest.
-			}
-			$known       = array_merge( $known, $map );
-			$maps[ $id ] = $known; // Saved per chunk, so the next chunk's check sees what is taken.
+		$known = array_merge( $provider->ai_promised( $content, $brief ), $known );
+		if ( $known ) {
+			$maps[ $id ] = $known; // Kept before any request: a promised event is there even when the AI fails.
 			$state->set( 'ai_maps', $maps );
 			self::$maps = $maps;
+		}
+		self::collect( $provider->ai_fit( self::swap( $content, array_intersect_key( $known, array_flip( $names ) ) ), $brief ), $skip, array_flip( array_merge( $provider->ai_keep(), array( (string) ( $brief['city'] ?? '' ) ) ) ), '', $found );
+		$todo = array_values( array_filter( $found, static fn( array $t ): bool => ! isset( $known[ $t['text'] ] ) && ! in_array( $t['text'], $known, true ) ) );
+		foreach ( self::split( $todo ) as $part ) {
+			if ( ! self::ask( $provider, $part, $state, $names, self::pictures( $content ) ) ) {
+				return; // The AI does not answer: the product's own text is used for the rest.
+			}
 		}
 	}
 
 	/**
-	 * Ask the AI to rewrite one chunk; the checked map, or why it was not used.
+	 * Have one chunk rewritten into the build's map. An answer that is too long or unusable is asked for again in halves;
+	 * what still fails keeps the sample text, and the finish screen says which product has some.
 	 *
-	 * @param Provider                                   $provider Provider.
-	 * @param array<int,array{text:string,photo:string}> $part     Texts, by index.
-	 * @param State                                      $state    Build state.
-	 * @param string[]                                   $names    Texts that name the product's main items (names()).
-	 * @param bool                                       $swap     Whether these texts' photos can be replaced; for a product's own, the AI picks one of ours.
-	 * @return array<string,string>|string
+	 * @param Provider                                                           $provider Provider.
+	 * @param array<int,array{text:string,photo:string,when?:string,in?:string}> $part     Texts, by index.
+	 * @param State                                                              $state    Build state.
+	 * @param string[]                                                           $names    See request().
+	 * @param string[]|null                                                      $own      See request().
+	 * @param string                                                             $dir      See request().
+	 * @param int                                                                $halved   How often this chunk was halved.
+	 * @return bool False when the AI gave no answer at all, so asking for more is no use.
 	 */
-	private static function ask( Provider $provider, array $part, State $state, array $names = array(), bool $swap = true ) {
+	private static function ask( Provider $provider, array $part, State $state, array $names, ?array $own, string $dir = '', int $halved = 0 ): bool {
+		$map = self::request( $provider, $part, $state, $names, $own, $dir );
+		if ( is_wp_error( $map ) && ! $halved && 'wbcom_demo_ai_long' !== $map->get_error_code() ) {
+			$map = self::request( $provider, $part, $state, $names, $own, $dir ); // Once more: a model can fail its output format on one try and pass on the next.
+		}
+		if ( ! is_wp_error( $map ) ) {
+			self::learn( $provider->id(), $map, $state );
+			return true;
+		}
+		$answered = in_array( $map->get_error_code(), array( 'wbcom_demo_ai_long', 'wbcom_demo_ai_shape' ), true );
+		if ( $answered && count( $part ) > 1 && $halved < 2 ) {
+			$ok = true;
+			foreach ( array_chunk( $part, (int) ceil( count( $part ) / 2 ), true ) as $half ) {
+				$ok = $ok && self::ask( $provider, $half, $state, $names, $own, $dir, $halved + 1 );
+			}
+			return $ok;
+		}
+		$state->set( 'ai_reason', $map->get_error_message() );
+		$state->set( 'ai_sampled', array_values( array_unique( array_merge( (array) $state->get( 'ai_sampled' ), array( $provider->id() ) ) ) ) )->save();
+		return $answered;
+	}
+
+	/**
+	 * The names other products of this site have: promised for them, or already given to their items.
+	 *
+	 * @param string $id    Provider id.
+	 * @param State  $state Build state.
+	 * @return string[]
+	 */
+	private static function names_elsewhere( string $id, State $state ): array {
+		$named = (array) ( ( (array) $state->get( 'brief' ) )['named'] ?? array() );
+		$out   = array();
+		foreach ( (array) $state->get( 'ai_maps' ) as $other => $map ) {
+			$provider = $other !== $id ? Registry::get( (string) $other ) : null;
+			$out      = $provider ? array_merge( $out, array_values( array_intersect_key( (array) $map, array_flip( self::names( $provider, self::curated( $provider ) ) ) ) ) ) : $out;
+		}
+		$own = (array) ( $named[ $id ] ?? array() );
+		unset( $named[ $id ] );
+		return array_values( array_unique( array_diff( array_merge( $out, ...array_values( array_map( static fn( $promised ): array => array_values( (array) $promised ), $named ) ) ), $own ) ) );
+	}
+
+	/**
+	 * Leave out a new name that another product of the site already has: a forum is not called like an event.
+	 *
+	 * @param array<string,string> $map       Original => new.
+	 * @param string[]             $names     Originals that are names.
+	 * @param string[]             $elsewhere Names of other products.
+	 * @return array<string,string>
+	 */
+	public static function own_names( array $map, array $names, array $elsewhere ): array {
+		$taken = array_flip( array_map( 'mb_strtolower', $elsewhere ) );
+		return array_filter( $map, static fn( string $text, string $was ): bool => ! in_array( $was, $names, true ) || ! isset( $taken[ mb_strtolower( $text ) ] ), ARRAY_FILTER_USE_BOTH );
+	}
+
+	/**
+	 * One request to rewrite a chunk; the checked map, or why it was not used.
+	 *
+	 * @param Provider                                                           $provider Provider.
+	 * @param array<int,array{text:string,photo:string,when?:string,in?:string}> $part     Texts, by index.
+	 * @param State                                                              $state    Build state.
+	 * @param string[]                                                           $names    Texts that name the product's main items (names()).
+	 * @param string[]|null                                                      $own      The product's own pictures, when the AI picks each photo from them and ours; null keeps the photos.
+	 * @param string                                                             $dir      How this content writes the path of our photos; '' for a product's own content, which takes a full path.
+	 * @return array<string,string>|\WP_Error
+	 */
+	private static function request( Provider $provider, array $part, State $state, array $names, ?array $own, string $dir ) {
 		$brief = (array) $state->get( 'brief' );
 		$known = (array) ( ( (array) $state->get( 'ai_maps' ) )[ $provider->id() ] ?? array() );
+		$swap  = null === $own || ( '' !== $dir && '' !== (string) ( $brief['photos'] ?? '' ) ); // An open image source replaces our photos by search words; a product's own stay out of it.
 		if ( ! $swap ) {
 			unset( $brief['photos'] ); // No search words: see $library.
 		}
@@ -239,37 +368,55 @@ final class Pack {
 		$replace  = '' !== (string) ( $brief['photos'] ?? '' );
 		$pick     = array(); // Photo of a product's own row => the first item beside it, which chooses the new one.
 		$items    = array();
+		$ids      = array_flip(
+			array_column(
+				array_map(
+					static fn( array $t, int $n ): array => array(
+						'n'    => 't' . $n,
+						'text' => $t['text'],
+					),
+					$part,
+					array_keys( $part )
+				),
+				'text',
+				'n'
+			)
+		); // Text => id.
 		foreach ( $part as $n => $item ) {
 			$photo = $item['photo'];
 			if ( ! $swap && '' !== $photo ) {
-				$first = ! isset( $pick[ $photo ] ) && ! isset( $known[ $photo ] );
-				$pick += $first ? array( $photo => $n ) : array();
-				$photo = $first ? 'choose' : '';
+				$chosen = basename( (string) ( $known[ $dir . $photo ] ?? '' ) );
+				$first  = ! isset( $pick[ $photo ] ) && '' === $chosen;
+				$pick  += $first ? array( $photo => $n ) : array();
+				// A photo two items share is chosen by the first; the text of the other must fit it too.
+				$photo = $first ? 'choose' : ( '' !== $chosen ? self::shows( $chosen ) : ( $pick[ $photo ] !== $n ? 'same as t' . $pick[ $photo ] : '' ) );
 			}
+			$in      = (string) ( $item['in'] ?? '' );
 			$items[] = array_filter(
 				array(
 					'id'    => 't' . $n,
 					'text'  => $item['text'],
 					// A photo that is replaced is only flagged: its file name would lead the AI to describe the old picture.
 					'photo' => $replace && '' !== $photo ? 'yes' : $photo,
+					'when'  => $item['when'] ?? '',
+					'in'    => $known[ $in ] ?? $ids[ $in ] ?? $in,
 					'item'  => $promised && in_array( $item['text'], $names, true ) ? 'name' : '',
 				)
 			);
 		}
-		$library = $pick ? array_map( 'basename', (array) glob( WBCOM_DEMO_DIR . 'media/photos/*.jpg' ) ) : array();
-		$ask     = static fn() => Assistant::json( self::system( $brief, (bool) $library ), self::prompt( $provider, $brief, $items, $promised, $library ), self::schema( $replace || $library ), 8000 );
-		$answer  = $ask();
+		$paths     = array_combine( array_map( 'basename', (array) $own ), (array) $own ); // The AI sees file names only.
+		$library   = $pick ? self::library( array_keys( $paths ), (array) $state->get( 'ai_maps' ) ) : array();
+		$elsewhere = $names ? self::names_elsewhere( $provider->id(), $state ) : array();
+		$answer    = Assistant::json( self::system( $brief, (bool) $library ), self::prompt( $provider, $brief, $items, $promised, $library, $elsewhere ), self::schema( $replace || $library ), 8000 );
 		if ( is_wp_error( $answer ) ) {
-			$answer = $ask(); // Once more: a model can fail its output format on one try and pass on the next.
-		}
-		if ( is_wp_error( $answer ) ) {
-			return $answer->get_error_message();
+			return $answer;
 		}
 		// New texts this product already uses, so a later chunk cannot reuse one for a different original.
 		$map = self::check( $part, $answer, array_flip( $known ), $promised );
 		if ( count( $map ) < 0.6 * count( $part ) ) {
-			return __( 'the AI text did not pass the check, so the sample text was used', 'wbcom-demo-installer' );
+			return new \WP_Error( 'wbcom_demo_ai_shape', __( 'The AI text did not pass the check.', 'wbcom-demo-installer' ) );
 		}
+		$map = self::own_names( $map, $names, $elsewhere );
 		// A promised name the AI gave to no item goes to the next one that can take it: the owner was told it will be there.
 		foreach ( array_diff( $promised, $map ) as $name ) {
 			foreach ( $names as $old ) {
@@ -291,11 +438,87 @@ final class Pack {
 			if ( $replace ) {
 				Photos::want( $queries, $state );
 			}
-			foreach ( $library ? array_intersect( array_intersect_key( $queries, $pick ), $library ) : array() as $file => $ours ) {
-				$map[ $file ] = WBCOM_DEMO_DIR . 'media/photos/' . $ours; // Eventonomy takes a full path in place of its own file name.
+			$from = '' !== $dir ? $dir : WBCOM_DEMO_DIR . 'media/photos/';
+			foreach ( $library ? self::choose( array_keys( $pick ), $queries, array_keys( $library ) ) : array() as $file => $chosen ) {
+				$map[ $dir . $file ] = $paths[ $chosen ] ?? $from . $chosen;
 			}
 		}
 		return $map;
+	}
+
+	/**
+	 * The picture files in a product's own content.
+	 *
+	 * @param array<int|string,mixed> $content Content.
+	 * @param bool                    $names   File names only, else as written.
+	 * @return string[]
+	 */
+	private static function pictures( array $content, bool $names = true ): array {
+		$out = array();
+		array_walk_recursive(
+			$content,
+			static function ( $v ) use ( &$out, $names ): void {
+				if ( is_string( $v ) && self::is_photo( $v ) ) {
+					$out[] = $names ? basename( $v ) : $v;
+				}
+			}
+		);
+		return array_values( array_unique( $out ) );
+	}
+
+	/**
+	 * The pictures the AI can pick from: the product's own and ours, those this build already uses last. They stay in the list:
+	 * a fitting picture seen before is better than one of something else.
+	 *
+	 * @param string[]                           $own  The product's own.
+	 * @param array<string,array<string,string>> $maps What was rewritten so far, by product.
+	 * @return array<string,string> File => what it shows.
+	 */
+	private static function library( array $own, array $maps ): array {
+		$used = array_map( 'basename', array_merge( array(), ...array_values( array_map( 'array_values', $maps ) ) ) );
+		$all  = array_values( array_unique( array_merge( $own, array_map( 'basename', (array) glob( WBCOM_DEMO_DIR . 'media/photos/*.jpg' ) ) ) ) );
+		$out  = array();
+		foreach ( array_merge( array_diff( $all, $used ), array_intersect( $all, $used ) ) as $file ) {
+			$out[ $file ] = self::shows( $file ) . ( in_array( $file, $used, true ) ? ' (already on another page)' : '' );
+		}
+		return $out;
+	}
+
+	/**
+	 * What a picture shows, in words; its file name when we have none (a picture added by a content pack).
+	 *
+	 * @param string $file File name.
+	 */
+	private static function shows( string $file ): string {
+		static $words = null;
+		$words      ??= (array) require WBCOM_DEMO_DIR . 'content/pictures.php';
+		return (string) ( $words[ $file ] ?? str_replace( '-', ' ', pathinfo( $file, PATHINFO_FILENAME ) ) );
+	}
+
+	/** Pictures that suit most sites, for an item the AI gave none: people and tables first, then towns and desks; no nature, which is a subject of its own. */
+	private const NEUTRAL = array( 'coffee-and-friends.jpg', 'cafe-friends.jpg', 'creative-studio-portrait.jpg', 'golden-city-skyline.jpg', 'ruler-and-laptop-on-a-desk.jpg', 'street-lights-on-a-busy-night-in-midtown.jpg', 'open-books.jpg', 'abstract-light.jpg' );
+
+	/**
+	 * One picture for every item: the one the AI picked, else a neutral one. Never none, which would leave a box with a letter.
+	 *
+	 * @param string[]             $files   The items' old pictures.
+	 * @param array<string,string> $picked  Old picture => the AI's pick.
+	 * @param string[]             $library Files it could pick.
+	 * @return array<string,string> Old picture => new one.
+	 */
+	public static function choose( array $files, array $picked, array $library ): array {
+		$out = array();
+		foreach ( $files as $file ) {
+			$pick = (string) ( $picked[ $file ] ?? '' );
+			if ( in_array( $pick, $library, true ) && count( array_keys( $out, $pick, true ) ) < 2 ) { // Twice at most: one that fits beats one about something else.
+				$out[ $file ] = $pick;
+			}
+		}
+		foreach ( array_diff( $files, array_keys( $out ) ) as $file ) {
+			$left         = array_diff( array_intersect( self::NEUTRAL, $library ), $out );
+			$out[ $file ] = (string) ( $left ? reset( $left ) : self::NEUTRAL[ count( $out ) % count( self::NEUTRAL ) ] );
+		}
+		return $out;
 	}
 
 	/**
@@ -303,7 +526,7 @@ final class Pack {
 	 * beside it (so a caption still describes its picture).
 	 *
 	 * @param string $id Provider id.
-	 * @return array<int,array{text:string,photo:string}>
+	 * @return array<int,array{text:string,photo:string,when?:string,in?:string}>
 	 */
 	public static function texts( string $id ): array {
 		$provider = Registry::get( $id );
@@ -314,7 +537,7 @@ final class Pack {
 		$skip    = array_merge( self::SKIP_KEYS, $provider->ai_skip_keys() );
 		$keep    = array_flip( $provider->ai_keep() );
 		$found   = array();
-		self::collect( $content, $skip, $keep, '', $found );
+		self::collect( $content, $skip, $keep, '', $found, '', array_column( array_merge( array_filter( (array) ( $content['spaces'] ?? array() ), 'is_array' ), array_filter( (array) ( $content['subspaces'] ?? array() ), 'is_array' ) ), 'name', 'slug' ) );
 		return array_values( $found );
 	}
 
@@ -339,18 +562,26 @@ final class Pack {
 	/**
 	 * Walk the content and collect human text.
 	 *
-	 * @param mixed                                         $node  Value.
-	 * @param string[]                                      $skip  Keys never rewritten.
-	 * @param array<string,int>                             $keep  Values never rewritten.
-	 * @param string                                        $photo Photo of the row this value sits in.
-	 * @param array<string,array{text:string,photo:string}> $found Text => item.
+	 * @param mixed                                                                 $node  Value.
+	 * @param string[]                                                              $skip  Keys never rewritten.
+	 * @param array<string,int>                                                     $keep  Values never rewritten.
+	 * @param string                                                                $photo Photo of the row this value sits in.
+	 * @param array<string,array{text:string,photo:string,when?:string,in?:string}> $found Text => item.
+	 * @param string                                                                $when  The day and time of the item the text belongs to, '' for none.
+	 * @param array<string,string>                                                  $group Name of each group by its slug: a post's row holds the slug.
+	 * @param string                                                                $in    The group the text was posted in, '' for none.
 	 */
-	private static function collect( $node, array $skip, array $keep, string $photo, array &$found ): void {
+	private static function collect( $node, array $skip, array $keep, string $photo, array &$found, string $when = '', array $group = array(), string $in = '' ): void {
 		if ( is_string( $node ) ) {
 			if ( ! isset( $found[ $node ] ) && ! isset( $keep[ $node ] ) && self::is_text( $node ) ) {
 				$found[ $node ] = array(
 					'text'  => $node,
 					'photo' => $photo,
+				) + array_filter(
+					array(
+						'when' => $when,
+						'in'   => $in,
+					)
 				);
 			}
 			return;
@@ -365,11 +596,20 @@ final class Pack {
 				break;
 			}
 		}
+		if ( is_int( $node['day'] ?? null ) && is_string( $node['time'] ?? null ) ) { // An event's texts must agree with its date.
+			// time-ok: tells the AI which day the event falls on in the site's timezone; no visitor sees it.
+			$when = wp_date( 'l, F', time() + $node['day'] * DAY_IN_SECONDS ) . ', ' . $node['time']
+				. ( empty( $node['recurring'] ) ? '' : ', every week' ) . ( empty( $node['is_virtual'] ) ? ', at a venue' : ', online' )
+				. ( empty( $node['promise'] ) ? '' : '. This event was promised as "' . $node['promise'] . '"' );
+		}
+		if ( array_is_list( $node ) && is_string( $node[1] ?? null ) ) { // [ author, group slug, text ].
+			$in = $group[ $node[1] ] ?? $in;
+		}
 		foreach ( $node as $key => $value ) {
 			if ( is_string( $key ) && in_array( $key, $skip, true ) ) {
 				continue;
 			}
-			self::collect( $value, $skip, $keep, $photo, $found );
+			self::collect( $value, $skip, $keep, $photo, $found, $when, $group, $in );
 		}
 	}
 
@@ -406,8 +646,8 @@ final class Pack {
 	/**
 	 * Group texts into requests of about CHUNK characters.
 	 *
-	 * @param array<int,array{text:string,photo:string}> $texts Texts.
-	 * @return array<int,array<int,array{text:string,photo:string}>> Chunks, each keyed by the text's index.
+	 * @param array<int,array{text:string,photo:string,when?:string,in?:string}> $texts Texts.
+	 * @return array<int,array<int,array{text:string,photo:string,when?:string,in?:string}>> Chunks, each keyed by the text's index.
 	 */
 	private static function split( array $texts ): array {
 		$parts = array();
@@ -447,10 +687,10 @@ final class Pack {
 	/**
 	 * Keep each rewritten text that is safe and still fits its place.
 	 *
-	 * @param array<int,array{text:string,photo:string}> $part   Texts sent, by index.
-	 * @param array<string,mixed>                        $answer Decoded answer.
-	 * @param array<string,string>                       $taken  New text => original, already used.
-	 * @param string[]                                   $names  Names the idea promised: used as they are, however long the original was.
+	 * @param array<int,array{text:string,photo:string,when?:string,in?:string}> $part   Texts sent, by index.
+	 * @param array<string,mixed>                                                $answer Decoded answer.
+	 * @param array<string,string>                                               $taken  New text => original, already used.
+	 * @param string[]                                                           $names  Names the idea promised: used as they are, however long the original was.
 	 * @return array<string,string> Original => new.
 	 */
 	public static function check( array $part, array $answer, array $taken = array(), array $names = array() ): array {
@@ -517,16 +757,17 @@ final class Pack {
 			. 'text\'s role and length close to the original (a title stays a short title, a reply stays a short reply, a '
 			. 'one-word category stays one or two words). The originals come from a general demo: when one is about something this '
 			. 'site would not have, such as a jazz night on a running club\'s site, replace its subject, and every name in it, with '
-			. 'something this site really would have. Different texts stay different: never give two ids the same new '
-			. 'text, and give each place, street or neighbourhood its own (a site in one city has many). Keep every token like {@3}, %s or %1$s exactly as it appears, '
-			. 'in the same text. Add hashtags only to texts that already have hashtags. Write as the real members of this site would: specific, warm, believable, varied voices, '
+			. 'something this site really would have. Invented names of clubs, companies and organizers are about the old subject too: rename them. '
+			. 'A text with "when" is about something on that weekday, month and time, in that place: never let it say another day, time of day or season, or online for something at a venue. When it names a promised event, the text is about exactly that event. Signed-in members read the pages too: a button never says to create an account, sign up or log in. Write the site\'s name in full or leave it out, never a part of it. Different texts stay different: never give two ids the same new '
+			. 'text, ' . ( isset( $brief['city'] ) && '' === $brief['city'] ? 'and give each venue its own. The owner named no place: never name a real town, country, street or neighbourhood' : 'and give each place, street or neighbourhood its own (a site in one city has many)' ) . '. Keep every token like {@3}, %s or %1$s exactly as it appears, '
+			. 'in the same text. Add hashtags only to texts that already have hashtags, and make them about the new text. A text with "in" was posted in the group of that name, or the group that id names: it is about what people do in that group. A main heading, such as "Meet people over music, food and good ideas", says who meets here and what they do together, in 4 to 8 words: never only discover, explore or welcome. Write as the real members of this site would: specific, warm, believable, varied voices, '
 			. 'no marketing tone, no emoji, no links, no prices or numbers that were not in the original, no real people\'s '
 			. 'names. Plain text only, no HTML or Markdown. Write in ' . ( (string) ( $brief['language'] ?? 'English' ) ) . '.'
 			. ( '' !== (string) ( $brief['photos'] ?? '' )
 				? ' For every item that has a photo, also give "image": 2 to 5 plain English search words for a stock photo that fits '
 					. 'the new text and shows what this site is about; name the site\'s main subject in most of them (a place, object, activity or scene; no named people, brands or logos).'
 				: ( $choose
-					? ' For every item whose photo is "choose", also give "image": the file name from the list of pictures that fits that item and the texts after it best. Use one twice only when no other fits.'
+					? ' For every item whose photo is "choose", also give "image": the file name from the list of pictures whose description fits that item and the texts after it best. Judge by what the picture shows, never by its file name. Look for the site\'s subject first, then for the kind of moment: people at a table for a social evening, a path for something outdoors, a desk for work. Food only for an item about eating, and the same for music, sport, nature and art. When nothing fits, take one of people together or a desk. Always answer with a file from the list. Use each once; a second use is better only than a picture about another subject. A "photo" that says what it shows, or names another id, is settled: the new text must fit it.'
 					: ' When an item has a photo, the new text must still fit what that photo shows (the file name describes it).' ) )
 			. ( '' !== Guides::get( 'site' ) ? "\n\nAbout the whole site: " . Guides::get( 'site' ) : '' );
 	}
@@ -538,30 +779,49 @@ final class Pack {
 	 * @param array<string,mixed>             $brief    Brief.
 	 * @param array<int,array<string,string>> $items    Texts with ids.
 	 * @param string[]                        $promised Names items here must get.
-	 * @param string[]                        $library  Picture files to choose from.
+	 * @param array<string,string>            $library  Picture files to choose from, each with what it shows.
+	 * @param string[]                        $taken    Names other parts of the site have.
 	 */
-	private static function prompt( Provider $provider, array $brief, array $items, array $promised = array(), array $library = array() ): string {
+	private static function prompt( Provider $provider, array $brief, array $items, array $promised = array(), array $library = array(), array $taken = array() ): string {
 		$guide = Guides::get( $provider->id() );
 		$guide = '' !== $guide ? "\n\nWhat good content is here: " . $guide : '';
 		if ( $promised ) {
 			$guide .= "\n\nThe owner was promised these by name: \"" . implode( '", "', $promised ) . '". Give each to one id marked "item": "name", the one it suits best, as exactly that text, and write the texts that follow it about that.';
 		}
+		if ( $taken ) {
+			$guide .= "\n\nOther parts of the site already have these names, so give none of them to an item here: \"" . implode( '", "', $taken ) . '".';
+		}
 		if ( $library ) {
-			$guide .= "\n\nPictures to choose from: " . implode( ', ', $library );
+			$guide .= "\n\nPictures to choose from, each with what it shows:\n" . implode( "\n", array_map( static fn( string $file, string $shows ): string => $file . ': ' . $shows, array_keys( $library ), $library ) );
 		}
 		return sprintf(
-			"The site: %s, \"%s\".\nAbout it: %s\nWho it is for: %s\nTone: %s\nWhat it has: %s\n\nThese texts are the sample content for %s (%s). Rewrite each one for this site.%s\n\n%s",
+			"The site: %s, \"%s\".\nAbout it: %s\nWho it is for: %s\nTone: %s\nWhat it has: %s\n%s\n\nThese texts are the sample content for %s (%s). Rewrite each one for this site.%s\n\n%s",
 			(string) ( $brief['name'] ?? '' ),
 			(string) ( $brief['tagline'] ?? '' ),
 			(string) ( $brief['description'] ?? '' ),
 			(string) ( $brief['audience'] ?? '' ),
 			(string) ( $brief['tone'] ?? '' ),
 			implode( '; ', (array) ( $brief['highlights'] ?? array() ) ),
+			self::parts(),
 			$provider->label(),
 			wp_strip_all_tags( $provider->summary() ),
 			$guide,
 			(string) wp_json_encode( $items, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT )
 		);
+	}
+
+	/**
+	 * Which parts this site has and has not, so no text sends people to one that is missing.
+	 */
+	private static function parts(): string {
+		$has = (array) ( new State() )->get( 'include' );
+		if ( ! $has ) {
+			return '';
+		}
+		$all  = array_keys( Ideas::products() );
+		$name = static fn( array $ids ): string => implode( ', ', array_map( array( Understand::class, 'label' ), $ids ) );
+		$not  = array_diff( $all, $has, array( 'pages' ) );
+		return $not ? 'Its parts: ' . $name( array_diff( array_intersect( $all, $has ), array( 'pages' ) ) ) . '. It does not have these, so no text mentions them or what people do there: ' . $name( $not ) . '.' : '';
 	}
 
 	/**

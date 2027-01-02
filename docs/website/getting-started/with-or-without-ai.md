@@ -6,16 +6,17 @@ title: Build with AI or without AI
 
 **Also called:** AI demo, AI site builder, describe my site, sample content, demo text.
 
-Wbcom Assistant builds a complete sample site either way. Both ways give you the same thing: a professional site, section by section, filled with realistic people, posts and content, and a feed that mixes every kind of activity, so you can see every feature working. AI changes the words, not the quality.
+Wbcom Assistant builds a complete sample site either way. Both ways give you the same thing: a professional site, section by section, filled with realistic people, posts and content, and a feed that mixes every kind of activity, so you can see every feature working. AI fits the words, the layout and the products to what you ask for. The quality is the same.
 
 ## Side by side
 
 | | Without AI | With AI |
 |---|---|---|
-| **What you choose** | One of the ready demos and its variations (Community, Learning, Events, Jobs, Directory, Services, Shop, theme and add-on demos) | You describe your site in one or two sentences and pick one of three ideas. Each idea is still built from the same demos |
+| **What you choose** | One of the ready demos and its variations (Community, Learning, Events, Jobs, Directory, Services, Shop, theme and add-on demos) | You describe your site in one or two sentences, answer up to three short questions if something is unclear, and pick one of the ideas. Each idea is built from the same demos |
 | **What you get** | A finished sample site: home page, menu, footer, pages, 20 sample people and every product's sample content | The same finished site, with the text written for your kind of site |
 | **The words** | Our own sample text, the same on every site that picks this demo | Names, titles, descriptions, posts, discussions, courses, events, places, jobs and services written for your site, in your site's language |
-| **The look** | On Reign, each demo comes with its own colours and fonts, and you can pick one of three looks on the **Home page and menu** step | The same three looks, with the one the idea picked for your site selected. Other themes keep their own colours and fonts |
+| **The home page** | Each demo opens with its main product | One of our ready layouts, chosen for what you asked for. The AI never draws a page of its own |
+| **The look** | On Reign, BuddyX and BuddyX Pro you can pick a colour look on the **Home page and menu** step. Reign looks also bring their own fonts | The same looks, with the one the idea picked for your site selected. Other themes keep their own colours and fonts |
 | **Photos** | The Assistant's own photo library | Our photo library by default. On **Review** you can switch to Openverse (free, no account) or Pixabay (your own free key) to get photos that match your site |
 | **What it needs** | Nothing extra | WordPress 7.0 or later and an AI connector under **Settings > Connectors** (Anthropic, Google or OpenAI) with your own key |
 | **Cost** | Free | Free from us. The AI requests are billed to your own AI account |
@@ -28,7 +29,7 @@ Wbcom Assistant builds a complete sample site either way. Both ways give you the
 Pick the demo that matches what your site is for. You get exactly what its card describes, and you can switch products on or off on the **Products** step. Every demo is finished the same way:
 
 - A home page that opens with the demo's main product, such as job search or a map of places. Its own sections, discussions, members and a closing call to action follow.
-- A menu and a footer with About, Join, FAQ and Blog pages.
+- A menu and a footer with About, Join, FAQ and Blog pages. Edit the footer under **Appearance > Widgets**.
 - 20 sample people with photos and profiles, active across every product.
 - Content dated over the last two months, so nothing reads "just now".
 
@@ -38,8 +39,24 @@ The text is the same on every site that picks this demo. It is there to show the
 
 1. Set up an AI connector under **Settings > Connectors**.
 2. On **Starting point**, choose **Describe my site** and write one or two sentences, for example: "a guide to Lisbon food markets with stall reviews and weekend tastings".
-3. Choose **Suggest 3 site ideas**, then **Use this idea** on the one you like. The next steps open with its choices made. You can change any of them.
-4. Choose **Build my demo**.
+3. Choose **Suggest 3 site ideas**. If your description leaves something open, the Assistant asks first (see below).
+4. Choose **Use this idea** on the one you like. The next steps open with its choices made. You can change any of them.
+5. Choose **Build my demo**.
+
+### The questions it may ask
+
+A clear description is not asked anything. Otherwise you get at most three questions, most with an answer already chosen:
+
+- **What is it about?** Asked when your description names no subject, such as "a meetup community". Type one, or leave it to see different ideas.
+- **What should visitors see first?** The home page opens with it. Everything else you asked for is on the page too.
+- **Who can use the site?** Anyone, or only members. "Only members" needs BuddyNext.
+- **Where is it?** In one town or city, or online and in many places. Events and places use the answer. Without one, sample events show a venue and no town.
+
+### A site for members only
+
+When you ask for a members-only site, the demo turns on BuddyNext's private community setting. Visitors see your home page and the sign-in page, and are asked to sign in for everything else. The home page tells visitors what is inside and how to join.
+
+**Remove everything** puts the setting back as it was. The exception is when people registered while the demo was on your site: then it stays private, and the finish report says so. You can change it in BuddyNext's settings at any time.
 
 The Assistant then writes the text for every product on the site, including the products that build their own sample content, such as courses, events and places. Every piece of text passes the Assistant's checks before it is used. It must keep its place, its length and its links. Two different items never get the same new name, so categories and places stay distinct. Everything named under **Your site will have** is made under exactly that name.
 

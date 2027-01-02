@@ -557,7 +557,7 @@ final class Listora extends Provider {
 			'sections' => array(
 				Blocks::dynamic( 'listora/listing-featured', $featured ),
 			),
-			// A directory opens with its map: the search over it, every place on it.
+			// A directory opens with its search and the places themselves; the map follows the categories.
 			'lead'     => array(
 				'skip'     => array( 'mediaverse' ),
 				'opening'  => Blocks::intro( (string) $h['title'], (string) $h['text'] )
@@ -568,10 +568,10 @@ final class Listora extends Provider {
 							'showMoreFilters' => false,
 						)
 					)
-					. Blocks::dynamic( 'listora/listing-map', array( 'height' => '420px' ) ),
+					. Blocks::dynamic( 'listora/listing-featured', $featured ),
 				'sections' => array(
 					Blocks::head( (string) $h['topics'][0], (string) $h['topics'][1] ) . Blocks::dynamic( 'listora/listing-categories', $cats ),
-					Blocks::dynamic( 'listora/listing-featured', $featured ),
+					Blocks::head( (string) $h['map'][0], (string) $h['map'][1] ) . Blocks::dynamic( 'listora/listing-map', array( 'height' => '420px' ) ),
 				),
 			),
 			// Search over the categories: one clean bar, its filters are on the directory page.

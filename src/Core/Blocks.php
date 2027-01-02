@@ -19,6 +19,9 @@ final class Blocks {
 	/** Class of a page section this plugin made: Start my real site looks for sections that lost their content. */
 	public const SECTION = 'wdi-section';
 
+	/** Size of a page's title: 32px on a phone, 44px on a desktop. */
+	private const TITLE = 'clamp(32px, 3.2vw, 44px)';
+
 	/**
 	 * Class of a group that belongs to one person, followed by the user id.
 	 */
@@ -30,7 +33,7 @@ final class Blocks {
 	 *
 	 * @param string $text Text.
 	 */
-	private static function text( string $text ): string {
+	public static function text( string $text ): string {
 		return str_replace( array( '[', ']' ), array( '&#91;', '&#93;' ), esc_html( $text ) );
 	}
 
@@ -47,21 +50,27 @@ final class Blocks {
 	public static function heading( string $text, int $level = 2, bool $white = false, bool $flush = false ): string {
 		$style = array_filter(
 			array(
-				'color'   => $white ? array( 'text' => '#ffffff' ) : null,
+				'color'      => $white ? array( 'text' => '#ffffff' ) : null,
 				// A sub-heading inside a section opens a new group: room above it, like the gap between sections.
-				'spacing' => $flush ? array( 'margin' => array( 'top' => '0' ) ) : ( 3 === $level ? array( 'margin' => array( 'top' => '3rem' ) ) : null ),
+				'spacing'    => $flush ? array( 'margin' => array( 'top' => '0' ) ) : ( 3 === $level ? array( 'margin' => array( 'top' => '3rem' ) ) : null ),
+				// The page's own title stands well above its section headings on every theme.
+				'typography' => 1 === $level ? array(
+					'fontSize'   => self::TITLE,
+					'fontWeight' => '700',
+					'lineHeight' => '1.15',
+				) : array( 'fontWeight' => '600' ), // BuddyX Pro's own headings are thin beside a bold title.
 			)
 		);
 		$json = array_filter(
 			array(
 				'level' => 2 === $level ? null : $level,
-				'style' => $style ? $style : null,
+				'style' => $style,
 			)
 		);
-		$css  = trim( ( $white ? 'color:#ffffff;' : '' ) . ( $flush ? 'margin-top:0' : ( 3 === $level ? 'margin-top:3rem' : '' ) ), ';' );
+		$css  = trim( ( $white ? 'color:#ffffff;' : '' ) . ( $flush ? 'margin-top:0;' : ( 3 === $level ? 'margin-top:3rem;' : '' ) ) . ( 1 === $level ? 'font-size:' . self::TITLE . ';font-weight:700;line-height:1.15' : 'font-weight:600' ), ';' );
 		return sprintf(
 			'<!-- wp:heading%1$s --><h%2$d class="wp-block-heading%3$s"%4$s>%5$s</h%2$d><!-- /wp:heading -->',
-			$json ? ' ' . wp_json_encode( $json ) : '',
+			' ' . wp_json_encode( $json ),
 			$level,
 			$white ? ' has-text-color' : '',
 			'' !== $css ? ' style="' . $css . '"' : '',
@@ -83,17 +92,23 @@ final class Blocks {
 	}
 
 	/**
-	 * Core image block, a wide (21:9) banner crop.
+	 * Core image block, by default a wide (21:9) banner crop.
 	 *
-	 * @param int $id Attachment id.
+	 * @param int    $id    Attachment id.
+	 * @param string $ratio Crop.
 	 */
-	public static function image( int $id ): string {
+	public static function image( int $id, string $ratio = '21/9' ): string {
+		$banner = '21/9' === $ratio; // Any other crop sits beside words, with the corners of the cards around it.
 		return sprintf(
 			// A wide crop (21:9) keeps the page photo a banner, not a screenful, on any theme width.
-			'<!-- wp:image {"id":%1$d,"aspectRatio":"21/9","scale":"cover","sizeSlug":"full","linkDestination":"none"} --><figure class="wp-block-image size-full"><img src="%2$s" alt="%3$s" class="wp-image-%1$d" style="aspect-ratio:21/9;object-fit:cover"/></figure><!-- /wp:image -->',
+			'<!-- wp:image {"id":%1$d,"aspectRatio":"%4$s","scale":"cover","sizeSlug":"full","linkDestination":"none"%5$s} --><figure class="wp-block-image size-full%6$s"><img src="%2$s" alt="%3$s" class="wp-image-%1$d" style="%7$saspect-ratio:%4$s;object-fit:cover"/></figure><!-- /wp:image -->',
 			$id,
 			esc_url( (string) wp_get_attachment_image_url( $id, 'full' ) ),
-			esc_attr( (string) get_post_meta( $id, '_wp_attachment_image_alt', true ) )
+			esc_attr( (string) get_post_meta( $id, '_wp_attachment_image_alt', true ) ),
+			$ratio,
+			$banner ? '' : ',"style":{"border":{"radius":"12px"}}',
+			$banner ? '' : ' has-custom-border',
+			$banner ? '' : 'border-radius:12px;'
 		);
 	}
 
@@ -120,13 +135,21 @@ final class Blocks {
 	}
 
 	/**
-	 * Core quote block.
+	 * What a member said, in the same card as everything else: themes draw core's quote block each in their own way,
+	 * most with a stripe down the side.
 	 *
 	 * @param string $text Quote.
 	 * @param string $who  Who said it.
+	 * @param string $face Link of their photo, '' for none.
 	 */
-	public static function quote( string $text, string $who ): string {
-		return '<!-- wp:quote --><blockquote class="wp-block-quote">' . self::paragraph( $text ) . ( '' !== $who ? '<cite>' . self::text( $who ) . '</cite>' : '' ) . '</blockquote><!-- /wp:quote -->';
+	public static function quote( string $text, string $who, string $face = '' ): string {
+		$photo = '' === $face ? '' : '<!-- wp:image {"width":"56px","height":"56px","scale":"cover","className":"is-style-rounded"} --><figure class="wp-block-image is-resized is-style-rounded"><img src="' . esc_url( $face ) . '" alt="' . esc_attr( $who ) . '" style="object-fit:cover;width:56px;height:56px"/></figure><!-- /wp:image -->';
+		return '<!-- wp:group {"style":{"spacing":{"margin":{"top":"32px"}}},"layout":{"type":"default"}} --><div class="wp-block-group" style="margin-top:32px">'
+			. self::card(
+				$photo . '<!-- wp:paragraph {"style":{"typography":{"fontSize":"20px"},"spacing":{"margin":{"bottom":"8px"}}}} --><p style="margin-bottom:8px;font-size:20px">' . self::text( $text ) . '</p><!-- /wp:paragraph -->'
+				. ( '' !== $who ? '<!-- wp:paragraph {"style":{"typography":{"fontWeight":"600"},"spacing":{"margin":{"bottom":"0"}}}} --><p style="margin-bottom:0;font-weight:600">' . self::text( $who ) . '</p><!-- /wp:paragraph -->' : '' ),
+				'default'
+			) . '</div><!-- /wp:group -->';
 	}
 
 	/**
@@ -164,6 +187,20 @@ final class Blocks {
 		}
 		$open = $above ? sprintf( '<!-- wp:buttons {"style":{"spacing":{"margin":{"top":"%1$dpx"}}}} --><div class="wp-block-buttons" style="margin-top:%1$dpx">', $above ) : '<!-- wp:buttons --><div class="wp-block-buttons">';
 		return $open . $out . '</div><!-- /wp:buttons -->';
+	}
+
+	/**
+	 * Core list block of links.
+	 *
+	 * @param array<int,array{0:string,1:string,2?:string}> $links Label, URL and a class for the item.
+	 */
+	public static function links( array $links ): string {
+		$items = '';
+		foreach ( $links as $l ) {
+			$css    = (string) ( $l[2] ?? '' );
+			$items .= ( $css ? '<!-- wp:list-item {"className":"' . $css . '"} --><li class="' . $css . '">' : '<!-- wp:list-item --><li>' ) . '<a href="' . esc_url( $l[1] ) . '">' . self::text( $l[0] ) . '</a></li><!-- /wp:list-item -->';
+		}
+		return '<!-- wp:list --><ul class="wp-block-list">' . $items . '</ul><!-- /wp:list -->';
 	}
 
 	/**
@@ -236,7 +273,7 @@ final class Blocks {
 	 * is the only space between sections (no margin), so banded sections touch.
 	 *
 	 * @param string $inner Inner blocks.
-	 * @param bool   $band  Draw it as a band: a grey at 6% opacity, which reads on light and dark backgrounds alike.
+	 * @param bool   $band  Draw it as a band: see tint().
 	 */
 	public static function section( string $inner, bool $band = false ): string {
 		$pad = 'clamp(40px, 4.5vw, 64px)';
@@ -255,7 +292,7 @@ final class Blocks {
 			),
 		);
 		if ( $band ) {
-			$css['color'] = array( 'background' => '#8080800f' );
+			$css['color'] = array( 'background' => self::tint() );
 		}
 		return '<!-- wp:group ' . wp_json_encode(
 			array(
@@ -267,8 +304,16 @@ final class Blocks {
 					'contentSize' => '1140px',
 				),
 			)
-		) . ' --><div class="wp-block-group alignfull ' . self::SECTION . ( $band ? ' has-background' : '' ) . '" style="' . ( $band ? 'background-color:#8080800f;' : '' )
+		) . ' --><div class="wp-block-group alignfull ' . self::SECTION . ( $band ? ' has-background' : '' ) . '" style="' . ( $band ? 'background-color:' . self::tint() . ';' : '' )
 			. 'margin-top:0;margin-bottom:0;padding-top:' . $pad . ';padding-right:20px;padding-bottom:' . $pad . ';padding-left:20px">' . $inner . '</div><!-- /wp:group -->';
+	}
+
+	/**
+	 * A band's background: the look's main colour at 7%, grey without a look. See-through, so text reads on it in light and dark alike.
+	 */
+	private static function tint(): string {
+		$main = (string) ( Looks::all()[ (string) ( new State() )->get( 'style' ) ][1] ?? '' );
+		return preg_match( '/^#[0-9a-f]{6}$/i', $main ) ? $main . '12' : '#8080800f';
 	}
 
 	/**
@@ -281,7 +326,8 @@ final class Blocks {
 	 * @param string $url   Link.
 	 */
 	public static function head( string $title, string $text, string $label = '', string $url = '' ): string {
-		$words = '<!-- wp:group {"style":{"spacing":{"blockGap":"8px"}},"layout":{"type":"default"}} --><div class="wp-block-group">'
+		// No margin under the words: BuddyX gives a group 24px, and the link, level with the group's end, dropped below them.
+		$words = '<!-- wp:group {"style":{"spacing":{"blockGap":"8px","margin":{"bottom":"0"}}},"layout":{"type":"constrained","contentSize":"800px","justifyContent":"' . self::start() . '"}} --><div class="wp-block-group" style="margin-bottom:0">'
 			. self::heading( $title, 2, false, true )
 			. '<!-- wp:paragraph {"style":{"spacing":{"margin":{"top":"8px","bottom":"0"}}}} --><p style="margin-top:8px;margin-bottom:0">' . self::text( $text ) . '</p><!-- /wp:paragraph --></div><!-- /wp:group -->';
 		$link  = '' === $label || '' === $url ? '' : '<!-- wp:paragraph {"style":{"typography":{"fontWeight":"600"},"spacing":{"margin":{"top":"0","bottom":"0"}}}} --><p style="margin-top:0;margin-bottom:0;font-weight:600"><a href="' . esc_url( $url ) . '">' . self::text( $label ) . '</a></p><!-- /wp:paragraph -->';
@@ -305,7 +351,7 @@ final class Blocks {
 	 * @param string $inner Inner blocks.
 	 */
 	public static function narrow( string $inner ): string {
-		return '<!-- wp:group {"layout":{"type":"constrained","contentSize":"800px","justifyContent":"left"}} --><div class="wp-block-group">' . $inner . '</div><!-- /wp:group -->';
+		return '<!-- wp:group {"layout":{"type":"constrained","contentSize":"800px","justifyContent":"' . self::start() . '"}} --><div class="wp-block-group">' . $inner . '</div><!-- /wp:group -->';
 	}
 
 	/**
@@ -328,7 +374,7 @@ final class Blocks {
 	public static function numbers( array $stats ): string {
 		$out = '';
 		foreach ( $stats as $s ) {
-			$out .= '<!-- wp:group {"layout":{"type":"default"}} --><div class="wp-block-group">'
+			$out .= '<!-- wp:group {"style":{"spacing":{"margin":{"bottom":"0"}}},"layout":{"type":"default"}} --><div class="wp-block-group" style="margin-bottom:0">'
 				. '<!-- wp:paragraph {"align":"center","style":{"typography":{"fontSize":"2.25rem","fontWeight":"700","lineHeight":"1.1"},"spacing":{"margin":{"top":"0","bottom":"0"}}}} --><p class="has-text-align-center" style="margin-top:0;margin-bottom:0;font-size:2.25rem;font-weight:700;line-height:1.1">' . self::text( number_format_i18n( (int) $s[0] ) ) . '</p><!-- /wp:paragraph -->'
 				. '<!-- wp:paragraph {"align":"center","style":{"spacing":{"margin":{"top":"4px","bottom":"0"}}}} --><p class="has-text-align-center" style="margin-top:4px;margin-bottom:0">' . self::text( (string) $s[1] ) . '</p><!-- /wp:paragraph --></div><!-- /wp:group -->';
 		}
@@ -346,15 +392,33 @@ final class Blocks {
 	}
 
 	/**
+	 * Steps as cards.
+	 *
+	 * @param array<int,array{0:string,1:string}> $steps Title and one line each.
+	 */
+	public static function steps( array $steps ): string {
+		return self::cards( array_map( static fn( array $step ): string => self::heading( $step[0], 3, false, true ) . self::paragraph( $step[1] ), $steps ) );
+	}
+
+	/**
 	 * Two blocks side by side, stacked on phones.
 	 *
 	 * @param string $start Inner blocks of the first column.
 	 * @param string $end   Inner blocks of the second column.
 	 * @param int    $share The first column's width in percent.
+	 * @param bool   $middle Whether the shorter one sits at the middle of the other.
 	 */
-	public static function split( string $start, string $end, int $share = 50 ): string {
-		$col = static fn( string $c, int $w ): string => '<!-- wp:column {"width":"' . $w . '%"} --><div class="wp-block-column" style="flex-basis:' . $w . '%">' . $c . '</div><!-- /wp:column -->';
-		return '<!-- wp:columns --><div class="wp-block-columns">' . $col( $start, $share ) . $col( $end, 100 - $share ) . '</div><!-- /wp:columns -->';
+	public static function split( string $start, string $end, int $share = 50, bool $middle = false ): string {
+		$at  = $middle ? '"verticalAlignment":"center",' : '';
+		$col = static fn( string $c, int $w ): string => '<!-- wp:column {' . $at . '"width":"' . $w . '%"} --><div class="wp-block-column' . ( $middle ? ' is-vertically-aligned-center' : '' ) . '" style="flex-basis:' . $w . '%">' . $c . '</div><!-- /wp:column -->';
+		return ( $middle ? '<!-- wp:columns {"verticalAlignment":"center"} --><div class="wp-block-columns are-vertically-aligned-center">' : '<!-- wp:columns --><div class="wp-block-columns">' ) . $col( $start, $share ) . $col( $end, 100 - $share ) . '</div><!-- /wp:columns -->';
+	}
+
+	/**
+	 * The side a line starts on, for a block's layout: WordPress takes left and right as they are, in every language.
+	 */
+	private static function start(): string {
+		return is_rtl() ? 'right' : 'left';
 	}
 
 	/**
@@ -368,14 +432,22 @@ final class Blocks {
 	 */
 	public static function cover( int $id, string $inner, int $height = 420 ): string {
 		$url = (string) wp_get_attachment_image_url( $id, 'full' );
+		if ( Looks::lost_on_photo() ) { // A black or navy main button: white here, with dark words.
+			$inner = str_replace(
+				'<!-- wp:button --><div class="wp-block-button"><a class="wp-block-button__link wp-element-button"',
+				'<!-- wp:button {"style":{"color":{"background":"#ffffff","text":"#18181b"}}} --><div class="wp-block-button"><a style="color:#18181b;background-color:#ffffff" class="wp-block-button__link has-text-color has-background wp-element-button"',
+				$inner
+			);
+		}
 		return sprintf(
 			'<!-- wp:cover {"url":"%1$s","id":%2$d,"dimRatio":60,"focalPoint":{"x":0.5,"y":0.25},"minHeight":%4$d,"isDark":true,"align":"full","style":{"color":{"text":"#ffffff"},"spacing":{"margin":{"top":"0","bottom":"0"},"padding":{"right":"20px","left":"20px"}}},"layout":{"type":"constrained","contentSize":"1140px"}} --><div class="wp-block-cover alignfull is-dark has-text-color" style="color:#ffffff;margin-top:0;margin-bottom:0;padding-right:20px;padding-left:20px;min-height:%4$dpx"><img class="wp-block-cover__image-background wp-image-%2$d" alt="" src="%1$s" style="object-position:50%% 25%%" data-object-fit="cover" data-object-position="50%% 25%%"/><span aria-hidden="true" class="wp-block-cover__background has-background-dim-60 has-background-dim"></span><div class="wp-block-cover__inner-container">%3$s</div></div><!-- /wp:cover -->',
 			esc_url( $url ),
 			$id,
 			// In a group of its own: BuddyX caps a cover's direct children at its own --content-width, which overrides
-			// the cover's layout; the group's children keep to 1140px on every theme. The cover's own layout is 1140px
+			// the cover's layout; the group's children keep their own width on every theme. The cover's own layout is 1140px
 			// too, or Reign caps the group at its narrower content width and the text sits indented from the page.
-			'<!-- wp:group {"layout":{"type":"constrained","contentSize":"1140px"}} --><div class="wp-block-group">' . $inner . '</div><!-- /wp:group -->',
+			// The words themselves stop at 800px, a comfortable line to read.
+			'<!-- wp:group {"layout":{"type":"constrained","contentSize":"800px","justifyContent":"' . self::start() . '"}} --><div class="wp-block-group">' . $inner . '</div><!-- /wp:group -->',
 			$height
 		);
 	}

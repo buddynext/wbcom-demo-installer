@@ -250,7 +250,7 @@ final class SellServices extends Provider {
 						$vendor,
 						array(
 							'tagline' => $p['headline'] ?? '',
-							'bio'     => sprintf( '%s based in %s.', $p['job'] ?? '', $p['location'] ?? '' ),
+							'bio'     => People::bio( $p, (array) $ctx->state->get( 'brief' ) ),
 							'country' => substr( (string) ( $p['location'] ?? '' ), -2 ),
 						)
 					);

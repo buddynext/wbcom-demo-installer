@@ -26,8 +26,13 @@ final class Snapshot {
 	 */
 	public static function write( string $name, $value, bool $setting = false ): void {
 		$snap = self::load();
+		$mod  = str_starts_with( $name, 'theme_mod:' );
+		if ( $mod && isset( $snap[ $name ]['theme'] ) && get_stylesheet() !== $snap[ $name ]['theme'] ) {
+			self::put( $name, $value ); // The owner changed theme since: the record belongs to the one the demo was built on.
+			return;
+		}
 		if ( ! array_key_exists( $name, $snap ) ) {
-			$snap[ $name ] = array( 'before' => self::read( $name ) );
+			$snap[ $name ] = array( 'before' => self::read( $name ) ) + ( $mod ? array( 'theme' => get_stylesheet() ) : array() );
 		}
 		if ( $setting ) {
 			$snap[ $name ]['setting'] = true;
@@ -38,6 +43,25 @@ final class Snapshot {
 		$stored                   = self::read( $name );
 		$snap[ $name ]['written'] = null === $stored ? $value : $stored;
 		update_option( self::OPTION, $snap, false );
+	}
+
+	/**
+	 * Change one entry of an array the demo wrote, later. Still the demo's own for restore(), unless the owner changed that
+	 * entry; what they did to the others stays theirs.
+	 *
+	 * @param string     $name  Option name, as passed to write().
+	 * @param int|string $key   Entry.
+	 * @param mixed      $value New value.
+	 */
+	public static function amend( string $name, $key, $value ): void {
+		$snap = self::load();
+		$all  = (array) get_option( $name, array() );
+		if ( isset( $snap[ $name ]['written'][ $key ] ) && self::normalise( $snap[ $name ]['written'][ $key ] ) === self::normalise( $all[ $key ] ?? null ) ) {
+			$snap[ $name ]['written'][ $key ] = $value;
+			update_option( self::OPTION, $snap, false );
+		}
+		$all[ $key ] = $value;
+		update_option( $name, $all );
 	}
 
 	/**
@@ -73,6 +97,9 @@ final class Snapshot {
 	public static function restore( ?bool $settings = null, array $only = array() ): array {
 		$kept = array();
 		$snap = self::load();
+		// The owner's own home page needs "a static page" on, the same value the demo wrote: it stays with the page.
+		$front = isset( $snap['page_on_front']['written'] ) ? (string) get_option( 'page_on_front' ) : '';
+		$owns  = (int) $front > 0 && (string) $snap['page_on_front']['written'] !== $front && 'page' === get_option( 'show_on_front' );
 		foreach ( $snap as $name => $entry ) {
 			if ( null !== $settings && is_array( $entry ) && ! empty( $entry['setting'] ) !== $settings ) {
 				continue;
@@ -92,16 +119,25 @@ final class Snapshot {
 			if ( preg_match( '/^bn_field_options:(\d+)$/', (string) $name, $m ) && ! self::field( (int) $m[1] ) ) {
 				continue;
 			}
-			$current = self::read( (string) $name );
+			if ( $owns && 'show_on_front' === $name ) {
+				continue;
+			}
+			$theme = (string) ( $entry['theme'] ?? '' ); // A theme's settings go back to that theme, whichever is active now.
+			if ( '' !== $theme && ! wp_get_theme( $theme )->exists() ) {
+				continue; // Deleted since, and its settings with it.
+			}
+			$current = self::read( (string) $name, $theme );
 			$before  = $entry['before'] ?? null;
 			if ( self::normalise( $current ) === self::normalise( $entry['written'] ) ) {
-				self::put( (string) $name, $before );
+				self::put( (string) $name, $before, $theme );
+			} elseif ( self::normalise( $current ) === self::normalise( $before ) ) {
+				continue; // Already as it was before the demo (BuddyX clears its own demo offer): nothing to put back or report.
 			} elseif ( is_array( $entry['written'] ) && is_array( $current ) && ( null === $before || is_array( $before ) ) ) {
 				// A settings array that other code also writes (a product adding its own keys, a theme registering menu
 				// locations): put back only the keys the demo wrote, and keep any key someone else changed.
 				$changed = false;
 				$merged  = self::merge_back( (array) $before, $entry['written'], $current, $changed );
-				self::put( (string) $name, null === $before && ! $merged ? null : $merged );
+				self::put( (string) $name, null === $before && ! $merged ? null : $merged, $theme );
 				if ( $changed ) {
 					$kept[] = $name;
 				}
@@ -194,11 +230,15 @@ final class Snapshot {
 	/**
 	 * Read an option or theme mod.
 	 *
-	 * @param string $name Name.
+	 * @param string $name  Name.
+	 * @param string $theme Theme folder a theme mod belongs to; '' for the active theme.
 	 * @return mixed
 	 */
-	private static function read( string $name ) {
+	private static function read( string $name, string $theme = '' ) {
 		if ( str_starts_with( $name, 'theme_mod:' ) ) {
+			if ( '' !== $theme && get_stylesheet() !== $theme ) {
+				return ( (array) get_option( 'theme_mods_' . $theme, array() ) )[ substr( $name, 10 ) ] ?? null;
+			}
 			return get_theme_mod( substr( $name, 10 ), null );
 		}
 		if ( str_starts_with( $name, 'post_meta:' ) ) {
@@ -233,8 +273,9 @@ final class Snapshot {
 	 *
 	 * @param string $name  Name.
 	 * @param mixed  $value Value.
+	 * @param string $theme See read().
 	 */
-	private static function put( string $name, $value ): void {
+	private static function put( string $name, $value, string $theme = '' ): void {
 		if ( str_starts_with( $name, 'post_meta:' ) ) {
 			list( , $id, $key ) = explode( ':', $name, 3 );
 			null === $value ? delete_post_meta( (int) $id, $key ) : update_post_meta( (int) $id, $key, $value );
@@ -269,8 +310,17 @@ final class Snapshot {
 			}
 			return;
 		}
+		if ( str_starts_with( $name, 'theme_mod:' ) && '' !== $theme && get_stylesheet() !== $theme ) {
+			$mods = (array) get_option( 'theme_mods_' . $theme, array() ); // WordPress sets and removes mods of the active theme only.
+			unset( $mods[ substr( $name, 10 ) ] );
+			update_option( 'theme_mods_' . $theme, $mods + ( null === $value ? array() : array( substr( $name, 10 ) => $value ) ) );
+			return;
+		}
 		if ( str_starts_with( $name, 'theme_mod:' ) ) {
 			null === $value ? remove_theme_mod( substr( $name, 10 ) ) : set_theme_mod( substr( $name, 10 ), $value );
+			if ( class_exists( '\Reign_Theme_Structure' ) && method_exists( '\Reign_Theme_Structure', 'clear_inline_css_cache' ) ) {
+				\Reign_Theme_Structure::instance()->clear_inline_css_cache(); // Reign keeps its colours for a day and only the Customizer clears them.
+			}
 			return;
 		}
 		null === $value ? delete_option( $name ) : update_option( $name, $value );

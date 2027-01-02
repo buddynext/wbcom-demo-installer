@@ -34,7 +34,9 @@ final class Plugin {
 		add_action( 'rest_api_init', array( Rest\Controller::class, 'register' ) );
 		Ai\Abilities::init();
 		Core\Guide::init();
+		add_action( 'update_option_theme_mods_' . get_option( 'stylesheet' ), array( Providers\Theme::class, 'logo_changed' ), 10, 2 );
 		// BuddyNext posts an uploaded photo from a job that runs after the build step, so this cannot wait for a build.
+		add_filter( 'pre_render_block', array( Providers\Eventonomy::class, 'list_after_next' ), 10, 2 );
 		add_filter( 'buddynext_post_before_save', array( Providers\BuddyNext::class, 'date_photo_post' ), 5 );
 		// Sample people's photos on sites without BuddyNext (issue #2). Late, so a product's own avatar wins.
 		add_filter( 'pre_get_avatar_data', array( Providers\People::class, 'avatar_data' ), 20, 2 );
