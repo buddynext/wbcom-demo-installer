@@ -238,6 +238,7 @@ $nyc   = array(
 	'type'       => 'restaurant',
 	'categories' => array( 'Casual' ),
 	'tags'       => array( 'korean' ),
+	'features'   => array( 'wifi' ),
 	'services'   => array( array( 'Party tray', 85 ) ),
 	'content'    => 'Korean barbecue in Queens.',
 	'address'    => array( 'city' => 'Queens' ),
@@ -257,6 +258,17 @@ if ( 'Jaipur' !== $point['city'] || abs( $point['lat'] - 26.91 ) > 0.021 || abs(
 $dir = $make( 'Listora' )->ai_fit( $three, array( 'city' => '', 'country' => '', 'lat' => 0.0, 'lng' => 0.0 ) + $place )['listings'][3];
 if ( isset( $dir['meta']['address'] ) ) {
 	$bad[] = 'a directory without a place has an address';
+}
+if ( array( 'wifi' ) !== $dir['features'] ) {
+	$bad[] = 'an invented listing lost its features';
+}
+// A place promised by name may be real: none of our facts about it. The kind named first is never outnumbered.
+$real = $make( 'Listora' )->ai_fit( $three, $place )['listings'][4];
+if ( $real['features'] || array( 'address' ) !== array_keys( $real['meta'] ) ) {
+	$bad[] = 'a real place has our sample facts';
+}
+if ( array( 'place' => 8, 'restaurant' => 8 ) !== WbcomDemo\Ai\Plan::first_leads( array( 'place' => 8, 'hotel' => 0, 'restaurant' => 20 ) ) || array( 'restaurant' => 20, 'hotel' => 4 ) !== WbcomDemo\Ai\Plan::first_leads( array( 'restaurant' => 20, 'hotel' => 4 ) ) || array() !== WbcomDemo\Ai\Plan::first_leads( array() ) ) {
+	$bad[] = 'the kind named first is outnumbered';
 }
 // The AI is told what each listing is filed as.
 $filed = array();

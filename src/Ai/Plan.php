@@ -66,7 +66,7 @@ final class Plan {
 			}
 		}
 		return $lines
-			? 'Set up choices (use only these; choose a style that suits the audience, amounts that suit the site, and for each chosen product up to '
+			? 'Set up choices (use only these; choose a style that suits the audience, amounts that suit the site, listing the kinds of one product in the order the owner named them, and for each chosen product up to '
 				. self::TIPS . " setup tips naming the settings the owner should review for this kind of site):\n" . implode( "\n", $lines )
 			: '';
 	}
@@ -187,6 +187,18 @@ final class Plan {
 			}
 		}
 		return $out;
+	}
+
+	/**
+	 * What the owner named first is never outnumbered by another kind: a guide to forts and cafes is not a list of 20 restaurants.
+	 *
+	 * @param array<string,int> $kinds Amount by kind, in the owner's order.
+	 * @return array<string,int>
+	 */
+	public static function first_leads( array $kinds ): array {
+		$kinds = array_filter( $kinds );
+		$first = (int) reset( $kinds );
+		return array_map( static fn( int $n ): int => min( $n, $first ), $kinds );
 	}
 
 	/**

@@ -299,9 +299,14 @@ final class Ideas {
 			$plan = self::only( Plan::clean( $idea ), $ids );
 			foreach ( $plan['amounts'] as $pid => $kinds ) {
 				// Room for each of them on top of what the product always makes; clean() keeps it under the product's limit.
-				$plan['amounts'][ $pid ] = array_map( static fn( int $n ): int => $n + count( $named[ $pid ] ?? array() ), $kinds );
+				$plan['amounts'][ $pid ] = array_map( static fn( int $n ): int => $n ? $n + count( $named[ $pid ] ?? array() ) : 0, $kinds );
 			}
 			$plan = self::only( Plan::clean( $plan ), $ids );
+			foreach ( $plan['amounts'] as $pid => $kinds ) {
+				if ( isset( Registry::get( $pid )?->ability_types()['*'] ) ) { // Kinds of the same thing, such as places and restaurants in a directory.
+					$plan['amounts'][ $pid ] = Plan::first_leads( $kinds );
+				}
+			}
 			if ( 'city' !== ( $u['place'] ?? 'city' ) ) {
 				$plan = array_merge( $plan, array_fill_keys( array( 'city', 'country', 'timezone' ), '' ), array_fill_keys( array( 'lat', 'lng' ), 0.0 ) ); // No place was named: none is invented.
 			}

@@ -164,16 +164,31 @@ final class Listora extends Provider {
 	}
 
 	/**
-	 * Say which places the idea named are missing, because the directory has no listing of their kind.
+	 * Say which places the idea named wait for their facts, and which are missing because no listing is of their kind.
 	 *
 	 * @param Context $ctx Context.
 	 */
 	public function seeded( Context $ctx ): void {
 		$map  = (array) ( ( (array) $ctx->state->get( 'ai_maps' ) )[ $this->id() ] ?? array() );
-		$left = array_diff( (array) ( ( (array) $ctx->state->get( 'brief' ) )['named'][ $this->id() ] ?? array() ), $map );
+		$name = (array) ( ( (array) $ctx->state->get( 'brief' ) )['named'][ $this->id() ] ?? array() );
+		$left = array_diff( $name, $map );
+		$here = array_intersect( $name, $map );
+		$say  = array();
+		if ( $here ) {
+			foreach ( Ledger::ids( $this->id(), 'listing' ) as $id ) {
+				if ( in_array( html_entity_decode( get_the_title( (int) $id ), ENT_QUOTES ), $here, true ) ) {
+					delete_post_meta( (int) $id, '_listora_is_claimed' ); // Nobody from the real place is here: no "Claimed & Verified Business".
+				}
+			}
+			/* translators: %s: names of places, comma-separated. */
+			$say[] = sprintf( __( 'Please add the address, opening hours and features of: %s.', 'wbcom-demo-installer' ), implode( ', ', $here ) );
+		}
 		if ( $map && $left ) {
 			/* translators: %s: names of places, comma-separated. */
-			$ctx->state->set( 'notes', array_merge( (array) $ctx->state->get( 'notes' ), array( sprintf( __( 'Not in the directory yet, please add: %s.', 'wbcom-demo-installer' ), implode( ', ', $left ) ) ) ) );
+			$say[] = sprintf( __( 'Not in the directory yet, please add: %s.', 'wbcom-demo-installer' ), implode( ', ', $left ) );
+		}
+		if ( $say ) {
+			$ctx->state->set( 'notes', array_merge( (array) $ctx->state->get( 'notes' ), $say ) );
 		}
 	}
 
@@ -184,7 +199,7 @@ final class Listora extends Provider {
 	 * {@inheritDoc}
 	 *
 	 * Listora's sample listings are in New York. The owner's site has its own place, or none. An invented listing gets a point
-	 * in that town; a place promised by name gets none, because it may be real and ours would be wrong.
+	 * in that town; a place promised by name gets none, and no hours or features, because it may be real and ours would be wrong.
 	 *
 	 * @param array<int|string,mixed> $content Content, in the product's own shape.
 	 * @param array<string,mixed>     $brief   The idea the owner picked.
@@ -215,6 +230,10 @@ final class Listora extends Provider {
 			$row['address']  = array();
 			$row['timezone'] = in_array( $zone, timezone_identifiers_list(), true ) ? $zone : wp_timezone_string();
 			$row['meta']     = array_filter( (array) ( $row['meta'] ?? array() ), static fn( $key ): bool => ! preg_match( self::SAMPLE_FACTS, (string) $key ), ARRAY_FILTER_USE_KEY );
+			if ( in_array( $row['title'], $named, true ) ) {
+				$row['features'] = array(); // It may be a real place: our hours, tickets or "pet friendly" would be wrong about it.
+				$row['meta']     = array();
+			}
 			if ( '' !== $city || '' !== $country ) {
 				$row['meta']['address'] = array(
 					'address' => $city,
@@ -630,14 +649,36 @@ final class Listora extends Provider {
 		if ( ! function_exists( 'wb_listora_get_page_url' ) ) {
 			return array();
 		}
-		$h        = (array) ( $this->content()['home'] ?? array() );
-		$browse   = (string) wb_listora_get_page_url( 'directory' );
-		$add      = (string) wb_listora_get_page_url( 'submission' );
-		$cats     = array(
+		$h      = (array) ( $this->content()['home'] ?? array() );
+		$browse = (string) wb_listora_get_page_url( 'directory' );
+		$add    = (string) wb_listora_get_page_url( 'submission' );
+		$cats   = array(
 			'columns' => 4,
 			'limit'   => 8,
 		);
-		$featured = array(
+		// A directory of several kinds shows the categories of its first two, in the owner's order: the block alone puts the fullest first.
+		$brief = (array) $ctx->state->get( 'brief' );
+		$types = array();
+		if ( count( array_filter( (array) ( $brief['amounts'][ $this->id() ] ?? array() ) ) ) > 1 ) {
+			foreach ( Ledger::ids( $this->id(), 'listing' ) as $id ) {
+				$types = array_merge( $types, (array) wp_get_object_terms( (int) $id, 'listora_listing_type', array( 'fields' => 'slugs' ) ) );
+			}
+			$types = array_slice( array_values( array_unique( $types ) ), 0, 2 );
+		}
+		$by_category = count( $types ) < 2 ? Blocks::dynamic( 'listora/listing-categories', $cats ) : implode(
+			'',
+			array_map(
+				static fn( string $type ): string => Blocks::dynamic(
+					'listora/listing-categories',
+					array(
+						'limit'       => 4,
+						'listingType' => $type,
+					) + $cats
+				),
+				$types
+			)
+		);
+		$featured    = array(
 			'title'   => (string) $h['featured'], // The block puts its See all in the same row.
 			'count'   => 3,
 			'columns' => 3,
@@ -684,7 +725,7 @@ final class Listora extends Provider {
 					. Blocks::dynamic( 'listora/listing-featured', $featured ),
 				'sections' => array_filter(
 					array(
-						Blocks::head( (string) $h['topics'][0], (string) $h['topics'][1] ) . Blocks::dynamic( 'listora/listing-categories', $cats ),
+						Blocks::head( (string) $h['topics'][0], (string) $h['topics'][1] ) . $by_category,
 						$on_map ? Blocks::head( (string) $h['map'][0], (string) $h['map'][1] ) . Blocks::dynamic( 'listora/listing-map', array( 'height' => '420px' ) ) : '',
 					)
 				),
@@ -699,7 +740,7 @@ final class Listora extends Provider {
 							'showMoreFilters' => false,
 						)
 					)
-					. Blocks::dynamic( 'listora/listing-categories', $cats ),
+					. $by_category,
 			),
 		);
 	}

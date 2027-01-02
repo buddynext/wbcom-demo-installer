@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2027-01-02T15:35:00+00:00\n"
+"POT-Creation-Date: 2027-01-02T16:15:10+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: wbcom-demo-installer\n"
@@ -582,7 +582,7 @@ msgstr ""
 
 #: src/Ai/Understand.php:305
 #: src/Core/Recipes.php:51
-#: src/Providers/Listora.php:715
+#: src/Providers/Listora.php:756
 #: assets/js/wizard.js:409
 msgid "Directory"
 msgstr ""
@@ -724,7 +724,7 @@ msgstr ""
 
 #: src/Core/Engine.php:787
 #: src/Providers/GeoDirectory.php:666
-#: src/Providers/Listora.php:667
+#: src/Providers/Listora.php:708
 #: src/Providers/SellServices.php:635
 msgid "categories"
 msgstr ""
@@ -1030,7 +1030,7 @@ msgstr ""
 #: src/Providers/Eventonomy.php:321
 #: src/Providers/Jetonomy.php:86
 #: src/Providers/Learnomy.php:166
-#: src/Providers/Listora.php:240
+#: src/Providers/Listora.php:259
 #: src/Providers/MediaShield.php:81
 #: src/Providers/MediaVerse.php:93
 #: src/Providers/MemberBlog.php:90
@@ -1286,7 +1286,7 @@ msgid "place photos"
 msgstr ""
 
 #: src/Providers/GeoDirectory.php:143
-#: src/Providers/Listora.php:306
+#: src/Providers/Listora.php:325
 #: src/Providers/SellServices.php:142
 #: src/Providers/WooCommerce.php:207
 msgid "reviews"
@@ -1571,27 +1571,33 @@ msgid "Listora Pro keeps its Audit Log, which still names the sample listings."
 msgstr ""
 
 #. translators: %s: names of places, comma-separated.
-#: src/Providers/Listora.php:176
+#: src/Providers/Listora.php:184
+#, php-format
+msgid "Please add the address, opening hours and features of: %s."
+msgstr ""
+
+#. translators: %s: names of places, comma-separated.
+#: src/Providers/Listora.php:188
 #, php-format
 msgid "Not in the directory yet, please add: %s."
 msgstr ""
 
 #. translators: %d: listings
-#: src/Providers/Listora.php:249
+#: src/Providers/Listora.php:268
 #, php-format
 msgid "%d places run by the sample people, with photos, hours, map locations and reviews"
 msgstr ""
 
-#: src/Providers/Listora.php:302
+#: src/Providers/Listora.php:321
 msgid "listing categories, features and locations"
 msgstr ""
 
-#: src/Providers/Listora.php:304
-#: src/Providers/Listora.php:659
+#: src/Providers/Listora.php:323
+#: src/Providers/Listora.php:700
 msgid "listings"
 msgstr ""
 
-#: src/Providers/Listora.php:305
+#: src/Providers/Listora.php:324
 msgid "listing photos"
 msgstr ""
 
