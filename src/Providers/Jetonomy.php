@@ -122,6 +122,12 @@ final class Jetonomy extends Provider {
 		$saved = get_option( 'jetonomy_settings', array() );
 		if ( defined( 'JETONOMY_VERSION' ) && version_compare( JETONOMY_VERSION, '2.2.3', '>=' ) && Theme::content_width() && 'theme' === ( is_array( $saved ) ? $saved['padding_preset'] ?? 'theme' : 'theme' ) ) {
 			$settings['jetonomy_settings'] = array( 'padding_preset' => 'none' );
+			if ( 'theme' === ( is_array( $saved ) ? $saved['container_width'] ?? 'theme' : 'theme' ) ) {
+				$settings['jetonomy_settings'] += array(
+					'container_width'        => 'custom',
+					'container_width_custom' => Theme::content_width(),
+				);
+			}
 		}
 		return $settings;
 	}

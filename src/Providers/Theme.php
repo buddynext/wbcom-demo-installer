@@ -120,14 +120,41 @@ final class Theme extends Provider {
 	}
 
 	/**
-	 * The width of the theme's header and content in pixels, so products can line up with it. 0 on a theme we do not set up.
+	 * How wide every page of a site we build is, header and footer included, and the space the themes keep at each side inside it.
+	 */
+	private const WIDTH  = 1440;
+	private const GUTTER = 15;
+
+	/**
+	 * The width of the theme's header and content in pixels, so products and page sections line up with it. 0 on a theme we do not set up.
 	 */
 	public static function content_width(): int {
 		if ( ! in_array( self::theme_family(), array( 'BuddyX', 'BuddyX Pro', 'Reign' ), true ) ) {
 			return 0;
 		}
-		// 1170px is what BuddyX and Reign start with, and what header() sets on BuddyX Pro.
-		return preg_match( '/^(\d{3,4})px$/', (string) get_theme_mod( 'site_container_width', '' ), $m ) ? (int) $m[1] : 1170;
+		// header() sets ours later in the build. A site that keeps its look, or a width in %, has what the theme starts with.
+		if ( ! self::width_chosen() && 'keep' !== ( new State() )->get( 'look' ) ) {
+			return self::WIDTH;
+		}
+		if ( preg_match( '/^(\d{3,4})px$/', (string) get_theme_mod( 'site_container_width', '' ), $m ) ) {
+			return (int) $m[1];
+		}
+		return 'BuddyX Pro' === self::theme_family() ? 1300 : 1170;
+	}
+
+	/**
+	 * Whether the theme has a width other than its own. Reign saves its 1170px by itself when it is switched on.
+	 */
+	private static function width_chosen(): bool {
+		return ! in_array( (string) get_theme_mod( 'site_container_width', '' ), 'Reign' === self::theme_family() ? array( '', '1170px' ) : array( '' ), true );
+	}
+
+	/**
+	 * The width of a page section's content, which starts and ends where the header's does.
+	 */
+	public static function section_width(): int {
+		$width = self::content_width();
+		return $width ? $width - 2 * self::GUTTER : 1140;
 	}
 
 	/**
@@ -234,8 +261,8 @@ final class Theme extends Provider {
 		if ( 'BuddyX' === $theme && '' === (string) get_theme_mod( 'site_logo_size', '' ) ) {
 			Snapshot::write( 'theme_mod:site_logo_size', 'compact' ); // BuddyX 5.3.3 and later; an older copy ignores it.
 		}
-		if ( 'BuddyX Pro' === $theme && '' === (string) get_theme_mod( 'site_container_width', '' ) ) {
-			Snapshot::write( 'theme_mod:site_container_width', '1170px' ); // The header and footer end where the page's sections do.
+		if ( self::content_width() && ! self::width_chosen() ) {
+			Snapshot::write( 'theme_mod:site_container_width', self::WIDTH . 'px' ); // The header and footer end where the page's sections and the products do.
 		}
 		if ( in_array( $theme, array( 'BuddyX', 'BuddyX Pro' ), true ) && '' === (string) get_theme_mod( 'site_header_button_style', '' ) ) {
 			// BuddyX shows icons on phones whatever the style is, BuddyX Pro beside a logo and name. It keeps the buttons beside a name alone.

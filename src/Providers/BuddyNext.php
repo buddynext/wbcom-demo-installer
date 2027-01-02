@@ -1324,7 +1324,7 @@ final class BuddyNext extends Provider {
 			);
 			$more[]   = Blocks::head( (string) $h['popular'], (string) $h['popular_text'], '' !== $page( 'spaces' ) ? (string) $h['spaces'] : '', $page( 'spaces' ) ) . Blocks::dynamic(
 				'buddynext/spaces-showcase',
-				$pick + array( 'layout' => 'grid' ) // Three across at the page's 1140px width, one row.
+				$pick + array( 'layout' => 'grid' ) // Three across at the page's width, one row.
 			);
 			$own      = $this->opening( $ctx, $h, $buttons, $heading, $section, $more[0] );
 			if ( ! $sampled ) {

@@ -155,7 +155,13 @@ final class CareerBoard extends Provider {
 	 * {@inheritDoc}
 	 */
 	public function settings(): array {
-		return array( 'wcb_setup_complete' => true );
+		$settings = array( 'wcb_setup_complete' => true );
+		// As wide as the theme's header, unless the owner chose a width.
+		$saved = get_option( 'wcb_settings', array() );
+		if ( Theme::content_width() && ! (int) ( is_array( $saved ) ? $saved['container_max_width'] ?? 0 : 0 ) ) {
+			$settings['wcb_settings'] = array( 'container_max_width' => Theme::content_width() );
+		}
+		return $settings;
 	}
 
 	/**
